@@ -19,7 +19,15 @@ export function similarPairs(notes: Iterable<Note>, dismissed: Set<string> = new
   const add = (i: number, j: number, s: number) => { const k = i < j ? i + "|" + j : j + "|" + i; if (!seen.has(k)) { seen.add(k); cand.push([s, i, j]); } };
   // the recorded partner first: the import already judged them alike (its test is stricter than the 0.4 below)
   for (let i = 0; i < tagged.length; i++) { const p = tagged[i].similarTo; const j = p !== undefined && tagged[i].tags.includes(SIMILAR_TAG) ? at.get(p) : undefined; if (j !== undefined && j !== i) add(i, j, Math.max(0.4, score(i, j))); }
-  for (let i = 0; i < tagged.length; i++) { if (!tagged[i].tags.includes(SIMILAR_TAG)) continue; for (let j = i + 1; j < tagged.length; j++) { if (!tagged[j].tags.includes(SIMILAR_TAG)) continue; const s = score(i, j); if (s >= 0.4) add(i, j, s); } }
+  // Only pairs that share a shingle can reach 0.4: an index of shingles → notes finds them without comparing every pair
+  // (1.11.0: 24,000 notes with a few thousand tagged took 1.3 s on each Library open). A shingle in more than 400 tagged
+  // notes is template text ("what is the", a deck's boilerplate) and doesn't nominate pairs on its own.
+  const idx = new Map<string, number[]>(); for (let i = 0; i < tagged.length; i++) if (tagged[i].tags.includes(SIMILAR_TAG)) for (const x of sh[i]) { const l = idx.get(x); if (l) l.push(i); else idx.set(x, [i]); }
+  for (let i = 0; i < tagged.length; i++) {
+    if (!tagged[i].tags.includes(SIMILAR_TAG)) continue; const near = new Set<number>();
+    for (const x of sh[i]) { const l = idx.get(x)!; if (l.length > 400) continue; for (const j of l) if (j > i) near.add(j); }
+    for (const j of near) { const s = score(i, j); if (s >= 0.4) add(i, j, s); }
+  }
   cand.sort((a, b) => b[0] - a[0]);
   for (const [s, i, j] of cand) {
     const a = tagged[i].id, b = tagged[j].id; const key = [a, b].sort().join("|");

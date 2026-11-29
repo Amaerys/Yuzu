@@ -1,4 +1,5 @@
 import { lastSignInEvent, setSignInMode, signInMode, type SignInMode } from "../lib/google";
+import { LoopSettings } from "./LoopReview";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { IconBrush, IconCap, IconCards, IconCloud, IconHelp } from "./icons";
 import { fmtDate, fmtDateTime, fmtTime } from "../lib/dates";
@@ -184,6 +185,9 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
           <div className="row" style={{ gap: 8, margin: "12px 0 4px" }}><span className="small grow">Subject designs</span></div>
           <div className="seg card-seg" role="radiogroup" aria-label="Subject designs">{(["off", "subtle", "rich"] as const).map((v) => <button key={v} role="radio" aria-checked={(s.cardArt ?? "rich") === v} className={(s.cardArt ?? "rich") === v ? "on" : ""} onClick={() => store.saveSettings({ cardArt: v })} data-testid={"art-" + v}>{v === "off" ? "Off" : v === "subtle" ? "Subtle" : "Rich"}</button>)}</div>
           <p className="small muted" style={{ margin: "6px 0 0" }}>Each body system gets its own fine line drawing in the card's margin — arteries and an ECG for the heart, the bronchial tree for the lungs, neurons, nephrons… — and language decks a notebook page. Drawn by the app; your cards aren't changed. Off for one deck in its Deck options.</p>
+          <div className="row" style={{ gap: 8, margin: "12px 0 4px" }}><span className="small grow">Today screen</span></div>
+          <div className="seg card-seg" role="radiogroup" aria-label="Today screen">{(["calm", "full"] as const).map((v) => <button key={v} role="radio" aria-checked={(s.todayLayout ?? "calm") === v} className={(s.todayLayout ?? "calm") === v ? "on" : ""} onClick={() => store.saveSettings({ todayLayout: v })} data-testid={"today-" + v}>{v === "calm" ? "Calm" : "Everything"}</button>)}</div>
+          <p className="small muted" style={{ margin: "6px 0 0" }}>Calm shows what's next with one button, at most three suggestions, and folds the rest (search, the week ahead, categories, more ways to study) under More. Everything shows it all at once. This device only.</p>
         </fieldset>
         <fieldset className="set-group"><legend>Sound and feel</legend>
           <label className="row small" style={{ margin: "12px 0 0" }}><input type="checkbox" checked={s.sfx} onChange={(e) => { store.saveSettings({ sfx: e.target.checked }); if (e.target.checked) setTimeout(() => sfx.answer(3), 50); }} /> Sound effects (short 8-bit blips on answers, goal and boss fights)</label>
@@ -285,6 +289,9 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
       </details>
       <details className="section" id="s-improve"><summary>Cards to improve <span className="small muted">{(() => { const n = store.improveList().length; return n ? `${n.toLocaleString()} marked for Claude` : "none marked"; })()}</span><span className="where sync" title="Kept the same on all your devices">syncs</span></summary>
       <ImproveSection />
+      </details>
+      <details className="section" id="s-loop"><summary>Weekly review from Claude <span className="small muted">{!s.claudeLoop ? "off" : store.loopReviews.length ? `last ${store.loopReviews[0].week.start.split("-").reverse().join("/")}` : "on, none yet"}</span><span className="where sync" title="Kept the same on all your devices">syncs</span></summary>
+      <LoopSettings />
       </details>
       <details className="section" id="s-media"><summary>Images and sounds <span className="small muted">files for your cards</span><span className="where dev mix" title="The files, playing sounds automatically and downloading shared images stay on this device; Hidden fields and Share images between devices are the same on all your devices">this device · 2 sync</span></summary>
       <div className="card-box">

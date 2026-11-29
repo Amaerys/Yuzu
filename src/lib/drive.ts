@@ -9,7 +9,7 @@ import { HUB_ROOT, DRIVE, GoogleError, ensureFolders, findFolders, listFiles, do
 import { mimeFor } from "../import/media";
 import { SyncError, gzip, gunzip, GZIP_ABOVE, sameDevice, pool, type Manifest, type SyncSnapshot, type Progress } from "./sync";
 
-export const PATHS = { media: [HUB_ROOT, "Yuzu", "media"], collection: [HUB_ROOT, "Yuzu", "collection"], inbox: [HUB_ROOT, "Yuzu", "collection", "inbox"], hub: [HUB_ROOT, "hub", "yuzu"], plan: [HUB_ROOT, "hub", "scheduler"], planCitrus: [HUB_ROOT, "hub", "citrus"], rotas: [HUB_ROOT, "Rotas"], rotasOrange: ["Citrus Maxima", "Rotas"], backups: [HUB_ROOT, "Yuzu", "backups"], outbox: [HUB_ROOT, "Yuzu", "collection", "outbox"] };
+export const PATHS = { media: [HUB_ROOT, "Yuzu", "media"], collection: [HUB_ROOT, "Yuzu", "collection"], inbox: [HUB_ROOT, "Yuzu", "collection", "inbox"], hub: [HUB_ROOT, "hub", "yuzu"], plan: [HUB_ROOT, "hub", "scheduler"], planCitrus: [HUB_ROOT, "hub", "citrus"], rotas: [HUB_ROOT, "Rotas"], rotasOrange: ["Citrus Maxima", "Rotas"], backups: [HUB_ROOT, "Yuzu", "backups"], outbox: [HUB_ROOT, "Yuzu", "collection", "outbox"], claude: [HUB_ROOT, "Yuzu", "claude"] };
 export interface DriveEntry { id: string; s: number; o?: number; m?: string } // o: offset inside a bundle (absent for a loose file), m: type
 export interface DriveIndex { media: string; files: Record<string, DriveEntry>; changes: string; at: number; complete: boolean; nextPage?: string; bundles?: Record<string, { n: string; t: number; s: number; read: boolean }>; tocs?: Record<string, string> }
 
@@ -325,6 +325,22 @@ export class DriveSync {
   async putOutbox(name: string, text: string, known?: string, props?: Record<string, string>): Promise<string> { const parent = await this.outbox(); const id = known ?? (await listFiles({ parent, name }))[0]?.id ?? null; return putFile({ parent, name, body: text, mime: "application/json", id, isNew: !id, ...(props ? { props } : {}) }); }
   async deleteOutbox(id: string): Promise<void> { await deleteFile(id); }
   async readBinary(): Promise<Uint8Array | null> { return null; } // media goes through DriveMedia, not the collection
+}
+
+// ---------------------------------------------------------------- the weekly Claude loop (claude/claude-loop.md)
+/** This week's packet, written in place (one file per week; the id is remembered, a binned one is replaced). */
+export async function writePacket(name: string, json: string, cache: Record<string, string>): Promise<string> {
+  const parent = await ensureFolders(PATHS.claude, cache); const key = "packet:" + name;
+  if (cache[key]) { const m = await fileMeta(cache[key], "id,trashed").catch(() => null); if (!m || m.trashed) delete cache[key]; }
+  const id = await putFile({ parent, name, body: json, id: cache[key] || null }); cache[key] = id; return id;
+}
+/** Review files Claude wrote that this device hasn't read (by file id and modified time), as text. */
+export async function readReviews(cache: Record<string, string>, seen: Record<string, string>): Promise<{ id: string; name: string; mark: string; text: string | null }[]> {
+  const parent = await findFolders(PATHS.claude, cache, false); if (!parent) return [];
+  const files = (await listFiles({ parent })).filter((f) => /^yuzu-review-\d{4}-\d{2}-\d{2}(-\d+)?\.json$/i.test(f.name) && (f.size ?? 0) <= 200 * 1024);
+  const out: { id: string; name: string; mark: string; text: string | null }[] = [];
+  for (const f of files) { const mark = f.md5 || f.modifiedTime || "1"; if (seen[f.id] === mark) continue; const b = await downloadBytes(f).catch(() => null); out.push({ id: f.id, name: f.name, mark, text: b ? new TextDecoder().decode(b) : null }); }
+  return out;
 }
 
 // ---------------------------------------------------------------- the hub: status.json, plan.json, Rotas/

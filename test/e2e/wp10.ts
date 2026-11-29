@@ -4,7 +4,10 @@ import { chromium, type Page } from "playwright"; import { spawn } from "node:ch
 const sharp = createRequire(import.meta.url)("sharp");
 const port = 5100 + Number(process.env.PORT_OFFSET ?? 0); const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1", "-d", "docs"], { stdio: "ignore" });
 await new Promise((r) => setTimeout(r, 800));
-const browser = await chromium.launch(); const errors: string[] = []; const fails: string[] = [];
+const FULL_TODAY = `(() => { const t = setInterval(() => { const y = window.yuzu; if (y && y.loaded) { clearInterval(t); if (y.settings.todayLayout !== "full") y.saveSettings({ todayLayout: "full" }); } }, 5); })()`;
+const browser = await chromium.launch();
+// these checks are for the full Today (1.11.0 made Calm the default; test/e2e/v111.ts covers Calm): switch each new browser to Everything
+{ const nc = browser.newContext.bind(browser); (browser as any).newContext = async (o?: any) => { const c = await nc(o); await c.addInitScript(FULL_TODAY); return c; }; } const errors: string[] = []; const fails: string[] = [];
 const ok = (name: string, cond: boolean, detail = "") => { console.log(`${cond ? "✓" : "✗"} ${name}${detail ? " — " + detail : ""}`); if (!cond) fails.push(name); };
 const URL = `http://127.0.0.1:${port}/`;
 const pack = { yuzu_pack: 1, id: "wp10", name: "wp10", cards: [

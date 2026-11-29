@@ -6,11 +6,11 @@
 import { cleanDeckOpts, cleanDeckStyles } from "./deckopts";
 
 /** Settings that belong to this phone, tablet or computer: never sent, never taken from another device or from a backup file. */
-export const DEVICE_ONLY = ["sync", "deviceName", "nightCards", "swipe", "typeAnswers", "mediaDownload", "theme", "sfx", "autoplay", "cardStyle", "cardArt"] as const;
+export const DEVICE_ONLY = ["sync", "deviceName", "nightCards", "swipe", "typeAnswers", "mediaDownload", "theme", "sfx", "autoplay", "cardStyle", "cardArt", "todayLayout"] as const;
 const DEVICE = new Set<string>(DEVICE_ONLY);
 const META = new Set(["updatedAt", "stamps"]);
 /** Objects whose fields are stamped one by one (the rota read on one device, Drive-is-master toggled on another). */
-const NESTED = new Set(["google", "deckOpts", "deckStyles"]);
+const NESTED = new Set(["google", "deckOpts", "deckStyles", "loopDone"]);
 /** The fallback stamp for fields never stamped individually (settings saved before per-field stamps). */
 const BASE = "*";
 
@@ -101,6 +101,10 @@ export function sanitizeSettings<T extends Obj>(s: T, d: Obj): T {
   o.theme = oneOf(o.theme, ["yuzu", "orange", "gameboy", "night"] as const, d.theme);
   o.cardStyle = oneOf(o.cardStyle, ["yuzu", "deck"] as const, d.cardStyle);
   o.cardArt = oneOf(o.cardArt, ["off", "subtle", "rich"] as const, d.cardArt);
+  o.claudeLoop = typeof o.claudeLoop === "boolean" ? o.claudeLoop : d.claudeLoop;
+  o.loopNote = typeof o.loopNote === "string" ? o.loopNote.slice(0, 1000) : d.loopNote;
+  o.loopDone = cleanLoopDone(o.loopDone);
+  o.todayLayout = oneOf(o.todayLayout, ["calm", "full"] as const, d.todayLayout);
   const ed = arr(o.easyDays, d.easyDays); o.easyDays = ed.length === 7 ? ed.map((x: unknown, i: number) => num(x, 0, 1, d.easyDays[i] ?? 1, false)) : d.easyDays.slice();
   for (const k of ["pins", "smart", "deadlines", "hiddenFields", "applied"]) o[k] = arr(o[k], d[k]);
   for (const k of ["bosses", "deckMap"]) o[k] = obj(o[k], d[k]);
@@ -111,4 +115,11 @@ export function sanitizeSettings<T extends Obj>(s: T, d: Obj): T {
   o.scheduler = { ...sc, w, desiredRetention: num(sc.desiredRetention, 0.7, 0.99, d.scheduler.desiredRetention, false), maximumInterval: num(sc.maximumInterval, 1, 36500, d.scheduler.maximumInterval), learningSteps: steps(sc.learningSteps, d.scheduler.learningSteps), relearningSteps: steps(sc.relearningSteps, d.scheduler.relearningSteps) };
   o.google = { ...d.google, ...obj(o.google, d.google) };
   return o as T;
+}
+
+/** week → question id → "done" | "dismissed"; anything else is dropped (a removed week syncs as null and is dropped here). */
+function cleanLoopDone(x: unknown): Record<string, Record<string, "done" | "dismissed">> {
+  const out: Record<string, Record<string, "done" | "dismissed">> = {}; if (!x || typeof x !== "object" || Array.isArray(x)) return out;
+  for (const [w, v] of Object.entries(x as Record<string, unknown>)) { if (!/^\d{4}-\d{2}-\d{2}$/.test(w) || !v || typeof v !== "object") continue; const m: Record<string, "done" | "dismissed"> = {}; for (const [q, s] of Object.entries(v as Record<string, unknown>)) if ((s === "done" || s === "dismissed") && q.length <= 120) m[q] = s; out[w] = m; }
+  return out;
 }

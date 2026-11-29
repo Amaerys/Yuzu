@@ -7,7 +7,10 @@ const port = 4175 + Number(process.env.PORT_OFFSET ?? 0); /* PORT_OFFSET lets se
 const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1", "-d", "docs"], { stdio: "ignore" });
 await new Promise((r) => setTimeout(r, 800));
 const shots = "test/e2e/shots"; fs.mkdirSync(shots, { recursive: true });
+const FULL_TODAY = `(() => { const t = setInterval(() => { const y = window.yuzu; if (y && y.loaded) { clearInterval(t); if (y.settings.todayLayout !== "full") y.saveSettings({ todayLayout: "full" }); } }, 5); })()`;
 const browser = await chromium.launch();
+// these checks are for the full Today (1.11.0 made Calm the default; test/e2e/v111.ts covers Calm): switch each new browser to Everything
+{ const nc = browser.newContext.bind(browser); (browser as any).newContext = async (o?: any) => { const c = await nc(o); await c.addInitScript(FULL_TODAY); return c; }; }
 const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 const page = await ctx.newPage();
 const errors: string[] = []; const fails: string[] = [];

@@ -1,4 +1,6 @@
 import { store, type View, type ExamStatus } from "../lib/store";
+import { LoopReviewSheet } from "./LoopReview";
+import type { LoopReview } from "../lib/claudeloop";
 import type { Card } from "../lib/model";
 import { YuzuMark, IconPlay } from "./icons";
 import { DAY } from "../scheduler/fsrs";
@@ -47,6 +49,25 @@ export function YuzuGoal({ value, max, size = 150, center, sub }: { value: numbe
       {sub && <text x={15} y={19.4} textAnchor="middle" fontSize={2} fill="#a99e86" style={{ fontFamily: "var(--px)" }}>{sub}</text>}
     </svg>
   );
+}
+
+/** A small number ring (the calm Today): the arc shows how far along, the number sits inside. */
+export function MiniRing({ value, max, label, hint, testid }: { value: number; max: number; label: string; hint?: string; testid?: string }) {
+  const f = Math.max(0, Math.min(1, max ? value / max : 0)), r = 15, C = 2 * Math.PI * r;
+  return (<div className="mini-ring" data-hint={hint} data-testid={testid}>
+    <svg viewBox="0 0 36 36" width="56" height="56" aria-hidden="true"><circle cx="18" cy="18" r={r} className="track" /><circle cx="18" cy="18" r={r} className="arc" strokeDasharray={`${(f * C).toFixed(2)} ${C.toFixed(2)}`} transform="rotate(-90 18 18)" /></svg>
+    <b>{value > 9999 ? Math.round(value / 1000) + "k" : value.toLocaleString()}</b><span>{label}</span>
+  </div>);
+}
+/** Where the next cards come from: one or two decks by name ("Cardiovascular and Neurology"); more than that, the deck
+ *  they share ("Specialties · 18 decks"), or "All your decks · 5 decks" when they share none. */
+export function nextFrom(q: { source: string }[]): string {
+  const leaf = (p: string) => (p.split("::").pop() || p).replace(/^\d+\s*·\s*/, "");
+  const n = new Map<string, number>(); for (const c of q) n.set(c.source, (n.get(c.source) ?? 0) + 1);
+  const paths = [...n].sort((a, b) => b[1] - a[1]).map((x) => x[0]); if (!paths.length) return "";
+  if (paths.length <= 2) return paths.map(leaf).join(" and ");
+  let common = paths[0].split("::"); for (const p of paths) { const s = p.split("::"); let i = 0; while (i < common.length && s[i] === common[i]) i++; common = common.slice(0, i); }
+  return `${common.length ? leaf(common.join("::")) : "All your decks"} · ${paths.length} decks`;
 }
 
 type OnStudy = (path: string, view?: View, extra?: { only?: "all" | "due" | "new"; preset?: import("../lib/model").Card[]; title?: string; minutes?: number }) => void;
@@ -113,7 +134,7 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
   const held = Math.max(0, reviewNow + learnNow - parts.review - parts.learning); // due now (reviews + learning steps) but not in the session
   const [q, setQ] = useState("");
   const [sheet, setSheet] = useState<{ title: string; sub?: string; items: SheetItem[] } | null>(null);
-  const [recap, setRecap] = useState(false); const [capture, setCapture] = useState(false); const [work, setWork] = useState(false); const [quick, setQuick] = useState(false);
+  const [loop, setLoop] = useState<LoopReview | null>(null); const [recap, setRecap] = useState(false); const [capture, setCapture] = useState(false); const [work, setWork] = useState(false); const [quick, setQuick] = useState(false);
   useEffect(() => { if (store.takePendingOpen("capture")) setCapture(true); if (store.takePendingOpen("workload")) setWork(true); if (store.takePendingOpen("add")) setQuick(true); });
   const fromCitrus = (() => { try { return sessionStorage.getItem("yuzu-from") === "citrus"; } catch { return false; } })();
   const pinList = useRef<HTMLDivElement>(null);
@@ -128,6 +149,44 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
     ...(pinned ? [{ label: "Unpin", danger: true, onClick: () => unpin(path, view) }] : []),
   ] }); };
   const goalDone = stats.today >= stats.goal && stats.goal > 0;
+  const action = (<>{queue.length > 0 ? <button className="btn primary" style={{ marginTop: 14 }} onClick={() => onStudy("")}><IconPlay /> Study</button>
+                : missed.length > 0 ? <button className="btn primary" style={{ marginTop: 14 }} onClick={() => onStudy("", "decks", { preset: missed, title: "Missed today" })}><IconPlay /> Redo misses ({missed.length})</button>
+                : counts.review + counts.learning + counts.relearning > 0 ? <button className="btn primary" style={{ marginTop: 14 }} onClick={() => { const drill = store.drillQueue(30); if (drill.length) onStudy("", "decks", { preset: drill, title: "Mixed drill" }); else snackbar("Nothing to drill yet"); }}><IconPlay /> Mixed drill</button>
+                : <button className="btn primary" style={{ marginTop: 14 }} disabled><IconPlay /> Study</button>}</>);
+  const week = (<><h2>Next 7 days</h2>
+          <p className="small muted" style={{ margin: "-4px 0 8px" }}>Reviews falling due each day, so you see heavy days coming.{overdue > 0 ? (overdue > Math.max(1, stats.goal) || capped ? <> Plus <b style={{ color: "var(--orange)" }}>{overdue.toLocaleString()} overdue</b>: about <b>{Math.ceil(overdue / 7).toLocaleString()} extra a day</b> clears them in a week.</> : <> Plus <b style={{ color: "var(--orange)" }}>{overdue.toLocaleString()} overdue</b>, already in today's session.</>) : null}</p>
+          <div className="card-box forecast" style={{ height: 108 }}>
+            {forecast.map((n, i) => (
+              <div key={i} className={i === 0 ? "today" : ""} data-hint={`${i === 0 ? "Today" : new Date(day0 + i * DAY + 12 * 3600e3).toLocaleDateString(undefined, { weekday: "long" })}|${n.toLocaleString()} review${n === 1 ? "" : "s"} fall due${i === 0 && overdue ? `, plus ${overdue.toLocaleString()} overdue` : ""}.`}>
+                <span className="small muted num">{n.toLocaleString()}</span>
+                <i style={{ height: Math.max(3, (n / maxF) * 44) }} />
+                <span className="small muted">{i === 0 ? "today" : new Date(day0 + i * DAY + 12 * 3600e3).toLocaleDateString(undefined, { weekday: "short" })}</span>
+              </div>
+            ))}
+          </div></>);
+  const pinned = pins.length > 0 && (<><h2>Pinned</h2>
+            <div ref={pinList}>
+            {pins.map((p, i) => (
+              <div key={p.view + p.path} data-drag-item className="row" style={{ gap: 0, alignItems: "stretch" }}>
+                <HoldRow className="stack grow" style={{ "--spine": p.view === "systems" ? systemColor(p.name) : "var(--orange)", marginBottom: 8 } as any} onTap={() => onStudy(p.path, p.view)} onHold={() => deckSheet(p.name, p.path, p.view, p.due + p.learn, p.fresh, true)}>
+                  <span className="name">{p.name}<div className="meta">{p.due.toLocaleString()} due{p.learn ? ` · ${p.learn.toLocaleString()} learning` : ""} · {p.fresh.toLocaleString()} unseen</div></span>
+                  <span className="muted"><IconPlay /></span>
+                </HoldRow>
+                {pins.length > 1 && <DragHandle {...handle(i, p.name, pins.length)} />}
+              </div>
+            ))}</div></>);
+  const cats = top.length > 0 && (<><h2>By category</h2>
+            {top.map((c) => (
+              <HoldRow key={c.path} className="stack" style={{ "--spine": "var(--yuzu)" } as any} onTap={() => onStudy(c.path)} onHold={() => deckSheet(c.name, c.path, "decks", c.due, c.newCount, store.settings.pins.some((x) => x.path === c.path && x.view === "decks"))}>
+                <span className="name">{c.name}<div className="meta">{(c.reviewDue ?? 0).toLocaleString()} due{c.learningDue ? ` · ${c.learningDue.toLocaleString()} learning` : c.learning ? ` · ${c.learning.toLocaleString()} learning later` : ""} · {c.newCount.toLocaleString()} unseen</div></span>
+                <span className="muted"><IconPlay /></span>
+              </HoldRow>
+            ))}</>);
+  const search = onSearch && <form className="field" style={{ margin: "12px 0 0" }} onSubmit={(e) => { e.preventDefault(); if (q.trim()) onSearch(q.trim()); }}><input type="search" aria-label="Search all cards and tags" placeholder="Search all cards and tags" value={q} onChange={(e) => setQ(e.target.value)} /></form>;
+  const calm = store.settings.todayLayout !== "full";
+  const newDone = Math.max(0, store.settings.newPerDay - newLeft);
+  const mins = queue.length ? store.minutesFor(queue.length) : 0;
+  const [moreOpen, setMoreOpen] = useState(() => { try { return localStorage.getItem("yuzu-calm-more") === "open"; } catch { return false; } });
   return (
     <div className="screen">
       <PullToSync enabled={store.syncConfigured()} onSync={() => store.sync()} />
@@ -135,6 +194,7 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
       {capture && <CaptureSheet onClose={() => setCapture(false)} />}
       {work && <DiagnoseSheet onClose={() => setWork(false)} />}
       {quick && <CardEditor onClose={() => setQuick(false)} />}
+      {loop && <LoopReviewSheet review={loop} onClose={() => setLoop(null)} />}
       {recap && <Recap initial={new Date().getDate() <= 7 ? "last-month" : "month"} onClose={() => setRecap(false)} />}
       <div className="brand">{fromCitrus && <a className="chip back-citrus" href={citrusHref()} aria-label="Back to Citrus" onClick={() => { try { sessionStorage.removeItem("yuzu-from"); sessionStorage.removeItem("yuzu-from-url"); } catch { /* fine */ } }}>← Citrus</a>}<YuzuMark size={32} /><h1>Yuzu</h1><div className="grow" /><button className="chip" aria-label="Quick add a card" onClick={() => setQuick(true)}>＋ Card</button><button className="chip" aria-label="Capture" onClick={() => setCapture(true)}>＋ Capture</button>
         {store.syncConfigured() && <span className={"chip" + (store.syncStatus.state === "error" ? "" : " yuzu")} data-hint={`Sync|${store.syncStatus.message || "Ready"}. Tap to sync now, or pull the page down.`} onClick={() => store.sync()}>{store.syncStatus.state === "syncing" ? "syncing…" : store.syncStatus.state === "error" ? "sync failed" : store.hasUnsynced() ? "unsynced" : "synced"}</span>}
@@ -148,17 +208,39 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
             {onTab && <button className={"btn grow" + (store.inbox.length ? "" : " primary")} onClick={() => { onTab("settings"); setTimeout(() => { const el = document.getElementById("s-import") as HTMLDetailsElement | null; if (el) { el.open = true; el.scrollIntoView({ block: "start" }); } }, 60); }}>Import from Anki</button>}
             <button className="btn grow" onClick={() => setQuick(true)}>Write a card</button>
           </div></div>
-      ) : (
+      ) :         calm ? (
+        <div className="today-cols calm"><div className="col-main">
+          <div className={"hero calm-hero" + (goalDone ? " goal-done" : "")}>
+            <span data-hint={`Goal yuzu|${stats.today} of today's ${stats.goal} reviews done; the segments fill toward the goal. The number in the middle: ${queue.length} cards ready now.`}><YuzuGoal value={stats.today} max={stats.goal} size={150} center={queue.length} sub="ready" /></span>
+            <div>
+              {queue.length === 0 ? <div className="lead"><b className="all-done">All done for today.</b>{(() => { const n = laterLearn + laterReview; if (!n) return null; const at = new Date(nextDue).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); return <> {n === 1 ? "1 card comes" : `${n.toLocaleString()} cards come`} back at <b>{at}</b>.</>; })()}</div>
+                : <div className="lead" data-testid="next-up"><span className="small muted next-label">Next up</span><br /><b>{nextFrom(queue)}</b><br /><span className="muted">{queue.length.toLocaleString()} card{queue.length === 1 ? "" : "s"} · about {mins} min</span></div>}
+              {action}
+            </div>
+          </div>
+          <div className="rings" data-testid="today-rings">
+            <MiniRing value={stats.today} max={stats.goal} label="done today" hint={`Goal|${stats.today} of ${stats.goal} reviews today.`} />
+            <MiniRing value={parts.review + parts.learning} max={Math.max(1, queue.length)} label="due" hint={`Due|${parts.review.toLocaleString()} due and ${parts.learning.toLocaleString()} learning in today's session${held ? `; ${held.toLocaleString()} more wait for another day` : ""}.`} />
+            <MiniRing value={newDone} max={Math.max(1, store.settings.newPerDay)} label="new" hint={`New|${newDone} of today's ${store.settings.newPerDay} new cards started.`} />
+            {store.settings.showStreak && <MiniRing value={stats.streak} max={7} label="streak" hint="Streak|Days in a row with at least one review." />}
+          </div>
+          <Countdowns onStudy={onStudy} />
+          <Coach calm missed={missed} weakest={weakest} bossReady={bossReady} overdue={overdue} newLeft={newLeft} onStudy={onStudy} onBoss={onBoss} onFilter={onFilter} onRecap={() => setRecap(true)} onTab={onTab} onLoop={setLoop} />
+          {pinned}
+          <details className="more-today calm-more" open={moreOpen} data-testid="calm-more" onToggle={(e) => { const o = (e.target as HTMLDetailsElement).open; setMoreOpen(o); try { localStorage.setItem("yuzu-calm-more", o ? "open" : "closed"); } catch { /* fine */ } }}>
+            <summary><span className="grow">More</span><span className="small muted">search · the week ahead · categories · more ways to study</span></summary>
+            {moreOpen && <>{search}<div style={{ height: 6 }} />{week}<Coach rest missed={missed} weakest={weakest} bossReady={bossReady} overdue={overdue} newLeft={newLeft} onStudy={onStudy} onBoss={onBoss} onFilter={onFilter} onRecap={() => setRecap(true)} onTab={onTab} onLoop={setLoop} /><MoreForToday onStudy={onStudy} />{cats}</>}
+          </details>
+          {!moreOpen && <MoreForToday onStudy={onStudy} hidden />}
+        </div></div>
+        ) : (
         <div className="today-cols"><div className="col-main">
           <div className={"hero" + (goalDone ? " goal-done" : "")}>
             <span data-hint={`Goal yuzu|${stats.today} of today's ${stats.goal} reviews done; the segments fill toward the goal. The number in the middle: ${queue.length} cards ready now.`}><YuzuGoal value={stats.today} max={stats.goal} size={150} center={queue.length} sub="ready" /></span>
             <div>
               {queue.length === 0 ? <div className="lead"><b className="all-done">All done for today.</b>{(() => { const n = laterLearn + laterReview; if (!n) return null; const at = new Date(nextDue).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); const what = `${n.toLocaleString()} ${laterReview ? "" : "learning "}card${n === 1 ? "" : "s"}`; return n === 1 ? <> {what} comes back at <b>{at}</b>.</> : <> {what} come back later today, the first at <b>{at}</b>.</>; })()}{held > 0 && <span className="muted"> {held.toLocaleString()} more wait for another day.</span>}</div> : <div className="lead"><b data-hint="Ready|Everything this session would hold: due reviews, cards in learning steps and today's new cards.">{queue.length.toLocaleString()} cards</b> ready: <span data-hint="Due|Learned cards whose recall is predicted to have dropped to your target — review them today.">{parts.review.toLocaleString()} due</span>, <span data-hint="Learning|Cards in their first short steps (minutes) or relearning after a lapse.">{parts.learning.toLocaleString()} learning</span> and <span data-hint={`New|Cards you haven't seen; up to ${store.settings.newPerDay} a day (Settings → Studying).`}>{parts.fresh.toLocaleString()} new</span> for today.{held > 0 && <span className="muted" data-hint={`Held back|${held.toLocaleString()} more are due but wait for another day: a card whose sibling (another card of the same note) is in today's session waits, and so does anything past your daily cap (Settings → Studying).`}> {held.toLocaleString()} more wait for another day.</span>}</div>}
               <div className="lead" style={{ marginTop: 6 }}>{goalDone && <span className="goal-star" aria-hidden="true">★</span>}Goal <b>{stats.today} / {stats.goal}</b>{goalDone ? <b className="goal-reached"> — reached!</b> : ""}</div>
-              {queue.length > 0 ? <button className="btn primary" style={{ marginTop: 14 }} onClick={() => onStudy("")}><IconPlay /> Study</button>
-                : missed.length > 0 ? <button className="btn primary" style={{ marginTop: 14 }} onClick={() => onStudy("", "decks", { preset: missed, title: "Missed today" })}><IconPlay /> Redo misses ({missed.length})</button>
-                : counts.review + counts.learning + counts.relearning > 0 ? <button className="btn primary" style={{ marginTop: 14 }} onClick={() => { const drill = store.drillQueue(30); if (drill.length) onStudy("", "decks", { preset: drill, title: "Mixed drill" }); else snackbar("Nothing to drill yet"); }}><IconPlay /> Mixed drill</button>
-                : <button className="btn primary" style={{ marginTop: 14 }} disabled><IconPlay /> Study</button>}
+              {action}
             </div>
           </div>
           <div className="stat-grid">
@@ -167,40 +249,14 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
             {store.mastery.log.length > 0 && <div className="stat" data-hint="Mastered|Cards retired because the scheduler spaced their reviews years apart. Their details are in Progress → Mastered → Log."><b>{store.mastery.log.length.toLocaleString()}</b><span>mastered</span></div>}
             <div className="stat" data-hint="Learned|Cards in review: past their learning steps, with a real interval."><b>{counts.review.toLocaleString()}</b><span>cards learned</span></div>
           </div>
-          {onSearch && <form className="field" style={{ margin: "12px 0 0" }} onSubmit={(e) => { e.preventDefault(); if (q.trim()) onSearch(q.trim()); }}><input type="search" aria-label="Search all cards and tags" placeholder="Search all cards and tags" value={q} onChange={(e) => setQ(e.target.value)} /></form>}
+          {search}
           <Countdowns onStudy={onStudy} />
-          <Coach missed={missed} weakest={weakest} bossReady={bossReady} overdue={overdue} newLeft={newLeft} onStudy={onStudy} onBoss={onBoss} onFilter={onFilter} onRecap={() => setRecap(true)} onTab={onTab} />
+          <Coach missed={missed} weakest={weakest} bossReady={bossReady} overdue={overdue} newLeft={newLeft} onStudy={onStudy} onBoss={onBoss} onFilter={onFilter} onRecap={() => setRecap(true)} onTab={onTab} onLoop={setLoop} />
           <MoreForToday onStudy={onStudy} />
           </div><div className="col-side">
-          <h2>Next 7 days</h2>
-          <p className="small muted" style={{ margin: "-4px 0 8px" }}>Reviews falling due each day, so you see heavy days coming.{overdue > 0 ? (overdue > Math.max(1, stats.goal) || capped ? <> Plus <b style={{ color: "var(--orange)" }}>{overdue.toLocaleString()} overdue</b>: about <b>{Math.ceil(overdue / 7).toLocaleString()} extra a day</b> clears them in a week.</> : <> Plus <b style={{ color: "var(--orange)" }}>{overdue.toLocaleString()} overdue</b>, already in today's session.</>) : null}</p>
-          <div className="card-box forecast" style={{ height: 108 }}>
-            {forecast.map((n, i) => (
-              <div key={i} className={i === 0 ? "today" : ""} data-hint={`${i === 0 ? "Today" : new Date(day0 + i * DAY + 12 * 3600e3).toLocaleDateString(undefined, { weekday: "long" })}|${n.toLocaleString()} review${n === 1 ? "" : "s"} fall due${i === 0 && overdue ? `, plus ${overdue.toLocaleString()} overdue` : ""}.`}>
-                <span className="small muted num">{n.toLocaleString()}</span>
-                <i style={{ height: Math.max(3, (n / maxF) * 44) }} />
-                <span className="small muted">{i === 0 ? "today" : new Date(day0 + i * DAY + 12 * 3600e3).toLocaleDateString(undefined, { weekday: "short" })}</span>
-              </div>
-            ))}
-          </div>
-          {pins.length > 0 && (<><h2>Pinned</h2>
-            <div ref={pinList}>
-            {pins.map((p, i) => (
-              <div key={p.view + p.path} data-drag-item className="row" style={{ gap: 0, alignItems: "stretch" }}>
-                <HoldRow className="stack grow" style={{ "--spine": p.view === "systems" ? systemColor(p.name) : "var(--orange)", marginBottom: 8 } as any} onTap={() => onStudy(p.path, p.view)} onHold={() => deckSheet(p.name, p.path, p.view, p.due + p.learn, p.fresh, true)}>
-                  <span className="name">{p.name}<div className="meta">{p.due.toLocaleString()} due{p.learn ? ` · ${p.learn.toLocaleString()} learning` : ""} · {p.fresh.toLocaleString()} unseen</div></span>
-                  <span className="muted"><IconPlay /></span>
-                </HoldRow>
-                {pins.length > 1 && <DragHandle {...handle(i, p.name, pins.length)} />}
-              </div>
-            ))}</div></>)}
-          {top.length > 0 && (<><h2>By category</h2>
-            {top.map((c) => (
-              <HoldRow key={c.path} className="stack" style={{ "--spine": "var(--yuzu)" } as any} onTap={() => onStudy(c.path)} onHold={() => deckSheet(c.name, c.path, "decks", c.due, c.newCount, store.settings.pins.some((x) => x.path === c.path && x.view === "decks"))}>
-                <span className="name">{c.name}<div className="meta">{(c.reviewDue ?? 0).toLocaleString()} due{c.learningDue ? ` · ${c.learningDue.toLocaleString()} learning` : c.learning ? ` · ${c.learning.toLocaleString()} learning later` : ""} · {c.newCount.toLocaleString()} unseen</div></span>
-                <span className="muted"><IconPlay /></span>
-              </HoldRow>
-            ))}</>)}
+          {week}
+          {pinned}
+          {cats}
         </div></div>
       )}
     </div>
@@ -211,7 +267,7 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
  * Coach (from Orange 8.2.0): up to four soft suggestions that wait for a tap and can be dismissed for the day.
  * Nothing changes until you choose it; anything that moves cards can be undone.
  */
-function Coach({ missed, weakest, bossReady, overdue, newLeft, onStudy, onBoss, onFilter, onRecap, onTab }: { onTab?: (t: any) => void; missed: Card[]; weakest: { name: string; retention: number; n: number } | null; bossReady: { name: string; ready: number } | null; overdue: number; newLeft: number; onStudy: OnStudy; onBoss?: (path: string, view: View, name: string) => void; onFilter?: (f: Filter) => void; onRecap: () => void }) {
+function Coach({ missed, weakest, bossReady, overdue, newLeft, onStudy, onBoss, onFilter, onRecap, onTab, calm, rest, onLoop }: { onLoop: (r: LoopReview) => void; /** the calm Today: the first three, titled "Needs you" */ calm?: boolean; /** the calm Today's More: the ones after the first three */ rest?: boolean; onTab?: (t: any) => void; missed: Card[]; weakest: { name: string; retention: number; n: number } | null; bossReady: { name: string; ready: number } | null; overdue: number; newLeft: number; onStudy: OnStudy; onBoss?: (path: string, view: View, name: string) => void; onFilter?: (f: Filter) => void; onRecap: () => void }) {
   const today = store.isoToday(new Date(store.dayStart())); // the study day (starts at the rollover hour, 04:00 by default), not the calendar day
   const [saved, setSaved] = useState<{ day: string; ids: string[] }>(() => { try { const x = JSON.parse(localStorage.getItem("yuzu-coach") ?? "{}"); return { day: String(x.day ?? ""), ids: Array.isArray(x.ids) ? x.ids : [] }; } catch { return { day: "", ids: [] }; } });
   const gone = saved.day === today ? saved.ids : []; // a new study day brings the tips back, even with Today left open
@@ -235,6 +291,8 @@ function Coach({ missed, weakest, bossReady, overdue, newLeft, onStudy, onBoss, 
   else if (tonight) tips.push({ id: "night", spine: "var(--night, #5b6cff)", title: "Night shift tonight — a short session now", meta: "Today and tomorrow are light days in the scheduler; 10 minutes keeps the streak", act: () => onStudy("", "decks", { title: "Before the shift", minutes: 10 }), why: "Rota|From Citrus Maxima (or the schedule file on Drive). Night shifts make the day and the morning after light, so fewer cards land there." });
   else if (tmrwNight) tips.push({ id: "tmrw", spine: "var(--night, #5b6cff)", title: "Night shift tomorrow — do the full session today", meta: `Tomorrow is a light day; ${overdue ? `clear the ${overdue.toLocaleString()} overdue ` : "get ahead "}now`, act: () => onStudy(""), why: "Rota|From Citrus Maxima (or the schedule file on Drive)." });
   if (store.googleStatus.state === "error" && /tap/i.test(store.googleStatus.message)) tips.push({ id: "google", spine: "var(--amber)", title: "Tap to reconnect Google", meta: "Google's sign-in lasts an hour; this tap renews it and syncs", act: () => { store.sync("manual").catch(() => {}); store.googleRefresh("manual").catch(() => {}); }, why: "Google|Phones only let Google's sign-in window open from a tap, so an hour after the last one Yuzu waits for you. No password: it renews straight away." });
+  const lr = store.settings.claudeLoop ? store.loopLatest() : null;
+  if (lr && Date.now() - new Date(lr.week.end + "T12:00:00").getTime() < 9 * DAY) { const n = store.loopOpen(lr); tips.push({ id: "loop-" + lr.week.start + "-" + n, spine: "var(--sky)", title: `Claude's week review${lr.score ? ` · ${lr.score.value}/100` : ""}`, meta: (lr.headline || "Your week, read by Claude") + (n ? ` · ${n} suggestion${n === 1 ? "" : "s"} to look at` : ""), act: () => onLoop(lr), why: "Weekly review|Claude reads the week's packet (numbers, hard cards, errors) every Friday and writes this back. Nothing changes until you tap a suggestion." }); }
   const next = store.settings.newPerDay > 0 ? store.learnNext() : null;
   // Today's new-card limit used up: the tip says it's for tomorrow, and a tap is an explicit "10 more today" past the limit.
   const extra = () => store.cardsIn(next!.name, "systems").filter((c) => !c.suspended && c.state === "new").sort((a, b) => a.due - b.due || a.created - b.created).slice(0, 10);
@@ -249,10 +307,11 @@ function Coach({ missed, weakest, bossReady, overdue, newLeft, onStudy, onBoss, 
   if (over >= 10 && onFilter) tips.push({ id: "over", spine: "var(--amber)", title: `${over.toLocaleString()} cards look overfilled`, meta: "Too much on one card — pick some and Claude splits them", act: () => onFilter("overfilled"), why: "Overfilled|Long answers or 6+ list items. One fact per card is recalled better (Wozniak's minimum-information rule)." });
   if (marked >= 5) tips.push({ id: "send", spine: "var(--sky)", title: `Send ${marked} cards to Claude`, meta: "Marked “needs improving” — get them back rewritten or split", act: async () => { const m = await sendImproveToClaude(); if (m) snackbar(m); }, why: "Improve|Claude rewrites them keeping your review history and pictures." });
   if (!store.syncConfigured() && Date.now() - lastBackup > 30 * DAY && store.cards.size > 100) tips.push({ id: "backup", spine: "var(--line)", title: lastBackup ? "No backup in 30 days" : "No backup yet", meta: "Save one file with everything", act: async () => { snackbar("Preparing the backup file…"); const blob = await store.backupBlob(); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `yuzu-backup-${new Date().toLocaleDateString("en-GB").replace(/\//g, "-")}.json`; a.click(); try { localStorage.setItem("yuzu-last-backup", String(Date.now())); } catch { /* fine */ } }, why: "Backup|Without sync, this device holds your only copy." });
-  const shown = tips.filter((t) => !gone.includes(t.id)).slice(0, 4);
+  const live = tips.filter((t) => !gone.includes(t.id));
+  const shown = calm ? live.slice(0, 3) : rest ? live.slice(3) : live.slice(0, 4);
   if (!shown.length) return null;
   return (<>
-    <h2>Worth a few minutes</h2>
+    <h2>{calm ? "Needs you" : rest ? "More suggestions" : "Worth a few minutes"}</h2>
     {shown.map((t) => (
       <div key={t.id} className="row coach-row" style={{ gap: 0, alignItems: "stretch" }}>
         <button className="stack grow" style={{ "--spine": t.spine, marginBottom: 8 } as any} data-hint={t.why} onClick={t.act}><span className="name">{t.title}<div className="meta">{t.meta}</div></span><span className="muted"><IconPlay /></span></button>
@@ -298,13 +357,13 @@ function Countdowns({ onStudy }: { onStudy: OnStudy }) {
 }
 
 /** "More for today" (Citrus 2.x: the home screen stays short): the extra ways to study, folded under one line. */
-function MoreForToday({ onStudy }: { onStudy: OnStudy }) {
+function MoreForToday({ onStudy, hidden }: { onStudy: OnStudy; /** only the sheet a deep link asked for (the calm Today's More is closed) */ hidden?: boolean }) {
   const [practice, setPractice] = useState(false); const today = store.isoToday();
   useEffect(() => { if (store.takePendingOpen("practice")) setPractice(true); });
   const [open, setOpen] = useState(() => { try { return localStorage.getItem("yuzu-more-today") === "open"; } catch { return false; } });
-  const drill = useMemo(() => store.drillQueue(30), [store.cards.size, store.reviews.length, today]); const systems = store.drillSystems(drill);
+  const drill = useMemo(() => (hidden ? [] : store.drillQueue(30)), [store.cards.size, store.reviews.length, today, hidden]); const systems = store.drillSystems(drill);
   // the fold hides when there is little to drill, but a sheet asked for (Citrus's do=practice) still opens
-  if (systems < 2 && drill.length < 5) return practice ? <PracticeSheet onClose={() => setPractice(false)} /> : null;
+  if (hidden || (systems < 2 && drill.length < 5)) return practice ? <PracticeSheet onClose={() => setPractice(false)} /> : null;
   return (<>
     {practice && <PracticeSheet onClose={() => setPractice(false)} />}
     <details className="more-today" open={open} onToggle={(e) => { const o = (e.target as HTMLDetailsElement).open; setOpen(o); try { localStorage.setItem("yuzu-more-today", o ? "open" : "closed"); } catch { /* fine */ } }}>

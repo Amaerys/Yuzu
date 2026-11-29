@@ -1,0 +1,27 @@
+/* The calm Today (1.11.0): one column, one next step, numbers as rings, at most three suggestions, the rest under More. */
+.today-cols.calm { display: block; max-width: 640px; margin: 0 auto; }
+.calm-hero .next-label { text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
+.calm-hero .lead b { font-size: 1.15em; }
+.rings { display: flex; justify-content: space-around; gap: 8px; margin: 14px 0 4px; flex-wrap: wrap; }
+.mini-ring { position: relative; display: grid; justify-items: center; width: 76px; }
+.mini-ring svg { display: block; }
+.mini-ring circle { fill: none; stroke-width: 3.2; }
+.mini-ring .track { stroke: var(--line); }
+.mini-ring .arc { stroke: var(--yuzu); stroke-linecap: round; transition: stroke-dasharray .4s ease; }
+.mini-ring b { position: absolute; top: 0; height: 56px; display: grid; place-items: center; font-size: 15px; font-variant-numeric: tabular-nums; }
+.mini-ring span { font-size: 12px; color: var(--muted, #a99e86); margin-top: 2px; }
+.calm-more { margin-top: 16px; }
+.calm-more[open] > summary { margin-bottom: 8px; }
+.calm-more .forecast { margin-top: 4px; }
+@media (min-width: 900px) { .today-cols.calm .col-main { padding-top: 6px; } }
+@media (prefers-reduced-motion: reduce) { .mini-ring .arc { transition: none; } }
+
+/* Claude's weekly review (1.11.0) */
+.loop-review h3 { font-size: 14px; margin: 14px 0 4px; color: var(--yuzu); }
+.loop-review ul, .loop-review ol { margin: 0; padding-left: 20px; }
+.loop-review li { margin: 3px 0; line-height: 1.45; }
+.loop-score { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; border: 3px solid var(--sky, #6cb6e8); flex: none; }
+.loop-score b { font-size: 22px; line-height: 1; font-variant-numeric: tabular-nums; }
+.loop-score span { font-size: 11px; color: var(--muted); margin-top: -10px; }
+.loop-answer { margin-top: 8px; }
+.loop-answer.settled { opacity: .75; }
