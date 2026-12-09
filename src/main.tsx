@@ -12,7 +12,10 @@ import { takeSignInReturn } from "./lib/google";
 store.signInReturn = takeSignInReturn();
 // Another tab took over: this copy stops (it reloads into the "open elsewhere" screen, so nothing stale can be written).
 const lost = () => { store.handedOff(); };
-const start = () => store.load().then(() => { applyTheme(store.settings.theme); setHiddenFields(store.settings.hiddenFields ?? []); }).catch(() => { /* shown by the recovery screen */ });
+// Ask the browser to keep Yuzu's storage: without it, a phone short of space may clear the cards of anyone who studies
+// without Google sync (friends using Yuzu on their own phone). Chrome grants it to installed apps; asking again is harmless.
+const keepStorage = () => { try { void navigator.storage?.persist?.().catch(() => {}); } catch { /* fine */ } };
+const start = () => store.load().then(() => { keepStorage(); applyTheme(store.settings.theme); setHiddenFields(store.settings.hiddenFields ?? []); }).catch(() => { /* shown by the recovery screen */ });
 store.startAfterTakeover = start; store.lostTab = lost;
 claimTab(lost).then((r) => { if (r === "mine") start(); else store.setTabBusy(true); });
 try { document.documentElement.dataset.effects = localStorage.getItem("yuzu-effects") === "off" ? "off" : "on"; } catch { /* fine */ }
