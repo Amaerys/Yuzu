@@ -1,0 +1,14 @@
+import { chromium } from "playwright"; import { spawn } from "node:child_process";
+const out = process.argv[2];
+const server = spawn("python3", ["-m", "http.server", "4351", "--bind", "127.0.0.1", "-d", "docs"], { stdio: "ignore" }); await new Promise((r) => setTimeout(r, 700));
+const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+await c.addInitScript(() => { try { localStorage.setItem("yuzu-google", JSON.stringify({ access: "t", expires: Date.now() + 3600e3, email: "" })); } catch {} });
+const p = await c.newPage(); await p.route(/googleapis|accounts\.google/, (r) => r.abort());
+await p.goto("http://127.0.0.1:4351/"); await p.waitForFunction(() => window.yuzu?.loaded);
+await p.evaluate(async () => { await window.yuzu.importPack({ yuzu_pack: 1, id: "r", category: "Medicine::Specialties::05 · Renal", cards: Array.from({ length: 42 }, (_, i) => ({ front: "Renal " + i, back: "b" })) }); });
+await p.click("nav.tabs >> text=Library"); await p.waitForTimeout(500);
+await p.locator(".tree-row", { hasText: "Medicine" }).first().dispatchEvent("contextmenu"); await p.waitForTimeout(400);
+await p.screenshot({ path: out + "/menu.png" });
+await p.locator(".kit-sheet button:has-text('Send to Claude…')").click(); await p.waitForTimeout(400);
+await p.fill("#send-deck-req", "add diagrams where they help"); await p.screenshot({ path: out + "/sheet.png" });
+await b.close(); server.kill();

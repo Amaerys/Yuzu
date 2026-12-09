@@ -8,6 +8,7 @@ import type { Card, CardState } from "../lib/model";
 import { IconChevron, IconPlay, IconClose, IconPin, IconEdit, IconSettings } from "./icons";
 import { DeckOptions } from "./DeckOptions";
 import { MoveDeck } from "./MoveDeck";
+import { SendDeck } from "./SendDeck";
 import { ReadMake } from "./ReadMake";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Duplicates } from "./Duplicates";
@@ -164,7 +165,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
     snackbar(`${k.existing ? "Merged" : "Moved"} ${n.toLocaleString()} card${n === 1 ? "" : "s"} into ${to.replace(/::/g, " › ")}`, async () => { await store.undoRename(); go(from); });
     return true;
   }
-  const [deckOpts, setDeckOpts] = useState<string | null>(null);
+  const [deckOpts, setDeckOpts] = useState<string | null>(null); const [sending, setSending] = useState<string | null>(null);
   const [fr, setFr] = useState<{ find: string; repl: string; field: string; regex: boolean; cs: boolean } | null>(null); // Find and replace
   const [dueSheet, setDueSheet] = useState<{ from: string; to: string } | null>(null); // Set due date
   const [classify, setClassify] = useState<"System" | "Specialty" | null>(null);
@@ -240,6 +241,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
       { label: "Cut", hint: "then Paste here in another deck", onClick: () => { setCut(c.path); snackbar(`Cut “${c.name}” — open the deck it goes into and press Paste here`); } },
       { label: "Rename…", onClick: () => openRename(c.path) },
       { label: "Deck options…", hint: store.settings.deckOpts?.[c.path] ? "set" : undefined, onClick: () => setDeckOpts(c.path) },
+      { label: "Send to Claude…", hint: "to improve or add diagrams", onClick: () => setSending(c.path) },
     ] : []),
     { label: "Show its cards", onClick: () => { go(c.path); setShowCards(true); } },
     { label: "Select all its cards", onClick: () => { go(c.path); setShowCards(true); setSelecting(true); setTimeout(() => setSelected(new Set(store.cardsIn(c.path, view).map((x) => x.id))), 0); } },
@@ -415,6 +417,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
           <p className="small muted">{fresh ? `${fresh.toLocaleString()} new card${fresh === 1 ? " stays" : "s stay"} new (study them, or Reset decides). ` : ""}Their memory isn't changed — only the day they come back.</p>
           <button className="btn primary block" disabled={!ok || ids.length === fresh} onClick={async () => { const r = await store.setDueDays(ids, a, b); setDueSheet(null); snackbar(`${r.changed.toLocaleString()} card${r.changed === 1 ? "" : "s"} now due ${a === b ? (a === 0 ? "today" : a === 1 ? "tomorrow" : `in ${a} days`) : `in ${Math.min(a, b)}–${Math.max(a, b)} days`}`, async () => { await store.undoBulkEdit(); }); }} data-testid="due-apply">Set</button>
         </Sheet>; })()}
+      {sending && <SendDeck path={sending} onClose={() => setSending(null)} />}
       {deckOpts !== null && <DeckOptions path={deckOpts} onClose={() => setDeckOpts(null)} />}
       {moving !== null && <MoveDeck from={moving} onClose={() => setMoving(null)} onMove={async (to) => { const from = moving; if (await moveDeck(from, to)) { setMoving(null); if (cut === from) setCut(null); } }} />}
       {cut !== null && view === "decks" && (() => { const name = cut.split("::").pop(); const into = path; const bad = into === cut || into.startsWith(cut + "::") || into === cut.split("::").slice(0, -1).join("::");

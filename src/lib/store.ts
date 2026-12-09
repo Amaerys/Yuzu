@@ -26,6 +26,7 @@ import { mergeSettings, stampChanges, sanitizeSettings, shareable, withoutDevice
 import { buildSearchDoc, housekeepingText, parseQuery, scoreDoc } from "./search";
 declare const __VERSION__: string;
 import { stampSchedule } from "./sync";
+import { splitParts, deckFileName } from "./deckexport";
 import { addError, buildPacket, loopWeek, packetFingerprint, parseReview, reviewRank, actionLabel, type LoopAction, type LoopError, type LoopReview } from "./claudeloop";
 import { GitHubSync, SyncError, COMPACT_EVERY, MEDIA_BATCH_BYTES, type MediaIndex, type MediaWant, type MasteredEntry, type ImproveMark, wantPath, mergeCards, mergeNotes, mergeReviews, mergeTombstones, stampCard, stampNote, type NoteConflict, type ShardCache, type SyncConfig } from "./sync";
 import { clozeNumbers, hasCloze, mapClozes } from "./cloze";
@@ -1419,6 +1420,33 @@ export class Store {
         tags: note.tags.filter((t) => !t.startsWith("auto::")), reasons: mark.r, yourNote: mark.t, cards: cs.length, reviews: cs.reduce((a, c) => a + c.reps, 0), lapses: cs.reduce((a, c) => a + c.lapses, 0),
       }; }),
     };
+  }
+
+  /**
+   * A deck (and the decks inside it) for Claude: every note with its full field HTML, in the deck's own order for an ordered deck,
+   * else deck by deck in the order the notes were made. `request` is what the owner wants done ("add diagrams where they help").
+   */
+  deckExport(path: string, request = "") {
+    const cards = this.cardsIn(path, "decks"); const byNote = new Map<string, Card[]>(); for (const c of cards) (byNote.get(c.nid) ?? byNote.set(c.nid, []).get(c.nid)!).push(c);
+    const ordered = !!this.optsFor(path).opts.ordered; const pos = ordered ? this.lineOrder(this.optsFor(path).at.ordered ?? path).pos : null;
+    const notes = [...byNote.keys()].map((id) => this.notes.get(id)).filter((n): n is Note => !!n).sort((a, b) => pos ? (pos.get(a.id) ?? 1e9) - (pos.get(b.id) ?? 1e9) : comparePaths(byNote.get(a.id)![0].source, byNote.get(b.id)![0].source) || a.created - b.created);
+    const dmy = ((d) => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`)(new Date());
+    return {
+      yuzu_deck: 1, exported: dmy, deck: path, count: notes.length, request: request.trim().slice(0, 1000),
+      for_claude: "A whole Yuzu deck, sent by its owner. Do what `request` asks (if empty: improve unclear or overloaded cards and add a small inline SVG diagram where a picture helps recall) and send back ONE Yuzu curation file (JSON): {\"yuzu_curation\":1, \"name\":\"…\", \"edits\":[{\"id\":noteId, \"fields\":{\"0\":html,…}}], \"packs\":[{\"yuzu_pack\":1, \"id\":\"…\", \"name\":\"…\", \"cards\":[{\"id\", \"type\":\"cloze\"|\"basic\"|\"mcq\", \"text\"|\"front\"/\"back\", \"extra\", \"category\":deck}]}], \"suspend\":[noteIds]}. Rules: only list notes you change; an edit keeps the note's review history, so for cloze notes keep exactly the same cloze numbers; keep every <img> and [sound:] tag (same file names); inline <svg> is allowed (use currentColor so it follows the theme); never touch cards with their own inline design unless asked; check doses and guidelines against current sources and say what you changed.",
+      cards: notes.map((note) => { const nt = this.notetypes.get(note.ntid); const cs = byNote.get(note.id) ?? []; return {
+        id: note.id, deck: cs[0]?.source ?? "", notetype: nt?.name ?? "", kind: nt?.kind ?? "standard", fieldNames: nt?.fields.map((f: any) => (typeof f === "string" ? f : f.name)) ?? [], fields: note.fields,
+        tags: note.tags.filter((t) => !t.startsWith("auto::")), cards: cs.length, reviews: cs.reduce((x, c) => x + c.reps, 0), lapses: cs.reduce((x, c) => x + c.lapses, 0),
+      }; }),
+    };
+  }
+  /** Write the deck to Drive (Yuzu → claude) in parts Claude can read; returns the file names. Needs Google. */
+  async sendDeckToDrive(path: string, request = ""): Promise<{ names: string[]; count: number }> {
+    if (!tokenValid()) throw new Error("Connect Google first (Settings → Google)");
+    const data = this.deckExport(path, request); const { cards, ...head } = data; const parts = splitParts(cards); const d = new Date(); const names: string[] = [];
+    if (!Object.keys(this.gcache).length) this.gcache = await db.getMeta<Record<string, string>>("gcache", {});
+    for (const [i, part] of parts.entries()) { const name = deckFileName(path, d, i, parts.length); await writePacket(name, JSON.stringify({ ...head, part: i + 1, parts: parts.length, cards: part }, null, 1), this.gcache); names.push(name); }
+    await db.setMeta("gcache", this.gcache); return { names, count: data.count };
   }
 
   // ---- inbox ---------------------------------------------------------------

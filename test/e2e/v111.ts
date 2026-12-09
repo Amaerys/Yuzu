@@ -103,6 +103,23 @@ try {
   ok("a -2 review replaces the first", await P.evaluate(() => { const y = (window as any).yuzu; return y.loopReviews.length === 1 && y.loopReviews[0].headline === "Corrected."; }));
   // a removed card: the action no longer fits
   await P.evaluate(async (id) => { const y = (window as any).yuzu; const r = y.loopReviews[0]; return y.loopAct(r.week.start, "gone", { kind: "suspend", cardId: "nope-" + id }); }, cid).then((r: any) => ok("a card that's gone: no longer fits, nothing changes", /No longer fits/.test(r.message), r.message));
+  // ---------------------------------------------------------------- hold a deck → Send to Claude (1.12.0)
+  await P.click("nav.tabs >> text=Library"); await P.waitForTimeout(300);
+  const sent2 = await P.evaluate(async () => { const y = (window as any).yuzu; const r = await y.sendDeckToDrive("Medicine::Specialties::05 · Renal", "add diagrams"); return r; });
+  const dfile = [...G.at(["My Apps", "Yuzu", "claude"]).keys()].find((n) => /^yuzu-deck-05-renal-[0-9a-z]{2}-\d{2}-\d{2}-\d{4}\.json$/.test(n)) ?? "";
+  const dj = dfile ? JSON.parse(G.at(["My Apps", "Yuzu", "claude"]).get(dfile)!) : {};
+  ok("Send to Claude: the deck lands in My Apps/Yuzu/claude", sent2.count === 30 && dj.yuzu_deck === 1 && dj.cards?.length === 30 && dj.request === "add diagrams" && dj.deck.endsWith("Renal"), `${dfile} ${dj.cards?.length}`);
+  ok("each card has its id, deck and full fields", !!dj.cards?.[0]?.id && Array.isArray(dj.cards?.[0]?.fields) && /Renal fact/.test(dj.cards[0].fields[0]));
+  await P.reload(); await P.waitForFunction(() => (window as any).yuzu?.loaded); await P.click("nav.tabs >> text=Library"); await P.waitForTimeout(400); // the earlier search left Library on its results
+  await P.locator(".tree-row", { hasText: "Medicine" }).first().dispatchEvent("contextmenu").catch(() => {});
+  await P.waitForTimeout(300);
+  const item = P.locator(".kit-sheet button:has-text('Send to Claude…')").first();
+  if (await item.count()) { await item.click(); await P.waitForSelector("[data-testid=send-deck]"); await P.fill("#send-deck-req", "split the long cards"); await P.click("[data-testid=send-deck-drive]"); await P.waitForSelector("[data-testid=send-deck-say]");
+    const say = await P.locator("[data-testid=send-deck-say]").innerText();
+    ok("the sheet: sent, and the sentence to tell Claude", /from my Yuzu claude folder/.test(say) && /split the long cards/.test(say), say);
+    await P.getByRole("button", { name: "Done" }).click(); }
+  else ok("deck menu has Send to Claude…", false, "menu item not found");
+  await P.keyboard.press("Escape").catch(() => {}); await P.click("nav.tabs >> text=Today");
   // Settings section
   await P.click("nav.tabs >> text=Settings"); await P.evaluate(() => { const d = document.getElementById("s-loop") as HTMLDetailsElement; if (d) d.open = true; });
   ok("Settings lists the review", /70\/100/.test(await P.locator("#s-loop").innerText()));
