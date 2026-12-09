@@ -3,7 +3,7 @@
 // Usage: node tools/probes/merge-stage.mjs <curation.json> <outDir> <deckFile.json>...
 import { chromium } from "playwright"; import { spawn } from "node:child_process"; import fs from "node:fs";
 const [file, out, ...deckFiles] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });
-const cur = JSON.parse(fs.readFileSync(file, "utf8"));
+const cur = JSON.parse(fs.readFileSync(file, "utf8")); cur.edits ??= [];
 const want = new Set([...cur.edits.map((e) => e.id), ...(cur.suspend ?? []), ...(cur.inherit ?? []).flatMap((x) => [x.from, x.to])]);
 const deckFrom = new Set(Object.keys(cur.decks ?? {}));
 const sample = (process.env.SAMPLE ?? "").split(",").filter(Boolean);
@@ -34,7 +34,7 @@ const res = await p.evaluate(async ({ cur, real, sample, process_env_pack }) => 
   const packNotes = [...y.notes.values()].filter((n) => (n.tags ?? []).some((t) => t.startsWith("mephisto::")) && n.id.startsWith("p") && n.fields.length >= 8); const packStudied = packNotes.filter((n) => cardOf(n.id).some((k) => k.reps > 0)).length;
   const prev = []; for (const e of cur.edits.filter((e) => !sample.length || sample.includes(e.id))) { const n = y.notes.get(e.id); if (e.fields["0"]) prev.push({ id: "x" + e.id, type: "basic", front: n.fields[0], back: n.fields[1] }); else if (e.fields["6"]) prev.push({ id: "x" + e.id, type: "vocab", word: n.fields[0], meaning: n.fields[1], article: n.fields[4], plural: n.fields[5], example: n.fields[6] }); }
   for (const n of packNotes.slice(0, sample.length ? 6 : 0)) prev.push({ id: "x" + n.id, type: "vocab", word: n.fields[0], meaning: n.fields[1], article: n.fields[4], plural: n.fields[5], example: n.fields[6] });
-  if (process_env_pack) for (const n of [...y.notes.values()].filter((n) => (n.tags ?? []).includes(process_env_pack)).sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0))) prev.push(n.fields.length === 4 && /\{\{c1::/.test(n.fields[0]) ? { id: "x" + n.id, type: "cloze", text: n.fields[0], extra: n.fields[1] } : { id: "x" + n.id, type: "basic", front: n.fields[0], back: n.fields[1] }); // PREVIEW_PACK
+  if (process_env_pack) for (const n of [...y.notes.values()].filter((n) => (n.tags ?? []).includes(process_env_pack)).sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0))) prev.push(n.fields.length >= 8 ? { id: "x" + n.id, type: "vocab", word: n.fields[0], meaning: n.fields[1], article: n.fields[4], plural: n.fields[5], example: n.fields[6] } : n.fields.length === 5 ? { id: "x" + n.id, type: "basic", front: n.fields[0], back: n.fields[1] + "<br>" + n.fields[4] } : n.fields.length === 4 && /\{\{c1::/.test(n.fields[0]) ? { id: "x" + n.id, type: "cloze", text: n.fields[0], extra: n.fields[1] } : { id: "x" + n.id, type: "basic", front: n.fields[0], back: n.fields[1] }); // PREVIEW_PACK
   await y.importPack({ yuzu_pack: 1, id: "preview", category: "Preview", ordered: true, cards: prev.map((x, i) => ({ ...x, seq: i + 1 })) });
   for (const k of [...y.cards.values()]) if (!k.source.startsWith("Preview") && !k.suspended) y.cards.set(k.id, { ...k, suspended: true });
   return { msg, bad: bad.slice(0, 5), nbad: bad.length, loaded: real.length, preview: prev.length, inhOk, inhBad, packNotes: packNotes.length, packStudied }; }, { cur, real, sample, process_env_pack: process.env.PREVIEW_TAG ?? "" });
