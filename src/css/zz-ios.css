@@ -1,0 +1,4 @@
+/* iPhone only (-webkit-touch-callout is iOS Safari): fields under 16px make Safari zoom the page on every tap. */
+@supports (-webkit-touch-callout: none) {
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), select, textarea { font-size: 16px !important; }
+}

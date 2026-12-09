@@ -1005,6 +1005,12 @@ body:has(.sheet-backdrop) .kit-snack { bottom: auto; top: calc(12px + var(--safe
 .loop-answer { margin-top: 8px; }
 .loop-answer.settled { opacity: .75; }
 
+/* ---- zz-ios.css */
+/* iPhone only (-webkit-touch-callout is iOS Safari): fields under 16px make Safari zoom the page on every tap. */
+@supports (-webkit-touch-callout: none) {
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), select, textarea { font-size: 16px !important; }
+}
+
 /* ---- zz-settings.css */
 /* Settings chapters (25/11/2026: "the settings is just a mess, I can't tell what's what").
    Five chapters, each with its own colour, shown on: the chapter heading's icon tile and rule, the spine of every group
