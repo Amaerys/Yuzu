@@ -1283,13 +1283,13 @@ export class Store {
 
   /** Apply a curation file made by Claude: deck moves, note merges (keep one note, drop the copies, union tags) and tag additions. */
   async importCuration(json: unknown, onProgress?: (msg: string, frac: number) => void): Promise<string> {
-    const c = json as { yuzu_curation: 1; name?: string; decks?: Record<string, string | null>; merges?: { keep: string; drop: string[]; tags?: string[] }[]; review?: string[][]; tags?: Record<string, string[]>; suspend?: string[]; edits?: { id: string; fields: Record<string, string>; tags?: string[] }[]; packs?: unknown[] };
+    const c = json as { yuzu_curation: 1; name?: string; decks?: Record<string, string | null>; merges?: { keep: string; drop: string[]; tags?: string[] }[]; review?: string[][]; tags?: Record<string, string[]>; suspend?: string[]; edits?: { id: string; fields: Record<string, string>; tags?: string[]; deck?: string }[]; packs?: unknown[] };
     if (!c || c.yuzu_curation !== 1) throw new Error("Not a Yuzu curation file");
     // Every part is checked: one number where text belongs used to break the collection for good (and "toString" is a deck name, not a built-in).
     const merges = (Array.isArray(c.merges) ? c.merges : []).filter((m) => m && typeof m.keep === "string").map((m) => ({ keep: m.keep, drop: strList(m.drop), tags: strTags(m.tags) }));
     const reviewGroups = (Array.isArray(c.review) ? c.review : []).map(strList).filter((g) => g.length);
     const tagMap: [string, string[]][] = c.tags && typeof c.tags === "object" && !Array.isArray(c.tags) ? Object.entries(c.tags).map(([t, ids]) => [t.trim(), strList(ids)] as [string, string[]]).filter(([t]) => !!t) : [];
-    const edits = (Array.isArray(c.edits) ? c.edits : []).filter((e) => e && typeof e.id === "string" && (e.fields == null || typeof e.fields === "object")).map((e) => ({ id: e.id, fields: Object.fromEntries(Object.entries(e.fields ?? {}).filter(([, v]) => v != null).map(([k, v]) => [k, str(v)])), tags: strTags(e.tags) }));
+    const edits = (Array.isArray(c.edits) ? c.edits : []).filter((e) => e && typeof e.id === "string" && (e.fields == null || typeof e.fields === "object")).map((e) => ({ id: e.id, fields: Object.fromEntries(Object.entries(e.fields ?? {}).filter(([, v]) => v != null).map(([k, v]) => [k, str(v)])), tags: strTags(e.tags), deck: typeof e.deck === "string" ? normCategory(e.deck) : "" }));
     const suspendIds = strList(c.suspend); const packs = Array.isArray(c.packs) ? c.packs : [];
     const now = stamp();
     const changedNotes = new Map<string, Note>(); const changedCards = new Map<string, Card>();
@@ -1336,6 +1336,8 @@ export class Store {
       const n = changedNotes.get(e.id) ?? this.notes.get(e.id); if (!n) continue;
       const fields = [...n.fields]; let diff = false;
       for (const [k, v] of Object.entries(e.fields)) { const i = Number(k); if (Number.isInteger(i) && i >= 0 && i < fields.length && fields[i] !== v) { fields[i] = v; diff = true; } }
+      // A single note can be sent to another deck (all its cards go; review history stays).
+      if (e.deck) for (const card of byNid.get(e.id) ?? []) { const cur = changedCards.get(card.id) ?? this.cards.get(card.id); if (cur && cur.source !== e.deck) { const m = { ...cur, source: e.deck, mod: now }; this.cards.set(card.id, m); changedCards.set(card.id, m); moved++; } }
       if (!diff && !e.tags.length) continue;
       touchNote(e.id, (x) => { x.fields = fields; x.edited = now; for (const t of e.tags) if (!x.tags.includes(t)) x.tags.push(t); });
       if (diff) edited++;
@@ -1433,7 +1435,7 @@ export class Store {
     const dmy = ((d) => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`)(new Date());
     return {
       yuzu_deck: 1, exported: dmy, deck: path, count: notes.length, request: request.trim().slice(0, 1000),
-      for_claude: "A whole Yuzu deck, sent by its owner. Do what `request` asks (if empty: improve unclear or overloaded cards and add a small inline SVG diagram where a picture helps recall) and send back ONE Yuzu curation file (JSON): {\"yuzu_curation\":1, \"name\":\"…\", \"edits\":[{\"id\":noteId, \"fields\":{\"0\":html,…}}], \"packs\":[{\"yuzu_pack\":1, \"id\":\"…\", \"name\":\"…\", \"cards\":[{\"id\", \"type\":\"cloze\"|\"basic\"|\"mcq\", \"text\"|\"front\"/\"back\", \"extra\", \"category\":deck}]}], \"suspend\":[noteIds]}. Rules: only list notes you change; an edit keeps the note's review history, so for cloze notes keep exactly the same cloze numbers; keep every <img> and [sound:] tag (same file names); inline <svg> is allowed (use currentColor so it follows the theme); never touch cards with their own inline design unless asked; check doses and guidelines against current sources and say what you changed.",
+      for_claude: "A whole Yuzu deck, sent by its owner. Do what `request` asks (if empty: improve unclear or overloaded cards and add a small inline SVG diagram where a picture helps recall) and send back ONE Yuzu curation file (JSON): {\"yuzu_curation\":1, \"name\":\"…\", \"edits\":[{\"id\":noteId, \"fields\":{\"0\":html,…}}], \"packs\":[{\"yuzu_pack\":1, \"id\":\"…\", \"name\":\"…\", \"cards\":[{\"id\", \"type\":\"cloze\"|\"basic\"|\"mcq\", \"text\"|\"front\"/\"back\", \"extra\", \"category\":deck}]}], \"suspend\":[noteIds]}. An edit may also carry \"deck\":\"A::B\" to move that one note. Rules: only list notes you change; an edit keeps the note's review history, so for cloze notes keep exactly the same cloze numbers; keep every <img> and [sound:] tag (same file names); inline <svg> is allowed (use currentColor so it follows the theme); never touch cards with their own inline design unless asked; check doses and guidelines against current sources and say what you changed.",
       cards: notes.map((note) => { const nt = this.notetypes.get(note.ntid); const cs = byNote.get(note.id) ?? []; return {
         id: note.id, deck: cs[0]?.source ?? "", notetype: nt?.name ?? "", kind: nt?.kind ?? "standard", fieldNames: nt?.fields.map((f: any) => (typeof f === "string" ? f : f.name)) ?? [], fields: note.fields,
         tags: note.tags.filter((t) => !t.startsWith("auto::")), cards: cs.length, reviews: cs.reduce((x, c) => x + c.reps, 0), lapses: cs.reduce((x, c) => x + c.lapses, 0),
