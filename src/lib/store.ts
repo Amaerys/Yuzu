@@ -4,7 +4,7 @@ import * as db from "./db";
 import { rate, replay, retrievability, DEFAULT_CONFIG, type SchedulerConfig, DAY, toFsrs6, setActiveWeights } from "../scheduler/fsrs";
 import { fit as fitWeights, calibration as calib } from "../scheduler/optimize";
 import type { ImportResult } from "../import/anki";
-import { parsePack, summarizePack, packOrds, countOf, type PackSummary } from "../import/pack";
+import { parsePack, summarizePack, packOrds, countOf, hash as packHash, type PackSummary } from "../import/pack";
 import { cleanNote, cleanCardSource, dataUrlToBytes, normCategory, str, strTags, strList } from "./coerce";
 import { noteTitle, renderCard } from "./render";
 import { stamp, observe } from "./clock";
@@ -1283,7 +1283,7 @@ export class Store {
 
   /** Apply a curation file made by Claude: deck moves, note merges (keep one note, drop the copies, union tags) and tag additions. */
   async importCuration(json: unknown, onProgress?: (msg: string, frac: number) => void): Promise<string> {
-    const c = json as { yuzu_curation: 1; name?: string; decks?: Record<string, string | null>; merges?: { keep: string; drop: string[]; tags?: string[] }[]; review?: string[][]; tags?: Record<string, string[]>; suspend?: string[]; edits?: { id: string; fields: Record<string, string>; tags?: string[]; deck?: string }[]; packs?: unknown[] };
+    const c = json as { yuzu_curation: 1; name?: string; decks?: Record<string, string | null>; merges?: { keep: string; drop: string[]; tags?: string[] }[]; review?: string[][]; tags?: Record<string, string[]>; suspend?: string[]; edits?: { id: string; fields: Record<string, string>; tags?: string[]; deck?: string }[]; packs?: unknown[]; inherit?: { from: string; to: string; word?: string }[] };
     if (!c || c.yuzu_curation !== 1) throw new Error("Not a Yuzu curation file");
     // Every part is checked: one number where text belongs used to break the collection for good (and "toString" is a deck name, not a built-in).
     const merges = (Array.isArray(c.merges) ? c.merges : []).filter((m) => m && typeof m.keep === "string").map((m) => ({ keep: m.keep, drop: strList(m.drop), tags: strTags(m.tags) }));
@@ -1361,7 +1361,33 @@ export class Store {
     // 6. card packs carried in the same file (new cards, placed by their own category)
     const packMsgs: string[] = [];
     for (const [i, p] of packs.entries()) { onProgress?.(`Adding cards (${i + 1}/${packs.length})`, 0.9 + (0.1 * i) / packs.length); packMsgs.push(`${str((p as any)?.name) || "Pack"}: ${await this.importPack(p).catch((e: any) => e?.message ?? String(e))}.`); }
-    const k = countOf; const did = [merged ? `${k(merged, "duplicate group")} merged (${k(dropped, "note")} removed)` : dropped ? `${k(dropped, "note")} removed` : "", moved ? `${k(moved, "card")} moved to new categories` : "", tagged ? `${k(tagged, "tag")} added` : "", reviewGroups.length ? `${k(reviewGroups.length, "similar pair")} tagged needs-review::similar` : "", edited ? `${k(edited, "card")} improved` : "", suspended ? `${k(suspended, "card")} suspended` : ""].filter(Boolean);
+    // 7. inherit: a note hands its study progress to another note (a downloaded word → the same word in the owner's deck).
+    // Directions are matched by what the question shows: the "from" card whose question template shows its `word` field
+    // feeds the word → meaning card (first card) of "to", the other one feeds the second. Only real progress moves, and
+    // only onto a card that knows less. "to" may name a card of a pack in this same file: "pack:<pack id>#<card id>".
+    let inherited = 0;
+    const inh = (Array.isArray(c.inherit) ? c.inherit : []).filter((x) => x && typeof x.from === "string" && typeof x.to === "string");
+    if (inh.length) {
+      const cardsOf = new Map<string, Card[]>(); for (const card of this.cards.values()) (cardsOf.get(card.nid) ?? cardsOf.set(card.nid, []).get(card.nid)!).push(card);
+      const out: Card[] = []; const t = stamp();
+      for (const x of inh) {
+        const toId = x.to.startsWith("pack:") ? "p" + packHash(x.to.slice(5)) : x.to;
+        const fromNote = this.notes.get(x.from); const toCards = (cardsOf.get(toId) ?? []).slice().sort((a, b) => a.ord - b.ord); if (!fromNote || !toCards.length) continue;
+        const nt = this.notetypes.get(fromNote.ntid); const word = typeof x.word === "string" ? x.word.trim() : "";
+        const shows = word ? new RegExp("\\{\\{[^}]*\\b" + word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*\\}\\}") : null;
+        for (const fc of cardsOf.get(x.from) ?? []) {
+          if (!fc.reps || fc.state === "new") continue;
+          let ord = fc.ord; const q = nt?.templates[fc.ord]?.qfmt;
+          if (shows && q != null && nt?.kind !== "cloze") ord = shows.test(q) ? 0 : 1;
+          const cur0 = toCards.find((k) => k.ord === ord); const cur = cur0 && this.cards.get(cur0.id); if (!cur) continue;
+          if (cur.reps && cur.stability >= fc.stability) continue;
+          const next = stampSchedule(cur, { ...cur, state: fc.state, due: fc.due, stability: fc.stability, difficulty: fc.difficulty, reps: fc.reps, lapses: fc.lapses, lastReview: fc.lastReview, step: fc.step }, t);
+          this.cards.set(next.id, next); out.push(next); inherited++;
+        }
+      }
+      if (out.length) { await db.putMany("cards", out); this.bump(); this.touch(); }
+    }
+    const k = countOf; const did = [merged ? `${k(merged, "duplicate group")} merged (${k(dropped, "note")} removed)` : dropped ? `${k(dropped, "note")} removed` : "", moved ? `${k(moved, "card")} moved to new categories` : "", inherited ? `study progress carried over to ${k(inherited, "card")}` : "", tagged ? `${k(tagged, "tag")} added` : "", reviewGroups.length ? `${k(reviewGroups.length, "similar pair")} tagged needs-review::similar` : "", edited ? `${k(edited, "card")} improved` : "", suspended ? `${k(suspended, "card")} suspended` : ""].filter(Boolean);
     return `${did.length ? did.join(", ").replace(/^./, (x) => x.toUpperCase()) + "." : "Nothing to change."}${packMsgs.length ? " " + packMsgs.join(" ") : ""}`;
   }
 
