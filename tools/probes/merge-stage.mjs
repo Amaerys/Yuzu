@@ -5,8 +5,9 @@ import { chromium } from "playwright"; import { spawn } from "node:child_process
 const [file, out, ...deckFiles] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });
 const cur = JSON.parse(fs.readFileSync(file, "utf8"));
 const want = new Set([...cur.edits.map((e) => e.id), ...(cur.suspend ?? []), ...(cur.inherit ?? []).flatMap((x) => [x.from, x.to])]);
+const deckFrom = new Set(Object.keys(cur.decks ?? {}));
 const sample = (process.env.SAMPLE ?? "").split(",").filter(Boolean);
-const real = deckFiles.flatMap((f) => JSON.parse(fs.readFileSync(f, "utf8")).cards).filter((n) => want.has(n.id));
+const real = deckFiles.flatMap((f) => JSON.parse(fs.readFileSync(f, "utf8")).cards).filter((n) => want.has(n.id) || deckFrom.has(n.deck));
 const server = spawn("python3", ["-m", "http.server", "4341", "--bind", "127.0.0.1", "-d", "docs"], { stdio: "ignore" }); await new Promise((r) => setTimeout(r, 700));
 const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: "block" }); const p = await c.newPage();
 const errs = []; p.on("pageerror", (e) => errs.push(e.message));
@@ -17,11 +18,12 @@ const res = await p.evaluate(async ({ cur, real, sample }) => { const y = window
   const cardOf = (nid) => [...y.cards.values()].filter((k) => k.nid === nid);
   // downloaded note types: two cards, the first shows the foreign word (field 1), the second the meaning; studied ones get a known stability
   const nts = new Map();
-  for (const r of real) if (!r.notetype.startsWith("Yuzu") && !["Basic", "Medical Condition"].includes(r.notetype) && !nts.has(r.notetype)) { const nt = { id: "nt-" + nts.size, name: r.notetype, kind: "standard", css: "", fields: r.fieldNames, templates: [{ name: "fwd", qfmt: "{{" + r.fieldNames[1] + "}}", afmt: "x" }, { name: "rev", qfmt: "{{text:" + r.fieldNames[3] + "}}", afmt: "x" }] }; nts.set(r.notetype, nt); y.notetypes.set(nt.id, nt); }
+  for (const r of real) if (!r.notetype.startsWith("Yuzu") && !["Basic", "Medical Condition"].includes(r.notetype) && !nts.has(r.notetype)) { const nt = { id: "nt-" + nts.size, name: r.notetype, kind: "standard", css: "", fields: r.fieldNames, templates: (() => { const w = r.fieldNames.find((f) => /^(German|de_word|Word)$/.test(f)) ?? r.fieldNames[1]; const o = r.fieldNames.find((f) => /^(English|en_word|Definition 1)$/.test(f)) ?? r.fieldNames[3]; return [{ name: "fwd", qfmt: "<b>{{" + w + "}}</b>", afmt: "x" }, { name: "rev", qfmt: "{{text:" + o + "}}", afmt: "x" }]; })() }; nts.set(r.notetype, nt); y.notetypes.set(nt.id, nt); }
   for (const r of real) if (nts.has(r.notetype)) { const nt = nts.get(r.notetype); y.notes.set(r.id, { ...tb, id: r.id, ntid: nt.id, fields: [...r.fields], tags: [...r.tags] }); const k0 = cardOf(tb.id)[0]; for (let i = 0; i < r.cards; i++) y.cards.set(r.id + "-" + i, { ...k0, id: r.id + "-" + i, nid: r.id, ord: i, source: r.deck, ...(r.reviews ? { state: "review", reps: r.reviews, stability: 20 + i, difficulty: 5, lastReview: Date.now() - 86400000, due: Date.now() + 86400000 * 5 } : {}) }); }
   for (const r of real) { if (nts.has(r.notetype)) continue; const t = r.notetype === "Yuzu Vocab" ? tv : tb; y.notes.set(r.id, { ...t, id: r.id, fields: [...r.fields], tags: [...r.tags] }); cardOf(t.id).forEach((k, i) => y.cards.set(r.id + "-" + i, { ...k, id: r.id + "-" + i, nid: r.id, source: r.deck })); }
   const msg = await y.importCuration(cur);
   const bad = [];
+  for (const [from, to] of Object.entries(cur.decks ?? {})) if ([...y.cards.values()].some((k) => k.source === from)) bad.push("deck not moved " + from);
   for (const e of cur.edits) { const n = y.notes.get(e.id); if (!n) { bad.push("missing " + e.id); continue; }
     for (const [k, v] of Object.entries(e.fields)) if (n.fields[+k] !== v) bad.push("field " + e.id);
     if (e.deck) for (const k of cardOf(e.id)) if (k.source !== e.deck) bad.push("deck " + e.id + " " + k.source); }
@@ -29,7 +31,7 @@ const res = await p.evaluate(async ({ cur, real, sample }) => { const y = window
   let inhOk = 0, inhBad = 0; const fromRev = new Map(real.map((r) => [r.id, r.reviews]));
   const { hash } = await import("/assets/x").catch(() => ({}));
   for (const x of cur.inherit ?? []) { if (!fromRev.get(x.from) || x.to.startsWith("pack:")) continue; const ks = cardOf(x.to).sort((a, b) => a.ord - b.ord); if (ks[0] && ks[0].reps > 0 && ks[0].stability === 20 && (!ks[1] || !cardOf(x.from)[1] || ks[1].stability === 21)) inhOk++; else inhBad++; }
-  const packNotes = [...y.notes.values()].filter((n) => (n.tags ?? []).includes("mephisto::goethe") && n.id.startsWith("p")); const packStudied = packNotes.filter((n) => cardOf(n.id).some((k) => k.reps > 0)).length;
+  const packNotes = [...y.notes.values()].filter((n) => (n.tags ?? []).some((t) => t.startsWith("mephisto::")) && n.id.startsWith("p") && n.fields.length >= 8); const packStudied = packNotes.filter((n) => cardOf(n.id).some((k) => k.reps > 0)).length;
   const prev = []; for (const e of cur.edits.filter((e) => !sample.length || sample.includes(e.id))) { const n = y.notes.get(e.id); if (e.fields["0"]) prev.push({ id: "x" + e.id, type: "basic", front: n.fields[0], back: n.fields[1] }); else if (e.fields["6"]) prev.push({ id: "x" + e.id, type: "vocab", word: n.fields[0], meaning: n.fields[1], article: n.fields[4], plural: n.fields[5], example: n.fields[6] }); }
   for (const n of packNotes.slice(0, sample.length ? 6 : 0)) prev.push({ id: "x" + n.id, type: "vocab", word: n.fields[0], meaning: n.fields[1], article: n.fields[4], plural: n.fields[5], example: n.fields[6] });
   await y.importPack({ yuzu_pack: 1, id: "preview", category: "Preview", ordered: true, cards: prev.map((x, i) => ({ ...x, seq: i + 1 })) });
