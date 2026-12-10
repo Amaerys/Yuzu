@@ -49,7 +49,18 @@ export default function PdfView({ book, blob, onClose }: { book: BookInfo; blob:
 
   // ---- layout: the scale that fits, and each page's box -------------------------------------------------------------------
   useEffect(() => { const sc = scroller.current; if (!sc) return; const ro = new ResizeObserver(() => setBox({ w: sc.clientWidth, h: sc.clientHeight })); ro.observe(sc); setBox({ w: sc.clientWidth, h: sc.clientHeight }); return () => ro.disconnect(); }, [pdf]);
-  const scaleOf = useCallback((i: number) => { const s = size[i]; if (!s) return 1; const pad = box.w < 600 ? 0 : 24; const fitW = (box.w - pad) / s.w; const fit = prefs.pdfFit === "page" ? Math.min(fitW, (box.h - 12) / s.h) : Math.min(fitW, box.w > 1100 ? 1100 / s.w : fitW); return Math.max(0.2, fit * zoom); }, [size, box, prefs.pdfFit, zoom]);
+  const scaleOf = useCallback((i: number) => { const s = size[i]; if (!s) return 1; const pad = box.w < 600 ? 0 : 24; const two = !!prefs.pdfTwo && box.w >= 900; const fitW = two ? (box.w - pad - 8) / 2 / s.w : (box.w - pad) / s.w; const fit = prefs.pdfFit === "page" ? Math.min(fitW, (box.h - 12) / s.h) : Math.min(fitW, box.w > 1100 ? 1100 / s.w : fitW); return Math.max(0.2, fit * zoom); }, [size, box, prefs.pdfFit, prefs.pdfTwo, zoom]);
+
+  // Two fingers zoom the page: the pages stretch under the fingers, and the sharp redraw comes once on release.
+  useEffect(() => {
+    const sc = scroller.current; if (!sc || !pdf) return; let d0 = 0, live = 1;
+    const pages = () => sc.querySelector<HTMLElement>(".rd-pages"); const dist = (e: TouchEvent) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    const ts = (e: TouchEvent) => { if (e.touches.length === 2) { d0 = dist(e); live = 1; } };
+    const tm = (e: TouchEvent) => { if (e.touches.length !== 2 || !d0) return; if (e.cancelable) e.preventDefault(); live = Math.max(0.4, Math.min(3, dist(e) / d0)); const el = pages(); if (el) { el.style.transformOrigin = `50% ${sc.scrollTop + sc.clientHeight / 2}px`; el.style.transform = `scale(${live})`; } };
+    const te = (e: TouchEvent) => { if (!d0 || e.touches.length >= 2) return; d0 = 0; const el = pages(); if (el) el.style.transform = ""; if (Math.abs(live - 1) > 0.04) setZoom((z) => Math.max(0.3, Math.min(5, z * live))); };
+    sc.addEventListener("touchstart", ts, { passive: true }); sc.addEventListener("touchmove", tm, { passive: false }); sc.addEventListener("touchend", te); sc.addEventListener("touchcancel", te);
+    return () => { sc.removeEventListener("touchstart", ts); sc.removeEventListener("touchmove", tm); sc.removeEventListener("touchend", te); sc.removeEventListener("touchcancel", te); };
+  }, [pdf]);
 
   // ---- draw only what is on screen --------------------------------------------------------------------------------------------
   const draw = useCallback(async (i: number, host: HTMLElement) => {
@@ -78,7 +89,7 @@ export default function PdfView({ book, blob, onClose }: { book: BookInfo; blob:
   useEffect(() => { if (!pdf || !size.length) return; const p = loadLocal().places[book.id]; requestAnimationFrame(() => { if (p) goPage(p.sec + 1, p.frac); requestAnimationFrame(() => { restoring.current = false; }); }); }, [pdf]);
   // keep the same page (and place on it) when the zoom or the fit changes
   const keep = useRef<{ i: number; frac: number } | null>(null);
-  useEffect(() => { const k = keep.current; if (k && !restoring.current) goPage(k.i + 1, k.frac); }, [zoom, prefs.pdfFit, box.w]);
+  useEffect(() => { const k = keep.current; if (k && !restoring.current) goPage(k.i + 1, k.frac); }, [zoom, prefs.pdfFit, prefs.pdfTwo, box.w]);
   const raf = useRef(0); const lastY = useRef(0);
   const onScroll = () => {
     const sc = scroller.current; if (!sc) return; const y = sc.scrollTop; if (Math.abs(y - lastY.current) > 24) { if (y > lastY.current && y > 80 && !panel) setBar(false); lastY.current = y; } setBubble(null);
@@ -139,7 +150,7 @@ export default function PdfView({ book, blob, onClose }: { book: BookInfo; blob:
   const commands = useMemo(() => [
     { k: "Contents", key: "t", run: () => setPanel("toc") }, { k: "Pages (small pictures)", key: "s", run: () => setPanel("thumbs") }, { k: "Find in this book", key: "Ctrl+F", run: () => setPanel("find") }, { k: "Go to page…", key: "g", run: askPage },
     { k: "Highlights and notes", key: "h", run: () => setPanel("marks") }, { k: "Look: fit and colours", key: "a", run: () => setPanel("look") },
-    { k: "Fit the width", key: "w", run: () => { setZoom(1); setPrefs({ pdfFit: "width" }); } }, { k: "Fit the whole page", key: "c", run: () => { setZoom(1); setPrefs({ pdfFit: "page" }); } },
+    { k: "Fit the width", key: "w", run: () => { setZoom(1); setPrefs({ pdfFit: "width" }); } }, { k: prefs.pdfTwo ? "One page at a time" : "Two pages side by side (wide screens)", key: "d", run: () => setPrefs({ pdfTwo: !prefs.pdfTwo }) }, { k: "Fit the whole page", key: "c", run: () => { setZoom(1); setPrefs({ pdfFit: "page" }); } },
     { k: "Zoom in", key: "+", run: () => setZoom((z) => Math.min(5, z * 1.2)) }, { k: "Zoom out", key: "-", run: () => setZoom((z) => Math.max(0.3, z / 1.2)) }, { k: "Zoom back to fit", key: "0", run: () => setZoom(1) },
     { k: prefs.pdfInvert ? "Colours as printed" : "Dark pages", key: "i", run: () => setPrefs({ pdfInvert: !prefs.pdfInvert }) },
     { k: "First page", key: "Home", run: () => goPage(1) }, { k: "Last page", key: "End", run: () => goPage(size.length) },
@@ -159,7 +170,7 @@ export default function PdfView({ book, blob, onClose }: { book: BookInfo; blob:
         case " ": turn(e.shiftKey ? -1 : 1); break; case "n": case "PageDown": case "ArrowRight": goPage(pageNo + 1); break; case "p": case "PageUp": case "ArrowLeft": goPage(pageNo - 1); break;
         case "Home": goPage(1); break; case "End": goPage(size.length); break; case "g": askPage(); break;
         case "+": case "=": setZoom((z) => Math.min(5, z * 1.2)); break; case "-": setZoom((z) => Math.max(0.3, z / 1.2)); break; case "0": setZoom(1); break;
-        case "w": setZoom(1); setPrefs({ pdfFit: "width" }); break; case "c": setZoom(1); setPrefs({ pdfFit: prefs.pdfFit === "page" ? "width" : "page" }); break; case "i": setPrefs({ pdfInvert: !prefs.pdfInvert }); break;
+        case "w": setZoom(1); setPrefs({ pdfFit: "width" }); break; case "c": setZoom(1); setPrefs({ pdfFit: prefs.pdfFit === "page" ? "width" : "page" }); break; case "i": setPrefs({ pdfInvert: !prefs.pdfInvert }); break; case "d": setPrefs({ pdfTwo: !prefs.pdfTwo }); break;
         case "t": setPanel(panel === "toc" ? null : "toc"); break; case "s": setPanel(panel === "thumbs" ? null : "thumbs"); break; case "/": setPanel("find"); break; case "a": setPanel(panel === "look" ? null : "look"); break; case "h": setPanel(panel === "marks" ? null : "marks"); break;
         case "f": commands.find((c) => c.k === "Full screen")?.run(); break; default: used = false;
       }
@@ -185,7 +196,7 @@ export default function PdfView({ book, blob, onClose }: { book: BookInfo; blob:
       <div className="rd-progress"><i style={{ width: (size.length ? (pageNo / size.length) * 100 : 0) + "%" }} /></div>
       <div className="rd-scroll" ref={scroller} onScroll={onScroll} onClick={onClick} tabIndex={-1}>
         {!pdf && <p className="rd-opening small muted">Opening…</p>}
-        <div className="rd-pages">{size.map((s, i) => { const sc = scaleOf(i); return <div key={i} className="rd-page" data-page={i} style={{ width: Math.floor(s.w * sc), height: Math.floor(s.h * sc) }} />; })}</div>
+        <div className={"rd-pages" + (prefs.pdfTwo && box.w >= 900 ? " two" : "")}>{size.map((s, i) => { const sc = scaleOf(i); return <div key={i} className="rd-page" data-page={i} style={{ width: Math.floor(s.w * sc), height: Math.floor(s.h * sc) }} />; })}</div>
       </div>
       {bubble && <div className="rd-bubble" style={{ left: Math.min(window.innerWidth - 250, Math.max(8, bubble.x - 120)), top: bubble.y + 18 }} role="dialog" aria-label={bubble.word}><b>{bubble.word}</b><span>{bubble.meaning ?? "not in your word cards"}</span><div className="row"><button className="btn" onClick={saveWord}>Save word</button><button className="btn" onClick={() => { speak(bubble.word, "de-DE"); }}>Hear</button></div></div>}
       {sel && !bubble && <div className="rd-selbar" style={{ left: Math.min(window.innerWidth - 270, Math.max(8, sel.x - 130)), top: Math.max(8, sel.y - 52) }}><button onPointerDown={(e) => { e.preventDefault(); addMark(); }}>Highlight</button><button onPointerDown={(e) => { e.preventDefault(); const n = window.prompt("Note for this highlight") ?? undefined; if (n !== undefined) addMark(n); }}>Note</button><button onPointerDown={(e) => { e.preventDefault(); makeCard(); }}>Make card</button></div>}

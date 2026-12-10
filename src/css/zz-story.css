@@ -56,3 +56,15 @@
 @media (prefers-reduced-motion: reduce) { .chapter-card { animation: none; } }
 .story-said { margin: 2px 0 0 0; font-size: 13px; opacity: .85; }
 .story-said { grid-column: 2 / -1; }
+
+/* ---- 1.13 feel: a soft arrival for each screen, and tighter rows where there is a mouse and room ---- */
+@keyframes screen-in { from { opacity: 0; } to { opacity: 1; } }
+.screen { animation: screen-in 140ms ease-out; }
+.sheet { animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+@media (prefers-reduced-motion: reduce) { .screen { animation: none; } }
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+  .list-row { padding: 5px 8px; min-height: 38px; }
+  .list-row .chip { min-height: 24px; padding: 2px 8px; }
+  .tree-row { padding: 7px 8px; min-height: 42px; }
+  .tree-row:hover, .list-row:hover { background: var(--ink-2); }
+}

@@ -30,6 +30,14 @@ for (const [label, vp] of [["phone", { width: 412, height: 915, isMobile: true, 
   if (shots) await p.screenshot({ path: path.join(shots, label + "-pdf.png") });
   await p.waitForTimeout(300); await p.keyboard.press("Escape"); await p.waitForSelector(".rd-home"); ok(label + " shelf shows progress", /% read/.test(await p.textContent(".rd-tile")), await p.textContent(".rd-tile"));
   await p.click(".rd-continue"); await p.waitForSelector(".rd-pdf .rd-page canvas"); await p.waitForTimeout(500); ok(label + " reopens on the same page", /page 8 of 12/.test(await p.textContent(".rd-title span")), await p.textContent(".rd-title span"));
+  if (label === "phone") { const cdp = await c.newCDPSession(p); await p.keyboard.press("0"); await p.waitForTimeout(300); const pts = (d) => [{ x: 206 - d, y: 450, id: 0 }, { x: 206 + d, y: 450, id: 1 }];
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pts(40) }); for (const d of [50, 60, 70, 80]) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: pts(d) }); await p.waitForTimeout(20); }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await p.waitForTimeout(600); const t = await p.textContent(".rd-title span"); ok(label + " two fingers zoom the page", /· 200%/.test(t), t); await p.keyboard.press("0"); await p.waitForTimeout(300); }
+  if (label === "desktop") { await p.keyboard.press("0"); await p.keyboard.press("d"); await p.waitForTimeout(700);
+    const two = await p.evaluate(() => { const a = document.querySelector('[data-page="0"]').getBoundingClientRect(), b = document.querySelector('[data-page="1"]').getBoundingClientRect(); return { sameRow: Math.abs(a.top - b.top) < 2, beside: b.left >= a.right, fits: b.right <= innerWidth, drawn: document.querySelectorAll(".rd-page canvas").length }; });
+    const title = await p.textContent(".rd-title span");
+    ok(label + " two pages sit side by side like a book", two.sameRow && two.beside && two.fits && two.drawn >= 2, JSON.stringify(two)); ok(label + " the book view keeps the page", /page [78] of 12/.test(title), title);
+    if (shots) await p.screenshot({ path: path.join(shots, "desktop-pdf-two.png") }); await p.keyboard.press("d"); await p.waitForTimeout(300); }
   await p.keyboard.press("Escape"); await p.waitForSelector(".rd-home"); ok(label + " no errors", errs.length === 0, errs.slice(0, 3).join(" | ")); await c.close();
 }
 const bad = results.filter((r) => !r[1]); for (const r of results) if (!r[1]) console.log("FAIL", r[0], r[2]); console.log(`${results.length - bad.length}/${results.length} passed`); await b.close(); server.kill(); process.exit(bad.length ? 1 : 0);

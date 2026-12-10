@@ -74,3 +74,4 @@
 .rd-thumbgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 10px; }
 .rd-thumbgrid button { display: grid; gap: 4px; justify-items: center; padding: 4px; background: none; border: 2px solid transparent; border-radius: 6px; color: inherit; cursor: pointer; }
 .rd-thumbgrid button.on { border-color: var(--accent); } .rd-thumb { display: block; width: 100%; background: #fff; box-shadow: 0 1px 4px #0006; } .rd-thumb canvas { display: block; width: 100%; height: auto; }
+.rd-pages.two { grid-template-columns: repeat(2, max-content); justify-content: center; column-gap: 8px; }

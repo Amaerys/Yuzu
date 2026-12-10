@@ -284,7 +284,7 @@ export function LookPanel({ prefs, setPrefs, onClose, pdf }: { prefs: Prefs; set
         <div className="rd-row">Font {seg("font", [["serif", "Serif"], ["sans", "Sans"], ["mono", "Mono"]])}</div>
         <div className="rd-row">Page {seg("paper", [["theme", "Theme"], ["sepia", "Sepia"], ["white", "White"], ["night", "Night"]])}</div>
         <div className="rd-row">Turning {seg("mode", [["scroll", "Scroll"], ["pages", "Pages"]])}</div></>}
-        {pdf && <><div className="rd-row">Fit {seg("pdfFit", [["width", "Width"], ["page", "Whole page"]])}</div><div className="rd-row">Colours {seg("pdfInvert", [[false, "As printed"], [true, "Dark"]])}</div></>}
+        {pdf && <><div className="rd-row">Fit {seg("pdfFit", [["width", "Width"], ["page", "Whole page"]])}</div><div className="rd-row">Colours {seg("pdfInvert", [[false, "As printed"], [true, "Dark"]])}</div><div className="rd-row">Pages {seg("pdfTwo", [[false, "One"], [true, "Two, like a book"]])}</div></>}
         <div className="rd-row">Tap edges to turn {seg("tapTurn", [[true, "On"], [false, "Off"]])}</div>
         <button className="btn block" onClick={() => { setText(prefsToText(prefs)); setAsText(true); }}>Edit all settings as text…</button>
       </>)}
