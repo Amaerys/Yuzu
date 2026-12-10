@@ -165,3 +165,9 @@ export function storyKind(map: DeckOptsMap, path: string): "story" | "course" | 
   const o = resolveOpts(map, path).opts.story; if (o === "off") return null; if (o) return o;
   return STORY_SHELF.test(path) ? "story" : null;
 }
+/** The deck a story (or course) starts at: where the option was set, or the Mephisto shelf itself. Everything under it
+ *  is one story, told subdeck by subdeck in name order and line by line inside each, whatever its parts' own options say. */
+export function storyRootOf(map: DeckOptsMap, path: string): string | null {
+  const r = resolveOpts(map, path); if (r.opts.story === "off") return null; if (r.opts.story) return r.at.story ?? null;
+  const m = STORY_SHELF.exec(path); return m ? path.slice(0, m.index + m[0].length).replace(/::$/, "") : null;
+}

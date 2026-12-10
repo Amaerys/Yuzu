@@ -463,7 +463,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const [reward, setReward] = useState<{ over: string; title: string; sub: string; text: string } | null>(null);
   useEffect(() => { if (!reward) return; const k = (e: KeyboardEvent) => { e.preventDefault(); e.stopPropagation(); if (e.key === " " || e.key === "Enter" || e.key === "Escape") setReward(null); }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); }, [reward]);
   const tint = card && pref("yuzu-realmlook", true) ? tintOf(card.source) : null;
-  useEffect(() => { if (!chapter) return; const t = setTimeout(() => setChapter(null), 3200); const k = (e: KeyboardEvent) => { e.preventDefault(); e.stopPropagation(); setChapter(null); }; window.addEventListener("keydown", k, true); return () => { clearTimeout(t); window.removeEventListener("keydown", k, true); }; }, [chapter]);
+  useEffect(() => { if (!chapter || reward) return; const t = setTimeout(() => setChapter(null), 3200); const k = (e: KeyboardEvent) => { e.preventDefault(); e.stopPropagation(); setChapter(null); }; window.addEventListener("keydown", k, true); return () => { clearTimeout(t); window.removeEventListener("keydown", k, true); }; }, [chapter, reward]);
   function readLine() { if (!lineToSay || !lang) return; const slow = dOpts.readPace === "slow" || speaking() || Date.now() - lastRead.current < 6000; lastRead.current = Date.now(); stopSounds(); void speak(lineToSay, lang, slow); }
   // "Read on every flip": after the card's own sound, and never when the back already plays its own recording.
   useEffect(() => {
@@ -604,16 +604,25 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const holdAgain = useHold(() => { if (!card) return; const c = card; answer(1).then(() => setImproveFor(c.nid)); });
   // Hold the paper: a word under the finger opens the word sheet; anywhere else, the card menu. In "System" hold mode the
   // phone's own text selection takes the gesture instead (Settings → Look and sound).
+  const menuOpenedAt = useRef(0); // the finger that held the card open lifts over the backdrop: that click must not close the menu
   const wheelPref = (() => { try { return localStorage.getItem("yuzu-wheel") === "1"; } catch { return false; } })(); // Settings → Look and sound; off: a hold opens the card menu
   const holdPaper = useHold(holdMode === "system" ? null : (p) => {
     const root = (p.target as Element).closest?.(".card-host")?.shadowRoot; const hit = root ? wordAt(root, p.x, p.y) : null;
-    if (hit) setWord(hit); else if (p.touch && wheelPref) { setDrag(null); wheelOn.current = true; setWheel({ x: p.x, y: p.y }); } else setMenu(true);
+    if (hit) setWord(hit); else if (p.touch && wheelPref) { setDrag(null); wheelOn.current = true; setWheel({ x: p.x, y: p.y }); } else { menuOpenedAt.current = Date.now(); setMenu(true); }
   }, 550);
   // A finger held on the card (not on a word): the quick action wheel. A mouse hold or right-click gets the full menu.
   const [wheel, setWheelState] = useState<{ x: number; y: number } | null>(null); const wheelOn = useRef(false);
   const setWheel = (w: { x: number; y: number } | null) => { wheelOn.current = !!w; setWheelState(w); };
   const [improveFor, setImproveFor] = useState<string | null>(null);
 
+  const rewardEl = reward && (<div className="chapter-card reward-card" data-testid="reward-card" role="dialog" aria-label={reward.over} style={tint ? { background: tint.bg, color: tint.fg, ["--ch-accent" as any]: tint.accent } : undefined}>
+        <div className="ch-over">{reward.over}</div>
+        <div className="ch-name">{reward.title}</div>
+        {reward.sub && <div className="ch-under">{reward.sub}</div>}
+        <div className="ch-rule" aria-hidden="true" />
+        {reward.text && <p className="ch-text">{reward.text}</p>}
+        <button className="btn primary" autoFocus onClick={() => setReward(null)}>Go on</button>
+      </div>);
   if (plan === null) {
     const mins = (n: number) => Math.max(1, Math.round((n * secs) / 60));
     const all = fullQueue.length; const byMin = (m: number) => Math.min(all, Math.max(5, Math.round((m * 60) / secs)));
@@ -706,6 +715,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
             <button className="btn primary" onClick={onExit} style={{ marginTop: 16 }}>Done</button>
           </div>
         </div>
+        {rewardEl}
         {toast && <div className="toast">{toast}</div>}
       </div>
     );
@@ -737,14 +747,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
             <button className="btn" onClick={() => { setWord(bubble.hit); setBubble(null); }}>More…</button>
           </div>
         </div>); })()}
-      {reward && <div className="chapter-card reward-card" data-testid="reward-card" role="dialog" aria-label={reward.over} style={tint ? { background: tint.bg, color: tint.fg, ["--ch-accent" as any]: tint.accent } : undefined}>
-        <div className="ch-over">{reward.over}</div>
-        <div className="ch-name">{reward.title}</div>
-        {reward.sub && <div className="ch-under">{reward.sub}</div>}
-        <div className="ch-rule" aria-hidden="true" />
-        {reward.text && <p className="ch-text">{reward.text}</p>}
-        <button className="btn primary" autoFocus onClick={() => setReward(null)}>Go on</button>
-      </div>}
+      {rewardEl}
       {chapter && !reward && <div className="chapter-card" data-testid="chapter-card" role="status" onClick={() => setChapter(null)} style={tint ? { background: tint.bg, color: tint.fg, ["--ch-accent" as any]: tint.accent } : undefined}>
         {chapter.over && <div className="ch-over">{chapter.over}</div>}
         <div className="ch-name">{chapter.title}</div>
@@ -761,7 +764,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
       ]} />}
       {word && <WordSheet hit={word} deckPath={card.source} noteId={card.nid} onClose={() => setWord(null)} onSearch={onSearch} onMenu={() => setMenu(true)} />}
       {menu && (<>
-        <div style={{ position: "fixed", inset: 0, zIndex: 34 }} onClick={() => setMenu(false)} />
+        <div style={{ position: "fixed", inset: 0, zIndex: 34 }} onClick={() => { if (Date.now() - menuOpenedAt.current > 450) setMenu(false); }} />
         <div className="menu" style={menuAt ? { position: "fixed", right: "auto", left: Math.max(8, Math.min(menuAt.x, innerWidth - 380)), top: Math.max(8, Math.min(menuAt.y, innerHeight - 440)) } : undefined} role="menu" aria-label="Card menu" ref={menuRef} onKeyDown={(e) => {
           if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "Home" && e.key !== "End" && e.key !== "Tab") return;
           const items = [...e.currentTarget.querySelectorAll<HTMLElement>("button:not([disabled])")]; if (!items.length) return;

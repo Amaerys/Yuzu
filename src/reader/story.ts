@@ -1,4 +1,5 @@
 import { storyKind } from "../lib/deckopts";
+import { storyRoots } from "../lib/story";
 // A deck built in sequence (a story, a Kafka text) as a document: one paragraph per line, in line order. Tapping a line
 // in the reader opens that card's answer side (its translation and notes). Lines you have not studied yet can stay closed.
 import { store } from "../lib/store";
@@ -23,15 +24,17 @@ export function cardsByNote(): Map<string, Card[]> {
 }
 const studied = (cs: Card[] | undefined) => !!cs && cs.some((c) => c.state !== "new" || c.reps > 0);
 
-/** Every ordered deck that is not inside another ordered deck: the stories on the shelf. */
+/** The shelf's texts: every story or course (one entry each, however many chapter packs it came in), then every other
+ *  ordered deck that is not inside another one. */
 export function listStories(): StoryInfo[] {
-  const opts = store.settings.deckOpts ?? {}; const roots = Object.keys(opts).filter((p) => opts[p]?.ordered).sort();
+  const opts = store.settings.deckOpts ?? {}; const stories = storyRoots(); const inStory = (p: string) => stories.some((r) => p === r || p.startsWith(r + "::"));
+  const roots = Object.keys(opts).filter((p) => opts[p]?.ordered && !inStory(p)).sort();
   const top = roots.filter((p) => !roots.some((q) => q !== p && p.startsWith(q + "::")));
   const byNote = cardsByNote(); const out: StoryInfo[] = [];
-  for (const root of top) {
-    const nids = store.lineOrder(root).nids; if (nids.length < 3) continue;
+  for (const root of [...stories, ...top]) {
+    const nids = store.lineOrder(root, stories.includes(root)).nids; if (nids.length < 3) continue;
     let seen = 0; for (const id of nids) if (studied(byNote.get(id))) seen++;
-    out.push({ root, title: last(root), group: last(parent(root)) || "Stories", lines: nids.length, seen });
+    out.push({ root, title: stories.includes(root) && /^(Geschichte|Story)$/i.test(last(root)) ? `${last(parent(root)) || last(root)} · ${last(root)}` : last(root), group: stories.includes(root) ? "Stories" : last(parent(root)) || "Texts", lines: nids.length, seen });
   }
   return out;
 }
@@ -39,7 +42,7 @@ export function listStories(): StoryInfo[] {
 export const spoilerSafe = (root: string) => storyKind(store.settings.deckOpts ?? {}, root) === "story";
 
 export function storyDoc(root: string, all: boolean): Doc & { hidden: number } {
-  const nids = store.lineOrder(root).nids; const byNote = cardsByNote(); const lang = deckLang(store.settings.deckOpts ?? {}, root);
+  const nids = store.lineOrder(root, storyRoots().includes(root)).nids; const byNote = cardsByNote(); const lang = deckLang(store.settings.deckOpts ?? {}, root);
   const sections: Section[] = []; let cur: Section | null = null; let curDeck = ""; let hidden = 0;
   for (const id of nids) {
     const n = store.notes.get(id); if (!n) continue; const nt = store.notetypes.get(n.ntid); const cs = byNote.get(id);

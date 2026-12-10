@@ -21,7 +21,7 @@ import { savedToken, tokenValid, signIn, signOut, inTap, prepareSignIn, onLateTo
 import { DriveMedia, DriveSync, writePacket, readReviews, writeStatus, readStatus, statusFingerprint, readPlan, newRotaFiles, trashStale, applyMediaChanges, type HubMetric, type HubProgress, type HubProposal, type HubAction, listBackups, pruneBackups, readBackup, todayName, type BackupInfo, PATHS, BUNDLE_BYTES, BUNDLE_FILES, LOOSE_ABOVE, type DriveIndex, type HubStatus, type CitrusPlan } from "./drive";
 import { rotaFromXlsx, shiftInfo } from "./rota.js";
 import { buildLexicon, addToLexicon, lookup, type Lexicon, type Entry } from "./lexicon";
-import { resolveOpts, resolveStyle, compareLines, comparePaths, deckLang, renameKeys, ancestors, type DeckOpts, type DeckOptsMap, type DeckStylesMap, type Resolved , storyKind , cleanDeckOpts } from "./deckopts";
+import { resolveOpts, resolveStyle, compareLines, comparePaths, deckLang, renameKeys, ancestors, type DeckOpts, type DeckOptsMap, type DeckStylesMap, type Resolved , storyKind, storyRootOf , cleanDeckOpts } from "./deckopts";
 import { mergeSettings, stampChanges, sanitizeSettings, shareable, withoutDeviceFields } from "./settingsync";
 import { buildSearchDoc, housekeepingText, parseQuery, scoreDoc } from "./search";
 declare const __VERSION__: string;
@@ -2481,10 +2481,10 @@ export class Store {
     const learning: Card[] = []; let review: Card[] = []; const byCat = new Map<string, Card[]>();
     // A deck set to strict order is one stream of its own (its subdecks don't take turns); a deck's new-card cap holds
     // for it and everything under it, inside the overall budget.
-    const caps = budget > 0 ? this.capsLeft(now) : null;
+    const caps = budget > 0 ? this.capsLeft(now) : null; const dmap = this.settings.deckOpts ?? {};
     for (const c of path || view === "smart" ? this.cardsIn(path, view) : this.cards.values()) {
       if (c.suspended) continue;
-      if (c.state === "new") { if (budget > 0) { const o = this.optsFor(c.source); const k = o.opts.ordered ? "§" + o.at.ordered : this.catOf(c.source); (byCat.get(k) ?? byCat.set(k, []).get(k)!).push(c); } }
+      if (c.state === "new") { if (budget > 0) { const o = this.optsFor(c.source); const sr = storyRootOf(dmap, c.source); const k = sr ? "§§" + sr : o.opts.ordered ? "§" + o.at.ordered : this.catOf(c.source); (byCat.get(k) ?? byCat.set(k, []).get(k)!).push(c); } }
       else if (only === "new" || c.due > now) continue;
       else if (c.state === "review") review.push(c);
       else learning.push(c);
@@ -2499,9 +2499,9 @@ export class Store {
     review = interleaveBySystem(review, (c) => this.notes.get(c.nid)?.tags.find((t) => t.startsWith("auto::System::")) ?? this.catOf(c.source));
     // New cards: oldest first within each category, categories taken in turns so one deck can't hog the daily budget.
     // Only the first few of each category are ever taken, so they are picked in order rather than sorting 100k new cards.
-    const lists = [...byCat].map(([k, l]) => { const root = k.startsWith("§") ? k.slice(1) : null;
+    const lists = [...byCat].map(([k, l]) => { const story = k.startsWith("§§"); const root = story ? k.slice(2) : k.startsWith("§") ? k.slice(1) : null;
       let cmp = (a: Card, b: Card) => a.due - b.due || a.created - b.created;
-      if (root !== null) { const nc = this.noteOrder(root); const sub = this.optsFor(root).opts.orderBy === "subdeck"; cmp = (a, b) => (sub ? comparePaths(a.source, b.source) : 0) || nc(this.notes.get(a.nid), this.notes.get(b.nid)) || a.ord - b.ord || a.created - b.created; }
+      if (root !== null) { const nc = this.noteOrder(root); const sub = story || this.optsFor(root).opts.orderBy === "subdeck"; cmp = (a, b) => (sub ? comparePaths(a.source, b.source) : 0) || nc(this.notes.get(a.nid), this.notes.get(b.nid)) || a.ord - b.ord || a.created - b.created; }
       return Object.assign(Store.orderedTaker(l, cmp), { key: root ?? k, dead: false, first: this.optsFor(root ?? k).opts.priority ?? storyKind(this.settings.deckOpts ?? {}, root ?? k) === "story" }); });   // a story leads the day's new cards unless its deck says otherwise
     lists.sort((a, b) => Number(b.first) - Number(a.first)); // priority decks first (their turn comes before the others' in every round)
     // Bury siblings: one card per note a day (notes seen today and learning cards count). Reviews are filtered; new cards are
@@ -2625,12 +2625,12 @@ export class Store {
   deckFields(root: string): string[] { const n = new Map<string, number>(); let k = 0; for (const c of this.cardsIn(root, "decks")) { if (++k > 3000) break; const nt = this.notetypes.get(this.notes.get(c.nid)?.ntid ?? ""); for (const f of nt?.fields ?? []) n.set(f, (n.get(f) ?? 0) + 1); } return [...n].sort((a, b) => b[1] - a[1]).map((x) => x[0]); }
   private lineCache = new Map<string, { sv: number; by: unknown; nids: string[]; pos: Map<string, number> }>();
   /** The notes of an ordered deck in line order (cached per structure version). */
-  lineOrder(root: string): { nids: string[]; pos: Map<string, number> } {
-    const o = this.optsFor(root).opts; const by = `${o.orderBy ?? "line"}|${o.orderField ?? ""}`;
+  lineOrder(root: string, bySubdeck = false): { nids: string[]; pos: Map<string, number> } {
+    const o = this.optsFor(root).opts; const by = `${bySubdeck ? "subdeck" : o.orderBy ?? "line"}|${o.orderField ?? ""}`;
     const hit = this.lineCache.get(root); if (hit && hit.sv === this.structureVersion && hit.by === by) return hit;
     const deck = new Map<string, string>(); for (const c of this.cardsIn(root, "decks")) { const d = deck.get(c.nid); if (d === undefined || comparePaths(c.source, d) < 0) deck.set(c.nid, c.source); }
     const nc = this.noteOrder(root);
-    const nids = [...deck.keys()].sort((a, b) => (o.orderBy === "subdeck" ? comparePaths(deck.get(a)!, deck.get(b)!) : 0) || nc(this.notes.get(a), this.notes.get(b)));
+    const nids = [...deck.keys()].sort((a, b) => (bySubdeck || o.orderBy === "subdeck" ? comparePaths(deck.get(a)!, deck.get(b)!) : 0) || nc(this.notes.get(a), this.notes.get(b)));
     const pos = new Map<string, number>(); nids.forEach((id, i) => pos.set(id, i));
     const out = { sv: this.structureVersion, by, nids, pos }; if (this.lineCache.size > 12) this.lineCache.clear(); this.lineCache.set(root, out); return out;
   }

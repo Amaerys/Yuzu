@@ -1274,3 +1274,4 @@ body:has(.sheet-backdrop) .kit-snack { bottom: auto; top: calc(12px + var(--safe
   .tb-bar { display: block; height: 4px; background: var(--line-soft); } .tb-bar i { display: block; height: 100%; background: var(--accent); }
   :root[data-ui="clean"] .today-board section { border-width: 1px; border-radius: 10px; box-shadow: none; }
 }
+.study.realm :is(.show-bar, .answer-bar) { background: var(--realm-bg); }

@@ -2,7 +2,7 @@
 // which chapter, which line, what happened last. Used by Today's doors, the story map and the reader.
 import { store } from "./store";
 import { lineText } from "./line";
-import { deckLang, storyKind, resolveOpts } from "./deckopts";
+import { deckLang, storyKind, storyRootOf } from "./deckopts";
 import type { Note } from "./model";
 
 /** Part of a story or a course (the deck option "story"; only Mephisto's Geschichte shelf is one by itself). */
@@ -14,10 +14,16 @@ export interface Chapter { deck: string; title: string; group: string; lines: nu
 export interface StoryNow { root: string; title: string; kind: "story" | "course"; /** when it was last studied */ at: number; chapters: Chapter[]; current: Chapter | null; line: number | null; total: number; seen: number; last: { de: string; en: string }[] }
 
 const last = (p: string) => p.split("::").pop() ?? p;
-/** Every story root: an ordered deck on a story shelf that is not inside another ordered deck. */
+/** Every story root: a deck set as a story or a course, or the Mephisto shelf. One root however its chapters were
+ *  imported (each chapter pack brings its own order option; the story is the shelf above them). */
+let rootCache: { key: string; v: string[] } | null = null;
 export function storyRoots(): string[] {
-  const o = store.settings.deckOpts ?? {}; const roots = Object.keys(o).filter((p) => (o[p]?.ordered || o[p]?.story) && resolveOpts(o, p).opts.ordered && isStoryPath(p)).sort();
-  return roots.filter((p) => !roots.some((q) => q !== p && p.startsWith(q + "::")));
+  const o = store.settings.deckOpts ?? {}; const key = store.structureVersion + "|" + JSON.stringify(Object.keys(o).length) + "|" + store.getVersion();
+  if (rootCache?.key === key) return rootCache.v;
+  const set = new Set<string>(); for (const p of Object.keys(o)) { const r = storyRootOf(o, p); if (r) set.add(r); }
+  if (!set.size) { const seen = new Set<string>(); for (const c of store.cards.values()) { if (seen.has(c.source)) continue; seen.add(c.source); const r = storyRootOf(o, c.source); if (r) set.add(r); } }
+  const roots = [...set].sort(); const v = roots.filter((p) => !roots.some((q) => q !== p && p.startsWith(q + "::")));
+  rootCache = { key, v }; return v;
 }
 const plain = (html: string) => html.replace(/\[(tts|sound):[^\]]*\]/g, "").replace(/<(small|span|div|br)[^>]*>/gi, " ").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 let cache: { key: string; v: StoryNow[] } | null = null;
@@ -26,7 +32,7 @@ export function stories(): StoryNow[] {
   const key = store.structureVersion + "|" + store.getVersion(); if (cache?.key === key) return cache.v;
   const out: StoryNow[] = [];
   for (const root of storyRoots()) {
-    const nids = store.lineOrder(root).nids; if (nids.length < 3) continue; const lang = deckLang(store.settings.deckOpts ?? {}, root);
+    const nids = store.lineOrder(root, true).nids; if (nids.length < 3) continue; const lang = deckLang(store.settings.deckOpts ?? {}, root);
     let at = 0; const deckOf = new Map<string, string>(); const seenNote = new Set<string>(); const freshNote = new Set<string>();
     for (const c of store.cardsIn(root, "decks")) { if (!deckOf.has(c.nid)) deckOf.set(c.nid, c.source); if (c.lastReview > at) at = c.lastReview; if (c.state !== "new" || c.reps > 0) seenNote.add(c.nid); else if (!c.suspended) freshNote.add(c.nid); }
     const chapters: Chapter[] = []; const by = new Map<string, Chapter>(); let line: number | null = null; let lastSeen: Note[] = []; let seen = 0;

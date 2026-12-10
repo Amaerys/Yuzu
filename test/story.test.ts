@@ -248,3 +248,18 @@ test("a story leads: a deck marked as a story gets its new cards first unless it
   assert.equal(ids(s.queue("")).filter((n) => med.includes(n)).length, 2, "a course does not lead by itself");
 });
 
+
+test("a story is one stream across its chapter packs: chapter by chapter in name order, a bonus chapter (08b) right after its chapter", () => {
+  const s = store(); k = 0; const G = "German::Mephisto::Geschichte::Reich I";
+  // each chapter came as its own ordered pack, so the order option sits on every chapter, not on the shelf
+  s.settings = { ...s.settings, newPerDay: 50, deckOpts: { [G + "::Kapitel 08"]: { ordered: true }, [G + "::Kapitel 08b"]: { ordered: true }, [G + "::Kapitel 09"]: { ordered: true }, "German::Mephisto::Geschichte::Reich II::Kapitel 10": { ordered: true } } };
+  const c9 = [1, 2].map((i) => add(s, G + "::Kapitel 09", { created: i, seq: i }));
+  const r2 = [1, 2].map((i) => add(s, "German::Mephisto::Geschichte::Reich II::Kapitel 10", { created: 5 + i, seq: i }));
+  const c8b = [1, 2].map((i) => add(s, G + "::Kapitel 08b", { created: 10 + i, seq: i }));
+  const c8 = [1, 2].map((i) => add(s, G + "::Kapitel 08", { created: 20 + i, seq: i }));
+  const med = [1, 2].map((i) => add(s, "Medicine::Cardio", { created: i }));
+  const q = ids(s.queue(""));
+  assert.deepEqual(q.slice(0, 8), [...c8, ...c8b, ...c9, ...r2], "the story's lines come first and in reading order");
+  assert.ok(med.every((m) => q.includes(m)));
+  assert.deepEqual(s.lineOrder("German::Mephisto::Geschichte", true).nids.length, 8);
+});
