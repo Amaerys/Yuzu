@@ -123,3 +123,4 @@
 .study .paper[data-side="back"] .card-host { animation: card-back 130ms ease-out; }
 .menu { animation: fade-in 100ms ease-out; }
 .door, .rd-open, .tree-row, .list-row, .btn { transition: background-color 90ms, border-color 90ms; }
+.opt-row select { min-height: 40px; padding: 0 8px; }
