@@ -8,6 +8,8 @@ import { mapClozes } from "../lib/cloze";
 import type { Entry } from "../lib/lexicon";
 import { sanitizeFragment, sanitizeCss } from "../lib/sanitize";
 import { MCQ_ID, parseOptions, shuffled } from "../lib/mcq";
+import { ORDER_ID, MATCH_ID, isGameType, orderAnswers, orderDecoys, parsePairs, duelOrder, bumpStat } from "../lib/games";
+import { OrderGame, MatchGame, optionClass } from "./Games";
 import { expectedAnswer, clozeExpected, checkTyped, plainField, VOCAB_NT } from "../lib/typed";
 import { voiceSupported, canSpeak, speaking, speak, stopSpeaking, listen, stopListening, spokenText, backOnly, RATING_WORDS, LETTER_WORDS } from "../lib/voice";
 import { previewIntervals, humanInterval, retrievability, DAY } from "../scheduler/fsrs";
@@ -255,6 +257,8 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const [queue, setQueue] = useState<Card[]>(fullQueue);
   const [idx, setIdx] = useState(resume ? Math.min(resume.idx, Math.max(0, fullQueue.length - (resume.ids.length - resume.idx))) : 0);
   const [showAnswer, setShowAnswer] = useState(false); const [picked, setPicked] = useState<number | null>(null);
+  // game cards: how a built sentence or a round of pairs came out; whether the four grades are opened; whether the self-grading countdown was stopped
+  const [gameRes, setGameRes] = useState<boolean | null>(null); const [gradeOpen, setGradeOpen] = useState(false); const [autoHold, setAutoHold] = useState(false);
   const [doneCount, setDoneCount] = useState(resume?.done ?? 0);
   const onExit = () => { saveSession(null); exit(); };
   // Save the session after every step (cheap: ids only). Cleared on exit and when the session is finished.
@@ -330,7 +334,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
     setQueue((q) => { const seen = new Set(q.slice(idx).map((c) => c.id)); const add = back.filter((c) => !seen.has(c.id)); if (!add.length) return q; const at = Math.min(q.length, idx + 1); setGrew({ n: add.length, at: now }); if (preset) return insertApart(q, at, add, (c) => store.drillSystem(c)); return [...q.slice(0, at), ...add, ...q.slice(at)]; }); // a drill keeps systems apart
   }, [idx]);
 
-  useEffect(() => { shownAt.current = Date.now(); setBubble(null); lastRead.current = 0; setShowAnswer(false); setPicked(null); setInfo(false); setTyped(""); setHint(false); setHookOpen(false); setHookText(card ? store.hookFor(card.nid) : ""); }, [card?.id]);
+  useEffect(() => { shownAt.current = Date.now(); setBubble(null); lastRead.current = 0; setShowAnswer(false); setPicked(null); setGameRes(null); setGradeOpen(false); setAutoHold(false); setInfo(false); setTyped(""); setHint(false); setHookOpen(false); setHookText(card ? store.hookFor(card.nid) : ""); }, [card?.id]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -358,7 +362,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
         return;
       }
       if ((e.key === " " || e.key === "Enter") && t?.classList?.contains("mcq-opt")) return; // the highlighted option is pressed by the browser
-      if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!showAnswer) setShowAnswer(true); else answer(3); }
+      if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!showAnswer) setShowAnswer(true); else answer(selfGrade && played === false ? 1 : 3); }
       if (showAnswer && ["1", "2", "3", "4"].includes(e.key)) answer(Number(e.key) as Rating);
       if (!showAnswer && mcq && /^[1-9]$/.test(e.key) && Number(e.key) <= mcq.length) { setPicked(Number(e.key) - 1); setShowAnswer(true); return; }
       if (e.key === "i") setInfo(true);
@@ -386,8 +390,23 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const rendered = useMemo(() => (card && note && nt ? renderCard({ note, notetype: nt, ord: card.ord, deck: card.source, resolveMedia: store.mediaUrl }) : null), [card?.id, rev, mediaRev]);
   const intervals = useMemo(() => (card && !practice ? previewIntervals(card, Date.now(), store.settings.scheduler) : card ? (["", "again soon", "practice", "practice", "practice"] as any) : null), [card?.id, rev]);
   // Typed answers for language cards: the answer is whatever the back shows that the front did not.
-  const mcq = useMemo(() => (card && note && nt && nt.id === MCQ_ID ? shuffled(parseOptions(note.fields[1] ?? ""), card.id + ":" + card.reps) : null), [card?.id, card?.reps, rev]);
+  const mcq = useMemo(() => { if (!(card && note && nt && nt.id === MCQ_ID)) return null; const o = parseOptions(note.fields[1] ?? ""); return duelOrder(shuffled(o, card.id + ":" + card.reps), o); }, [card?.id, card?.reps, rev]);
   const mcqRight = picked !== null && !!mcq && !!mcq[picked]?.correct;
+  const duel = !!mcq && mcq.length === 2; // two options: side by side, and a swipe left or right picks
+  const order = useMemo(() => (card && note && nt && nt.id === ORDER_ID ? { answers: orderAnswers(note.fields[1] ?? ""), decoys: orderDecoys(note.fields[5] ?? "") } : null), [card?.id, rev]);
+  const pairs = useMemo(() => (card && note && nt && nt.id === MATCH_ID ? parsePairs(note.fields[1] ?? "") : null), [card?.id, rev]);
+  const gameCard = !!nt && isGameType(nt.id);
+  /** How the game card was played: true right, false wrong, null not played (flipped, or not a game card). */
+  const played: boolean | null = mcq ? (picked !== null ? mcqRight : null) : gameRes;
+  const selfGrade = gameCard && showAnswer && played !== null && (store.settings.autoGrade ?? true) && !gradeOpen;
+  // A right answer moves on by itself after a moment (touching the card stops that); a wrong one waits for "Next".
+  useEffect(() => { if (!selfGrade || played !== true || autoHold || hands) return; const t = setTimeout(() => { void answer(3); }, 1700); return () => clearTimeout(t); }, [selfGrade, played, autoHold, card?.id]);
+  // The deck's run of right answers (shown beside the deck name; kept per deck, synced)
+  const statSkip = useRef(false); // the render right after a card change still carries the last card's result: not counted
+  const statFor = useRef<string | null>(null); // a card counts once per showing (its options reshuffle when the grade is saved)
+  useEffect(() => { statSkip.current = true; statFor.current = null; }, [card?.id]);
+  useEffect(() => { if (statSkip.current) { statSkip.current = false; return; } if (!card || played === null || practice || statFor.current === card.id) return; statFor.current = card.id; const k = card.source; void store.saveSettings({ gameStats: { ...(store.settings.gameStats ?? {}), [k]: bumpStat(store.settings.gameStats?.[k] ?? undefined, played) } }); }, [played, card?.id]);
+  const stat = card && gameCard ? store.settings.gameStats?.[card.source] : null;
   // Hands-free: read the question, give a moment to think, read the answer, then listen for again / hard / good / easy (or a letter for multiple choice).
   useEffect(() => {
     if (!hands || !card || !rendered) return; let dead = false; const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -591,6 +610,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const onTouchEnd = () => {
     const d = drag; setDrag(null); touch.current = null;
     if (!d || !store.settings.swipe) return;
+    if (!showAnswer && duel && Math.abs(d.dx) > 60 && Math.abs(d.dx) > Math.abs(d.dy)) { setPicked(d.dx > 0 ? 1 : 0); setShowAnswer(true); return; } // two options: the swipe picks a side
     if (!showAnswer) { if (Math.hypot(d.dx, d.dy) > 60) setShowAnswer(true); return; } // swiping the question flips it
     const g = dirOf(d); if (!g) return;
     setSwipes((n) => { const m = n + 1; try { localStorage.setItem("yuzu-swipes", String(m)); } catch { /* fine */ } return m; });
@@ -724,7 +744,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   return (
     <div className={"study" + (tint ? " realm" : "")} data-input={inputMode} style={tint ? ({ "--realm-bg": tint.bg, "--realm-fg": tint.fg, "--realm-accent": tint.accent } as React.CSSProperties) : undefined}>
       <h1 className="sr-only">Studying {title ?? card.source.split("::").slice(-2).join(" › ")}, {total - idx} left</h1>
-      <div className="sr-only" aria-live="polite" data-testid="study-live">{showAnswer ? (mcq && picked !== null ? (mcqRight ? "Correct. Good is suggested. " : "Not quite. Again is suggested. ") : "") + "Answer shown" : ""}</div>
+      <div className="sr-only" aria-live="polite" data-testid="study-live">{showAnswer ? (played !== null ? (played ? "Correct. Good is suggested. " : "Not quite. Again is suggested. ") : "") + "Answer shown" : ""}</div>
       <div className="study-top">
         <button className="icon-btn" onClick={onExit} aria-label="Close"><IconClose /></button>
         <div className="progress"><i style={{ width: `${total ? (idx / total) * 100 : 0}%` }} /></div>
@@ -786,11 +806,12 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
       <div className="study-meta">
         <span className="where">{title ?? card.source.split("::").slice(-2).join(" › ")}</span>
         {card.flag ? <span className="chip orange" style={{ minHeight: 24, padding: "2px 8px" }}>flagged</span> : null}
+        {stat && stat.seen > 0 && <span className="chip run-chip small num" data-testid="run-chip" title={`Right answers in a row in this deck. Best run: ${stat.best}. ${stat.right} of ${stat.seen} right so far.`}>run {stat.run} · best {stat.best}</span>}
         {lineInfo?.showNo && <span className="line-no small muted num" title="This line's place in its deck" data-testid="line-no">line {lineInfo.n.toLocaleString()} of {lineInfo.total.toLocaleString()}</span>}
         {showAnswer && canRead && lineToSay && <button className="btn read-line" onClick={readLine} aria-label="Read the line aloud" title="Read the line aloud (L). Again: slower"><IconSound size={18} /> Read</button>}
       </div>
       {drawing && <Whiteboard key={card.id} target={bodyRef.current} onClose={() => setDrawing(false)} />}
-      <div ref={bodyRef} className={"study-body" + (flying ? " fly-off" : "")} data-hold-mode={holdMode} data-listen={hidden ? "" : undefined} {...holdPaper.bind} onContextMenu={(e) => { if ((e.nativeEvent as PointerEvent).pointerType === "touch") return; e.preventDefault(); setMenuAt(e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : null); setMenu(true); }} onClick={(e) => { if (holdPaper.wasHeld()) return; if (bubble) { setBubble(null); return; } if (!showAnswer) { setShowAnswer(true); return; } if (tapWords) tapWord(e); }} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}
+      <div ref={bodyRef} onPointerDownCapture={() => { if (selfGrade && played && !autoHold) setAutoHold(true); }} className={"study-body" + (flying ? " fly-off" : "")} data-hold-mode={holdMode} data-listen={hidden ? "" : undefined} {...holdPaper.bind} onContextMenu={(e) => { if ((e.nativeEvent as PointerEvent).pointerType === "touch") return; e.preventDefault(); setMenuAt(e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : null); setMenu(true); }} onClick={(e) => { if (holdPaper.wasHeld()) return; if (bubble) { setBubble(null); return; } if (!showAnswer) { setShowAnswer(true); return; } if (tapWords) tapWord(e); }} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}
         style={flying ? { transform: flyTo[flying] } : { transform: drag ? `translate(${drag.dx * 0.45}px, ${drag.dy * 0.35}px)` : undefined, transition: drag ? "none" : "transform .15s" }}>
         {drag && showAnswer && (() => { const g = dirOf(drag); const near = g ?? dirOf({ dx: drag.dx * 1.6, dy: drag.dy * 1.6 }); if (!near) return null; const [t, col] = SWIPE_LABEL[near]; return <div className="swipe-label" style={{ color: col, opacity: g ? 1 : 0.55, left: Math.max(8, Math.min(window.innerWidth - 110, drag.x - 50)), top: Math.max(60, drag.y - 120), position: "fixed" }}>{t}</div>; })()}
         {prevTexts.length > 0 && <div className="prev-line" data-testid="prev-line" title={prevTexts.length > 1 ? `The ${prevTexts.length} lines before this one` : "The line before this one"}><span className="pl-tag">before</span><span className="pl-text" lang={lang ?? undefined}>{prevTexts.map((t, i) => <span key={i} className="pl-one">{t}</span>)}</span></div>}
@@ -799,16 +820,18 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
           <button className="btn" onClick={() => setTextShown(true)}>Show the text</button>
           <div className="small muted">Understand it by ear first. Tap the card to flip.</div>
         </div>}
-        {rendered && <Paper card={card} html={showAnswer ? (mcq && rendered.mcqBack !== undefined ? rendered.mcqBack : rendered.back) : rendered.front} side={showAnswer ? "back" : "front"} css={rendered.css} dark={dark}>
-          {mcq && mcq.length > 0 && <div className="mcq" onClick={(e) => e.stopPropagation()}>
-            {mcq.map((o, i) => { const done = showAnswer; const cls = "mcq-opt" + (done ? (o.correct ? " right" : picked === i ? " wrong" : " idle") : ""); return <div key={i}>
-              <button className={cls} disabled={done} onClick={() => { setPicked(i); setShowAnswer(true); }}><span className="mcq-key">{String.fromCharCode(65 + i)}</span><span>{o.text}</span>{done && o.correct && <b className="mcq-mark">✓</b>}{done && !o.correct && picked === i && <b className="mcq-mark">✗</b>}</button>
+        {rendered && <Paper card={card} html={showAnswer ? ((mcq || order || pairs) && rendered.mcqBack !== undefined ? rendered.mcqBack : rendered.back) : rendered.front} side={showAnswer ? "back" : "front"} css={rendered.css} dark={dark}>
+          {order && <OrderGame answers={order.answers} decoys={order.decoys} seed={card.id + ":" + card.reps} done={showAnswer} onDone={(ok) => { setGameRes(ok); setShowAnswer(true); }} />}
+          {pairs && <MatchGame pairs={pairs} seed={card.id + ":" + card.reps} done={showAnswer} onDone={(ok) => { setGameRes(ok); setShowAnswer(true); }} />}
+          {mcq && mcq.length > 0 && <div className={"mcq" + (duel ? " duel" : "")} onClick={(e) => e.stopPropagation()}>
+            {mcq.map((o, i) => { const done = showAnswer; const cls = "mcq-opt" + optionClass(o.text) + (done ? (o.correct ? " right" : picked === i ? " wrong" : " idle") : ""); return <div key={i}>
+              <button className={cls} disabled={done} onClick={() => { setPicked(i); setShowAnswer(true); }}><span className="mcq-key">{duel ? (i === 0 ? "←" : "→") : String.fromCharCode(65 + i)}</span><span>{o.text}</span>{done && o.correct && <b className="mcq-mark">✓</b>}{done && !o.correct && picked === i && <b className="mcq-mark">✗</b>}</button>
               {done && o.why && (o.correct || picked === i) && <p className="mcq-why small">{o.why}</p>}
             </div>; })}
             {showAnswer && picked === null && <p className="small muted">You flipped the card without choosing.</p>}
-            {showAnswer && picked !== null && <p className="small muted" style={{ margin: "8px 0 0" }}>{mcqRight ? "Correct — Good is suggested." : "Not this one — Again is suggested."}</p>}
+            {showAnswer && picked !== null && <p className="small muted" style={{ margin: "8px 0 0" }}>{selfGrade ? (mcqRight ? "Correct." : "Not this one.") : mcqRight ? "Correct — Good is suggested." : "Not this one — Again is suggested."}</p>}
           </div>}
-          {mcq && showAnswer && rendered.mcqTail && <CardView html={rendered.mcqTail} css={rendered.css} dark={dark} side="back" quiet deck={card.source} />}
+          {(mcq || order || pairs) && showAnswer && rendered.mcqTail && <CardView html={rendered.mcqTail} css={rendered.css} dark={dark} side="back" quiet deck={card.source} />}
           {typing && !showAnswer && <div style={{ marginTop: 12 }} onClick={(e) => e.stopPropagation()}><input className="typeans" autoFocus={typeof matchMedia === "function" && matchMedia("(pointer: fine)").matches} placeholder="Type the answer, then Enter" value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="none" autoCorrect="off" /></div>}
           {!showAnswer && hint && hintText && <div className="hint-line" onClick={(e) => e.stopPropagation()}>{hintText}</div>}
           {showAnswer && (hookOpen || hookText) && (
@@ -830,11 +853,16 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
         : store.settings.swipe && swipes < 5 && <div className="swipe-tip">{showAnswer ? "Swipe: ← Again · ↓ Hard · → Good · ↑ Easy" : "Tap or swipe the card to see the answer · hold it for more"}</div>}
       {!showAnswer ? (
         <div className="show-bar row">{hintText && !hint && <button className="btn" onClick={() => setHint(true)} title="First letters (h)">Hint</button>}<button className="btn primary grow" onClick={() => setShowAnswer(true)}>Show answer</button></div>
+      ) : selfGrade ? (
+        <div className="answer-bar self" data-testid="self-grade">
+          <button className={(played ? "good" : "again") + " suggest next-btn"} onClick={() => answer(played ? 3 : 1)} data-hint={played ? "Next|Right: graded Good. It moves on by itself; touch the card to stay." : "Next|Wrong: graded Again. It comes back in a minute."}>{played && !autoHold && <i className="self-fuse" aria-hidden="true" />}<KeyBadge k="space" pad="A" />Next<small>{played ? `Good · ${intervals?.[3] ?? ""}` : `Again · ${intervals?.[1] ?? ""}`}</small></button>
+          <button className="other-grade" onClick={() => setGradeOpen(true)} aria-label="Choose another grade" title="Choose Again, Hard, Good or Easy yourself">Other</button>
+        </div>
       ) : (
         <div className="answer-bar">
-          <button className={"again" + (mcq && picked !== null && !mcqRight ? " suggest" : "")} {...holdAgain.bind} data-hint={`Again|Forgot it. Back in ${intervals?.[1] ?? "a minute"}. Swipe ←. Hold: Again and mark it "needs improving". Key 1.`} onClick={() => { if (holdAgain.wasHeld()) return; answer(1); }}><KeyBadge k="1" pad="←" />Again<small>{intervals?.[1]}</small></button>
+          <button className={"again" + (played === false ? " suggest" : "")} {...holdAgain.bind} data-hint={`Again|Forgot it. Back in ${intervals?.[1] ?? "a minute"}. Swipe ←. Hold: Again and mark it "needs improving". Key 1.`} onClick={() => { if (holdAgain.wasHeld()) return; answer(1); }}><KeyBadge k="1" pad="←" />Again<small>{intervals?.[1]}</small></button>
           <button className="hard" data-hint={`Hard|Recalled with real effort. Next in ${intervals?.[2] ?? "…"}. Swipe ↓. Key 2.`} onClick={() => answer(2)}><KeyBadge k="2" pad="↓" />Hard<small>{intervals?.[2]}</small></button>
-          <button className={"good" + (mcq && picked !== null && mcqRight ? " suggest" : "")} {...holdGood.bind} data-hint={`Good|Recalled. Next in ${intervals?.[3] ?? "…"}. Swipe →. Hold: Good, and this note's other cards wait for another day. Key 3 or space.`} onClick={() => { if (holdGood.wasHeld()) return; answer(3); }}><KeyBadge k="3" pad="→" />Good<small>{intervals?.[3]}</small></button>
+          <button className={"good" + (played === true ? " suggest" : "")} {...holdGood.bind} data-hint={`Good|Recalled. Next in ${intervals?.[3] ?? "…"}. Swipe →. Hold: Good, and this note's other cards wait for another day. Key 3 or space.`} onClick={() => { if (holdGood.wasHeld()) return; answer(3); }}><KeyBadge k="3" pad="→" />Good<small>{intervals?.[3]}</small></button>
           <button className="easy" data-hint={`Easy|Instant and certain. Next in ${intervals?.[4] ?? "…"}. Swipe ↑. Key 4.`} onClick={() => answer(4)}><KeyBadge k="4" pad="↑" />Easy<small>{intervals?.[4]}</small></button>
         </div>
       )}

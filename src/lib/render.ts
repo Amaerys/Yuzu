@@ -2,6 +2,7 @@
 import type { Note, Notetype } from "./model";
 import { IO_ID, parseMasks } from "./occlusion";
 import { MCQ_ID } from "./mcq";
+import { ORDER_ID, MATCH_ID } from "./games";
 import { CLOZE_RE, gapHas } from "./cloze";
 
 export interface RenderCtx {
@@ -139,7 +140,7 @@ export function renderCard(ctx: RenderCtx): { front: string; back: string; css: 
   const front = renderTemplate(tmpl?.qfmt ?? "{{Front}}", ctx, "q");
   const back = renderTemplate(tmpl?.afmt ?? "{{FrontSide}}<hr id=answer>{{Back}}", ctx, "a", front);
   const out: ReturnType<typeof renderCard> = { front: rewriteMedia(front, ctx.resolveMedia), back: rewriteMedia(back, ctx.resolveMedia), css: rewriteCssUrls(ctx.notetype.css, ctx.resolveMedia) };
-  if (ctx.notetype.id === MCQ_ID && ctx.notetype.fields.includes("Explanation")) {
+  if ((ctx.notetype.id === MCQ_ID || ctx.notetype.id === ORDER_ID || ctx.notetype.id === MATCH_ID) && ctx.notetype.fields.includes("Explanation")) {
     out.mcqBack = rewriteMedia(front + "<hr id=answer>", ctx.resolveMedia);
     out.mcqTail = rewriteMedia(renderTemplate("{{#Explanation}}<div class=extra>{{Explanation}}</div>{{/Explanation}}{{#Source}}<div class=src>{{Source}}</div>{{/Source}}", ctx, "a"), ctx.resolveMedia);
   }

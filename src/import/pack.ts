@@ -25,6 +25,7 @@ import type { Card, Note, Notetype } from "../lib/model";
 import { noteTitle } from "../lib/render";
 import { IO_ID, parseMasks, formatMasks, type Mask } from "../lib/occlusion";
 import { MCQ_ID, optionsFromPack, formatOptions, valid } from "../lib/mcq";
+import { PACK_ORDER, PACK_MATCH, pairsFromPack, pairsValid, formatPairs, formatOrderAnswers, sentenceTiles } from "../lib/games";
 import { str, strTags, normCategory, dataUrlOk } from "../lib/coerce";
 import { clozeNumbers, fillClozes } from "../lib/cloze";
 
@@ -70,7 +71,7 @@ export const PACK_VOCAB: Notetype = {
 // Revisions: give a card a stable "id" (unique within the pack) and re-importing a later version updates
 // that note in place, keeping its review history. "replaces" names an existing note id to update instead
 // (used to revise cards imported before they had ids).
-export interface PackCard { id?: string; seq?: number; replaces?: string; source?: string; type?: "cloze" | "basic" | "mcq" | "occlusion" | "vocab"; masks?: Mask[]; word?: string; meaning?: string; article?: string; plural?: string; example?: string; audio?: string; lang?: string; question?: string; options?: unknown; answer?: number | string; explanation?: string; text?: string; extra?: string; front?: string; back?: string; image?: string; tags?: string[]; category?: string }
+export interface PackCard { id?: string; seq?: number; replaces?: string; source?: string; type?: "cloze" | "basic" | "mcq" | "occlusion" | "vocab" | "order" | "match"; /** order: the right sentence (or several accepted ones) */ sentence?: string | string[]; /** order: extra tiles that do not belong */ decoys?: string[]; /** match: [["left","right"], …] */ pairs?: unknown; masks?: Mask[]; word?: string; meaning?: string; article?: string; plural?: string; example?: string; audio?: string; lang?: string; question?: string; options?: unknown; answer?: number | string; explanation?: string; text?: string; extra?: string; front?: string; back?: string; image?: string; tags?: string[]; category?: string }
 export interface Pack { yuzu_pack: 1; id?: string; name?: string; source?: string; category?: string; tags?: string[]; cards: PackCard[];
   ordered?: boolean; seqStart?: number; prevLine?: boolean; lang?: string; style?: { css?: string; fonts?: Record<string, string> } }
 /** What a pack says about its deck as a whole: its look, and options it suggests (applied only where the deck has none). */
@@ -121,12 +122,14 @@ export function packMediaName(dataUrl: unknown, kind: "image" | "audio"): string
 }
 
 /** Why a card of a pack was not added (counted and worded in the result instead of being called a duplicate). */
-export type InvalidReason = "notCard" | "text" | "mcqAnswer" | "mcqOpts" | "ioMasks" | "ioImage" | "vocab" | "gap" | "dupId" | "replaces";
+export type InvalidReason = "notCard" | "text" | "mcqAnswer" | "mcqOpts" | "orderAnswer" | "matchPairs" | "ioMasks" | "ioImage" | "vocab" | "gap" | "dupId" | "replaces";
 const REASONS: Record<InvalidReason, [string, string]> = {
   notCard: ["entry was not a card", "entries were not cards"],
   text: ["card had no text", "cards had no text"],
   mcqAnswer: ["MCQ had no correct answer", "MCQs had no correct answer"],
   mcqOpts: ["MCQ had fewer than 2 options", "MCQs had fewer than 2 options"],
+  orderAnswer: ["sentence card had no sentence of two or more words", "sentence cards had no sentence of two or more words"],
+  matchPairs: ["pairs card needs 2 to 8 pairs with no repeats", "pairs cards need 2 to 8 pairs with no repeats"],
   ioMasks: ["picture card had no boxes", "picture cards had no boxes"],
   ioImage: ["picture card had no readable picture", "picture cards had no readable picture"],
   vocab: ["word had no meaning", "words had no meaning"],
@@ -152,7 +155,7 @@ export interface PackOptions {
   /** Bring deleted notes back anyway. */ restoreDeleted?: boolean;
   /** Does this existing note have any cards? (no = repair it) */ hasCards?: (nid: string) => boolean;
 }
-const TYPES = new Set(["cloze", "basic", "mcq", "occlusion", "vocab"]);
+const TYPES = new Set(["cloze", "basic", "mcq", "occlusion", "vocab", "order", "match"]);
 const plural = (n: number, one: string, many = one + "s") => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 export const countOf = plural;
 
@@ -191,7 +194,7 @@ export function parsePack(json: unknown, existing: Iterable<Note>, now = Date.no
     const text = str(c.text), extra = str(c.extra), front = str(c.front), back = str(c.back), question = str(c.question), word = str(c.word), meaning = str(c.meaning) || back;
     const cid = str(c.id).trim(), replaces = str(c.replaces).trim(), image = str(c.image), audio = str(c.audio);
     const type = TYPES.has(c.type as string) ? c.type! : (text ? "cloze" : c.options ? "mcq" : c.masks ? "occlusion" : word ? "vocab" : "basic");
-    const nt = type === "cloze" ? PACK_CLOZE : type === "mcq" ? PACK_MCQ : type === "occlusion" ? PACK_IO : type === "vocab" ? PACK_VOCAB : PACK_BASIC;
+    const nt = type === "order" ? PACK_ORDER : type === "match" ? PACK_MATCH : type === "cloze" ? PACK_CLOZE : type === "mcq" ? PACK_MCQ : type === "occlusion" ? PACK_IO : type === "vocab" ? PACK_VOCAB : PACK_BASIC;
     if (cid && seenIds.has(cid)) { invalid.push({ index: i, reason: "dupId" }); return; }
     let imageField = ""; let imageBad = false;
     if (/^data:/i.test(image)) {
@@ -201,6 +204,8 @@ export function parsePack(json: unknown, existing: Iterable<Note>, now = Date.no
     }
     const src = str(c.source ?? p.source);
     const mopts = type === "mcq" ? optionsFromPack(c.options, c.answer) : [];
+    const sentences = type === "order" ? (Array.isArray(c.sentence) ? c.sentence : [c.sentence ?? back]).map((x) => str(x).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim()).filter(Boolean) : [];
+    const pairs = type === "match" ? pairsFromPack(c.pairs) : [];
     const masks = type === "occlusion" ? parseMasks(formatMasks(Array.isArray(c.masks) ? c.masks.filter((m) => m && typeof m === "object").map((m) => ({ x: +m.x, y: +m.y, w: +m.w, h: +m.h, label: str(m.label) })) : [])) : [];
     let audioField = ""; let audioBad = false; const lang = str(c.lang) || packLang || "de-DE";
     if (type === "vocab") { const say = lang.replace(/^de$/i, "de-DE");
@@ -209,8 +214,8 @@ export function parsePack(json: unknown, existing: Iterable<Note>, now = Date.no
       if (aname) { media.push({ name: aname, dataUrl: audio }); audioField = `[sound:${aname}]`; }
       else if (/^[\w.-]+\.(mp3|ogg|wav|m4a|opus)$/i.test(audio)) audioField = `[sound:${audio}]`;
       else { audioBad = /^data:/.test(audio); audioField = `[tts:${say}:${[str(c.article), word].filter(Boolean).join(" ")}]`; } }
-    const fields = type === "vocab" ? [word, meaning, audioField, src, str(c.article), str(c.plural), str(c.example), lang] : type === "occlusion" ? [front || question || "Image occlusion", formatMasks(masks), imageField, src, extra] : type === "cloze" ? [text, extra, imageField, src] : type === "mcq" ? [question || front, formatOptions(mopts), imageField, src, str(c.explanation) || extra] : [front, back, imageField, src];
-    const bad: InvalidReason | null = type === "mcq" ? (!fields[0].trim() ? "text" : mopts.length < 2 ? "mcqOpts" : !valid(mopts) ? "mcqAnswer" : null)
+    const fields = type === "order" ? [question || front, formatOrderAnswers(sentences), imageField, src, str(c.explanation) || extra, (Array.isArray(c.decoys) ? c.decoys : []).map((w) => str(w).replace(/\|/g, " ").trim()).filter(Boolean).join(" | ")] : type === "match" ? [question || front, formatPairs(pairs), imageField, src, str(c.explanation) || extra] : type === "vocab" ? [word, meaning, audioField, src, str(c.article), str(c.plural), str(c.example), lang] : type === "occlusion" ? [front || question || "Image occlusion", formatMasks(masks), imageField, src, extra] : type === "cloze" ? [text, extra, imageField, src] : type === "mcq" ? [question || front, formatOptions(mopts), imageField, src, str(c.explanation) || extra] : [front, back, imageField, src];
+    const bad: InvalidReason | null = type === "order" ? (!fields[0].trim() ? "text" : !sentences.length || sentenceTiles(sentences[0]).length < 2 ? "orderAnswer" : null) : type === "match" ? (!fields[0].trim() ? "text" : !pairsValid(pairs) ? "matchPairs" : null) : type === "mcq" ? (!fields[0].trim() ? "text" : mopts.length < 2 ? "mcqOpts" : !valid(mopts) ? "mcqAnswer" : null)
       : type === "occlusion" ? (!imageField ? "ioImage" : !masks.length ? "ioMasks" : null)
       : !fields[0].trim() ? "text"
       : type === "vocab" && !meaning.trim() ? "vocab"
@@ -297,7 +302,7 @@ export function parsePack(json: unknown, existing: Iterable<Note>, now = Date.no
   if (badImages) warnings.push(`${plural(badImages, "picture")} could not be read and ${badImages === 1 ? "was" : "were"} left out`);
   if (badAudio) warnings.push(`${plural(badAudio, "recording")} could not be read (the device voice is used instead)`);
   if (mediaRejected) warnings.push(`${mediaRejected} picture${mediaRejected === 1 ? "" : "s"} or sound${mediaRejected === 1 ? "" : "s"} left out (not a known image or sound type, or over ${PACK_MEDIA_MAX / 1048576} MB)`);
-  return { notetypes: [PACK_CLOZE, PACK_BASIC, PACK_MCQ, PACK_IO, PACK_VOCAB], notes, cards, media, skipped: duplicates + deleted + invalid.length, duplicates, deleted, deletedIds, invalid, repaired, warnings, similar, updated, unchanged, mediaRejected, reordered, ...(deck ? { deck } : {}) };
+  return { notetypes: [PACK_CLOZE, PACK_BASIC, PACK_MCQ, PACK_IO, PACK_VOCAB, PACK_ORDER, PACK_MATCH], notes, cards, media, skipped: duplicates + deleted + invalid.length, duplicates, deleted, deletedIds, invalid, repaired, warnings, similar, updated, unchanged, mediaRejected, reordered, ...(deck ? { deck } : {}) };
 }
 
 export function packOrds(type: string, text?: string, masks?: number): number[] {

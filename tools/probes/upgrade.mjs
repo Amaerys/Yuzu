@@ -1,4 +1,4 @@
-// Upgrade test: a collection made and studied in 1.12.2 is opened by 1.13.0 at the same address. Nothing may be lost or
+// Upgrade test: a collection made and studied in the old build is opened by the new one at the same address. Nothing may be lost or
 // changed: every note, card, schedule and review identical; the copy before the update is made; settings survive.
 // Usage: node tools/probes/upgrade.mjs <oldDocsDir> <newDocsDir> <workDir>
 import { chromium } from "playwright"; import { spawn, execSync } from "node:child_process"; import fs from "node:fs"; import path from "node:path";
@@ -11,7 +11,7 @@ const snap = (p) => p.evaluate(async () => { const y = window.yuzu; const h = as
   const cards = [...y.cards.values()].sort((a, b) => (a.id < b.id ? -1 : 1)).map((c) => [c.id, c.nid, c.state, c.suspended, c.flag, c.due, c.stability, c.difficulty, c.reps, c.lapses, c.lastReview, c.source].join("|")).join("\n");
   const notes = [...y.notes.values()].sort((a, b) => (a.id < b.id ? -1 : 1)).map((n) => n.id + "|" + n.fields.join("¦") + "|" + [...n.tags].sort().join(",")).join("\n");
   const revs = y.reviews.map((r) => [r.cid, r.ts, r.rating ?? r.g, r.durationMs].join("|")).join("\n"); const s = y.settings;
-  return { version: document.documentElement.innerHTML.match(/1\.1[23]\.\d/)?.[0], cards: y.cards.size, notes: y.notes.size, reviews: y.reviews.length, hc: await h(cards), hn: await h(notes), hr: await h(revs), newPerDay: s.newPerDay, deckOpts: JSON.stringify(s.deckOpts), queue: y.queue("").length, hooks: Object.keys(y.hooks ?? {}).length }; });
+  return { version: document.documentElement.innerHTML.match(/1\.1\d\.\d/)?.[0], cards: y.cards.size, notes: y.notes.size, reviews: y.reviews.length, hc: await h(cards), hn: await h(notes), hr: await h(revs), newPerDay: s.newPerDay, deckOpts: JSON.stringify(s.deckOpts), queue: y.queue("").length, hooks: Object.keys(y.hooks ?? {}).length }; });
 let a = await launch();
 await a.p.evaluate(async () => { const y = window.yuzu;
   await y.importPack({ yuzu_pack: 1, id: "up-med", name: "Med", category: "Medicine::Cardio", cards: Array.from({ length: 300 }, (_, i) => ({ id: "m" + i, type: i % 3 ? "basic" : "cloze", front: "Frage " + i, back: "Antwort " + i, text: `Satz ${i} hat eine {{c1::Lücke}} und {{c2::noch eine}}.`, extra: "x" })) });
@@ -19,9 +19,9 @@ await a.p.evaluate(async () => { const y = window.yuzu;
   await y.saveSettings({ newPerDay: 37 }); await y.setDeckOpts("Medicine::Cardio", { newPerDay: 9 });
   let n = 0; for (const c of [...y.cards.values()]) { if (n++ % 3 === 0) await y.answer(c.id, (n % 4) + 1, 4000 + n); if (n % 41 === 0) await y.setSuspended(c.id, true); if (n % 53 === 0) await y.setFlag(c.id, 1); }
   const nid = [...y.notes.keys()][5]; if (y.setHook) await y.setHook(nid, "my own hook"); });
-await a.p.waitForTimeout(2500); const before = await snap(a.p); ok("made and studied in 1.12.2", /^1\.12/.test(before.version ?? "") && before.reviews > 100, before); await a.ctx.close();
+await a.p.waitForTimeout(2500); const before = await snap(a.p); ok("made and studied in the old build (" + before.version + ")", !!before.version && before.reviews > 100, before); await a.ctx.close();
 put(newDir); a = await launch(); await a.p.waitForTimeout(1500); const after = await snap(a.p);
-ok("1.13.0 opens the same collection", /^1\.13/.test(after.version ?? ""), after.version);
+ok("the new build (" + after.version + ") opens the same collection", !!after.version && after.version !== before.version, after.version);
 for (const k of ["cards", "notes", "reviews", "hc", "hn", "hr", "newPerDay", "deckOpts", "hooks"]) ok(`unchanged after the update: ${({ hc: "every card's schedule", hn: "every note's text and tags", hr: "the review history", deckOpts: "deck options", hooks: "my hooks" })[k] ?? k}`, before[k] === after[k], `${before[k]} -> ${after[k]}`);
 await a.p.waitForFunction(() => !!window.yuzu.updateCopy, null, { timeout: 60000 }).catch(() => {}); const copy = await a.p.evaluate(async () => { const y = window.yuzu; const b = await y.updateCopyBlob(); const j = b ? JSON.parse(await b.text()) : null; return { info: y.updateCopy, cards: j ? (j.cards?.length ?? Object.keys(j.cards ?? {}).length) : 0, reviews: j ? (j.reviews?.length ?? 0) : 0 }; });
 ok("the copy kept before the update holds everything", copy.info && copy.cards === before.cards && copy.reviews === before.reviews, copy);

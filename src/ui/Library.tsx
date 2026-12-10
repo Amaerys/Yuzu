@@ -19,6 +19,7 @@ import { useBack } from "./useBack";
 import { ImproveSheet } from "./Improve";
 import { ActionSheet, HoldRow, snackbar, DragHandle, useDragReorder, confirmSheet, Sheet, useMedia, pickSheet, type SheetItem } from "./kit";
 import { systemColor } from "./theme";
+import { Blitz } from "./Games";
 import { isHousekeepingTag } from "../lib/search";
 
 let overMemo: { ids: string[]; set: Set<string> } | null = null;
@@ -148,6 +149,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
   const [rename, setRename] = useState<string | null>(null); const [renameFrom, setRenameFrom] = useState("");
   const openRename = (p: string) => { setRenameFrom(p); setRename(p.split("::").pop() ?? p); };
   const [moving, setMoving] = useState<string | null>(null); // the Move to… picker
+  const [blitz, setBlitz] = useState<{ path: string; name: string } | null>(null); // a timed round of pick-one cards
   const [cut, setCut] = useState<string | null>(null); // a deck cut, waiting for "Paste here"
   /** Practise a deck without touching its schedule: pick what to go through. */
   async function practise(p: string, name: string) {
@@ -240,6 +242,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
     isPinned(c.path, view) ? { label: "Unpin from Today", onClick: () => store.saveSettings({ pins: store.settings.pins.filter((x) => !(x.path === c.path && x.view === view)) }) } : { label: "Pin to Today", onClick: () => store.saveSettings({ pins: [...store.settings.pins, { path: c.path, view }] }) },
     ...(view === "decks" ? [
       { label: "Practice…", hint: "doesn't change the schedule", onClick: () => practise(c.path, c.name) },
+      { label: "Timed round", hint: "60 seconds of pick-one cards; nothing is rescheduled", onClick: () => setBlitz({ path: c.path, name: c.name }) },
       { label: "Move to…", hint: "pick where", onClick: () => setMoving(c.path) },
       { label: "Cut", hint: "then Paste here in another deck", onClick: () => { setCut(c.path); snackbar(`Cut “${c.name}” — open the deck it goes into and press Paste here`); } },
       { label: "Rename…", onClick: () => openRename(c.path) },
@@ -429,6 +432,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
         </Sheet>; })()}
       {sending && <SendDeck path={sending} onClose={() => setSending(null)} />}
       {deckOpts !== null && <DeckOptions path={deckOpts} onClose={() => setDeckOpts(null)} />}
+      {blitz && <Blitz path={blitz.path} name={blitz.name} onClose={() => setBlitz(null)} />}
       {moving !== null && <MoveDeck from={moving} onClose={() => setMoving(null)} onMove={async (to) => { const from = moving; if (await moveDeck(from, to)) { setMoving(null); if (cut === from) setCut(null); } }} />}
       {cut !== null && view === "decks" && (() => { const name = cut.split("::").pop(); const into = path; const bad = into === cut || into.startsWith(cut + "::") || into === cut.split("::").slice(0, -1).join("::");
         return <div className="bulk-bar cut-bar" role="status"><span className="small grow">Cut: <b>{name}</b>{bad ? (into === cut || into.startsWith(cut + "::") ? " — open another deck" : " — it's already here") : ` → ${into ? into.replace(/::/g, " › ") : "top level"}`}</span>

@@ -101,6 +101,12 @@ export interface Settings {
   readerWords?: Record<string, { s: string; from: string; at: number } | null>;
   /** A story's choice cards: what was picked the first time (note id → the answer, whether it was right, when). */
   storySaid?: Record<string, { t: string; ok: boolean; at: number } | null>;
+  /** Game cards (pick-one, build the sentence, match pairs) grade themselves: right = Good, wrong = Again. Default on. */
+  autoGrade?: boolean;
+  /** Per deck: the run of right answers on game cards, the best run, and totals (synced). */
+  gameStats?: Record<string, { run: number; best: number; right: number; seen: number } | null>;
+  /** Per deck: the best timed round (right answers in the time) (synced). */
+  blitzBest?: Record<string, { n: number; at: number } | null>;
   /** Note fields never shown and whose media is never kept (synced), e.g. AnKing's Sketchy fields. */
   hiddenFields: string[];
   /** Anki deck path → Yuzu category, learned from curation files; applied to new cards on every later Anki import (synced). */

@@ -46,7 +46,7 @@ export function storyDoc(root: string, all: boolean): Doc & { hidden: number } {
   const sections: Section[] = []; let cur: Section | null = null; let curDeck = ""; let hidden = 0;
   for (const id of nids) {
     const n = store.notes.get(id); if (!n) continue; const nt = store.notetypes.get(n.ntid); const cs = byNote.get(id);
-    if (nt?.id === MCQ_ID || nt?.id === IO_ID) continue;                       // questions and picture cards are not part of the text
+    if (nt?.id === MCQ_ID || nt?.id === IO_ID || nt?.id === "yuzu-order" || nt?.id === "yuzu-match") continue;                       // questions and picture cards are not part of the text
     const deck = cs?.[0]?.source ?? root;
     if (!cur || deck !== curDeck) { cur = { title: deck === root ? last(root) : deck.slice(root.length + 2).split("::").join(" · "), html: "", nids: [] }; sections.push(cur); curDeck = deck; }
     if (!all && !studied(cs)) { hidden++; continue; }
