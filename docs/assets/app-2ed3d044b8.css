@@ -1043,9 +1043,8 @@ body:has(.sheet-backdrop) .kit-snack { bottom: auto; top: calc(12px + var(--safe
 .rd-ib { min-width: 40px; height: 40px; padding: 0 8px; background: none; border: 0; border-radius: 6px; color: inherit; font: inherit; font-size: 17px; cursor: pointer; }
 .rd-ib:hover, .rd-ib:focus-visible { background: var(--ink-3, #0002); outline: none; } .rd-ib.on { color: var(--accent); }
 .rd-progress { border-radius: 0; height: 2px; flex: none; }
-.rd-scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; outline: none; }
+.rd-scroll { position: relative; flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; outline: none; }
 .rd-text { max-width: var(--rd-width, 680px); margin: 0 auto; padding: 28px 20px calc(96px + var(--safe-b, 0px)); font-family: var(--rd-font, Georgia, serif); font-size: var(--rd-size, 19px); line-height: var(--rd-lead, 1.6); overflow-wrap: break-word; hyphens: auto; }
-.rd-text section { content-visibility: auto; contain-intrinsic-size: auto 900px; }
 .rd-text :is(h1, h2, h3, h4) { font-family: inherit; font-weight: 700; line-height: 1.25; letter-spacing: 0; color: inherit; margin: 1.6em 0 .6em; -webkit-font-smoothing: auto; }
 .rd-text h1 { font-size: 1.5em; } .rd-text h2 { font-size: 1.3em; } .rd-text h3 { font-size: 1.12em; }
 .rd-text p { margin: 0 0 .9em; } .rd-text img, .rd-text svg { max-width: 100%; height: auto; } .rd-text a { color: var(--accent); }

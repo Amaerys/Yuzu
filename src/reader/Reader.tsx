@@ -100,18 +100,25 @@ function FlowView({ doc, hidden, onClose, onShowAll, onStudy }: { doc: Doc; hidd
   const [speakingOn, setSpeakingOn] = useState(false);
   const scroller = useRef<HTMLDivElement>(null); const speakRun = useRef(0);
   const html = useMemo(() => doc.sections.map((s) => s.html), [doc]);
+  // A long book is laid out a few chapters at a time: everything up to the saved place at once (so the place is exact),
+  // the rest while the reader is idle. Nothing above what you are reading ever changes height.
+  const [shown, setShown] = useState(() => Math.min(doc.sections.length, (loadLocal().places[doc.id]?.sec ?? 0) + 2));
+  useEffect(() => { if (shown >= doc.sections.length) return; const idle = (window as any).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 60)); const id = idle(() => setShown((n) => Math.min(doc.sections.length, n + 3))); return () => ((window as any).cancelIdleCallback ?? clearTimeout)(id); }, [shown, doc]);
 
   // ---- place: restore once, save while scrolling --------------------------------------------------------------------
   const secEl = (i: number) => scroller.current?.querySelector<HTMLElement>(`[data-sec="${i}"]`) ?? null;
   useEffect(() => {
     const p = loadLocal().places[doc.id]; const sc = scroller.current; if (!sc) return;
-    requestAnimationFrame(() => { const el = p ? secEl(p.sec) : null; if (el && p) sc.scrollTop = el.offsetTop + p.frac * el.offsetHeight; measure(); });
+    // Sections off screen have only an estimated height, so go to the section first, let it lay out, then to the line.
+    restoring.current = true;
+    requestAnimationFrame(() => { const el = p ? secEl(p.sec) : null; if (el && p) sc.scrollTop = Math.round(el.offsetTop + p.frac * el.offsetHeight); requestAnimationFrame(() => { restoring.current = false; measure(); }); });
     const t0 = Date.now(); let active = t0; const tick = setInterval(() => { if (document.visibilityState === "visible" && Date.now() - active < 90_000) addReading(15); }, 15_000);
     const touch = () => { active = Date.now(); }; sc.addEventListener("scroll", touch, { passive: true }); sc.addEventListener("pointerdown", touch, { passive: true });
     return () => { clearInterval(tick); stopSpeaking(); speakRun.current++; };
   }, [doc.id]);
+  const restoring = useRef(false);
   const measure = useCallback(() => {
-    const sc = scroller.current; if (!sc) return; const top = sc.scrollTop + 8; let i = 0;
+    const sc = scroller.current; if (!sc || restoring.current) return; const top = sc.scrollTop + 8; let i = 0;
     const secs = sc.querySelectorAll<HTMLElement>("[data-sec]"); for (let k = 0; k < secs.length; k++) if (secs[k].offsetTop <= top) i = k;
     const el = secs[i]; const frac = el ? Math.min(0.999, Math.max(0, (sc.scrollTop - el.offsetTop) / Math.max(1, el.offsetHeight))) : 0;
     const p = sc.scrollHeight > sc.clientHeight ? Math.min(100, (sc.scrollTop / (sc.scrollHeight - sc.clientHeight)) * 100) : 100;
@@ -120,7 +127,7 @@ function FlowView({ doc, hidden, onClose, onShowAll, onStudy }: { doc: Doc; hidd
   const lastY = useRef(0); const raf = useRef(0);
   const onScroll = () => { const sc = scroller.current; if (!sc) return; const y = sc.scrollTop; if (Math.abs(y - lastY.current) > 24) { if (y > lastY.current && y > 80 && !panel) setBar(false); lastY.current = y; } setBubble(null); cancelAnimationFrame(raf.current); raf.current = requestAnimationFrame(measure); };
   const page = (dir: number) => { const sc = scroller.current; if (sc) sc.scrollBy({ top: dir * (sc.clientHeight - 48), behavior: prefs.mode === "pages" ? "auto" : "smooth" }); };
-  const go = (i: number) => { const el = secEl(i); if (el && scroller.current) scroller.current.scrollTop = el.offsetTop; setPanel(null); };
+  const go = (i: number) => { setPanel(null); const jump = () => { const el = secEl(i); if (el && scroller.current) scroller.current.scrollTop = el.offsetTop; }; if (i >= shown) { setShown(Math.min(doc.sections.length, i + 2)); requestAnimationFrame(() => requestAnimationFrame(jump)); } else jump(); };
 
   // ---- highlights -----------------------------------------------------------------------------------------------------
   useEffect(() => {
@@ -130,7 +137,7 @@ function FlowView({ doc, hidden, onClose, onShowAll, onStudy }: { doc: Doc; hidd
       while ((n = w.nextNode())) { const at = (n.textContent ?? "").indexOf(key); if (at >= 0) { const r = document.createRange(); r.setStart(n, at); r.setEnd(n, Math.min((n.textContent ?? "").length, at + m.text.length)); ranges.push(r); break; } } }
     (CSS as any).highlights.set("rd-mark", new (window as any).Highlight(...ranges));
     return () => { (CSS as any).highlights.delete("rd-mark"); };
-  }, [marks, html]);
+  }, [marks, html, shown]);
   const saveMarks = (next: Mark[]) => { setMarks(next); const l = loadLocal(); saveLocal({ marks: { ...l.marks, [doc.id]: next } }); };
   const addMark = (note?: string) => { if (!sel) return; saveMarks([...marks, { id: hashId(sel.text + Date.now()), sec: sel.sec, text: sel.text.slice(0, 600), note, at: Date.now() }]); window.getSelection()?.removeAllRanges(); setSel(null); snackbar("Highlighted"); };
   const makeCard = async () => {
@@ -178,13 +185,14 @@ function FlowView({ doc, hidden, onClose, onShowAll, onStudy }: { doc: Doc; hidd
 
   // ---- find ---------------------------------------------------------------------------------------------------------------
   const [q, setQ] = useState(""); const [hits, setHits] = useState<Range[]>([]); const [hitAt, setHitAt] = useState(0);
+  useEffect(() => { if (panel === "find" || speakingOn) setShown(doc.sections.length); }, [panel, speakingOn]);
   useEffect(() => {
     const H = (CSS as any).highlights; const sc = scroller.current; if (!sc) return; const needle = q.trim().toLowerCase(); const found: Range[] = [];
     if (needle.length >= 2) { const w = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT); let n: Node | null; while ((n = w.nextNode()) && found.length < 2000) { const t = (n.textContent ?? "").toLowerCase(); let at = t.indexOf(needle); while (at >= 0) { const r = document.createRange(); r.setStart(n, at); r.setEnd(n, at + needle.length); found.push(r); at = t.indexOf(needle, at + needle.length); } } }
     setHits(found); setHitAt(0); if (H && typeof (window as any).Highlight === "function") { if (found.length) H.set("rd-find", new (window as any).Highlight(...found)); else H.delete("rd-find"); }
     if (found[0]) reveal(found[0]);
     return () => { H?.delete?.("rd-find"); H?.delete?.("rd-find-now"); };
-  }, [q, panel === "find"]);
+  }, [q, panel === "find", shown]);
   const reveal = (r: Range) => { const sc = scroller.current; if (!sc) return; const b = r.getBoundingClientRect(); const s = sc.getBoundingClientRect(); sc.scrollTop += b.top - s.top - s.height / 3; const H = (CSS as any).highlights; if (H && typeof (window as any).Highlight === "function") H.set("rd-find-now", new (window as any).Highlight(r)); };
   const step = (d: number) => { if (!hits.length) return; const i = (hitAt + d + hits.length) % hits.length; setHitAt(i); reveal(hits[i]); };
 
@@ -236,7 +244,7 @@ function FlowView({ doc, hidden, onClose, onShowAll, onStudy }: { doc: Doc; hidd
       <div className="rd-progress"><i style={{ width: pct + "%" }} /></div>
       <div className="rd-scroll" ref={scroller} onScroll={onScroll} onClick={onClick} onPointerDown={onPointerDown} tabIndex={-1}>
         <div className="rd-text">
-          {html.map((h, i) => <section key={i} data-sec={i} dangerouslySetInnerHTML={{ __html: (doc.kind === "story" ? `<h2 class="rd-chapter">${doc.sections[i].title.replace(/</g, "&lt;")}</h2>` : "") + h }} />)}
+          {html.slice(0, shown).map((h, i) => <section key={i} data-sec={i} dangerouslySetInnerHTML={{ __html: (doc.kind === "story" ? `<h2 class="rd-chapter">${doc.sections[i].title.replace(/</g, "&lt;")}</h2>` : "") + h }} />)}
           {hidden > 0 && <div className="rd-locked"><b>{hidden} more {hidden === 1 ? "line" : "lines"}</b> open as you study them.{onStudy && <button className="btn primary" onClick={onStudy}>Study on</button>}{onShowAll && <button className="btn" onClick={async () => { if (await confirmSheet({ title: "Show the whole text?", sub: "Lines you have not studied yet will be shown. In a story this gives away what happens next." })) onShowAll(); }}>Show everything</button>}</div>}
         </div>
       </div>

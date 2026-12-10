@@ -34,9 +34,10 @@ for (const [label, vp] of [["phone", { width: 412, height: 915, isMobile: true, 
   await p.keyboard.press("Escape"); await p.keyboard.press("Control+k"); await p.fill(".rd-cmd input", "erstes"); await p.keyboard.press("Enter"); await p.waitForTimeout(200);
   ok(label + " palette goes to a chapter", (await p.textContent(".rd-title span"))?.includes("Erstes Kapitel"), await p.textContent(".rd-title span"));
   await p.evaluate(() => { const s = document.querySelector(".rd-scroll"); s.scrollTop = s.scrollHeight * 0.5; }); await p.waitForTimeout(300);
-  const before = await p.evaluate(() => document.querySelector(".rd-scroll").scrollTop);
+  const topText = () => p.evaluate(() => Math.round(document.querySelector(".rd-scroll").scrollTop));
+  const before = await topText();
   await p.keyboard.press("Escape"); await p.waitForSelector(".rd-home"); await p.click(".rd-continue"); await p.waitForSelector(".rd-view .rd-text section"); await p.waitForTimeout(300);
-  const after = await p.evaluate(() => document.querySelector(".rd-scroll").scrollTop); ok(label + " reopens at the same place", Math.abs(after - before) < 120, `${before} → ${after}`);
+  const after = await topText(); ok(label + " reopens at the same place", Math.abs(after - before) <= 24, `${before} → ${after}`);
   await p.keyboard.press("Escape"); await p.waitForSelector(".rd-home");
   // text file
   await p.click(".rd-open:has(.k-text)"); await p.waitForSelector(".rd-view .rd-text section"); ok(label + " text file cut into two chapters", (await p.locator(".rd-text section").count()) === 2, String(await p.locator(".rd-text section").count()));
