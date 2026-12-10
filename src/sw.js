@@ -31,6 +31,8 @@ self.addEventListener("fetch", (event) => {
       if (hit) return hit;
       try {
         const res = await fetch(req);
+        // Parts of the app that load on first use (the PDF reader) are kept from then on, so they work offline too.
+        if (res.ok && /\/assets\/(part-|pdf)/.test(url.pathname)) cache.put(req, res.clone()).catch(() => {});
         return res;
       } catch {
         if (req.mode === "navigate") return (await cache.match("./index.html")) || Response.error();

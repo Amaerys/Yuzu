@@ -1,0 +1,60 @@
+// A deck built in sequence (a story, a Kafka text) as a document: one paragraph per line, in line order. Tapping a line
+// in the reader opens that card's answer side (its translation and notes). Lines you have not studied yet can stay closed.
+import { store } from "../lib/store";
+import { lineText } from "../lib/line";
+import { deckLang } from "../lib/deckopts";
+import { escapeHtml } from "../lib/render";
+import { MCQ_ID } from "../lib/mcq";
+import { IO_ID } from "../lib/occlusion";
+import type { Doc, Section } from "./docs";
+import type { Card } from "../lib/model";
+
+export interface StoryInfo { root: string; title: string; group: string; lines: number; seen: number }
+const last = (p: string) => p.split("::").pop() ?? p;
+const parent = (p: string) => p.split("::").slice(0, -1).join("::");
+
+let cardCache: { v: number; map: Map<string, Card[]> } | null = null;
+/** note id → its cards (built once per collection change; cardsOfNote would scan every card for every line). */
+export function cardsByNote(): Map<string, Card[]> {
+  if (cardCache && cardCache.v === store.structureVersion) return cardCache.map;
+  const map = new Map<string, Card[]>(); for (const c of store.cards.values()) { const a = map.get(c.nid); if (a) a.push(c); else map.set(c.nid, [c]); }
+  cardCache = { v: store.structureVersion, map }; return map;
+}
+const studied = (cs: Card[] | undefined) => !!cs && cs.some((c) => c.state !== "new" || c.reps > 0);
+
+/** Every ordered deck that is not inside another ordered deck: the stories on the shelf. */
+export function listStories(): StoryInfo[] {
+  const opts = store.settings.deckOpts ?? {}; const roots = Object.keys(opts).filter((p) => opts[p]?.ordered).sort();
+  const top = roots.filter((p) => !roots.some((q) => q !== p && p.startsWith(q + "::")));
+  const byNote = cardsByNote(); const out: StoryInfo[] = [];
+  for (const root of top) {
+    const nids = store.lineOrder(root).nids; if (nids.length < 3) continue;
+    let seen = 0; for (const id of nids) if (studied(byNote.get(id))) seen++;
+    out.push({ root, title: last(root), group: last(parent(root)) || "Stories", lines: nids.length, seen });
+  }
+  return out;
+}
+/** Stories are told once: by default a story under "Geschichte" shows only the lines already studied. */
+export const spoilerSafe = (root: string) => /(^|::)(Geschichte|Story)(::|$)/i.test(root);
+
+export function storyDoc(root: string, all: boolean): Doc & { hidden: number } {
+  const nids = store.lineOrder(root).nids; const byNote = cardsByNote(); const lang = deckLang(store.settings.deckOpts ?? {}, root);
+  const sections: Section[] = []; let cur: Section | null = null; let curDeck = ""; let hidden = 0;
+  for (const id of nids) {
+    const n = store.notes.get(id); if (!n) continue; const nt = store.notetypes.get(n.ntid); const cs = byNote.get(id);
+    if (nt?.id === MCQ_ID || nt?.id === IO_ID) continue;                       // questions and picture cards are not part of the text
+    const deck = cs?.[0]?.source ?? root;
+    if (!cur || deck !== curDeck) { cur = { title: deck === root ? last(root) : deck.slice(root.length + 2).split("::").join(" · "), html: "", nids: [] }; sections.push(cur); curDeck = deck; }
+    if (!all && !studied(cs)) { hidden++; continue; }
+    const text = lineText(n, nt, { lang }).replace(/\[tts:[^\]]*\]/g, "").trim(); if (!text || text.length > 900) continue;   // a title plate or a whole-text card is not a line
+    const cls = nt?.kind === "cloze" ? "rd-line" : "rd-line rd-aside";
+    cur.html += `<p class="${cls}" data-nid="${escapeHtml(id)}">${escapeHtml(text)}</p>`; cur.nids!.push(id);
+  }
+  return { id: "s:" + root, title: last(root), kind: "story", sections: sections.filter((s) => s.html), lang, urls: [], hidden };
+}
+/** The answer side of a line: the card's extra (cloze) or back, with read-aloud markers taken out. */
+export function lineBack(nid: string): string {
+  const n = store.notes.get(nid); if (!n) return ""; const nt = store.notetypes.get(n.ntid);
+  const raw = nt?.kind === "cloze" ? (n.fields[1] ?? "") : (n.fields[1] ?? "");
+  return raw.replace(/\[tts:[^\]]*\]/g, "").replace(/\[sound:[^\]]*\]/g, "").trim();
+}

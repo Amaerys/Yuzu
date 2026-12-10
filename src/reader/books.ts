@@ -1,0 +1,74 @@
+// The reader's own shelf: books (EPUB, PDF, text, web pages) kept on this device in a small database of their own, so the
+// card database and its sync are never touched by a 60 MB textbook. Only the place, highlights and notes travel (settings).
+export type BookKind = "epub" | "pdf" | "text" | "html";
+export interface Book { id: string; name: string; title: string; kind: BookKind; size: number; added: number; opened: number; blob: Blob }
+export type BookInfo = Omit<Book, "blob">;
+
+const DB = "yuzu-reader"; const STORE = "books";
+function open(): Promise<IDBDatabase> {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB, 1);
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(STORE)) r.result.createObjectStore(STORE, { keyPath: "id" }); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+function tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+  return open().then((db) => new Promise<T>((res, rej) => { const t = db.transaction(STORE, mode); const q = fn(t.objectStore(STORE)); t.oncomplete = () => { db.close(); res(q.result); }; t.onerror = () => { db.close(); rej(t.error); }; }));
+}
+/** FNV-1a, enough to tell two files apart by name and size. */
+export function hashId(s: string): string { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); }
+
+export function kindOf(name: string, type = ""): BookKind | null {
+  const n = name.toLowerCase();
+  if (n.endsWith(".epub") || type === "application/epub+zip") return "epub";
+  if (n.endsWith(".pdf") || type === "application/pdf") return "pdf";
+  if (/\.(html?|xhtml)$/.test(n) || type === "text/html") return "html";
+  if (/\.(txt|md|text)$/.test(n) || type.startsWith("text/")) return "text";
+  return null;
+}
+export async function listBooks(): Promise<BookInfo[]> {
+  const all = await tx<Book[]>("readonly", (s) => s.getAll());
+  return all.map(({ blob: _b, ...info }) => info).sort((a, b) => (b.opened || b.added) - (a.opened || a.added));
+}
+export const getBook = (id: string) => tx<Book | undefined>("readonly", (s) => s.get(id));
+export const removeBook = (id: string) => tx("readwrite", (s) => s.delete(id));
+export async function touchBook(id: string, patch: Partial<BookInfo> = {}) { const b = await getBook(id); if (b) await tx("readwrite", (s) => s.put({ ...b, ...patch, opened: Date.now() })); }
+/** Add files to the shelf. Returns what was added and the names it could not read. */
+export async function addFiles(files: Iterable<File>): Promise<{ added: BookInfo[]; skipped: string[] }> {
+  const added: BookInfo[] = [], skipped: string[] = [];
+  for (const f of files) {
+    const kind = kindOf(f.name, f.type); if (!kind) { skipped.push(f.name); continue; }
+    const book: Book = { id: "b" + hashId(f.name + "|" + f.size), name: f.name, title: f.name.replace(/\.[a-z0-9]+$/i, "").replace(/[_-]+/g, " "), kind, size: f.size, added: Date.now(), opened: 0, blob: f };
+    await tx("readwrite", (s) => s.put(book)); const { blob: _b, ...info } = book; added.push(info);
+  }
+  return { added, skipped };
+}
+
+// ---- what the reader remembers on this device: places, look, saved words -----------------------------------------------
+export interface Place { sec: number; frac: number; pct: number; at: number }
+export interface Mark { id: string; sec: number; text: string; note?: string; at: number }
+export interface Prefs { size: number; lead: number; width: number; font: "serif" | "sans" | "mono" | "card"; paper: "theme" | "sepia" | "white" | "night"; fg?: string; bg?: string; hi?: string; mode: "scroll" | "pages"; tapTurn: boolean; pdfFit: "width" | "page"; pdfInvert: boolean; rate: number }
+export const DEFAULT_PREFS: Prefs = { size: 19, lead: 1.6, width: 680, font: "serif", paper: "theme", mode: "scroll", tapTurn: true, pdfFit: "width", pdfInvert: false, rate: 1 };
+interface Local { places: Record<string, Place>; marks: Record<string, Mark[]>; words: { w: string; s: string; from: string; at: number }[]; prefs: Prefs }
+const KEY = "yuzu-reader";
+export function loadLocal(): Local {
+  try { const v = JSON.parse(localStorage.getItem(KEY) || "{}"); return { places: v.places ?? {}, marks: v.marks ?? {}, words: Array.isArray(v.words) ? v.words : [], prefs: { ...DEFAULT_PREFS, ...(v.prefs ?? {}) } }; }
+  catch { return { places: {}, marks: {}, words: [], prefs: { ...DEFAULT_PREFS } }; }
+}
+export function saveLocal(patch: Partial<Local>) { const cur = loadLocal(); try { localStorage.setItem(KEY, JSON.stringify({ ...cur, ...patch })); } catch { /* storage full: the place is simply not remembered */ } }
+/** Reader settings as plain text (Sumatra's "advanced settings" idea): one `name = value` per line, # for comments. */
+export function prefsToText(p: Prefs): string {
+  const help: Record<string, string> = { size: "text size in px (12-40)", lead: "line spacing (1.2-2.4)", width: "widest text column in px (360-1200)", font: "serif | sans | mono | card", paper: "theme | sepia | white | night", fg: "text colour, e.g. #222222 (empty = from paper)", bg: "page colour", hi: "highlight colour", mode: "scroll | pages", tapTurn: "true: tapping the left or right edge turns the page", pdfFit: "width | page", pdfInvert: "true: PDF pages in dark colours", rate: "listening speed (0.5-1.5)" };
+  return Object.keys(help).map((k) => `# ${help[k]}\n${k} = ${(p as any)[k] ?? ""}`).join("\n\n") + "\n";
+}
+export function prefsFromText(text: string, base: Prefs): Prefs {
+  const p: any = { ...base };
+  for (const line of text.split("\n")) {
+    const m = /^\s*([a-zA-Z]+)\s*=\s*(.*?)\s*$/.exec(line); if (!m || line.trim().startsWith("#")) continue; const [, k, v] = m;
+    if (k === "size") p.size = clamp(+v, 12, 40, base.size); else if (k === "lead") p.lead = clamp(+v, 1.2, 2.4, base.lead); else if (k === "width") p.width = clamp(+v, 360, 1200, base.width); else if (k === "rate") p.rate = clamp(+v, 0.5, 1.5, base.rate);
+    else if (k === "font" && /^(serif|sans|mono|card)$/.test(v)) p.font = v; else if (k === "paper" && /^(theme|sepia|white|night)$/.test(v)) p.paper = v; else if (k === "mode" && /^(scroll|pages)$/.test(v)) p.mode = v; else if (k === "pdfFit" && /^(width|page)$/.test(v)) p.pdfFit = v;
+    else if (k === "tapTurn" || k === "pdfInvert") p[k] = v === "true"; else if (k === "fg" || k === "bg" || k === "hi") p[k] = /^#[0-9a-fA-F]{3,8}$/.test(v) ? v : undefined;
+  }
+  return p;
+}
+const clamp = (v: number, lo: number, hi: number, d: number) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);

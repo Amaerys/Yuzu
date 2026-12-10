@@ -1,0 +1,1 @@
+import{a as i}from"./part-chunk-ETC3TIX4.js";import{c as t}from"./part-chunk-NSAAQYUF.js";var o=t(i(),1);function e({book:n,onClose:b}){return(0,o.jsxs)("div",{className:"rd-wait",children:[(0,o.jsxs)("p",{children:["PDF reading is being built: \u201C",n.title,"\u201D."]}),(0,o.jsx)("button",{className:"btn",onClick:b,children:"Back"})]})}export{e as default};

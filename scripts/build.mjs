@@ -22,6 +22,7 @@ const result = await esbuild.build({
   entryPoints: [path.join(root, "src/main.tsx")],
   bundle: true, minify: !watch && !process.env.YUZU_NOMINIFY, sourcemap: watch ? "inline" : false,
   format: "esm", target: ["es2022", "chrome110", "safari16"],
+  splitting: true, entryNames: "main", chunkNames: "part-[name]-[hash]", // parts loaded on first use (the reader, PDF) stay out of the first download
   jsx: "automatic",
   define: { __VERSION__: JSON.stringify(pkg.version), "process.env.NODE_ENV": JSON.stringify(watch ? "development" : "production") },
   write: false,
@@ -30,7 +31,12 @@ const result = await esbuild.build({
   external: ["https://*"],
   logLevel: "info",
 });
-const js = result.outputFiles.find((f) => f.path.endsWith(".js")).contents;
+const mainOut = result.outputFiles.find((f) => path.basename(f.path) === "main.js");
+const js = mainOut.contents;
+const parts = result.outputFiles.filter((f) => f !== mainOut && f.path.endsWith(".js"));
+for (const f of parts) fs.writeFileSync(path.join(dist, "assets", path.basename(f.path)), f.contents);
+// Small parts are stored with the app for offline use; big ones (PDF) are fetched and cached the first time they are needed.
+const partFiles = parts.filter((f) => f.contents.length < 400 * 1024).map((f) => `./assets/${path.basename(f.path)}`);
 // styles.css first, then every src/css/*.css in name order (so separate pieces of work can add styles without editing the same file)
 const cssDir = path.join(root, "src/css");
 const css = Buffer.concat([fs.readFileSync(path.join(root, "src/styles.css")), ...(fs.existsSync(cssDir) ? fs.readdirSync(cssDir).filter((f) => f.endsWith(".css")).sort().map((f) => Buffer.concat([Buffer.from(`\n/* ---- ${f} */\n`), fs.readFileSync(path.join(cssDir, f))])) : [])]);
@@ -52,8 +58,8 @@ fs.writeFileSync(path.join(dist, "index.html"), html);
 
 const version = `${pkg.version}-${hash(Buffer.concat([js, css]))}`;
 const fonts = fs.existsSync(path.join(dist, "fonts")) ? fs.readdirSync(path.join(dist, "fonts")).map((f) => `./fonts/${f}`) : [];
-const precache = ["./", "./index.html", "./manifest.webmanifest", `./assets/${jsName}`, `./assets/${cssName}`, ...icons, ...fonts];
+const precache = ["./", "./index.html", "./manifest.webmanifest", `./assets/${jsName}`, `./assets/${cssName}`, ...partFiles, ...icons, ...fonts];
 let sw = fs.readFileSync(path.join(root, "src/sw.js"), "utf8")
   .replace("__VERSION__", version).replace("__PRECACHE__", JSON.stringify(precache));
 fs.writeFileSync(path.join(dist, "sw.js"), sw);
-console.log(`built ${version} → docs/ (${(js.length / 1024).toFixed(0)} KB js)`);
+console.log(`built ${version} → docs/ (${(js.length / 1024).toFixed(0)} KB js first load; parts: ${parts.map((f) => `${path.basename(f.path).replace(/-[A-Z0-9]+\.js$/, "")} ${(f.contents.length / 1024).toFixed(0)} KB`).join(", ") || "none"})`);

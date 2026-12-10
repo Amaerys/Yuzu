@@ -1,0 +1,289 @@
+// The Read tab. Modelled on SumatraPDF: a plain shelf of what you read ("frequently read"), and a page that fills the
+// screen and remembers its place. Everything else (contents, find, look, commands) is one key or one tap away.
+import { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from "react";
+import { store } from "../lib/store";
+import { lookup } from "../lib/lexicon";
+import { speak, stopSpeaking } from "../lib/voice";
+import { sanitizeHtml } from "../lib/sanitize";
+import { wordAt } from "../ui/Word";
+import { snackbar, confirmSheet } from "../ui/kit";
+import { addFiles, getBook, listBooks, loadLocal, saveLocal, removeBook, touchBook, hashId, prefsFromText, prefsToText, DEFAULT_PREFS, type BookInfo, type Prefs, type Mark } from "./books";
+import { epubDoc, htmlDoc, textDoc, type Doc } from "./docs";
+import { listStories, storyDoc, lineBack, spoilerSafe, type StoryInfo } from "./story";
+
+const PdfView = lazy(() => import("./PdfView"));
+type Open = { kind: "doc"; doc: Doc; hidden?: number; root?: string } | { kind: "pdf"; book: BookInfo; blob: Blob };
+const pctOf = (id: string) => Math.round(loadLocal().places[id]?.pct ?? 0);
+const today = () => new Date().toISOString().slice(0, 10);
+/** Seconds spent in the reader per day (this device); Today shows the minutes. */
+export function readingSeconds(day = today()): number { try { return JSON.parse(localStorage.getItem("yuzu-reader-time") || "{}")[day] ?? 0; } catch { return 0; } }
+function addReading(sec: number) { try { const all = JSON.parse(localStorage.getItem("yuzu-reader-time") || "{}"); const d = today(); all[d] = (all[d] ?? 0) + sec; const keep = Object.keys(all).sort().slice(-60); localStorage.setItem("yuzu-reader-time", JSON.stringify(Object.fromEntries(keep.map((k) => [k, all[k]])))); } catch { /* not counted */ } }
+
+export default function Reader({ onStudy }: { onStudy?: (path: string) => void }) {
+  const [open, setOpen] = useState<Open | null>(null);
+  const [books, setBooks] = useState<BookInfo[] | null>(null);
+  const [busy, setBusy] = useState("");
+  const refresh = useCallback(() => { listBooks().then(setBooks).catch(() => setBooks([])); }, []);
+  useEffect(refresh, [refresh]);
+  const stories = useMemo<StoryInfo[]>(() => (open ? [] : listStories()), [open, store.structureVersion]);
+
+  const openBook = async (b: BookInfo) => {
+    setBusy(`Opening ${b.title}…`);
+    try {
+      const full = await getBook(b.id); if (!full) throw new Error("This book is no longer on this device");
+      if (b.kind === "pdf") setOpen({ kind: "pdf", book: b, blob: full.blob });
+      else { const doc = b.kind === "epub" ? await epubDoc(full) : b.kind === "html" ? htmlDoc(b.id, b.title, await full.blob.text()) : textDoc(b.id, b.title, await full.blob.text()); if (doc.title && doc.title !== b.title) await touchBook(b.id, { title: doc.title }); else await touchBook(b.id); setOpen({ kind: "doc", doc }); }
+    } catch (e) { snackbar(`Could not open it: ${(e as Error).message}`); }
+    setBusy("");
+  };
+  const openStory = (root: string, all = !spoilerSafe(root)) => { const d = storyDoc(root, all); setOpen({ kind: "doc", doc: d, hidden: d.hidden, root }); };
+  const add = async (files: FileList | File[] | null) => {
+    if (!files || !files.length) return; setBusy("Adding…");
+    const r = await addFiles([...files]); refresh(); setBusy("");
+    snackbar(r.added.length ? `${r.added.length === 1 ? `“${r.added[0].title}”` : r.added.length + " books"} added${r.skipped.length ? `; ${r.skipped.length} not readable (${r.skipped.slice(0, 2).join(", ")})` : ""}` : `Yuzu reads EPUB, PDF, text and web pages. Not readable: ${r.skipped.slice(0, 3).join(", ")}`);
+    if (r.added.length === 1) openBook(r.added[0]);
+  };
+  const close = () => { if (open?.kind === "doc") open.doc.urls.forEach((u) => URL.revokeObjectURL(u)); setOpen(null); refresh(); };
+
+  if (open?.kind === "doc") return <FlowView key={open.doc.id} doc={open.doc} hidden={open.hidden ?? 0} onClose={close} onShowAll={open.root ? () => openStory(open.root!, true) : undefined} onStudy={open.root && onStudy ? () => onStudy(open.root!) : undefined} />;
+  if (open?.kind === "pdf") return <Suspense fallback={<div className="rd-wait">Loading the PDF part…</div>}><PdfView book={open.book} blob={open.blob} onClose={close} /></Suspense>;
+
+  const local = loadLocal(); const groups = new Map<string, StoryInfo[]>(); for (const s of stories) { const a = groups.get(s.group); if (a) a.push(s); else groups.set(s.group, [s]); }
+  const recent = [...(books ?? []).filter((b) => b.opened).map((b) => ({ at: b.opened, run: () => openBook(b), title: b.title, pct: pctOf(b.id) })), ...stories.filter((s) => local.places["s:" + s.root]).map((s) => ({ at: local.places["s:" + s.root].at, run: () => openStory(s.root), title: s.title, pct: pctOf("s:" + s.root) }))].sort((a, b) => b.at - a.at)[0];
+  return (
+    <div className="screen rd-home" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); add(e.dataTransfer.files); }}>
+      <div className="rd-head"><h1>Read</h1>
+        <label className="btn primary rd-add" data-hint="Add a book|EPUB, PDF, text or a saved web page. It stays on this device."><input type="file" multiple accept=".epub,.pdf,.txt,.md,.html,.htm,.xhtml,application/epub+zip,application/pdf,text/plain,text/html" onChange={(e) => { add(e.target.files); e.target.value = ""; }} hidden />＋ Add</label>
+      </div>
+      {busy && <p className="small muted" role="status">{busy}</p>}
+      {recent && <button className="rd-continue" onClick={recent.run}><span className="small muted">Continue reading</span><b>{recent.title}</b><span className="rd-bar"><i style={{ width: recent.pct + "%" }} /></span></button>}
+      <h2 className="rd-h">Books</h2>
+      {books && !books.length && <p className="small muted">No books yet. Tap <b>＋ Add</b> or drop files here: EPUB, PDF, text, saved web pages. Books stay on this device; your place, highlights and notes are remembered.</p>}
+      <div className="rd-grid">{(books ?? []).map((b) => (
+        <div key={b.id} className="rd-tile">
+          <button className="rd-open" onClick={() => openBook(b)}><span className={"rd-kind k-" + b.kind}>{b.kind.toUpperCase()}</span><b>{b.title}</b><span className="rd-bar"><i style={{ width: pctOf(b.id) + "%" }} /></span><span className="small muted">{pctOf(b.id) ? pctOf(b.id) + "% read" : "not started"} · {(b.size / 1048576).toFixed(b.size > 1e6 ? 1 : 2)} MB</span></button>
+          <button className="rd-x" aria-label={`Remove ${b.title}`} onClick={async () => { if (await confirmSheet({ title: `Remove “${b.title}”?`, sub: "The file is taken off this device. Highlights and notes you made stay.", danger: true })) { await removeBook(b.id); refresh(); } }}>✕</button>
+        </div>))}</div>
+      {[...groups].map(([g, list]) => (
+        <details key={g} className="rd-group" open={groups.size < 3 || list.some((s) => local.places["s:" + s.root])}>
+          <summary><h2 className="rd-h">{g}</h2><span className="small muted">{list.length} {list.length === 1 ? "text" : "texts"}</span></summary>
+          <div className="rd-grid">{list.map((s) => (
+            <div key={s.root} className="rd-tile"><button className="rd-open" onClick={() => openStory(s.root)}><span className="rd-kind k-story">{spoilerSafe(s.root) ? "STORY" : "TEXT"}</span><b>{s.title}</b><span className="rd-bar"><i style={{ width: Math.round((s.seen / s.lines) * 100) + "%" }} /></span><span className="small muted">{s.seen} of {s.lines} lines studied</span></button></div>))}</div>
+        </details>))}
+      {local.words.length > 0 && <SavedWords />}
+    </div>
+  );
+}
+
+function SavedWords() {
+  const [words, setWords] = useState(() => loadLocal().words);
+  const send = () => { const blob = new Blob([JSON.stringify({ yuzu_reader_words: 1, for_claude: "Words the owner saved while reading. Make vocabulary cards (word, meaning, article, plural, example = the sentence it was found in) as a Yuzu pack.", words }, null, 1)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `yuzu-saved-words-${today()}.json`; a.click(); };
+  return (<details className="rd-group"><summary><h2 className="rd-h">Saved words</h2><span className="small muted">{words.length}</span></summary>
+    <ul className="rd-words">{words.slice(-200).reverse().map((w) => <li key={w.w + w.at}><b>{w.w}</b> <span className="small muted">{w.s}</span></li>)}</ul>
+    <div className="row"><button className="btn grow" onClick={send}>Save as a file for Claude</button><button className="btn" onClick={() => { saveLocal({ words: [] }); setWords([]); }}>Clear</button></div></details>);
+}
+
+type Panel = null | "toc" | "look" | "find" | "cmd" | "marks";
+const FONT: Record<Prefs["font"], string> = { serif: 'Georgia, "Iowan Old Style", "Palatino Linotype", serif', sans: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', mono: 'ui-monospace, "Cascadia Mono", Menlo, monospace', card: "var(--card-font, Georgia, serif)" };
+const PAPER: Record<Prefs["paper"], [string, string] | null> = { theme: null, sepia: ["#f4ecd8", "#3b2f1e"], white: ["#ffffff", "#1a1a1a"], night: ["#0d0f14", "#c9cfdb"] };
+
+function FlowView({ doc, hidden, onClose, onShowAll, onStudy }: { doc: Doc; hidden: number; onClose: () => void; onShowAll?: () => void; onStudy?: () => void }) {
+  const [prefs, setPrefsState] = useState<Prefs>(() => loadLocal().prefs);
+  const setPrefs = (p: Partial<Prefs>) => setPrefsState((cur) => { const n = { ...cur, ...p }; saveLocal({ prefs: n }); return n; });
+  const [panel, setPanel] = useState<Panel>(null);
+  const [bar, setBar] = useState(true);
+  const [pct, setPct] = useState(0);
+  const [sec, setSec] = useState(0);
+  const [bubble, setBubble] = useState<{ x: number; y: number; word: string; sentence: string; meaning: string | null } | null>(null);
+  const [sel, setSel] = useState<{ x: number; y: number; text: string; sentence: string; sec: number } | null>(null);
+  const [marks, setMarks] = useState<Mark[]>(() => loadLocal().marks[doc.id] ?? []);
+  const [speakingOn, setSpeakingOn] = useState(false);
+  const scroller = useRef<HTMLDivElement>(null); const speakRun = useRef(0);
+  const html = useMemo(() => doc.sections.map((s) => s.html), [doc]);
+
+  // ---- place: restore once, save while scrolling --------------------------------------------------------------------
+  const secEl = (i: number) => scroller.current?.querySelector<HTMLElement>(`[data-sec="${i}"]`) ?? null;
+  useEffect(() => {
+    const p = loadLocal().places[doc.id]; const sc = scroller.current; if (!sc) return;
+    requestAnimationFrame(() => { const el = p ? secEl(p.sec) : null; if (el && p) sc.scrollTop = el.offsetTop + p.frac * el.offsetHeight; measure(); });
+    const t0 = Date.now(); let active = t0; const tick = setInterval(() => { if (document.visibilityState === "visible" && Date.now() - active < 90_000) addReading(15); }, 15_000);
+    const touch = () => { active = Date.now(); }; sc.addEventListener("scroll", touch, { passive: true }); sc.addEventListener("pointerdown", touch, { passive: true });
+    return () => { clearInterval(tick); stopSpeaking(); speakRun.current++; };
+  }, [doc.id]);
+  const measure = useCallback(() => {
+    const sc = scroller.current; if (!sc) return; const top = sc.scrollTop + 8; let i = 0;
+    const secs = sc.querySelectorAll<HTMLElement>("[data-sec]"); for (let k = 0; k < secs.length; k++) if (secs[k].offsetTop <= top) i = k;
+    const el = secs[i]; const frac = el ? Math.min(0.999, Math.max(0, (sc.scrollTop - el.offsetTop) / Math.max(1, el.offsetHeight))) : 0;
+    const p = sc.scrollHeight > sc.clientHeight ? Math.min(100, (sc.scrollTop / (sc.scrollHeight - sc.clientHeight)) * 100) : 100;
+    setPct(p); setSec(i); const l = loadLocal(); saveLocal({ places: { ...l.places, [doc.id]: { sec: i, frac, pct: p, at: Date.now() } } });
+  }, [doc.id]);
+  const lastY = useRef(0); const raf = useRef(0);
+  const onScroll = () => { const sc = scroller.current; if (!sc) return; const y = sc.scrollTop; if (Math.abs(y - lastY.current) > 24) { if (y > lastY.current && y > 80 && !panel) setBar(false); lastY.current = y; } setBubble(null); cancelAnimationFrame(raf.current); raf.current = requestAnimationFrame(measure); };
+  const page = (dir: number) => { const sc = scroller.current; if (sc) sc.scrollBy({ top: dir * (sc.clientHeight - 48), behavior: prefs.mode === "pages" ? "auto" : "smooth" }); };
+  const go = (i: number) => { const el = secEl(i); if (el && scroller.current) scroller.current.scrollTop = el.offsetTop; setPanel(null); };
+
+  // ---- highlights -----------------------------------------------------------------------------------------------------
+  useEffect(() => {
+    const sc = scroller.current; if (!sc || typeof (window as any).Highlight !== "function" || !(CSS as any).highlights) return;
+    const ranges: Range[] = [];
+    for (const m of marks) { const root = secEl(m.sec); if (!root) continue; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n: Node | null; const key = m.text.slice(0, 80);
+      while ((n = w.nextNode())) { const at = (n.textContent ?? "").indexOf(key); if (at >= 0) { const r = document.createRange(); r.setStart(n, at); r.setEnd(n, Math.min((n.textContent ?? "").length, at + m.text.length)); ranges.push(r); break; } } }
+    (CSS as any).highlights.set("rd-mark", new (window as any).Highlight(...ranges));
+    return () => { (CSS as any).highlights.delete("rd-mark"); };
+  }, [marks, html]);
+  const saveMarks = (next: Mark[]) => { setMarks(next); const l = loadLocal(); saveLocal({ marks: { ...l.marks, [doc.id]: next } }); };
+  const addMark = (note?: string) => { if (!sel) return; saveMarks([...marks, { id: hashId(sel.text + Date.now()), sec: sel.sec, text: sel.text.slice(0, 600), note, at: Date.now() }]); window.getSelection()?.removeAllRanges(); setSel(null); snackbar("Highlighted"); };
+  const makeCard = async () => {
+    if (!sel) return; const s = sel.sentence || sel.text; let gap = sel.text.trim();
+    if (gap.length > 40 || gap === s.trim() || !s.includes(gap)) gap = (s.match(/[\p{L}]{4,}/gu) ?? [s.split(/\s+/)[0]]).sort((a, b) => b.length - a.length)[0];
+    const text = s.replace(gap, `{{c1::${gap}}}`); if (!text.includes("{{c1::")) { snackbar("Select a word or a sentence first"); return; }
+    const msg = await store.importPack({ yuzu_pack: 1, id: "reader-" + doc.id, name: `From reading · ${doc.title}`, category: `Reading::${doc.title.replace(/::/g, " ")}`, lang: doc.lang ?? undefined, cards: [{ id: hashId(s), type: "cloze", text, extra: `<small>${doc.title} · ${doc.sections[sel.sec]?.title ?? ""}</small>`, source: `${doc.title} · ${doc.sections[sel.sec]?.title ?? ""}` }] });
+    window.getSelection()?.removeAllRanges(); setSel(null); snackbar(/added|updated/i.test(msg) ? `Card made: “${gap}” is the gap` : msg);
+  };
+  const sendMarks = () => { const blob = new Blob([JSON.stringify({ yuzu_reader_highlights: 1, for_claude: "Highlights the owner made while reading. Turn them into a Yuzu pack (gap cards with translation, in reading order).", book: doc.title, highlights: marks.map((m) => ({ chapter: doc.sections[m.sec]?.title, text: m.text, note: m.note })) }, null, 1)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `yuzu-highlights-${doc.title.replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 40)}-${today()}.json`; a.click(); };
+
+  // ---- taps: a line opens its card; a word shows its meaning; the middle shows or hides the bar ------------------------
+  const hold = useRef<{ t: number; x: number; y: number } | null>(null);
+  const meaningOf = (word: string, near?: string) => { try { const hit = lookup(store.lexicon(), word, { near }); return hit.length ? hit.slice(0, 2).map((h) => h.meaning).join(" · ") : null; } catch { return null; } };
+  const onPointerDown = (e: React.PointerEvent) => { hold.current = { t: Date.now(), x: e.clientX, y: e.clientY }; };
+  const onClick = (e: React.MouseEvent) => {
+    const sc = scroller.current!; const t = e.target as HTMLElement; if (t.closest("a[href], button, summary, input, .rd-back")) return;
+    if ((window.getSelection()?.toString() ?? "").trim()) return;
+    const held = hold.current && Date.now() - hold.current.t > 450 && Math.hypot(e.clientX - hold.current.x, e.clientY - hold.current.y) < 12;
+    const line = t.closest<HTMLElement>(".rd-line"); const hit = wordAt(document, e.clientX, e.clientY);
+    if (hit && (held || doc.kind !== "story")) { setBubble({ x: e.clientX, y: e.clientY, word: hit.word, sentence: hit.sentence, meaning: meaningOf(hit.word, hit.sentence) }); return; }
+    if (bubble) { setBubble(null); return; }
+    if (line) { const nxt = line.nextElementSibling as HTMLElement | null; if (nxt?.classList.contains("rd-back")) nxt.remove(); else { const b = document.createElement("div"); b.className = "rd-back"; b.innerHTML = sanitizeHtml(lineBack(line.dataset.nid ?? "")) || "<small>No note on this line.</small>"; line.after(b); } return; }
+    const r = sc.getBoundingClientRect(); const fx = (e.clientX - r.left) / r.width;
+    if (prefs.tapTurn && prefs.mode === "pages" && fx < 0.22) page(-1); else if (prefs.tapTurn && prefs.mode === "pages" && fx > 0.78) page(1); else setBar((b) => !b);
+  };
+  const saveWord = () => { if (!bubble) return; const l = loadLocal(); if (!l.words.some((w) => w.w === bubble.word)) saveLocal({ words: [...l.words, { w: bubble.word, s: bubble.sentence.slice(0, 240), from: doc.title, at: Date.now() }] }); snackbar(`“${bubble.word}” saved`); setBubble(null); };
+  useEffect(() => {
+    const onSel = () => { const s = window.getSelection(); const text = s?.toString().trim() ?? ""; const sc = scroller.current; if (!s || !text || !sc || !s.rangeCount || !sc.contains(s.anchorNode)) { setSel(null); return; }
+      const r = s.getRangeAt(0).getBoundingClientRect(); const host = (s.anchorNode instanceof Element ? s.anchorNode : s.anchorNode?.parentElement)?.closest<HTMLElement>("[data-sec]"); const para = (s.anchorNode instanceof Element ? s.anchorNode : s.anchorNode?.parentElement)?.closest("p, li, blockquote, div")?.textContent ?? text;
+      const at = para.indexOf(text); const from = at < 0 ? 0 : Math.max(0, para.lastIndexOf(". ", at) + 1); const to = at < 0 ? -1 : para.indexOf(". ", at + text.length);
+      setSel({ x: r.left + r.width / 2, y: r.top, text, sentence: at < 0 ? text : para.slice(from, to < 0 ? para.length : to + 1).trim(), sec: +(host?.dataset.sec ?? 0) }); setBubble(null); };
+    document.addEventListener("selectionchange", onSel); return () => document.removeEventListener("selectionchange", onSel);
+  }, []);
+
+  // ---- listen: read on from the first paragraph on screen ----------------------------------------------------------------
+  const listen = async () => {
+    if (speakingOn) { speakRun.current++; stopSpeaking(); setSpeakingOn(false); scroller.current?.querySelector(".rd-speaking")?.classList.remove("rd-speaking"); return; }
+    const sc = scroller.current; if (!sc) return; const run = ++speakRun.current; setSpeakingOn(true); setBar(false);
+    const blocks = [...sc.querySelectorAll<HTMLElement>(".rd-text p, .rd-text li, .rd-text h1, .rd-text h2, .rd-text h3, .rd-text blockquote")].filter((b) => !b.closest(".rd-back") && (b.textContent ?? "").trim());
+    let i = Math.max(0, blocks.findIndex((b) => b.offsetTop + b.offsetHeight > sc.scrollTop + 4)); const lang = doc.lang || (/[äöüß]/i.test(blocks.slice(i, i + 5).map((b) => b.textContent).join(" ")) ? "de-DE" : "en-US");
+    for (; i < blocks.length && speakRun.current === run; i++) { const b = blocks[i]; b.classList.add("rd-speaking"); b.scrollIntoView({ block: "center", behavior: "smooth" }); await speak((b.textContent ?? "").trim(), lang, prefs.rate < 0.85); b.classList.remove("rd-speaking"); }
+    if (speakRun.current === run) setSpeakingOn(false);
+  };
+
+  // ---- find ---------------------------------------------------------------------------------------------------------------
+  const [q, setQ] = useState(""); const [hits, setHits] = useState<Range[]>([]); const [hitAt, setHitAt] = useState(0);
+  useEffect(() => {
+    const H = (CSS as any).highlights; const sc = scroller.current; if (!sc) return; const needle = q.trim().toLowerCase(); const found: Range[] = [];
+    if (needle.length >= 2) { const w = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT); let n: Node | null; while ((n = w.nextNode()) && found.length < 2000) { const t = (n.textContent ?? "").toLowerCase(); let at = t.indexOf(needle); while (at >= 0) { const r = document.createRange(); r.setStart(n, at); r.setEnd(n, at + needle.length); found.push(r); at = t.indexOf(needle, at + needle.length); } } }
+    setHits(found); setHitAt(0); if (H && typeof (window as any).Highlight === "function") { if (found.length) H.set("rd-find", new (window as any).Highlight(...found)); else H.delete("rd-find"); }
+    if (found[0]) reveal(found[0]);
+    return () => { H?.delete?.("rd-find"); H?.delete?.("rd-find-now"); };
+  }, [q, panel === "find"]);
+  const reveal = (r: Range) => { const sc = scroller.current; if (!sc) return; const b = r.getBoundingClientRect(); const s = sc.getBoundingClientRect(); sc.scrollTop += b.top - s.top - s.height / 3; const H = (CSS as any).highlights; if (H && typeof (window as any).Highlight === "function") H.set("rd-find-now", new (window as any).Highlight(r)); };
+  const step = (d: number) => { if (!hits.length) return; const i = (hitAt + d + hits.length) % hits.length; setHitAt(i); reveal(hits[i]); };
+
+  // ---- commands (the palette and the keyboard share them) -------------------------------------------------------------------
+  const commands = useMemo(() => [
+    { k: "Contents", key: "t", run: () => setPanel("toc") }, { k: "Find in this text", key: "Ctrl+F", run: () => setPanel("find") }, { k: speakingOn ? "Stop listening" : "Listen from here", key: "l", run: listen },
+    { k: "Look: text size, colours, margins", key: "a", run: () => setPanel("look") }, { k: "Highlights and notes", key: "h", run: () => setPanel("marks") },
+    { k: prefs.mode === "pages" ? "Scroll continuously" : "Turn page by page", key: "c", run: () => setPrefs({ mode: prefs.mode === "pages" ? "scroll" : "pages" }) },
+    { k: "Bigger text", key: "+", run: () => setPrefs({ size: Math.min(40, prefs.size + 1) }) }, { k: "Smaller text", key: "-", run: () => setPrefs({ size: Math.max(12, prefs.size - 1) }) },
+    { k: "Go to the beginning", key: "Home", run: () => { if (scroller.current) scroller.current.scrollTop = 0; } }, { k: "Go to the end", key: "End", run: () => { const sc = scroller.current; if (sc) sc.scrollTop = sc.scrollHeight; } },
+    ...(onStudy ? [{ k: "Study this deck's cards", key: "", run: onStudy }] : []), ...(onShowAll && hidden ? [{ k: "Show the lines I have not studied yet", key: "", run: onShowAll }] : []),
+    { k: "Full screen", key: "f", run: () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); } }, { k: "Close the book", key: "Esc", run: onClose },
+    ...doc.sections.map((s, i) => ({ k: "Go to: " + s.title, key: "", run: () => go(i) })),
+  ], [prefs, speakingOn, doc, hidden]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement; const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (bubble) setBubble(null); else if (panel) setPanel(null); else onClose(); return; }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPanel("cmd"); return; }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") { e.preventDefault(); setPanel("find"); return; }
+      if (e.key === "F3" || (panel === "find" && e.key === "Enter")) { e.preventDefault(); step(e.shiftKey ? -1 : 1); return; }
+      if (typing || e.ctrlKey || e.metaKey || e.altKey) return; const sc = scroller.current; if (!sc) return; let used = true;
+      switch (e.key) {
+        case "j": case "ArrowDown": sc.scrollBy({ top: 60 }); break; case "k": case "ArrowUp": sc.scrollBy({ top: -60 }); break;
+        case "n": case "PageDown": case " ": case "ArrowRight": page(e.shiftKey && e.key === " " ? -1 : 1); break; case "p": case "PageUp": case "ArrowLeft": page(-1); break;
+        case "Home": sc.scrollTop = 0; break; case "End": sc.scrollTop = sc.scrollHeight; break;
+        case "+": case "=": setPrefs({ size: Math.min(40, prefs.size + 1) }); break; case "-": setPrefs({ size: Math.max(12, prefs.size - 1) }); break;
+        case "t": setPanel(panel === "toc" ? null : "toc"); break; case "/": setPanel("find"); break; case "a": setPanel(panel === "look" ? null : "look"); break; case "h": setPanel(panel === "marks" ? null : "marks"); break;
+        case "c": setPrefs({ mode: prefs.mode === "pages" ? "scroll" : "pages" }); break; case "l": listen(); break; case "f": commands.find((c) => c.k === "Full screen")?.run(); break;
+        default: used = false;
+      }
+      if (used) { e.preventDefault(); e.stopPropagation(); }
+    };
+    window.addEventListener("keydown", onKey, true); return () => window.removeEventListener("keydown", onKey, true);
+  });
+
+  const paper = PAPER[prefs.paper]; const style = { "--rd-size": prefs.size + "px", "--rd-lead": String(prefs.lead), "--rd-width": prefs.width + "px", "--rd-font": FONT[prefs.font], ...(prefs.bg || paper ? { "--rd-bg": prefs.bg ?? paper![0] } : {}), ...(prefs.fg || paper ? { "--rd-fg": prefs.fg ?? paper![1] } : {}), ...(prefs.hi ? { "--rd-hi": prefs.hi } : {}) } as React.CSSProperties;
+  return (
+    <div className={"rd-view" + (bar ? " bar" : "") + (prefs.mode === "pages" ? " pages" : "")} style={style}>
+      <header className="rd-top">
+        <button className="rd-ib" onClick={onClose} aria-label="Close the book">‹</button>
+        <div className="rd-title"><b>{doc.title}</b><span className="small muted">{doc.sections[sec]?.title} · {Math.round(pct)}%</span></div>
+        <button className="rd-ib" onClick={() => setPanel(panel === "toc" ? null : "toc")} aria-label="Contents" data-hint="Contents|Chapters of this text (T)">☰</button>
+        <button className="rd-ib" onClick={() => setPanel(panel === "find" ? null : "find")} aria-label="Find" data-hint="Find|Find a word in this text (Ctrl+F)">⌕</button>
+        <button className={"rd-ib" + (speakingOn ? " on" : "")} onClick={listen} aria-label={speakingOn ? "Stop listening" : "Listen"} data-hint="Listen|Reads aloud from the top of the screen (L)">{speakingOn ? "■" : "▶"}</button>
+        <button className="rd-ib" onClick={() => setPanel(panel === "look" ? null : "look")} aria-label="Look" data-hint="Look|Text size, colours, margins (A)">Aa</button>
+        <button className="rd-ib" onClick={() => setPanel("cmd")} aria-label="All commands" data-hint="Commands|Everything the reader can do (Ctrl+K)">⋯</button>
+      </header>
+      <div className="rd-progress"><i style={{ width: pct + "%" }} /></div>
+      <div className="rd-scroll" ref={scroller} onScroll={onScroll} onClick={onClick} onPointerDown={onPointerDown} tabIndex={-1}>
+        <div className="rd-text">
+          {html.map((h, i) => <section key={i} data-sec={i} dangerouslySetInnerHTML={{ __html: (doc.kind === "story" ? `<h2 class="rd-chapter">${doc.sections[i].title.replace(/</g, "&lt;")}</h2>` : "") + h }} />)}
+          {hidden > 0 && <div className="rd-locked"><b>{hidden} more {hidden === 1 ? "line" : "lines"}</b> open as you study them.{onStudy && <button className="btn primary" onClick={onStudy}>Study on</button>}{onShowAll && <button className="btn" onClick={async () => { if (await confirmSheet({ title: "Show the whole text?", sub: "Lines you have not studied yet will be shown. In a story this gives away what happens next." })) onShowAll(); }}>Show everything</button>}</div>}
+        </div>
+      </div>
+      {bubble && <div className="rd-bubble" style={{ left: Math.min(window.innerWidth - 250, Math.max(8, bubble.x - 120)), top: bubble.y + 18 }} role="dialog" aria-label={bubble.word}><b>{bubble.word}</b><span>{bubble.meaning ?? "not in your word cards"}</span><div className="row"><button className="btn" onClick={saveWord}>Save word</button><button className="btn" onClick={() => { speak(bubble.word, doc.lang || "de-DE"); }}>Hear</button></div></div>}
+      {sel && !bubble && <div className="rd-selbar" style={{ left: Math.min(window.innerWidth - 270, Math.max(8, sel.x - 130)), top: Math.max(8, sel.y - 52) }}><button onPointerDown={(e) => { e.preventDefault(); addMark(); }}>Highlight</button><button onPointerDown={(e) => { e.preventDefault(); const n = window.prompt("Note for this highlight") ?? undefined; if (n !== undefined) addMark(n); }}>Note</button><button onPointerDown={(e) => { e.preventDefault(); makeCard(); }}>Make card</button></div>}
+      {panel === "toc" && <aside className="rd-panel" role="dialog" aria-label="Contents"><h3>Contents</h3><div className="rd-list">{doc.sections.map((s, i) => <button key={i} className={i === sec ? "on" : ""} onClick={() => go(i)}>{s.title}</button>)}</div></aside>}
+      {panel === "marks" && <aside className="rd-panel" role="dialog" aria-label="Highlights and notes"><h3>Highlights and notes</h3>{!marks.length && <p className="small muted">Select text and choose Highlight, Note or Make card.</p>}<div className="rd-list">{marks.map((m) => <div key={m.id} className="rd-markrow"><button onClick={() => go(m.sec)}><span className="small muted">{doc.sections[m.sec]?.title}</span>{m.text.slice(0, 160)}{m.note && <i>{m.note}</i>}</button><button className="rd-x" aria-label="Remove highlight" onClick={() => saveMarks(marks.filter((x) => x.id !== m.id))}>✕</button></div>)}</div>{marks.length > 0 && <button className="btn block" onClick={sendMarks}>Save as a file for Claude</button>}</aside>}
+      {panel === "find" && <div className="rd-find" role="search"><input autoFocus type="search" placeholder="Find in this text" value={q} onChange={(e) => setQ(e.target.value)} /><span className="small muted">{q.trim().length < 2 ? "" : hits.length ? `${hitAt + 1} of ${hits.length}` : "not found"}</span><button className="rd-ib" onClick={() => step(-1)} aria-label="Previous">↑</button><button className="rd-ib" onClick={() => step(1)} aria-label="Next">↓</button><button className="rd-ib" onClick={() => { setPanel(null); setQ(""); }} aria-label="Close find">✕</button></div>}
+      {panel === "look" && <LookPanel prefs={prefs} setPrefs={setPrefs} onClose={() => setPanel(null)} />}
+      {panel === "cmd" && <Palette commands={commands} onClose={() => setPanel(null)} />}
+    </div>
+  );
+}
+
+export function LookPanel({ prefs, setPrefs, onClose, pdf }: { prefs: Prefs; setPrefs: (p: Partial<Prefs>) => void; onClose: () => void; pdf?: boolean }) {
+  const [asText, setAsText] = useState(false); const [text, setText] = useState(() => prefsToText(prefs));
+  const seg = <K extends keyof Prefs>(k: K, opts: [Prefs[K], string][]) => <div className="seg">{opts.map(([v, label]) => <button key={String(v)} className={prefs[k] === v ? "on" : ""} onClick={() => setPrefs({ [k]: v } as Partial<Prefs>)}>{label}</button>)}</div>;
+  return (
+    <aside className="rd-panel" role="dialog" aria-label="Look">
+      <h3>Look <button className="rd-x" onClick={onClose} aria-label="Close">✕</button></h3>
+      {asText ? (<>
+        <p className="small muted">Every reader setting as plain text. Change a value and press Apply.</p>
+        <textarea className="rd-prefs" value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} />
+        <div className="row"><button className="btn primary grow" onClick={() => { const p = prefsFromText(text, prefs); setPrefs(p); setText(prefsToText(p)); snackbar("Reader settings applied"); }}>Apply</button><button className="btn" onClick={() => { setPrefs(DEFAULT_PREFS); setText(prefsToText(DEFAULT_PREFS)); }}>Reset</button><button className="btn" onClick={() => setAsText(false)}>Back</button></div>
+      </>) : (<>
+        {!pdf && <><label className="rd-row">Text size <input type="range" min={12} max={40} value={prefs.size} onChange={(e) => setPrefs({ size: +e.target.value })} /><span>{prefs.size}</span></label>
+        <label className="rd-row">Line spacing <input type="range" min={1.2} max={2.4} step={0.05} value={prefs.lead} onChange={(e) => setPrefs({ lead: +e.target.value })} /><span>{prefs.lead.toFixed(2)}</span></label>
+        <label className="rd-row">Column width <input type="range" min={360} max={1200} step={20} value={prefs.width} onChange={(e) => setPrefs({ width: +e.target.value })} /><span>{prefs.width}</span></label>
+        <div className="rd-row">Font {seg("font", [["serif", "Serif"], ["sans", "Sans"], ["mono", "Mono"]])}</div>
+        <div className="rd-row">Page {seg("paper", [["theme", "Theme"], ["sepia", "Sepia"], ["white", "White"], ["night", "Night"]])}</div>
+        <div className="rd-row">Turning {seg("mode", [["scroll", "Scroll"], ["pages", "Pages"]])}</div></>}
+        {pdf && <><div className="rd-row">Fit {seg("pdfFit", [["width", "Width"], ["page", "Whole page"]])}</div><div className="rd-row">Colours {seg("pdfInvert", [[false, "As printed"], [true, "Dark"]])}</div></>}
+        <div className="rd-row">Tap edges to turn {seg("tapTurn", [[true, "On"], [false, "Off"]])}</div>
+        <button className="btn block" onClick={() => { setText(prefsToText(prefs)); setAsText(true); }}>Edit all settings as text…</button>
+      </>)}
+    </aside>
+  );
+}
+
+export function Palette({ commands, onClose }: { commands: { k: string; key: string; run: () => void }[]; onClose: () => void }) {
+  const [q, setQ] = useState(""); const [at, setAt] = useState(0);
+  const list = useMemo(() => { const words = q.toLowerCase().split(/\s+/).filter(Boolean); return commands.filter((c) => words.every((w) => c.k.toLowerCase().includes(w))).slice(0, 40); }, [q, commands]);
+  const run = (i: number) => { const c = list[i]; if (c) { onClose(); c.run(); } };
+  return (
+    <div className="rd-cmd-back" onClick={onClose}><div className="rd-cmd" role="dialog" aria-label="Commands" onClick={(e) => e.stopPropagation()}>
+      <input autoFocus placeholder="Type a command, a chapter…" value={q} onChange={(e) => { setQ(e.target.value); setAt(0); }} onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setAt((a) => Math.min(list.length - 1, a + 1)); } else if (e.key === "ArrowUp") { e.preventDefault(); setAt((a) => Math.max(0, a - 1)); } else if (e.key === "Enter") { e.preventDefault(); run(at); } }} />
+      <div className="rd-list">{list.map((c, i) => <button key={c.k + i} className={i === at ? "on" : ""} onMouseEnter={() => setAt(i)} onClick={() => run(i)}>{c.k}{c.key && <kbd>{c.key}</kbd>}</button>)}{!list.length && <p className="small muted">Nothing matches.</p>}</div>
+    </div></div>
+  );
+}

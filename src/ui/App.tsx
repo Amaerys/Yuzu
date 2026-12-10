@@ -1,4 +1,4 @@
-import { Component, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Component, Suspense, lazy, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { store, type View } from "../lib/store";
 import { Today } from "./Today";
 import { Library } from "./Library";
@@ -10,12 +10,16 @@ import { Boss } from "./Boss";
 import { Inbox } from "./Inbox";
 import { ShortcutsSheet } from "./Shortcuts";
 import { startGamepad } from "../lib/gamepad";
+const Reader = lazy(() => import("../reader/Reader"));
+/** An open book. */
+const IconRead = () => <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" aria-hidden="true"><path d="M3 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7z" /></svg>;
 import { ConfirmHost, FieldLabels, HintLayer, PickHost, SnackbarHost, confirmSheet, tellSheet, snackbar } from "./kit";
 
-type Tab = "today" | "library" | "progress" | "settings";
+type Tab = "today" | "library" | "read" | "progress" | "settings";
 const TAB_HINTS: Record<Tab, string> = {
   today: "Today|What's ready to study, your goal, the week ahead and suggestions.",
   library: "Library|Every card by deck, system, specialty, exam or tag. Filters, search, preview, edit.",
+  read: "Read|Your books and stories: EPUB, PDF, text, and every deck built in sequence, opened as a book.",
   progress: "Progress|Your areas side by side, mastery by system, recaps, mastered cards and how well the scheduler knows you.",
   settings: "Settings|Studying, look and sound, media, sync, backups.",
 };
@@ -98,7 +102,7 @@ function AppInner() {
   const [keysOpen, setKeysOpen] = useState(false);
   useEffect(() => { startGamepad(); }, []);
   useEffect(() => {
-    const tabs: Tab[] = ["today", "library", "progress", "settings"];
+    const tabs: Tab[] = ["today", "library", "read", "progress", "settings"];
     const onTab = (e: Event) => { if (study || document.querySelector(".sheet-backdrop, [role=dialog]")) return; /* not behind a sheet */ const d = (e as CustomEvent).detail as number; setInbox(false); setTab((t) => tabs[(tabs.indexOf(t) + d + tabs.length) % tabs.length]); };
     const onStudy = () => { if (!study && store.loaded && !document.querySelector(".sheet-backdrop, [role=dialog]")) startStudy(""); };
     const onKeys = () => setKeysOpen(true);
@@ -181,6 +185,7 @@ function AppInner() {
       {inbox ? <Inbox onClose={() => setInbox(false)} /> : <>
       {tab === "today" && <Today onStudy={startStudy} onInbox={() => setInbox(true)} onSearch={(q) => browse("decks", "", q)} onBoss={startBoss} onFilter={(f) => browse("decks", "", undefined, f)} onTab={setTab} />}
       {tab === "library" && <Library onStudy={startStudy} onBoss={startBoss} initial={libraryTarget} />}
+      {tab === "read" && <Suspense fallback={<div className="screen"><p className="small muted">Opening the reader…</p></div>}><Reader onStudy={(path) => startStudy(path)} /></Suspense>}
       {tab === "progress" && <Progress onBoss={startBoss} />}
       {keysOpen && <ShortcutsSheet onClose={() => setKeysOpen(false)} />}
       {tab === "settings" && <Settings onInbox={() => setInbox(true)} />}
@@ -188,7 +193,7 @@ function AppInner() {
       {store.saveError && <div className="toast row" style={{ borderColor: "var(--again)" }}>Changes are not being saved ({store.saveError}). <button className="btn" style={{ minHeight: 32, padding: "4px 12px" }} onClick={downloadBackup}>Back up now</button></div>}
       {update && <div className="toast row">New version ready <button className="btn primary" style={{ minHeight: 32, padding: "4px 12px" }} onClick={update}>Update</button></div>}
       <nav className="tabs">
-        {([["today", "Today", <IconToday />], ["library", "Library", <IconLibrary />], ["progress", "Progress", <IconProgress />], ["settings", "Settings", <IconSettings />]] as const).map(([k, label, icon]) => (
+        {([["today", "Today", <IconToday />], ["library", "Library", <IconLibrary />], ["read", "Read", <IconRead />], ["progress", "Progress", <IconProgress />], ["settings", "Settings", <IconSettings />]] as const).map(([k, label, icon]) => (
           <button key={k} className={"tab" + (tab === k ? " active" : "")} aria-current={tab === k ? "page" : undefined} data-hint={TAB_HINTS[k]} onClick={() => { if (tab !== k) window.scrollTo(0, 0); setTab(k); setInbox(false); }}>{icon}{label}</button>
         ))}
       <button className="tab rail-only" aria-label="Keyboard and gamepad" data-hint="Controls|Keyboard, mouse and gamepad all work at once. Press ? (or View on a pad) any time." onClick={() => setKeysOpen(true)}><b style={{ fontSize: 20, lineHeight: "20px" }}>?</b><span>Keys</span></button></nav>
