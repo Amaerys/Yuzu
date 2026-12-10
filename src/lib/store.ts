@@ -94,6 +94,10 @@ export interface Settings {
   loopNote: string;
   /** What was done with each review answer: week → question id → "done" | "dismissed". */
   loopDone: Record<string, Record<string, "done" | "dismissed">>;
+  /** Where each book or story was left in the reader (book id → place); synced so another device opens at the same page. */
+  reader?: Record<string, { sec: number; frac: number; pct: number; at: number; title?: string } | null>;
+  /** A story's choice cards: what was picked the first time (note id → the answer, whether it was right, when). */
+  storySaid?: Record<string, { t: string; ok: boolean; at: number } | null>;
   /** Note fields never shown and whose media is never kept (synced), e.g. AnKing's Sketchy fields. */
   hiddenFields: string[];
   /** Anki deck path → Yuzu category, learned from curation files; applied to new cards on every later Anki import (synced). */

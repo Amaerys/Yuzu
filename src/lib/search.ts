@@ -30,7 +30,8 @@ export function stripForSearch(html: string): string {
     .replace(/\s+/g, " ")
     .trim();
 }
-const norm = (s: string) => latinDigits(s).toLowerCase();
+/** Lowercase, Latin digits, and accents folded away (ä → a, é → e, ß → ss), so "schon" finds "schön" and "strasse" finds "Straße". */
+const norm = (s: string) => { const t = latinDigits(s).toLowerCase(); return /[^\x00-\x7f]/.test(t) ? t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss") : t; };
 
 /** The note as one searchable string: front ␁ other fields ␁ topic tags. The front is the first non-empty field, as in the list's
  *  titles. Housekeeping tags are left out (AnKing's long #AK_… paths would double the index); see housekeepingText. */
@@ -44,15 +45,18 @@ export function buildSearchDoc(n: Note): string {
 /** The note's housekeeping tags, searched only when the query asks for them (built on demand, not kept). */
 export function housekeepingText(n: Note): string { return norm(n.tags.filter(isHousekeepingTag).join(" ")); }
 
-export interface SearchQuery { phrase: string; tokens: string[]; tagsOnly: boolean; housekeeping: boolean; key: string }
+export interface SearchQuery { phrase: string; tokens: string[]; not: string[]; tagsOnly: boolean; housekeeping: boolean; key: string }
 /** "tag:x" searches tags only; housekeeping tags are searched only when the query looks like one (#…, auto::…, a :: path). */
 export function parseQuery(input: string): SearchQuery | null {
   let s = norm(input).replace(/\s+/g, " ").trim(); let tagsOnly = false;
   if (s.startsWith("tag:")) { tagsOnly = true; s = s.slice(4).trim(); }
+  // "-word" leaves out every note that has the word ("herz -kreislauf").
+  const not = s.split(" ").filter((w) => w.length > 1 && w[0] === "-").map((w) => w.slice(1));
+  if (not.length) s = s.split(" ").filter((w) => !(w.length > 1 && w[0] === "-")).join(" ");
   if (!s) return null;
   const housekeeping = tagsOnly && /^[#!~]|::/.test(s) || isHousekeepingTag(s) || s.includes("::");
   const tokens = [...new Set(s.split(" "))].sort((a, b) => b.length - a.length); // longest first: fails fastest
-  return { phrase: s, tokens, tagsOnly, housekeeping, key: `${tagsOnly ? 1 : 0}${housekeeping ? 1 : 0}` };
+  return { phrase: s, tokens, not, tagsOnly, housekeeping, key: `${tagsOnly ? 1 : 0}${housekeeping ? 1 : 0}${not.join(" ")}` };
 }
 
 const isWordChar = (ch: string | undefined) => !!ch && /[\p{L}\p{N}]/u.test(ch);
@@ -69,6 +73,7 @@ function wordStartIn(doc: string, needle: string, from: number, to: number): boo
 export function scoreDoc(doc: string, q: SearchQuery, hk?: string): number {
   // Fast rejection first: most notes miss a word, and indexOf over the whole string is the cheapest test there is.
   for (const t of q.tokens) if (doc.indexOf(t) < 0 && !(hk && hk.indexOf(t) >= 0)) return 0;
+  for (const t of q.not) if (doc.indexOf(t) >= 0) return 0;
   const full = hk ? doc + " " + hk : doc; // housekeeping tags extend the tags part
   const a = full.indexOf(SEP), b = full.indexOf(SEP, a + 1);
   const from = q.tagsOnly ? b + 1 : 0;

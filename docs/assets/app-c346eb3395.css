@@ -1165,3 +1165,46 @@ body:has(.sheet-backdrop) .kit-snack { bottom: auto; top: calc(12px + var(--safe
 .map-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; } .map-list li { display: grid; grid-template-columns: 22px 1fr auto; align-items: baseline; gap: 4px; padding: 4px 0; font-size: 15px; }
 .map-realm { grid-column: 1 / -1; margin-top: 10px; font: 700 11px Palatino, Georgia, serif; letter-spacing: .18em; text-transform: uppercase; color: #e8620c; border-bottom: 1px solid #e8620c55; padding-bottom: 3px; }
 .map-list li.locked { opacity: .45; } .map-list li.now .map-t { color: #e8620c; font-weight: 700; } .map-dot { color: #e8620c; }
+
+/* ---- 1.13 gestures: row swipes ---- */
+.kit-swipe-tip { position: fixed; transform: translateY(-50%); z-index: 75; padding: 6px 12px; border-radius: 999px; background: var(--ink-2); color: var(--text); border: 1px solid var(--line); font-size: 13px; font-weight: 600; pointer-events: none; opacity: .75; }
+.kit-swipe-tip.right { left: 12px; } .kit-swipe-tip.left { right: 12px; }
+.kit-swipe-tip.ready { opacity: 1; background: var(--orange); color: #fff; border-color: transparent; }
+.kit-swipe-tip.ready.warn { background: var(--again); } .kit-swipe-tip.ready.good { background: var(--good); }
+[data-swipe-row] { touch-action: pan-y; will-change: transform; }
+
+/* ---- 1.13 gestures: the quick action wheel ---- */
+.wheel { position: fixed; inset: 0; z-index: 75; background: rgba(0,0,0,.45); touch-action: none; animation: wheel-in 120ms ease-out; }
+@keyframes wheel-in { from { opacity: 0; } to { opacity: 1; } }
+.wheel-hub { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--orange); opacity: .8; }
+.wheel-item { position: absolute; transform: translate(-50%, -50%); min-width: 76px; min-height: 52px; padding: 6px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 14px; background: var(--ink-2); color: var(--text); border: 1px solid var(--line); font-size: 12px; font-weight: 600; box-shadow: 0 4px 14px rgba(0,0,0,.4); transition: transform 90ms, background 90ms; }
+.wheel-item svg { width: 18px; height: 18px; }
+.wheel-item.hot { transform: translate(-50%, -50%) scale(1.14); background: var(--orange); color: #fff; border-color: transparent; }
+.wheel-item.danger.hot { background: var(--again); }
+@media (prefers-reduced-motion: reduce) { .wheel { animation: none; } .wheel-item { transition: none; } }
+
+/* ---- 1.13 session end: how the answers fell ---- */
+.end-tally { max-width: 360px; margin: 14px auto 0; }
+.end-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; gap: 2px; }
+.end-bar i { display: block; min-width: 6px; }
+.end-keys { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+
+/* ---- 1.13 listening cards ---- */
+.study-body[data-listen] .paper .card-host { filter: blur(16px); opacity: .5; pointer-events: none; user-select: none; }
+.listen-panel { position: relative; z-index: 2; display: grid; gap: 10px; justify-items: center; padding: 18px 12px; margin: 8px auto; max-width: 340px; text-align: center; }
+.listen-panel .btn { min-width: 200px; justify-content: center; }
+
+/* ---- 1.13 Settings: advanced sections folded away ---- */
+:root[data-adv="0"] details.section.adv:not([open]) { display: none; }
+.adv-toggle { margin: 4px 0 12px; align-items: flex-start; gap: 8px; }
+
+/* ---- 1.13 chapter title screen ---- */
+.chapter-card { position: fixed; inset: 0; z-index: 72; display: grid; align-content: center; justify-items: center; gap: 10px; padding: 24px; text-align: center; background: #15120D; color: #EADBC0; font-family: Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif; animation: chapter-in 3200ms ease both; cursor: pointer; }
+.chapter-card .ch-over { font-size: 14px; letter-spacing: .28em; text-transform: uppercase; color: #E8620C; }
+.chapter-card .ch-name { font-size: clamp(34px, 8vw, 64px); line-height: 1.1; }
+.chapter-card .ch-under { font-size: clamp(18px, 3.4vw, 26px); font-style: italic; opacity: .85; }
+.chapter-card .ch-rule { width: 72px; height: 2px; background: #E8620C; margin-top: 8px; }
+@keyframes chapter-in { 0% { opacity: 0; } 12% { opacity: 1; } 86% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .chapter-card { animation: none; } }
+.story-said { margin: 2px 0 0 0; font-size: 13px; opacity: .85; }
+.story-said { grid-column: 2 / -1; }

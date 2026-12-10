@@ -1,5 +1,6 @@
 // Today's three doors (cards, the story, reading), the short scene before a story session, and the story map.
 import { useState } from "react";
+import { store } from "../lib/store";
 import { currentStory, lastRead, readingMinutesToday, stories, type StoryNow } from "../lib/story";
 
 export function Doors({ ready, mins, onCards, onStory, onRead }: { ready: number; mins: number; onCards: () => void; onStory: (root: string) => void; onRead: (id?: string) => void }) {
@@ -40,6 +41,9 @@ function StoryGate({ story, onClose, onBegin, onMap }: { story: StoryNow; onClos
 
 export function StoryMap({ onClose, onStudy }: { onClose: () => void; onStudy: (root: string) => void }) {
   const all = stories();
+  // What was said at each chapter's choice cards, the first time (kept with the settings, so every device shows it).
+  const said = new Map<string, { t: string; ok: boolean }[]>();
+  for (const [nid, v] of Object.entries(store.settings.storySaid ?? {})) { if (!v) continue; const src = store.cardsOfNote(nid)[0]?.source; if (!src) continue; const a = said.get(src); if (a) a.push(v); else said.set(src, [v]); }
   return (
     <div className="story-gate" role="dialog" aria-label="Story map" onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}>
       <div className="story-gate-in story-map">
@@ -52,6 +56,7 @@ export function StoryMap({ onClose, onStudy }: { onClose: () => void; onStudy: (
               return (<li key={c.deck} className={(done ? "done" : c.open ? "open" : "locked") + (now ? " now" : "")}>
                 {head && <span className="map-realm">{head}</span>}
                 <span className="map-dot" aria-hidden="true">{done ? "●" : c.open ? "◐" : "○"}</span><span className="map-t">{c.open ? c.title : c.title.replace(/·.*$/, "· …")}</span><span className="small muted">{c.open ? `${c.seen}/${c.lines}` : "closed"}</span>
+                {c.open && (said.get(c.deck) ?? []).slice(0, 3).map((v, i) => <div key={i} className="story-said" data-testid="story-said">You said: “{v.t}” {v.ok ? "✓" : "✗"}</div>)}
               </li>); })}</ol>
             {s.line !== null && <button className="btn primary block" onClick={() => onStudy(s.root)}>Go on: {s.current?.title ?? s.title}</button>}
           </div>); })}

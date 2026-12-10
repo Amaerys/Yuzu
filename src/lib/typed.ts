@@ -33,6 +33,14 @@ export function expectedAnswer(nt: Notetype, note: Note, ord: number): Expected 
   return null;
 }
 
+/** A gap card's answer: what stands in this card's gap(s), in order. */
+export function clozeExpected(note: Note, ord: number): Expected | null {
+  const want = String(ord + 1); const got: string[] = [];
+  for (const f of note.fields) for (const m of f.matchAll(/\{\{c(\d+(?:\s*,\s*c?\d+)*)::([\s\S]*?)(?:::([\s\S]*?))?\}\}/g)) if (m[1].split(",").map((x) => x.replace(/\D/g, "")).includes(want)) { const t = plainField(m[2]); if (t) got.push(t); }
+  if (!got.length) return null; const full = got.join(" ");
+  return { shown: got.join(" … "), accept: [...new Set([full, ...(got.length === 1 ? splitAlternatives(got[0]) : [])])] };
+}
+
 /** "painkiller; analgesic", "Herz / Kardia", "heart (organ)" → each alternative (and without the bracket), plus the whole text. */
 export function splitAlternatives(raw: string): string[] {
   const parts = raw.split(/[;,/]|\s[-–]\s/).map((x) => x.trim()).filter(Boolean);

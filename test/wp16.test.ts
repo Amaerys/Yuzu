@@ -101,3 +101,13 @@ test("refsKey is memoised per version and structure (03-1)", () => {
   const s = seed(); const k = s.refsKey(); assert.equal(s.refsKey(), k);
   s.notes.set("n1", { ...s.notes.get("n1")!, modified: 99 }); assert.notEqual(s.refsKey(), k);
 });
+
+test("search folds accents and can leave words out", () => {
+  const d = buildSearchDoc({ id: "n", ntid: "x", fields: ["Die Straße ist schön", "Herz und Kreislauf"], tags: [] } as any);
+  assert.ok(scoreDoc(d, parseQuery("schon")!) > 0);
+  assert.ok(scoreDoc(d, parseQuery("Schön")!) > 0);
+  assert.ok(scoreDoc(d, parseQuery("strasse")!) > 0);
+  assert.ok(scoreDoc(d, parseQuery("herz")!) > 0);
+  assert.equal(scoreDoc(d, parseQuery("herz -kreislauf")!), 0);
+  assert.ok(scoreDoc(d, parseQuery("herz -lunge")!) > 0);
+});

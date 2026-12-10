@@ -36,9 +36,13 @@ export interface DeckOpts {
   lineNo?: boolean;
   /** The subject design (Settings → Look) on this deck's cards; false turns it off here. */
   art?: boolean;
+  /** Type the answer before the flip and have it checked (word cards and gap cards). Unset: the device's old "Languages" setting. */
+  typeAnswer?: boolean;
+  /** Listening cards: the front stays hidden and the whole line is read aloud; understand it by ear, then flip. */
+  listen?: boolean;
 }
 export type DeckOptsMap = Record<string, DeckOpts | null>;
-export const OPT_KEYS = ["ordered", "newPerDay", "look", "prevLine", "lang", "readAloud", "tapWord", "orderBy", "prevLines", "readPace", "lineNo", "art", "orderField", "priority", "sayIt"] as const;
+export const OPT_KEYS = ["ordered", "newPerDay", "look", "prevLine", "lang", "readAloud", "tapWord", "orderBy", "prevLines", "readPace", "lineNo", "art", "orderField", "priority", "sayIt", "typeAnswer", "listen"] as const;
 export type OptKey = (typeof OPT_KEYS)[number];
 
 /** A deck's look, shared by all its cards instead of repeated in every card (and so in every file): CSS, and fonts kept as media. */
@@ -69,6 +73,8 @@ export function cleanDeckOpts(v: unknown): DeckOptsMap {
     if (x.readPace === "normal" || x.readPace === "slow") d.readPace = x.readPace;
     if (typeof x.lineNo === "boolean") d.lineNo = x.lineNo;
     if (typeof x.art === "boolean") d.art = x.art;
+    if (typeof x.typeAnswer === "boolean") d.typeAnswer = x.typeAnswer;
+    if (typeof x.listen === "boolean") d.listen = x.listen;
     out[path] = d;
   }
   return out;

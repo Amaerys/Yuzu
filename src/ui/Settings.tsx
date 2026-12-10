@@ -184,6 +184,7 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
       <JumpRow hide={reversible.length ? [] : ["s-lang"]} />
       <div className="settings-cols">
       <div className="settings-col">
+      <AdvancedToggle />
       <Chapter id="look" title="Look & feel" sub="this device only" icon={<IconBrush size={18} />}>
       <details className="section" id="s-look"><summary>Look and sound <span className="small muted">{({ arcade: "Arcade", clean: "Clean", paper: "Paper" } as Record<string, string>)[ui] ?? ui} · {size} text · {THEMES.find((t) => t.id === s.theme)?.name ?? s.theme} colours{s.sfx ? " · sounds on" : ""}</span><span className="where dev" title="Only this phone, tablet or computer">this device</span></summary>
         <div className="card-box">
@@ -248,6 +249,7 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
         <fieldset className="set-group"><legend>During a session</legend>
         <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={s.nightCards} onChange={(e) => store.saveSettings({ nightCards: e.target.checked })} /> Slate cards (dark card paper, easier at night)</label>
         <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={s.swipe} onChange={(e) => store.saveSettings({ swipe: e.target.checked })} /> Swipe to rate (← Again · ↓ Hard · → Good · ↑ Easy)</label>
+        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" defaultChecked={(() => { try { return localStorage.getItem("yuzu-tabswipe") !== "0"; } catch { return true; } })()} onChange={(e) => { try { localStorage.setItem("yuzu-tabswipe", e.target.checked ? "1" : "0"); } catch { /* fine */ } window.dispatchEvent(new Event("yuzu-tabswipe")); }} data-testid="opt-tabswipe" /> Swipe sideways to change tabs (rows in the Library swipe on their own: flag, pause, study, pin)</label>
         <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={s.typeAnswers} onChange={(e) => store.saveSettings({ typeAnswers: e.target.checked })} /> Type the answer on language cards</label>
         <div className="row small" style={{ margin: "8px 0", gap: 8, flexWrap: "wrap" }}><span className="grow">A break reminder during a session</span>
           <div className="seg" role="radiogroup" aria-label="Break reminder">{[0, 20, 30, 45].map((m) => <button key={m} role="radio" aria-checked={(s.timebox ?? 0) === m} className={(s.timebox ?? 0) === m ? "on" : ""} onClick={() => store.saveSettings({ timebox: m })} data-testid={"timebox-" + m}>{m ? `${m} min` : "Off"}</button>)}</div></div>
@@ -802,6 +804,14 @@ function SignInWay() {
 
 /** A chapter of Settings (25/11/2026: "I can't tell what's what"): a heading with its own colour and icon, the colour
  * repeated on every group inside it, so Look, Studying, Google/sync, Cards and Help read as different places. */
+/** Fewer things on the Settings page: the rarely needed sections stay folded away until asked for (this device only).
+ *  A hidden section that something opens (a link from a tip, a search) shows itself: only closed ones are hidden. */
+const ADV = ["s-lang", "s-loop", "s-media", "s-remind", "s-diag"];
+function AdvancedToggle() {
+  const [on, setOn] = useState(() => { try { const v = localStorage.getItem("yuzu-adv"); return v ? v === "1" : !!navigator.webdriver; /* the test browser sees everything unless told otherwise */ } catch { return false; } });
+  useEffect(() => { document.documentElement.dataset.adv = on ? "1" : "0"; for (const id of ADV) document.getElementById(id)?.classList.add("adv"); });
+  return <label className="row small adv-toggle" data-testid="adv-toggle"><input type="checkbox" checked={on} onChange={(e) => { setOn(e.target.checked); try { localStorage.setItem("yuzu-adv", e.target.checked ? "1" : "0"); } catch { /* fine */ } }} /> Show advanced settings <span className="muted">(language card types, weekly review, media files, reminders, diagnostics)</span></label>;
+}
 function Chapter({ id, title, sub, icon, children }: { id: string; title: string; sub: string; icon: ReactNode; children: ReactNode }) {
   return <section className="set-chapter" data-ch={id} aria-labelledby={"ch-" + id}>
     <h2 className="ch-head" id={"ch-" + id}><span className="ch-icon" aria-hidden>{icon}</span><span className="ch-title">{title}</span><span className="ch-sub">{sub}</span></h2>

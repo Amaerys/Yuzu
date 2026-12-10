@@ -13,7 +13,7 @@ import { startGamepad } from "../lib/gamepad";
 const Reader = lazy(() => import("../reader/Reader"));
 /** An open book. */
 const IconRead = () => <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" aria-hidden="true"><path d="M3 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7z" /></svg>;
-import { ConfirmHost, FieldLabels, HintLayer, PickHost, SnackbarHost, confirmSheet, tellSheet, snackbar } from "./kit";
+import { ConfirmHost, FieldLabels, HintLayer, PickHost, SnackbarHost, TabSwipe, confirmSheet, tellSheet, snackbar } from "./kit";
 
 type Tab = "today" | "library" | "read" | "progress" | "settings";
 const TAB_HINTS: Record<Tab, string> = {
@@ -100,6 +100,7 @@ function AppInner() {
 
   // Keyboard everywhere (study has its own keys), the gamepad, and the "?" list of both.
   const [keysOpen, setKeysOpen] = useState(false);
+  const [, swipePref] = useState(0); useEffect(() => { const f = () => swipePref((n) => n + 1); window.addEventListener("yuzu-tabswipe", f); return () => window.removeEventListener("yuzu-tabswipe", f); }, []);
   useEffect(() => { startGamepad(); }, []);
   useEffect(() => {
     const tabs: Tab[] = ["today", "library", "read", "progress", "settings"];
@@ -192,6 +193,7 @@ function AppInner() {
       </>}
       {store.saveError && <div className="toast row" style={{ borderColor: "var(--again)" }}>Changes are not being saved ({store.saveError}). <button className="btn" style={{ minHeight: 32, padding: "4px 12px" }} onClick={downloadBackup}>Back up now</button></div>}
       {update && <div className="toast row">New version ready <button className="btn primary" style={{ minHeight: 32, padding: "4px 12px" }} onClick={update}>Update</button></div>}
+      <TabSwipe enabled={!study && !inbox && (() => { try { return localStorage.getItem("yuzu-tabswipe") !== "0"; } catch { return true; } })()} onSwipe={(d) => { const order: Tab[] = ["today", "library", "read", "progress", "settings"]; const i = order.indexOf(tab) + d; if (i < 0 || i >= order.length || document.querySelector(".sheet-backdrop, [role=dialog]")) return; setTab(order[i]); }} />
       <nav className="tabs">
         {([["today", "Today", <IconToday />], ["library", "Library", <IconLibrary />], ["read", "Read", <IconRead />], ["progress", "Progress", <IconProgress />], ["settings", "Settings", <IconSettings />]] as const).map(([k, label, icon]) => (
           <button key={k} className={"tab" + (tab === k ? " active" : "")} aria-current={tab === k ? "page" : undefined} data-hint={TAB_HINTS[k]} onClick={() => { if (tab !== k) window.scrollTo(0, 0); setTab(k); setInbox(false); }}>{icon}{label}</button>

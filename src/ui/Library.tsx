@@ -326,7 +326,9 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
               <h2>{view === "tags" ? "Tags" : "Categories"}</h2>
               {view === "tags" && !path && <label className="row small muted" style={{ marginBottom: 6 }}><input type="checkbox" checked={allTags} onChange={(e) => setAllTags(e.target.checked)} /> Show housekeeping tags (#, !, AnkiHub, numbers)</label>}
               {[...node.children].filter((c) => view !== "tags" || allTags || path || !isHousekeepingTag(c.name)).sort((a, b) => (["Other", "Unclassified", "No exam", "Untagged"].includes(a.name) ? 1 : 0) - (["Other", "Unclassified", "No exam", "Untagged"].includes(b.name) ? 1 : 0)).map((c) => (
-                <HoldRow key={c.path} className="tree-row" style={{ width: "100%", textAlign: "left" }} onTap={() => go(c.path)} onHold={() => nodeSheet(c)}>
+                <HoldRow key={c.path} className="tree-row" style={{ width: "100%", textAlign: "left" }} onTap={() => go(c.path)} onHold={() => nodeSheet(c)} swipe={{
+                  right: c.due + c.learning + c.newCount > 0 ? { label: "Study", tone: "good", run: () => onStudy(c.path, view) } : undefined,
+                  left: { label: isPinned(c.path, view) ? "Unpin" : "Pin to Today", run: () => { const on = isPinned(c.path, view); store.saveSettings({ pins: on ? store.settings.pins.filter((x) => !(x.path === c.path && x.view === view)) : [...store.settings.pins, { path: c.path, view }] }); snackbar(on ? "Unpinned from Today" : "Pinned to Today"); } } }}>
                   <span className="name">{view === "systems" && !path && <i style={{ display: "inline-block", width: 8, height: 8, borderRadius: 2, background: systemColor(c.name), marginRight: 8, verticalAlign: "1px" }} />}{c.name}</span>
                   <span className="counts">{c.due ? <span><b className="c-due">{c.due.toLocaleString()}</b> due</span> : null}{c.learning ? <span><b className="c-learn">{c.learning}</b> learning</span> : null}{c.newCount ? <span><b>{c.newCount.toLocaleString()}</b> new</span> : null}</span>
                   <span className="muted"><IconChevron /></span>
@@ -351,7 +353,9 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
                 {selecting && <button className="chip" onClick={() => setSelected(new Set(matchedCards().map((c) => c.id)))}>All {matches.cards.toLocaleString()} card{matches.cards === 1 ? "" : "s"}</button>}
               </div>
               {list.map((r) => (
-                <HoldRow key={r.card.id} className="list-row" style={{ width: "100%", textAlign: "left" }} onHold={() => cardSheet(r.card, r.title)} onTap={() => { if (selecting) { const s = new Set(selected); const on = !s.has(r.card.id); for (const c of groupOf(r.card)) on ? s.add(c.id) : s.delete(c.id); setSelected(s); } else setPreview(r.card); }}>
+                <HoldRow key={r.card.id} className="list-row" style={{ width: "100%", textAlign: "left" }} onHold={() => cardSheet(r.card, r.title)} swipe={selecting ? undefined : {
+                  right: { label: r.card.flag ? "Unflag" : "Flag", run: () => { const c = r.card, was = c.flag; store.setFlag(c.id, was ? 0 : 1); snackbar(was ? "Flag removed" : "Flagged", () => store.setFlag(c.id, was)); } },
+                  left: { label: r.card.suspended ? "Unpause" : "Pause", tone: "warn", run: async () => { const c = r.card, was = c.suspended; await store.setSuspended(c.id, !was); snackbar(was ? "Unpaused" : "Paused", () => store.setSuspended(c.id, was)); } } }} onTap={() => { if (selecting) { const s = new Set(selected); const on = !s.has(r.card.id); for (const c of groupOf(r.card)) on ? s.add(c.id) : s.delete(c.id); setSelected(s); } else setPreview(r.card); }}>
                   {selecting && <input type="checkbox" readOnly checked={selected.has(r.card.id)} />}
                   <span className="t">{r.title}<div className="small muted" style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{r.card.source.split("::").slice(-2).join(" › ")}</div></span><span className={"chip " + (r.state === "new" ? "" : "orange")}>{r.state}</span>
                 </HoldRow>

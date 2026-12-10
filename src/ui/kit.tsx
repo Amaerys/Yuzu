@@ -193,7 +193,7 @@ export function HintLayer() {
 
 // ---------------------------------------------------------------- hold for a menu
 /** Hold (≈0.5 s) to run onHold instead of the tap. Spread `bind`; check wasHeld() at the start of onClick. Scrolling cancels it. */
-export interface HoldPoint { x: number; y: number; target: Element }
+export interface HoldPoint { x: number; y: number; target: Element; touch?: boolean }
 export function useHold(onHold: ((p: HoldPoint) => void) | null, ms = 500) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined); const held = useRef(false); const start = useRef<{ x: number; y: number } | null>(null);
   const [pressing, setPressing] = useState(false);
@@ -203,7 +203,7 @@ export function useHold(onHold: ((p: HoldPoint) => void) | null, ms = 500) {
       if (e.button != null && e.button !== 0) return;
       held.current = false;
       const h = (e.target as Element).closest?.("[data-hint]"); if (h && h !== e.currentTarget && (e.currentTarget as Element).contains(h)) return; // a hint inside wins
-      start.current = { x: e.clientX, y: e.clientY }; const p: HoldPoint = { x: e.clientX, y: e.clientY, target: e.target as Element };
+      start.current = { x: e.clientX, y: e.clientY }; const p: HoldPoint = { x: e.clientX, y: e.clientY, target: e.target as Element, touch: e.pointerType === "touch" || e.pointerType === "pen" };
       clearTimeout(timer.current); setPressing(true);
       timer.current = setTimeout(() => { held.current = true; setPressing(false); buzz(12); onHold(p); }, ms);
     },
@@ -218,10 +218,67 @@ export function useHold(onHold: ((p: HoldPoint) => void) | null, ms = 500) {
   return { bind, wasHeld };
 }
 
-/** A row that taps to `onTap` and holds to `onHold` (both also reachable another way, e.g. a ⋯ button). */
-export function HoldRow({ onTap, onHold, className = "", children, ...rest }: { onTap?: () => void; onHold: () => void; className?: string; children: ReactNode } & Record<string, unknown>) {
+export interface SwipeAct { label: string; tone?: "good" | "warn"; run: () => void }
+/** A row that taps to `onTap` and holds to `onHold` (both also reachable another way, e.g. a ⋯ button). With `swipe`, a
+ *  sideways drag with a finger runs a quick action: the row follows the finger, a label shows what a release will do,
+ *  and letting go past 84px does it. Everything a swipe does is also in the hold menu. */
+export function HoldRow({ onTap, onHold, swipe, className = "", children, ...rest }: { onTap?: () => void; onHold: () => void; swipe?: { left?: SwipeAct; right?: SwipeAct }; className?: string; children: ReactNode } & Record<string, unknown>) {
   const { bind, wasHeld } = useHold(onHold);
-  return <button {...rest} {...bind} className={className + " kit-holdable"} onClick={() => { if (wasHeld()) return; onTap?.(); }}>{children}</button>;
+  const g = useRef<{ x: number; y: number; on: boolean; dx: number } | null>(null); const swiped = useRef(0);
+  const [tip, setTip] = useState<{ side: "left" | "right"; y: number; ready: boolean } | null>(null);
+  const reset = (el: HTMLElement) => { el.style.transition = "transform 160ms"; el.style.transform = ""; setTip(null); g.current = null; };
+  const sw = swipe && (swipe.left || swipe.right) ? {
+    "data-swipe-row": "",
+    onTouchStart: (e: React.TouchEvent<HTMLElement>) => { const t = e.touches[0]; g.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, on: false, dx: 0 } : null; },
+    onTouchMove: (e: React.TouchEvent<HTMLElement>) => {
+      const s = g.current; if (!s) return; const t = e.touches[0]; const dx = t.clientX - s.x, dy = t.clientY - s.y;
+      if (!s.on) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { g.current = null; return; } if (Math.abs(dx) < 14 || Math.abs(dx) < Math.abs(dy) * 1.5) return; s.on = true; }
+      const act = dx < 0 ? swipe.left : swipe.right; s.dx = act ? dx : 0; const el = e.currentTarget;
+      el.style.transition = "none"; el.style.transform = `translateX(${Math.max(-140, Math.min(140, s.dx * 0.8))}px)`;
+      const ready = Math.abs(s.dx) >= 84; const side = dx < 0 ? "left" : "right";
+      if (!act) { if (tip) setTip(null); return; }
+      if (!tip || tip.side !== side || tip.ready !== ready) { if (ready && !(tip?.ready)) buzz(8); const r = el.getBoundingClientRect(); setTip({ side, y: r.top + r.height / 2, ready }); }
+    },
+    onTouchEnd: (e: React.TouchEvent<HTMLElement>) => {
+      const s = g.current; const el = e.currentTarget; if (!s) return; const was = s.on, dx = s.dx; reset(el);
+      if (!was) return; swiped.current = Date.now();
+      if (Math.abs(dx) >= 84) (dx < 0 ? swipe.left : swipe.right)?.run();
+    },
+    onTouchCancel: (e: React.TouchEvent<HTMLElement>) => reset(e.currentTarget),
+  } : {};
+  const act = tip ? (tip.side === "left" ? swipe?.left : swipe?.right) : undefined;
+  return <button {...rest} {...bind} {...sw} className={className + " kit-holdable"} onClick={() => { if (wasHeld() || Date.now() - swiped.current < 400) return; onTap?.(); }}>{children}
+    {tip && act && createPortal(<span className={"kit-swipe-tip " + tip.side + (tip.ready ? " ready" : "") + (act.tone ? " " + act.tone : "")} style={{ top: tip.y }} aria-hidden="true">{act.label}</span>, document.body)}
+  </button>;
+}
+
+/** Swipe sideways anywhere on a main screen to move one tab over. Leaves alone: rows with their own swipe, sliders,
+ *  drag handles, sheets, an open book, text fields, anything that scrolls sideways itself, and the screen edges
+ *  (the phone's own back gesture lives there). */
+export function TabSwipe({ enabled, onSwipe }: { enabled: boolean; onSwipe: (d: 1 | -1) => void }) {
+  const cb = useRef(onSwipe); cb.current = onSwipe;
+  useEffect(() => {
+    if (!enabled) return undefined;
+    let s: { x: number; y: number; t: number } | null = null;
+    const scrollsSideways = (el: Element | null) => { for (let n = el as HTMLElement | null; n && n !== document.body; n = n.parentElement) { if (n.scrollWidth > n.clientWidth + 8) { const o = getComputedStyle(n).overflowX; if (o === "auto" || o === "scroll") return true; } } return false; };
+    const start = (e: TouchEvent) => {
+      s = null; if (e.touches.length !== 1 || document.body.style.overflow === "hidden") return; const t = e.touches[0]; const el = e.target as Element | null;
+      if (t.clientX < 28 || t.clientX > innerWidth - 28) return;
+      if (el?.closest?.("[data-swipe-row], [data-noswipe], [data-drag-handle], input, textarea, select, [contenteditable], canvas, .kit-range, [role=dialog], .sheet, .sheet-backdrop, .rd-view, .study, .menu")) return;
+      if (scrollsSideways(el)) return;
+      s = { x: t.clientX, y: t.clientY, t: Date.now() };
+    };
+    const end = (e: TouchEvent) => {
+      const s0 = s; s = null; if (!s0) return; const t = e.changedTouches[0]; const dx = t.clientX - s0.x, dy = t.clientY - s0.y;
+      if (Date.now() - s0.t > 700 || Math.abs(dx) < 80 || Math.abs(dx) < Math.abs(dy) * 2.2) return;
+      if (String(getSelection?.() ?? "")) return; // that was a text selection
+      cb.current(dx < 0 ? 1 : -1);
+    };
+    const cancel = () => { s = null; };
+    window.addEventListener("touchstart", start, { passive: true }); window.addEventListener("touchend", end, { passive: true }); window.addEventListener("touchcancel", cancel);
+    return () => { window.removeEventListener("touchstart", start); window.removeEventListener("touchend", end); window.removeEventListener("touchcancel", cancel); };
+  }, [enabled]);
+  return null;
 }
 
 // ---------------------------------------------------------------- sliders

@@ -8,7 +8,7 @@ import { mapClozes } from "../lib/cloze";
 import type { Entry } from "../lib/lexicon";
 import { sanitizeFragment, sanitizeCss } from "../lib/sanitize";
 import { MCQ_ID, parseOptions, shuffled } from "../lib/mcq";
-import { expectedAnswer, checkTyped, plainField, VOCAB_NT } from "../lib/typed";
+import { expectedAnswer, clozeExpected, checkTyped, plainField, VOCAB_NT } from "../lib/typed";
 import { voiceSupported, canSpeak, speaking, speak, stopSpeaking, listen, stopListening, spokenText, backOnly, RATING_WORDS, LETTER_WORDS } from "../lib/voice";
 import { previewIntervals, humanInterval, retrievability, DAY } from "../scheduler/fsrs";
 import { IconClose, IconUndo, IconFlag, IconPause, IconInfo, IconMore, IconEdit, IconSound } from "./icons";
@@ -16,6 +16,8 @@ import { systemColor, stamp, tilt } from "./theme";
 import { useBack } from "./useBack";
 import { ImproveSheet } from "./Improve";
 import { useHold, Slider, buzz, confirmSheet, Sheet } from "./kit";
+import { Wheel } from "./Wheel";
+import { isStoryPath } from "../lib/story";
 import { WordSheet, wordAt, type WordHit } from "./Word";
 import { Whiteboard } from "./Whiteboard";
 import { SayIt, canRecord } from "./SayIt";
@@ -298,14 +300,14 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   // Esc / pad B / Android back close the topmost thing first: the card menu, then an open hook editor, then the session.
   const cancelHook = () => { setHookOpen(false); setHookText(card ? store.hookFor(card.nid) : ""); };
   // (Not useBack: opening the hook box or a sheet from the menu in the same tap would race the history entries.)
-  useEffect(() => {
-    if (!menu && !hookOpen) return;
-    const onEsc = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented || document.querySelector(".sheet-backdrop, [role=dialog]")) return;
-      e.preventDefault(); e.stopPropagation(); if (menu) setMenu(false); else cancelHook();
-    };
-    window.addEventListener("keydown", onEsc, true); return () => window.removeEventListener("keydown", onEsc, true);
-  });
+  // The listener itself never changes (it calls the latest handler through a ref): one that is taken off and put back
+  // while a key is being handled misses that key, and the first key after a touch re-renders this screen (input mode).
+  const escRef = useRef<(e: KeyboardEvent) => void>(() => {}); const keyRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  escRef.current = (e: KeyboardEvent) => {
+    if ((!menu && !hookOpen) || e.key !== "Escape" || e.defaultPrevented || document.querySelector(".sheet-backdrop, [role=dialog]")) return;
+    e.preventDefault(); e.stopPropagation(); if (menu) setMenu(false); else cancelHook();
+  };
+  useEffect(() => { const onEsc = (e: KeyboardEvent) => escRef.current(e); window.addEventListener("keydown", onEsc, true); return () => window.removeEventListener("keydown", onEsc, true); }, []);
   const menuRef = useRef<HTMLDivElement>(null);
   // The card menu takes the focus when it opens (so Tab, the arrows and the pad move through it) and gives it back when it closes.
   useEffect(() => {
@@ -368,11 +370,15 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
       if (e.key === "z" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); undo(); }
       // Escape is handled by useBack (topmost overlay only), so an info sheet on top closes first.
     };
+    keyRef.current = onKey; // the listener below stays put and calls the newest handler (see escRef)
+  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => keyRef.current(e);
     const onUp = (e: KeyboardEvent) => { keysDown.current.delete(e.key); };
     const onBlur = () => keysDown.current.clear();
     window.addEventListener("keydown", onKey); window.addEventListener("keyup", onUp); window.addEventListener("blur", onBlur);
     return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("keyup", onUp); window.removeEventListener("blur", onBlur); };
-  });
+  }, []);
 
   const note = card && store.noteFor(card);
   const nt = note && store.notetypeFor(note);
@@ -409,8 +415,11 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
     })(); }, 40);
     return () => { dead = true; clearTimeout(t); stopSpeaking(); stopListening(); };
   }, [hands, card?.id, showAnswer]);
-  const typing = !!card && store.settings.typeAnswers && card.source.startsWith("Languages") && !!nt && nt.kind === "standard";
-  const expected = useMemo(() => (typing && nt && note ? expectedAnswer(nt, note, card!.ord) : null), [card?.id, typing]);
+  // Type the answer: a deck option (Library → hold a deck → Deck options), on word cards and gap cards. Without the
+  // option, the older device setting still covers decks under "Languages".
+  const typeOpt = card ? store.optsFor(card.source).opts.typeAnswer : undefined;
+  const typing = !!card && !!nt && (typeOpt ?? (store.settings.typeAnswers && card.source.startsWith("Languages") && nt.kind === "standard")) && (nt.kind === "standard" || nt.kind === "cloze") && !/^yuzu-(mcq|io)/.test(nt.id);
+  const expected = useMemo(() => (typing && nt && note ? (nt.kind === "cloze" ? clozeExpected(note, card!.ord) : expectedAnswer(nt, note, card!.ord)) : null), [card?.id, typing]);
   const answerText = expected?.shown ?? "";
   const hintText = useMemo(() => (card ? hintFor(note ?? undefined, card.ord) : null), [card?.id]);
   const verdict = typed && expected ? checkTyped(typed, expected) : null; const typedOk = verdict?.ok ?? null;
@@ -429,6 +438,29 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const lastRead = useRef(0);
   useEffect(() => { if (tapWords) store.warmLexicon(); }, [tapWords]); // the first tap shouldn't wait for the dictionary
   /** Read the line in the deck's language; again within a few seconds (or while it is still being read): slower. */
+  // Listening cards (deck option): the front stays hidden, the whole line is read aloud, and the text comes with a tap or the flip.
+  const listenMode = !!card && !!dOpts.listen && canRead && !!lineToSay && !(nt && nt.id === MCQ_ID);
+  const [textShown, setTextShown] = useState(false); useEffect(() => setTextShown(false), [card?.id]);
+  useEffect(() => {
+    if (!listenMode || showAnswer || hands) return; const t = setTimeout(() => { lastRead.current = Date.now(); stopSounds(); void speak(lineToSay, lang!, dOpts.readPace === "slow"); }, 300);
+    return () => clearTimeout(t);
+  }, [card?.id, listenMode]);
+  const hidden = listenMode && !showAnswer && !textShown;
+  // A story's choice cards: what was said the first time is kept (and shown on the story map).
+  useEffect(() => {
+    if (!card || !mcq || picked === null || practice || !isStoryPath(card.source) || store.settings.storySaid?.[card.nid]) return; const o = mcq[picked]; if (!o) return;
+    void store.saveSettings({ storySaid: { ...(store.settings.storySaid ?? {}), [card.nid]: { t: plainField(o.text).slice(0, 160), ok: !!o.correct, at: Date.now() } } });
+  }, [picked]);
+  // Entering a chapter of a story for the first time: its title fills the screen for a moment (tap to go on).
+  const [chapter, setChapter] = useState<{ over: string; title: string; sub: string } | null>(null); const chaptersShown = useRef(new Set<string>());
+  useEffect(() => {
+    if (!card || practice || card.state !== "new" || !isStoryPath(card.source) || chaptersShown.current.has(card.source)) return;
+    chaptersShown.current.add(card.source);
+    for (const c of store.cards.values()) if (c.source === card.source && c.state !== "new") return; // already begun on another day
+    const parts = card.source.split("::"); const last = parts[parts.length - 1]; const [title, ...rest] = last.split(/\s+[·:–-]\s+/);
+    setChapter({ over: parts.length > 1 ? parts[parts.length - 2] : "", title, sub: rest.join(" · ") });
+  }, [card?.id]);
+  useEffect(() => { if (!chapter) return; const t = setTimeout(() => setChapter(null), 3200); const k = (e: KeyboardEvent) => { e.preventDefault(); e.stopPropagation(); setChapter(null); }; window.addEventListener("keydown", k, true); return () => { clearTimeout(t); window.removeEventListener("keydown", k, true); }; }, [chapter]);
   function readLine() { if (!lineToSay || !lang) return; const slow = dOpts.readPace === "slow" || speaking() || Date.now() - lastRead.current < 6000; lastRead.current = Date.now(); stopSounds(); void speak(lineToSay, lang, slow); }
   // "Read on every flip": after the card's own sound, and never when the back already plays its own recording.
   useEffect(() => {
@@ -536,7 +568,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   };
   const onTouchStart = (e: React.TouchEvent) => { const t = e.touches[0]; const el = e.currentTarget as HTMLElement; touch.current = { x: t.clientX, y: t.clientY, t: Date.now(), top: el.scrollTop <= 0, bottom: el.scrollTop + el.clientHeight >= el.scrollHeight - 2 } as any; };
   const onTouchMove = (e: React.TouchEvent) => {
-    const t0 = touch.current as any; if (!t0 || !store.settings.swipe || busy.current) return;
+    const t0 = touch.current as any; if (!t0 || !store.settings.swipe || busy.current || wheelOn.current) return;
     const p = e.touches[0]; const dx = p.clientX - t0.x, dy = p.clientY - t0.y;
     if (Math.hypot(dx, dy) < 14) return; // a tap or a small scroll
     const vertical = Math.abs(dy) > Math.abs(dx);
@@ -561,8 +593,11 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   // phone's own text selection takes the gesture instead (Settings → Look and sound).
   const holdPaper = useHold(holdMode === "system" ? null : (p) => {
     const root = (p.target as Element).closest?.(".card-host")?.shadowRoot; const hit = root ? wordAt(root, p.x, p.y) : null;
-    if (hit) setWord(hit); else setMenu(true);
+    if (hit) setWord(hit); else if (p.touch) { setDrag(null); wheelOn.current = true; setWheel({ x: p.x, y: p.y }); } else setMenu(true);
   }, 550);
+  // A finger held on the card (not on a word): the quick action wheel. A mouse hold or right-click gets the full menu.
+  const [wheel, setWheelState] = useState<{ x: number; y: number } | null>(null); const wheelOn = useRef(false);
+  const setWheel = (w: { x: number; y: number } | null) => { wheelOn.current = !!w; setWheelState(w); };
   const [improveFor, setImproveFor] = useState<string | null>(null);
 
   if (plan === null) {
@@ -603,6 +638,9 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
     const graded = results.filter((r) => store.cards.get(r.id)); const ok = results.filter((r) => r.g > 1).length;
     const mins = Math.max(1, Math.round((Date.now() - startedAt.current) / 60000));
     const slow = [...graded].sort((a, b) => b.ms - a.ms).slice(0, 3).filter((r) => r.ms > 15000);
+    // The end of a session at a glance: how the answers fell, and what tomorrow already holds.
+    const tally = [1, 2, 3, 4].map((g) => results.filter((r) => r.g === g).length);
+    const tomorrow = (() => { if (practice) return 0; const a = store.dayStart(Date.now()) + 86400000, b = a + 86400000; let n = 0; for (const c of store.cards.values()) if (!c.suspended && c.state !== "new" && c.due >= a && c.due < b) n++; return n; })();
     return (
       <div className="study">
         <div className="study-top"><button className="icon-btn" onClick={onExit} aria-label="Close"><IconClose /></button><div className="grow" />{acts.current.length > 0 && <button className="icon-btn" onClick={undo} aria-label="Undo" title="Undo (Ctrl+Z)"><IconUndo /></button>}</div>
@@ -610,6 +648,11 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
           <div className="done">
             <div className="big">{doneCount}</div>
             <div>{doneCount === 1 ? "card" : "cards"} in {mins} min{results.length ? ` · ${Math.round((ok / results.length) * 100)}% recalled` : ""}</div>
+            {results.length > 1 && <div className="end-tally" data-testid="end-tally" role="img" aria-label={`Again ${tally[0]}, Hard ${tally[1]}, Good ${tally[2]}, Easy ${tally[3]}`}>
+              <div className="end-bar">{tally.map((n, i) => n > 0 && <i key={i} style={{ flexGrow: n, background: ["var(--again)", "var(--hard)", "var(--good)", "var(--easy)"][i] }} />)}</div>
+              <div className="end-keys small muted">{["Again", "Hard", "Good", "Easy"].map((l, i) => tally[i] > 0 && <span key={l}><b className="num">{tally[i]}</b> {l}</span>)}</div>
+            </div>}
+            {tomorrow > 0 && <p className="small muted" data-testid="end-tomorrow" style={{ margin: "8px 0 0" }}>Tomorrow: {tomorrow.toLocaleString()} card{tomorrow === 1 ? "" : "s"} come back.</p>}
             {practice && <p className="small muted" data-testid="practice-done" style={{ margin: "8px 0 0" }}>Practice: nothing was rescheduled and no review was saved. {[...new Set(results.filter((r) => r.g === 1).map((r) => r.id))].length ? `${[...new Set(results.filter((r) => r.g === 1).map((r) => r.id))].length} needed a second go.` : "Every card known."}</p>}
             {acts.current.length > 0 && <p className="small" style={{ margin: "8px 0 0" }}><button className="btn" onClick={undo}><IconUndo /> {{ grade: "Undo the last answer", pause: "Undo the pause", flag: "Undo the flag", delete: "Undo the delete", master: "Undo retiring it" }[acts.current[acts.current.length - 1].kind]}</button></p>}
             <p className="small muted tip">{TIPS[(doneCount + new Date().getDate()) % TIPS.length]}</p>
@@ -680,6 +723,20 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
             <button className="btn" onClick={() => { setWord(bubble.hit); setBubble(null); }}>More…</button>
           </div>
         </div>); })()}
+      {chapter && <div className="chapter-card" data-testid="chapter-card" role="status" onClick={() => setChapter(null)}>
+        {chapter.over && <div className="ch-over">{chapter.over}</div>}
+        <div className="ch-name">{chapter.title}</div>
+        {chapter.sub && <div className="ch-under">{chapter.sub}</div>}
+        <div className="ch-rule" aria-hidden="true" />
+      </div>}
+      {wheel && card && <Wheel at={wheel} onClose={() => setWheel(null)} items={[
+        { key: "flag", label: card.flag ? "Unflag" : "Flag", icon: <IconFlag />, run: () => { push({ kind: "flag", cardId: card.id, flag: card.flag }); store.setFlag(card.id, card.flag ? 0 : 1); flash(card.flag ? "Flag removed" : "Flagged") } },
+        { key: "info", label: "Info, edit", icon: <IconInfo />, run: () => setInfo(true) },
+        { key: "hook", label: hookText ? "My hook" : "Add hook", icon: <IconEdit />, run: () => { setShowAnswer(true); setHookOpen(true); } },
+        { key: "more", label: "More", icon: <IconMore />, run: () => setMenu(true) },
+        { key: "pause", label: "Pause", icon: <IconPause />, danger: true, run: async () => { const view = snap(); await store.setSuspended(card.id, true); push({ kind: "pause", cardId: card.id, view }); flash("Paused — ↶ to undo"); setIdx((i) => i + 1); } },
+        { key: "improve", label: "Improve", icon: <IconEdit />, run: () => setImproveOpen(true) },
+      ]} />}
       {word && <WordSheet hit={word} deckPath={card.source} noteId={card.nid} onClose={() => setWord(null)} onSearch={onSearch} onMenu={() => setMenu(true)} />}
       {menu && (<>
         <div style={{ position: "fixed", inset: 0, zIndex: 34 }} onClick={() => setMenu(false)} />
@@ -708,10 +765,15 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
         {showAnswer && canRead && lineToSay && <button className="btn read-line" onClick={readLine} aria-label="Read the line aloud" title="Read the line aloud (L). Again: slower"><IconSound size={18} /> Read</button>}
       </div>
       {drawing && <Whiteboard key={card.id} target={bodyRef.current} onClose={() => setDrawing(false)} />}
-      <div ref={bodyRef} className={"study-body" + (flying ? " fly-off" : "")} data-hold-mode={holdMode} {...holdPaper.bind} onContextMenu={(e) => { if ((e.nativeEvent as PointerEvent).pointerType === "touch") return; e.preventDefault(); setMenuAt(e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : null); setMenu(true); }} onClick={(e) => { if (holdPaper.wasHeld()) return; if (bubble) { setBubble(null); return; } if (!showAnswer) { setShowAnswer(true); return; } if (tapWords) tapWord(e); }} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}
+      <div ref={bodyRef} className={"study-body" + (flying ? " fly-off" : "")} data-hold-mode={holdMode} data-listen={hidden ? "" : undefined} {...holdPaper.bind} onContextMenu={(e) => { if ((e.nativeEvent as PointerEvent).pointerType === "touch") return; e.preventDefault(); setMenuAt(e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : null); setMenu(true); }} onClick={(e) => { if (holdPaper.wasHeld()) return; if (bubble) { setBubble(null); return; } if (!showAnswer) { setShowAnswer(true); return; } if (tapWords) tapWord(e); }} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}
         style={flying ? { transform: flyTo[flying] } : { transform: drag ? `translate(${drag.dx * 0.45}px, ${drag.dy * 0.35}px)` : undefined, transition: drag ? "none" : "transform .15s" }}>
         {drag && showAnswer && (() => { const g = dirOf(drag); const near = g ?? dirOf({ dx: drag.dx * 1.6, dy: drag.dy * 1.6 }); if (!near) return null; const [t, col] = SWIPE_LABEL[near]; return <div className="swipe-label" style={{ color: col, opacity: g ? 1 : 0.55, left: Math.max(8, Math.min(window.innerWidth - 110, drag.x - 50)), top: Math.max(60, drag.y - 120), position: "fixed" }}>{t}</div>; })()}
         {prevTexts.length > 0 && <div className="prev-line" data-testid="prev-line" title={prevTexts.length > 1 ? `The ${prevTexts.length} lines before this one` : "The line before this one"}><span className="pl-tag">before</span><span className="pl-text" lang={lang ?? undefined}>{prevTexts.map((t, i) => <span key={i} className="pl-one">{t}</span>)}</span></div>}
+        {hidden && <div className="listen-panel" data-testid="listen-panel" onClick={(e) => e.stopPropagation()}>
+          <button className="btn primary" onClick={readLine} aria-label="Play the line again"><IconSound size={20} /> Listen again</button>
+          <button className="btn" onClick={() => setTextShown(true)}>Show the text</button>
+          <div className="small muted">Understand it by ear first. Tap the card to flip.</div>
+        </div>}
         {rendered && <Paper card={card} html={showAnswer ? (mcq && rendered.mcqBack !== undefined ? rendered.mcqBack : rendered.back) : rendered.front} side={showAnswer ? "back" : "front"} css={rendered.css} dark={dark}>
           {mcq && mcq.length > 0 && <div className="mcq" onClick={(e) => e.stopPropagation()}>
             {mcq.map((o, i) => { const done = showAnswer; const cls = "mcq-opt" + (done ? (o.correct ? " right" : picked === i ? " wrong" : " idle") : ""); return <div key={i}>

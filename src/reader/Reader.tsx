@@ -1,12 +1,13 @@
 // The Read tab. Modelled on SumatraPDF: a plain shelf of what you read ("frequently read"), and a page that fills the
 // screen and remembers its place. Everything else (contents, find, look, commands) is one key or one tap away.
-import { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, lazy, Suspense } from "react";
 import { store } from "../lib/store";
 import { lookup } from "../lib/lexicon";
 import { speak, stopSpeaking } from "../lib/voice";
 import { sanitizeHtml } from "../lib/sanitize";
 import { wordAt } from "../ui/Word";
 import { snackbar, confirmSheet } from "../ui/kit";
+import { pullPlaces, pushPlaces } from "./placesync";
 import { addFiles, getBook, listBooks, loadLocal, saveLocal, removeBook, touchBook, hashId, prefsFromText, prefsToText, DEFAULT_PREFS, type BookInfo, type Prefs, type Mark } from "./books";
 import { epubDoc, htmlDoc, textDoc, type Doc } from "./docs";
 import { listStories, storyDoc, lineBack, spoilerSafe, type StoryInfo } from "./story";
@@ -45,7 +46,12 @@ export default function Reader({ onStudy }: { onStudy?: (path: string) => void }
     snackbar(r.added.length ? `${r.added.length === 1 ? `“${r.added[0].title}”` : r.added.length + " books"} added${r.skipped.length ? `; ${r.skipped.length} not readable (${r.skipped.slice(0, 2).join(", ")})` : ""}` : `Yuzu reads EPUB, PDF, text and web pages. Not readable: ${r.skipped.slice(0, 3).join(", ")}`);
     if (r.added.length === 1) openBook(r.added[0]);
   };
-  const close = () => { if (open?.kind === "doc") open.doc.urls.forEach((u) => URL.revokeObjectURL(u)); setOpen(null); refresh(); };
+  const close = () => { if (open?.kind === "doc") open.doc.urls.forEach((u) => URL.revokeObjectURL(u)); setOpen(null); refresh(); void pushPlaces(); };
+  // Places from the other devices come in when the shelf opens and whenever a sync lands; this device's go out when a
+  // book closes or the app goes to the background.
+  const sv = useSyncExternalStore(store.subscribe, () => store.settings.reader, () => store.settings.reader);
+  useEffect(() => { if (pullPlaces()) refresh(); }, [sv]);
+  useEffect(() => { const f = () => { if (document.visibilityState === "hidden") void pushPlaces(); }; document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f); }, []);
 
   if (open?.kind === "doc") return <FlowView key={open.doc.id} doc={open.doc} hidden={open.hidden ?? 0} onClose={close} onShowAll={open.root ? () => openStory(open.root!, true) : undefined} onStudy={open.root && onStudy ? () => onStudy(open.root!) : undefined} />;
   if (open?.kind === "pdf") return <Suspense fallback={<div className="rd-wait">Loading the PDF part…</div>}><PdfView book={open.book} blob={open.blob} onClose={close} /></Suspense>;
