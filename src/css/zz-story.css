@@ -111,3 +111,15 @@
   :root[data-ui="clean"] .today-board section { border-width: 1px; border-radius: 10px; box-shadow: none; }
 }
 .study.realm :is(.show-bar, .answer-bar) { background: var(--realm-bg); }
+
+/* ---- 1.13 final: motion (short, compositor-only; the global reduced-motion rule switches all of it off) ---- */
+@keyframes sheet-up { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes card-front { from { opacity: 0; translate: 10px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes card-back { from { opacity: .35; } to { opacity: 1; } }
+.sheet { animation: sheet-up 180ms cubic-bezier(.2, .8, .2, 1); }
+.sheet-backdrop { animation: fade-in 140ms ease-out; }
+.study .paper[data-side="front"] .card-host { animation: card-front 150ms ease-out; }
+.study .paper[data-side="back"] .card-host { animation: card-back 130ms ease-out; }
+.menu { animation: fade-in 100ms ease-out; }
+.door, .rd-open, .tree-row, .list-row, .btn { transition: background-color 90ms, border-color 90ms; }

@@ -37,9 +37,9 @@ try {
   await launch(412, 915, true); const t0 = Date.now(); await page.goto(`http://127.0.0.1:${port}/`); await page.evaluate(async () => { for (const r of (await navigator.serviceWorker?.getRegistrations()) ?? []) await r.unregister(); for (const k of await caches.keys()) await caches.delete(k); }); /* an old service worker in the profile would serve an old build */
   const t1 = Date.now(); await page.goto(`http://127.0.0.1:${port}/`); await page.waitForFunction(() => (window as any).yuzu?.loaded, null, { timeout: 120000 }); timings.open = Date.now() - t1; void t0;
   const info = await page.evaluate(() => ({ cards: (window as any).yuzu.cards.size, notes: (window as any).yuzu.notes.size, version: document.body.innerText.match(/Yuzu \d+\.\d+\.\d+/)?.[0] }));
-  for (const [w, h, label] of [[412, 915, "phone"], [820, 1180, "tablet"], [1440, 900, "desktop"]] as const) {
+  for (const [w, h, label] of [[412, 915, "phone"], [820, 1180, "tablet"], [1280, 800, "deck"], [2048, 1152, "monitor"]] as const) {
     if (label !== "phone") await launch(w, h, label === "tablet");
-    for (const t of ["Today", "Library", "Progress", "Settings"]) { await tab(t); await openAll(); await scan(`${label} ${t}`); await page.screenshot({ path: `${shots}/${label}-${t.toLowerCase()}.png`, fullPage: label === "phone" }); }
+    for (const t of ["Today", "Library", "Read", "Progress", "Settings"]) { await tab(t); await openAll(); await scan(`${label} ${t}`); await page.screenshot({ path: `${shots}/${label}-${t.toLowerCase()}.png`, fullPage: label === "phone" }); }
   }
   await launch(412, 915, true);
   // Study: 25 cards, mixed grades, one undo, the menu, info sheet

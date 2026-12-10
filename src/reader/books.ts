@@ -51,9 +51,21 @@ export interface Prefs { size: number; lead: number; width: number; font: "serif
 export const DEFAULT_PREFS: Prefs = { size: 19, lead: 1.6, width: 680, font: "serif", paper: "theme", mode: "scroll", tapTurn: true, pdfFit: "width", pdfInvert: false, pdfTwo: false, rate: 1 };
 export interface Local { places: Record<string, Place>; marks: Record<string, Mark[]>; words: { w: string; s: string; from: string; at: number }[]; prefs: Prefs; /** highlights and words removed here, until the other devices know (key → when) */ gone: Record<string, number> }
 const KEY = "yuzu-reader";
+/** What is in storage, kept only in the shapes the reader can use: a damaged or foreign entry is dropped, never trusted
+ *  (another tab, a half-written save, a sync from an older version). */
 export function loadLocal(): Local {
-  try { const v = JSON.parse(localStorage.getItem(KEY) || "{}"); return { places: v.places ?? {}, marks: v.marks ?? {}, words: Array.isArray(v.words) ? v.words : [], prefs: { ...DEFAULT_PREFS, ...(v.prefs ?? {}) }, gone: v.gone ?? {} }; }
-  catch { return { places: {}, marks: {}, words: [], prefs: { ...DEFAULT_PREFS }, gone: {} }; }
+  const empty = (): Local => ({ places: {}, marks: {}, words: [], prefs: { ...DEFAULT_PREFS }, gone: {} });
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY) || "{}"); if (!v || typeof v !== "object" || Array.isArray(v)) return empty();
+    const obj = (x: unknown): Record<string, any> => (x && typeof x === "object" && !Array.isArray(x) ? (x as Record<string, any>) : {}); const num = (x: unknown) => typeof x === "number" && Number.isFinite(x);
+    const out = empty();
+    for (const [id, p] of Object.entries(obj(v.places))) if (p && typeof p === "object" && num(p.sec) && num(p.frac) && num(p.pct) && num(p.at)) out.places[id] = { sec: Math.max(0, Math.floor(p.sec)), frac: Math.min(1, Math.max(0, p.frac)), pct: Math.min(100, Math.max(0, p.pct)), at: p.at, title: typeof p.title === "string" ? p.title : undefined };
+    for (const [id, list] of Object.entries(obj(v.marks))) if (Array.isArray(list)) { const good = list.filter((m) => m && typeof m === "object" && typeof m.id === "string" && num(m.sec) && typeof m.text === "string" && num(m.at)).map((m) => ({ id: m.id, sec: m.sec, text: m.text, note: typeof m.note === "string" ? m.note : undefined, at: m.at })); if (good.length) out.marks[id] = good; }
+    if (Array.isArray(v.words)) out.words = v.words.filter((w: any) => w && typeof w === "object" && typeof w.w === "string" && w.w).map((w: any) => ({ w: w.w, s: typeof w.s === "string" ? w.s : "", from: typeof w.from === "string" ? w.from : "", at: num(w.at) ? w.at : 0 }));
+    for (const [k, t] of Object.entries(obj(v.gone))) if (num(t)) out.gone[k] = t as number;
+    const pr = obj(v.prefs); out.prefs = prefsFromText(Object.entries(pr).map(([k, x]) => `${k} = ${x}`).join("\n"), { ...DEFAULT_PREFS });
+    return out;
+  } catch { return empty(); }
 }
 export function saveLocal(patch: Partial<Local>) { const cur = loadLocal(); try { localStorage.setItem(KEY, JSON.stringify({ ...cur, ...patch })); } catch { /* storage full: the place is simply not remembered */ } }
 /** Save a book's highlights; the ones taken away are remembered so the other devices drop them too. */

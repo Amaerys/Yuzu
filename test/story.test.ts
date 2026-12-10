@@ -263,3 +263,18 @@ test("a story is one stream across its chapter packs: chapter by chapter in name
   assert.ok(med.every((m) => q.includes(m)));
   assert.deepEqual(s.lineOrder("German::Mephisto::Geschichte", true).nids.length, 8);
 });
+
+test("reader places, highlights, saved words and story choices sync entry by entry: both devices' changes survive, a removal travels, both ways agree", () => {
+  const base = sanitizeSettings({ ...DEFAULT_SETTINGS, reader: { a: { sec: 1, frac: 0, pct: 10, at: 100 } }, readerMarks: { "a|m1": { sec: 0, text: "one", at: 100 }, "a|m2": { sec: 1, text: "two", at: 100 } } } as any, DEFAULT_SETTINGS);
+  const t0 = stampChanges({ ...DEFAULT_SETTINGS } as any, base, 1000) as any;
+  const phone = stampChanges(t0, { ...t0, reader: { ...t0.reader, a: { sec: 5, frac: 0.5, pct: 50, at: 200 } }, readerMarks: { ...t0.readerMarks, "a|m1": null }, storySaid: { n1: { t: "Ja.", ok: true, at: 200 } } }, 2000);
+  const tablet = stampChanges(t0, { ...t0, reader: { ...t0.reader, b: { sec: 2, frac: 0, pct: 20, at: 300 } }, readerMarks: { ...t0.readerMarks, "a|m3": { sec: 2, text: "three", note: "n", at: 300 } }, readerWords: { Wald: { s: "Der Wald.", from: "A", at: 300 } } }, 3000);
+  const m = mergeSettings(phone, tablet).settings as any; const m2 = mergeSettings(tablet, phone).settings as any;
+  assert.equal(m.reader.a.sec, 5); assert.equal(m.reader.b.sec, 2);
+  assert.equal(m.readerMarks["a|m1"], null, "the highlight removed on the phone stays removed");
+  assert.equal(m.readerMarks["a|m2"].text, "two"); assert.equal(m.readerMarks["a|m3"].note, "n");
+  assert.equal(m.readerWords.Wald.from, "A"); assert.equal(m.storySaid.n1.t, "Ja.");
+  for (const k of ["reader", "readerMarks", "readerWords", "storySaid"]) assert.deepEqual(m[k], m2[k], k + " is the same whichever device merges");
+  const junk = sanitizeSettings({ ...DEFAULT_SETTINGS, reader: "x", readerMarks: [1], readerWords: { a: "b", ok: { s: "", from: "", at: 1 } }, storySaid: { big: { t: "x".repeat(5000) } } } as any, DEFAULT_SETTINGS) as any;
+  assert.deepEqual(junk.reader, {}); assert.deepEqual(junk.readerMarks, {}); assert.deepEqual(Object.keys(junk.readerWords), ["ok"]); assert.deepEqual(junk.storySaid, {});
+});

@@ -169,7 +169,7 @@ export function Paper({ card, html, css, dark, side, children }: { card: Card; h
   return (
     <div className="paper-stage" style={{ "--spine": spine, "--tilt": `${tilt(card.id)}deg` } as any}>
       <div className="paper-under" />
-      <div className={"paper" + (dark ? " slate" : "") + (art ? ` art art-${level}` : "")} data-art={art?.key} style={art ? ({ "--art-strip": art.strip, ...(art.foot ? { "--art-foot": art.foot } : {}), ...(art.head ? { "--art-head": art.head } : {}) } as any) : undefined}>
+      <div className={"paper" + (dark ? " slate" : "") + (art ? ` art art-${level}` : "")} data-art={art?.key} data-side={side} style={art ? ({ "--art-strip": art.strip, ...(art.foot ? { "--art-foot": art.foot } : {}), ...(art.head ? { "--art-head": art.head } : {}) } as any) : undefined}>
         {art?.head && level === "rich" && <i className="paper-art-head" aria-hidden="true" />}
         {art?.foot && level === "rich" && <i className="paper-art-foot" aria-hidden="true" />}
         <span className="stamp" data-hint={`Card state|${STAMP_HINT[card.suspended ? "suspended" : card.state] ?? ""}`}>{stamp(card)}</span>

@@ -13,11 +13,12 @@ type WordEntry = { s: string; from: string; at: number };
 export function pullPlaces(): boolean {
   const st = store.settings; const local = loadLocal(); let changed = false;
   const places = { ...local.places };
-  for (const [id, r] of Object.entries(st.reader ?? {})) { if (!r || typeof r.at !== "number") continue; const l = places[id]; if (!l || r.at > l.at + 1000) { places[id] = r as Place; changed = true; } }
+  for (const [id, r] of Object.entries(st.reader ?? {})) { if (!r || typeof r !== "object" || typeof r.at !== "number" || typeof r.sec !== "number" || typeof r.frac !== "number" || typeof r.pct !== "number") continue; const l = places[id]; if (!l || r.at > l.at + 1000) { places[id] = r as Place; changed = true; } }
   const marks: Record<string, Mark[]> = {}; for (const [b, list] of Object.entries(local.marks)) marks[b] = [...list];
   for (const [key, r0] of Object.entries(st.readerMarks ?? {})) {
     const i = key.lastIndexOf("|"); if (i < 1) continue; const book = key.slice(0, i), id = key.slice(i + 1); const list = marks[book] ?? (marks[book] = []); const at = list.findIndex((m) => m.id === id); const r = r0 as MarkEntry | null;
     if (r === null) { if (at >= 0) { list.splice(at, 1); changed = true; } continue; }
+    if (!r || typeof r !== "object" || typeof r.text !== "string" || typeof r.sec !== "number" || typeof r.at !== "number") continue; // not a highlight
     if ((local.gone[key] ?? 0) >= r.at) continue; // taken away here after that
     if (at < 0) { list.push({ id, sec: r.sec, text: r.text, note: r.note, at: r.at }); changed = true; }
     else if (r.at > list[at].at) { list[at] = { id, sec: r.sec, text: r.text, note: r.note, at: r.at }; changed = true; }
@@ -25,8 +26,9 @@ export function pullPlaces(): boolean {
   let words = [...local.words];
   for (const [w, r0] of Object.entries(st.readerWords ?? {})) { const r = r0 as WordEntry | null; const at = words.findIndex((x) => x.w === w);
     if (r === null) { if (at >= 0) { words.splice(at, 1); changed = true; } continue; }
+    if (!r || typeof r !== "object" || typeof r.at !== "number") continue;
     if ((local.gone["w|" + w] ?? 0) >= r.at) continue;
-    if (at < 0) { words.push({ w, s: r.s, from: r.from, at: r.at }); changed = true; } }
+    if (at < 0) { words.push({ w, s: String(r.s ?? ""), from: String(r.from ?? ""), at: r.at }); changed = true; } }
   if (changed) { for (const list of Object.values(marks)) list.sort((a, b) => a.sec - b.sec || a.at - b.at); words = words.sort((a, b) => a.at - b.at); saveLocal({ places, marks, words }); }
   return changed;
 }
