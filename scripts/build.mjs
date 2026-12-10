@@ -44,6 +44,8 @@ const jsName = `app-${hash(js)}.js`, cssName = `app-${hash(css)}.css`;
 fs.writeFileSync(path.join(dist, "assets", jsName), js);
 fs.writeFileSync(path.join(dist, "assets", cssName), css);
 
+// the PDF worker runs in its own thread and is fetched only when a PDF is opened (the reader asks for ./assets/pdf.worker.min.mjs)
+fs.copyFileSync(path.join(root, "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs"), path.join(dist, "assets", "pdf.worker.min.mjs"));
 // static files
 for (const f of fs.readdirSync(path.join(root, "public"))) {
   const src = path.join(root, "public", f);

@@ -1038,7 +1038,7 @@ body:has(.sheet-backdrop) .kit-snack { bottom: auto; top: calc(12px + var(--safe
 
 .rd-view { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--rd-bg, var(--ink)); color: var(--rd-fg, var(--text)); }
 .rd-top { display: flex; align-items: center; gap: 2px; padding: calc(6px + var(--safe-t, 0px)) 6px 6px; background: var(--ink); color: var(--text); border-bottom: 1px solid var(--line); margin-top: -64px; transition: margin-top .18s ease; }
-.rd-view.bar .rd-top { margin-top: 0; }
+.rd-view.rd-bar-on .rd-top { margin-top: 0; }
 .rd-title { flex: 1; min-width: 0; display: grid; padding: 0 6px; } .rd-title b, .rd-title span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rd-title b { font-size: 14px; }
 .rd-ib { min-width: 40px; height: 40px; padding: 0 8px; background: none; border: 0; border-radius: 6px; color: inherit; font: inherit; font-size: 17px; cursor: pointer; }
 .rd-ib:hover, .rd-ib:focus-visible { background: var(--ink-3, #0002); outline: none; } .rd-ib.on { color: var(--accent); }
@@ -1056,7 +1056,7 @@ body:has(.sheet-backdrop) .kit-snack { bottom: auto; top: calc(12px + var(--safe
 .rd-aside { opacity: .8; font-style: italic; }
 .rd-back { font-family: system-ui, sans-serif; font-size: .8em; line-height: 1.45; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); padding: 8px 12px; margin: -2px 0 14px; border-radius: 0 4px 4px 0; }
 .rd-speaking { background: color-mix(in srgb, var(--accent) 18%, transparent); border-radius: 4px; }
-.rd-locked { margin: 28px 0; padding: 16px; border: 1px dashed var(--line); border-radius: 6px; display: grid; gap: 10px; justify-items: start; font-family: system-ui, sans-serif; font-size: 15px; }
+.rd-locked { background: var(--ink); color: var(--text); margin: 28px 0; padding: 16px; border: 1px dashed var(--line); border-radius: 6px; display: grid; gap: 10px; justify-items: start; font-family: system-ui, sans-serif; font-size: 15px; }
 ::highlight(rd-mark) { background: var(--rd-hi, #f2c22b66); } ::highlight(rd-find) { background: #5b9be655; } ::highlight(rd-find-now) { background: var(--accent); color: #000; }
 .rd-bubble, .rd-selbar { position: fixed; z-index: 70; background: var(--ink); color: var(--text); border: 1px solid var(--accent); border-radius: 8px; box-shadow: 0 6px 24px #0008; }
 .rd-bubble { width: 240px; padding: 10px 12px; display: grid; gap: 6px; font-size: 14px; } .rd-bubble b { font-size: 16px; } .rd-bubble .btn { padding: 6px 10px; font-size: 13px; }
@@ -1076,6 +1076,18 @@ body:has(.sheet-backdrop) .kit-snack { bottom: auto; top: calc(12px + var(--safe
 .rd-cmd .rd-list { overflow-y: auto; } .rd-cmd .rd-list > button { flex-direction: row; justify-content: space-between; align-items: center; } .rd-cmd kbd { font: 12px ui-monospace, monospace; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
 @media (min-width: 1100px) { .rd-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); } .rd-home.screen { max-width: 1100px; } }
 @media (prefers-reduced-motion: reduce) { .rd-top { transition: none; } }
+/* PDF pages */
+.rd-pdf .rd-scroll { background: #2a2a2e; overflow: auto; } .rd-opening { text-align: center; padding: 40px; }
+.rd-pages { display: grid; justify-items: center; gap: 8px; padding: 6px 0 80px; min-width: min-content; }
+.rd-page { position: relative; background: #fff; box-shadow: 0 1px 6px #0007; overflow: hidden; }
+.rd-canvas { display: block; width: 100%; height: 100%; }
+.rd-pdf.invert .rd-canvas { filter: invert(1) hue-rotate(180deg); } .rd-pdf.invert .rd-page { background: #111; }
+.rd-page .textLayer { position: absolute; inset: 0; overflow: clip; line-height: 1; opacity: 1; text-size-adjust: none; forced-color-adjust: none; transform-origin: 0 0; z-index: 1; }
+.rd-page .textLayer :is(span, br) { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
+.rd-page .textLayer span.markedContent { top: 0; height: 0; } .rd-page .textLayer ::selection { background: #3b82f655; } .rd-page .textLayer .endOfContent { display: none; }
+.rd-thumbgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 10px; }
+.rd-thumbgrid button { display: grid; gap: 4px; justify-items: center; padding: 4px; background: none; border: 2px solid transparent; border-radius: 6px; color: inherit; cursor: pointer; }
+.rd-thumbgrid button.on { border-color: var(--accent); } .rd-thumb { display: block; width: 100%; background: #fff; box-shadow: 0 1px 4px #0006; } .rd-thumb canvas { display: block; width: 100%; height: auto; }
 
 /* ---- zz-settings.css */
 /* Settings chapters (25/11/2026: "the settings is just a mess, I can't tell what's what").

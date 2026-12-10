@@ -231,7 +231,7 @@ function FlowView({ doc, hidden, onClose, onShowAll, onStudy }: { doc: Doc; hidd
 
   const paper = PAPER[prefs.paper]; const style = { "--rd-size": prefs.size + "px", "--rd-lead": String(prefs.lead), "--rd-width": prefs.width + "px", "--rd-font": FONT[prefs.font], ...(prefs.bg || paper ? { "--rd-bg": prefs.bg ?? paper![0] } : {}), ...(prefs.fg || paper ? { "--rd-fg": prefs.fg ?? paper![1] } : {}), ...(prefs.hi ? { "--rd-hi": prefs.hi } : {}) } as React.CSSProperties;
   return (
-    <div className={"rd-view" + (bar ? " bar" : "") + (prefs.mode === "pages" ? " pages" : "")} style={style}>
+    <div className={"rd-view" + (bar ? " rd-bar-on" : "") + (prefs.mode === "pages" ? " pages" : "")} style={style}>
       <header className="rd-top">
         <button className="rd-ib" onClick={onClose} aria-label="Close the book">‹</button>
         <div className="rd-title"><b>{doc.title}</b><span className="small muted">{doc.sections[sec]?.title} · {Math.round(pct)}%</span></div>
