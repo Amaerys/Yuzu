@@ -1,7 +1,8 @@
 // Today's three doors (cards, the story, reading), the short scene before a story session, and the story map.
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { pref, useMedia } from "./kit";
 import { store } from "../lib/store";
-import { currentStory, lastRead, readingMinutesToday, stories, type StoryNow } from "../lib/story";
+import { currentStory, lastRead, readingMinutesToday, readingStats, stories, type StoryNow } from "../lib/story";
 
 export function Doors({ ready, mins, onCards, onStory, onRead }: { ready: number; mins: number; onCards: () => void; onStory: (root: string) => void; onRead: (id?: string) => void }) {
   const story = currentStory(); const read = lastRead(); const readMin = readingMinutesToday();
@@ -48,19 +49,50 @@ export function StoryMap({ onClose, onStudy }: { onClose: () => void; onStudy: (
     <div className="story-gate" role="dialog" aria-label="Story map" onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}>
       <div className="story-gate-in story-map">
         <div className="row" style={{ justifyContent: "space-between" }}><h2>Story map</h2><button className="btn" autoFocus onClick={onClose}>Close</button></div>
-        {!all.length && <p className="small muted">No story deck yet. A story is a deck built in sequence on a shelf called “Geschichte” or “Story”.</p>}
+        {!all.length && <p className="small muted">No story deck yet. Any deck can be one: Library → hold the deck → Deck options → Story or course.</p>}
         {all.map((s) => { let group = "\u0000"; return (
           <div key={s.root} className="map-story">
             <div className="row" style={{ justifyContent: "space-between" }}><b>{s.title}</b><span className="small muted">{s.seen} of {s.total} lines</span></div>
             <ol className="map-list">{s.chapters.map((c) => { const head = c.group !== group ? ((group = c.group), c.group) : ""; const done = c.seen >= c.lines; const now = s.current?.deck === c.deck;
               return (<li key={c.deck} className={(done ? "done" : c.open ? "open" : "locked") + (now ? " now" : "")}>
                 {head && <span className="map-realm">{head}</span>}
-                <span className="map-dot" aria-hidden="true">{done ? "●" : c.open ? "◐" : "○"}</span><span className="map-t">{c.open ? c.title : c.title.replace(/·.*$/, "· …")}</span><span className="small muted">{c.open ? `${c.seen}/${c.lines}` : "closed"}</span>
+                <span className="map-dot" aria-hidden="true">{done ? "●" : c.open ? "◐" : "○"}</span><span className="map-t">{c.open || s.kind === "course" ? c.title : c.title.replace(/·.*$/, "· …")}</span><span className="small muted">{c.open ? `${c.seen}/${c.lines}` : "closed"}</span>
                 {c.open && (said.get(c.deck) ?? []).slice(0, 3).map((v, i) => <div key={i} className="story-said" data-testid="story-said">You said: “{v.t}” {v.ok ? "✓" : "✗"}</div>)}
               </li>); })}</ol>
             {s.line !== null && <button className="btn primary block" onClick={() => onStudy(s.root)}>Go on: {s.current?.title ?? s.title}</button>}
           </div>); })}
       </div>
     </div>
+  );
+}
+
+/** The side board on a very wide screen (the 27" monitor): the week ahead, where each story stands, and reading.
+ *  Beside Today's main column, never instead of it; phones and tablets never see it. Switch: Settings → Look and sound. */
+export function TodayBoard({ onStudy, onRead }: { onStudy: (root: string) => void; onRead: () => void }) {
+  const wide = useMedia("(min-width: 1700px)"); const v = store.getVersion();
+  const week = useMemo(() => {
+    if (!wide) return null; const day0 = store.dayStart(Date.now()); const out = [0, 0, 0, 0, 0, 0, 0]; let overdue = 0;
+    for (const c of store.cards.values()) { if (c.suspended || c.state === "new") continue; const d = Math.floor((c.due - day0) / 86400000); if (d < 0) overdue++; else if (d < 7) out[d]++; }
+    out[0] += overdue; return out;
+  }, [wide, v, store.structureVersion]);
+  if (!wide || !week || !pref("yuzu-board", true)) return null;
+  const max = Math.max(1, ...week); const names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]; const today = new Date().getDay();
+  const all = stories(); const read = lastRead(); const r = readingStats();
+  return (
+    <aside className="today-board" data-testid="today-board" aria-label="Board">
+      <section><h3>The week ahead</h3>
+        <div className="tb-week">{week.map((n, i) => <div key={i} className={i === 0 ? "now" : ""} title={`${n.toLocaleString()} reviews`}><i style={{ height: Math.max(3, Math.round((n / max) * 64)) }} /><b className="num">{n > 999 ? Math.round(n / 100) / 10 + "k" : n}</b><span>{i === 0 ? "today" : names[(today + i) % 7]}</span></div>)}</div>
+      </section>
+      {all.length > 0 && <section><h3>{all.some((s) => s.kind === "story") ? "Stories" : "Courses"}</h3>
+        {all.slice(0, 4).map((s) => <button key={s.root} className="tb-row" disabled={s.line === null} onClick={() => onStudy(s.root)}>
+          <span className="tb-t"><b>{s.title}</b><span className="small muted">{s.line === null ? "all lines started" : s.current ? (s.kind === "course" || s.current.open ? s.current.title : s.current.title.replace(/·.*$/, "· …")) : ""}</span></span>
+          <span className="tb-bar"><i style={{ width: (s.total ? (s.seen / s.total) * 100 : 0) + "%" }} /></span><span className="small muted num">{s.seen.toLocaleString()} / {s.total.toLocaleString()}</span>
+        </button>)}
+      </section>}
+      <section><h3>Reading</h3>
+        {read ? <button className="tb-row" onClick={onRead}><span className="tb-t"><b>{read.title}</b><span className="small muted">{Math.round(read.pct)}% read</span></span><span className="tb-bar"><i style={{ width: read.pct + "%" }} /></span></button> : <p className="small muted" style={{ margin: 0 }}>Nothing open yet. Books, PDFs and your stories are on the Read tab.</p>}
+        <div className="small muted" style={{ marginTop: 6 }}>{r.today} min today · {r.week} min this week</div>
+      </section>
+    </aside>
   );
 }

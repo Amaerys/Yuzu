@@ -15,9 +15,9 @@ import { IconClose, IconUndo, IconFlag, IconPause, IconInfo, IconMore, IconEdit,
 import { systemColor, stamp, tilt } from "./theme";
 import { useBack } from "./useBack";
 import { ImproveSheet } from "./Improve";
-import { useHold, Slider, buzz, confirmSheet, Sheet } from "./kit";
+import { useHold, Slider, buzz, confirmSheet, Sheet, pref } from "./kit";
 import { Wheel } from "./Wheel";
-import { isStoryPath } from "../lib/story";
+import { isStoryPath, tintOf } from "../lib/story";
 import { WordSheet, wordAt, type WordHit } from "./Word";
 import { Whiteboard } from "./Whiteboard";
 import { SayIt, canRecord } from "./SayIt";
@@ -454,12 +454,15 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   // Entering a chapter of a story for the first time: its title fills the screen for a moment (tap to go on).
   const [chapter, setChapter] = useState<{ over: string; title: string; sub: string } | null>(null); const chaptersShown = useRef(new Set<string>());
   useEffect(() => {
-    if (!card || practice || card.state !== "new" || !isStoryPath(card.source) || chaptersShown.current.has(card.source)) return;
+    if (!card || practice || card.state !== "new" || !pref("yuzu-storyscreens", true) || !isStoryPath(card.source) || chaptersShown.current.has(card.source)) return;
     chaptersShown.current.add(card.source);
     for (const c of store.cards.values()) if (c.source === card.source && c.state !== "new") return; // already begun on another day
     const parts = card.source.split("::"); const last = parts[parts.length - 1]; const [title, ...rest] = last.split(/\s+[·:–-]\s+/);
     setChapter({ over: parts.length > 1 ? parts[parts.length - 2] : "", title, sub: rest.join(" · ") });
   }, [card?.id]);
+  const [reward, setReward] = useState<{ over: string; title: string; sub: string; text: string } | null>(null);
+  useEffect(() => { if (!reward) return; const k = (e: KeyboardEvent) => { e.preventDefault(); e.stopPropagation(); if (e.key === " " || e.key === "Enter" || e.key === "Escape") setReward(null); }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); }, [reward]);
+  const tint = card && pref("yuzu-realmlook", true) ? tintOf(card.source) : null;
   useEffect(() => { if (!chapter) return; const t = setTimeout(() => setChapter(null), 3200); const k = (e: KeyboardEvent) => { e.preventDefault(); e.stopPropagation(); setChapter(null); }; window.addEventListener("keydown", k, true); return () => { clearTimeout(t); window.removeEventListener("keydown", k, true); }; }, [chapter]);
   function readLine() { if (!lineToSay || !lang) return; const slow = dOpts.readPace === "slow" || speaking() || Date.now() - lastRead.current < 6000; lastRead.current = Date.now(); stopSounds(); void speak(lineToSay, lang, slow); }
   // "Read on every flip": after the card's own sound, and never when the back already plays its own recording.
@@ -513,6 +516,16 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
       if (act === "ask") setLeech({ cardId: card.id, lapses });
       else if (act === "pause") { store.bulk([card.id], { suspended: true }); undoAct.unpause = true; flash(`Forgotten ${lapses} times — paused (Library → Leeches)`); }
       else flash(`Forgotten ${lapses} times — sent to Claude to rewrite`); // marked by the store
+    }
+    // A story's reward: the first time every line of a chapter (and then of its realm) has been started.
+    if (card.state === "new" && pref("yuzu-storyscreens", true) && isStoryPath(card.source)) {
+      const done = (deck: string) => { let any = false; for (const c of store.cards.values()) { if (c.suspended || !(c.source === deck || c.source.startsWith(deck + "::"))) continue; any = true; if (c.state === "new" && c.reps === 0) return false; } return any; };
+      const parent = card.source.split("::").slice(0, -1).join("::"); const raw = store.settings.deckOpts ?? {};
+      if (done(card.source)) {
+        const whole = parent && isStoryPath(parent) && done(parent);
+        const deck = whole ? parent : card.source; const name = deck.split("::").pop() ?? deck; const [title, ...rest] = name.split(/\s+[·:–-]\s+/);
+        setReward({ over: whole ? "Realm complete" : "Chapter complete", title, sub: rest.join(" · "), text: raw[deck]?.reward ?? (whole ? raw[card.source]?.reward ?? "" : "") });
+      }
     }
     setIdx((i) => i + 1);
     buzz(g === 1 ? [30, 40, 30] : g === 4 ? [8, 30, 8] : 12); // a pattern per rating (switch off in Settings)
@@ -591,9 +604,10 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const holdAgain = useHold(() => { if (!card) return; const c = card; answer(1).then(() => setImproveFor(c.nid)); });
   // Hold the paper: a word under the finger opens the word sheet; anywhere else, the card menu. In "System" hold mode the
   // phone's own text selection takes the gesture instead (Settings → Look and sound).
+  const wheelPref = (() => { try { return localStorage.getItem("yuzu-wheel") === "1"; } catch { return false; } })(); // Settings → Look and sound; off: a hold opens the card menu
   const holdPaper = useHold(holdMode === "system" ? null : (p) => {
     const root = (p.target as Element).closest?.(".card-host")?.shadowRoot; const hit = root ? wordAt(root, p.x, p.y) : null;
-    if (hit) setWord(hit); else if (p.touch) { setDrag(null); wheelOn.current = true; setWheel({ x: p.x, y: p.y }); } else setMenu(true);
+    if (hit) setWord(hit); else if (p.touch && wheelPref) { setDrag(null); wheelOn.current = true; setWheel({ x: p.x, y: p.y }); } else setMenu(true);
   }, 550);
   // A finger held on the card (not on a word): the quick action wheel. A mouse hold or right-click gets the full menu.
   const [wheel, setWheelState] = useState<{ x: number; y: number } | null>(null); const wheelOn = useRef(false);
@@ -698,7 +712,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   }
 
   return (
-    <div className="study" data-input={inputMode}>
+    <div className={"study" + (tint ? " realm" : "")} data-input={inputMode} style={tint ? ({ "--realm-bg": tint.bg, "--realm-fg": tint.fg, "--realm-accent": tint.accent } as React.CSSProperties) : undefined}>
       <h1 className="sr-only">Studying {title ?? card.source.split("::").slice(-2).join(" › ")}, {total - idx} left</h1>
       <div className="sr-only" aria-live="polite" data-testid="study-live">{showAnswer ? (mcq && picked !== null ? (mcqRight ? "Correct. Good is suggested. " : "Not quite. Again is suggested. ") : "") + "Answer shown" : ""}</div>
       <div className="study-top">
@@ -723,7 +737,15 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
             <button className="btn" onClick={() => { setWord(bubble.hit); setBubble(null); }}>More…</button>
           </div>
         </div>); })()}
-      {chapter && <div className="chapter-card" data-testid="chapter-card" role="status" onClick={() => setChapter(null)}>
+      {reward && <div className="chapter-card reward-card" data-testid="reward-card" role="dialog" aria-label={reward.over} style={tint ? { background: tint.bg, color: tint.fg, ["--ch-accent" as any]: tint.accent } : undefined}>
+        <div className="ch-over">{reward.over}</div>
+        <div className="ch-name">{reward.title}</div>
+        {reward.sub && <div className="ch-under">{reward.sub}</div>}
+        <div className="ch-rule" aria-hidden="true" />
+        {reward.text && <p className="ch-text">{reward.text}</p>}
+        <button className="btn primary" autoFocus onClick={() => setReward(null)}>Go on</button>
+      </div>}
+      {chapter && !reward && <div className="chapter-card" data-testid="chapter-card" role="status" onClick={() => setChapter(null)} style={tint ? { background: tint.bg, color: tint.fg, ["--ch-accent" as any]: tint.accent } : undefined}>
         {chapter.over && <div className="ch-over">{chapter.over}</div>}
         <div className="ch-name">{chapter.title}</div>
         {chapter.sub && <div className="ch-under">{chapter.sub}</div>}

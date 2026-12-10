@@ -1,3 +1,4 @@
+import { readingStats } from "../lib/story";
 import { store } from "../lib/store";
 import { confirmSheet, Sheet } from "./kit";
 import { fmtDate } from "../lib/dates";
@@ -120,6 +121,17 @@ function ProgressView({ stats, counts, heat, retention, systems, mastery, week, 
         <div className="stat"><b>{retention === null ? "–" : retention + "%"}</b><span>retention, 30 days</span></div>
         <div className="stat"><b>{store.reviews.length.toLocaleString()}</b><span>reviews all time</span></div>
       </div>
+      {(() => { const r = readingStats(); if (!r.month && !r.finished && !r.open) return null; return (
+        <div className="card-box" style={{ marginTop: 12 }} data-testid="reading-stats"><b>Reading</b> <span className="small muted">on this device</span>
+          <div className="stat-grid" style={{ marginTop: 8 }}>
+            <div className="stat"><b>{r.today}</b><span>min today</span></div>
+            <div className="stat"><b>{r.week}</b><span>min, 7 days</span></div>
+            <div className="stat"><b>{r.month}</b><span>min, 30 days</span></div>
+            <div className="stat"><b>{r.streak}</b><span>{r.streak === 1 ? "day" : "days"} in a row</span></div>
+            <div className="stat"><b>{r.finished}</b><span>finished</span></div>
+            <div className="stat"><b>{r.open}</b><span>under way</span></div>
+          </div>
+        </div>); })()}
       <div className="card-box" style={{ marginTop: 12 }}>
         <b>Last 7 days</b>
         <div className="small muted" style={{ marginTop: 4 }}>{week.n.toLocaleString()} reviews in {week.mins < 1 && week.n ? "under a minute" : `${week.mins} min`}{week.recall !== null ? `, ${week.recall}% recalled` : ""}. {lastWeek.n ? `The 7 days before: ${lastWeek.n.toLocaleString()} in ${lastWeek.mins} min${lastWeek.recall !== null ? `, ${lastWeek.recall}%` : ""}.` : "No reviews in the 7 days before."}</div>

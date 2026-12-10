@@ -227,7 +227,7 @@ export function HoldRow({ onTap, onHold, swipe, className = "", children, ...res
   const g = useRef<{ x: number; y: number; on: boolean; dx: number } | null>(null); const swiped = useRef(0);
   const [tip, setTip] = useState<{ side: "left" | "right"; y: number; ready: boolean } | null>(null);
   const reset = (el: HTMLElement) => { el.style.transition = "transform 160ms"; el.style.transform = ""; setTip(null); g.current = null; };
-  const sw = swipe && (swipe.left || swipe.right) ? {
+  const sw = swipe && (swipe.left || swipe.right) && pref("yuzu-rowswipe", true) ? {
     "data-swipe-row": "",
     onTouchStart: (e: React.TouchEvent<HTMLElement>) => { const t = e.touches[0]; g.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, on: false, dx: 0 } : null; },
     onTouchMove: (e: React.TouchEvent<HTMLElement>) => {
@@ -504,3 +504,8 @@ export function useMedia(query: string): boolean {
   useEffect(() => { const m = window.matchMedia?.(query); if (!m) return; const f = () => setOn(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, [query]);
   return on;
 }
+
+// ---------------------------------------------------------------- device switches
+/** A device-only on/off switch kept in localStorage ("1" / "0"); `dflt` when never set. Everything new in 1.13 has one. */
+export function pref(name: string, dflt: boolean): boolean { try { const v = localStorage.getItem(name); return v === null ? dflt : v === "1"; } catch { return dflt; } }
+export function setPref(name: string, on: boolean) { try { localStorage.setItem(name, on ? "1" : "0"); } catch { /* fine */ } window.dispatchEvent(new Event("yuzu-pref")); }

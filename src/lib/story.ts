@@ -2,17 +2,21 @@
 // which chapter, which line, what happened last. Used by Today's doors, the story map and the reader.
 import { store } from "./store";
 import { lineText } from "./line";
-import { deckLang } from "./deckopts";
+import { deckLang, storyKind, resolveOpts } from "./deckopts";
 import type { Note } from "./model";
 
-export const isStoryPath = (p: string) => /(^|::)(Geschichte|Story)(::|$)/i.test(p);
+/** Part of a story or a course (the deck option "story"; only Mephisto's Geschichte shelf is one by itself). */
+export const isStoryPath = (p: string) => storyKind(store.settings.deckOpts ?? {}, p) !== null;
+export const kindOf = (p: string) => storyKind(store.settings.deckOpts ?? {}, p);
+/** The colours a deck's realm gives the study screen, or null. */
+export const tintOf = (p: string) => store.optsFor(p).opts.tint ?? null;
 export interface Chapter { deck: string; title: string; group: string; lines: number; seen: number; open: boolean }
-export interface StoryNow { root: string; title: string; chapters: Chapter[]; current: Chapter | null; line: number | null; total: number; seen: number; last: { de: string; en: string }[] }
+export interface StoryNow { root: string; title: string; kind: "story" | "course"; /** when it was last studied */ at: number; chapters: Chapter[]; current: Chapter | null; line: number | null; total: number; seen: number; last: { de: string; en: string }[] }
 
 const last = (p: string) => p.split("::").pop() ?? p;
 /** Every story root: an ordered deck on a story shelf that is not inside another ordered deck. */
 export function storyRoots(): string[] {
-  const o = store.settings.deckOpts ?? {}; const roots = Object.keys(o).filter((p) => o[p]?.ordered && isStoryPath(p)).sort();
+  const o = store.settings.deckOpts ?? {}; const roots = Object.keys(o).filter((p) => (o[p]?.ordered || o[p]?.story) && resolveOpts(o, p).opts.ordered && isStoryPath(p)).sort();
   return roots.filter((p) => !roots.some((q) => q !== p && p.startsWith(q + "::")));
 }
 const plain = (html: string) => html.replace(/\[(tts|sound):[^\]]*\]/g, "").replace(/<(small|span|div|br)[^>]*>/gi, " ").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
@@ -23,8 +27,8 @@ export function stories(): StoryNow[] {
   const out: StoryNow[] = [];
   for (const root of storyRoots()) {
     const nids = store.lineOrder(root).nids; if (nids.length < 3) continue; const lang = deckLang(store.settings.deckOpts ?? {}, root);
-    const deckOf = new Map<string, string>(); const seenNote = new Set<string>(); const freshNote = new Set<string>();
-    for (const c of store.cardsIn(root, "decks")) { if (!deckOf.has(c.nid)) deckOf.set(c.nid, c.source); if (c.state !== "new" || c.reps > 0) seenNote.add(c.nid); else if (!c.suspended) freshNote.add(c.nid); }
+    let at = 0; const deckOf = new Map<string, string>(); const seenNote = new Set<string>(); const freshNote = new Set<string>();
+    for (const c of store.cardsIn(root, "decks")) { if (!deckOf.has(c.nid)) deckOf.set(c.nid, c.source); if (c.lastReview > at) at = c.lastReview; if (c.state !== "new" || c.reps > 0) seenNote.add(c.nid); else if (!c.suspended) freshNote.add(c.nid); }
     const chapters: Chapter[] = []; const by = new Map<string, Chapter>(); let line: number | null = null; let lastSeen: Note[] = []; let seen = 0;
     nids.forEach((id, i) => {
       const deck = deckOf.get(id) ?? root; let ch = by.get(deck);
@@ -35,15 +39,24 @@ export function stories(): StoryNow[] {
     let prevDone = true; for (const ch of chapters) { ch.open = prevDone || ch.seen > 0; prevDone = prevDone && ch.seen >= ch.lines; }
     const curDeck = line !== null ? deckOf.get(nids[line - 1]) ?? root : null;
     const lastLines = lastSeen.map((n) => { const nt = store.notetypes.get(n.ntid); return { de: lineText(n, nt, { lang }).replace(/\[tts:[^\]]*\]/g, "").trim().slice(0, 260), en: nt?.kind === "cloze" ? plain(n.fields[1] ?? "").slice(0, 200) : "" }; }).filter((l) => l.de && l.de.length < 260);
-    out.push({ root, title: last(root), chapters, current: curDeck ? by.get(curDeck) ?? null : null, line, total: nids.length, seen, last: lastLines });
+    out.push({ root, title: last(root), kind: kindOf(root) ?? "story", at, chapters, current: curDeck ? by.get(curDeck) ?? null : null, line, total: nids.length, seen, last: lastLines });
   }
   cache = { key, v: out }; return out;
 }
-/** The story to go on with: the one studied most recently, else the first that has lines left. */
-export function currentStory(): StoryNow | null { const all = stories().filter((s) => s.line !== null); return all.sort((a, b) => b.seen - a.seen)[0] ?? null; }
+/** The story to go on with: the one studied last, else the one furthest along that has lines left. */
+export function currentStory(): StoryNow | null { const all = stories().filter((s) => s.line !== null); return all.sort((a, b) => b.at - a.at || b.seen - a.seen)[0] ?? null; }
 
 /** What the reader (books and stories as text) was last showing on this device, without loading the reader itself. */
 export function lastRead(): { id: string; title: string; pct: number; at: number } | null {
   try { const v = JSON.parse(localStorage.getItem("yuzu-reader") || "{}"); let best: any = null; for (const [id, p] of Object.entries<any>(v.places ?? {})) if (p?.title && (!best || p.at > best.at)) best = { id, title: p.title, pct: Math.round(p.pct ?? 0), at: p.at }; return best; } catch { return null; }
 }
 export function readingMinutesToday(): number { try { return Math.round((JSON.parse(localStorage.getItem("yuzu-reader-time") || "{}")[new Date().toISOString().slice(0, 10)] ?? 0) / 60); } catch { return 0; } }
+
+/** Reading on this device: minutes today, in the last 7 and 30 days, days in a row, and books finished or under way. */
+export function readingStats(): { today: number; week: number; month: number; streak: number; finished: number; open: number } {
+  let t: Record<string, number> = {}; let places: Record<string, { pct: number }> = {};
+  try { t = JSON.parse(localStorage.getItem("yuzu-reader-time") || "{}"); places = JSON.parse(localStorage.getItem("yuzu-reader") || "{}").places ?? {}; } catch { /* nothing read yet */ }
+  const day = (back: number) => new Date(Date.now() - back * 86400000).toISOString().slice(0, 10); const min = (from: number, to: number) => { let s = 0; for (let i = from; i < to; i++) s += t[day(i)] ?? 0; return Math.round(s / 60); };
+  let streak = 0; for (let i = (t[day(0)] ?? 0) >= 60 ? 0 : 1; (t[day(i)] ?? 0) >= 60; i++) streak++;
+  const ps = Object.values(places); return { today: min(0, 1), week: min(0, 7), month: min(0, 30), streak, finished: ps.filter((p) => p.pct >= 97).length, open: ps.filter((p) => p.pct > 0 && p.pct < 97).length };
+}

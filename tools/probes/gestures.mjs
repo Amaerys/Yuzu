@@ -10,6 +10,7 @@ const cdp = await c.newCDPSession(p);
 const touch = async (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
 const swipe = async (x0, y0, x1, y1, steps = 8, hold = 0) => { await touch("touchStart", x0, y0); if (hold) await p.waitForTimeout(hold); for (let i = 1; i <= steps; i++) { await touch("touchMove", x0 + ((x1 - x0) * i) / steps, y0 + ((y1 - y0) * i) / steps); await p.waitForTimeout(16); } await touch("touchEnd"); await p.waitForTimeout(350); };
 const tabNow = () => p.evaluate(() => document.querySelector("nav.tabs button.on, nav.tabs button[aria-current]")?.textContent?.trim() ?? "");
+await c.addInitScript(() => { try { if (!sessionStorage.getItem("w0")) localStorage.setItem("yuzu-wheel", "1"); } catch {} });
 await p.goto("http://127.0.0.1:4349/"); await p.waitForFunction(() => window.yuzu?.loaded);
 await p.evaluate(async () => { const y = window.yuzu;
   await y.importPack({ yuzu_pack: 1, id: "g-words", name: "Words", category: "Probe::Words", cards: [{ id: "a", type: "basic", front: "schön", back: "beautiful" }, { id: "b", type: "basic", front: "die Straße", back: "the street" }, { id: "c", type: "basic", front: "das Herz", back: "the heart" }, { id: "d", type: "basic", front: "der Kreislauf und das Herz", back: "circulation and the heart" }] });

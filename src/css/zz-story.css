@@ -48,10 +48,10 @@
 
 /* ---- 1.13 chapter title screen ---- */
 .chapter-card { position: fixed; inset: 0; z-index: 72; display: grid; align-content: center; justify-items: center; gap: 10px; padding: 24px; text-align: center; background: #15120D; color: #EADBC0; font-family: Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif; animation: chapter-in 3200ms ease both; cursor: pointer; }
-.chapter-card .ch-over { font-size: 14px; letter-spacing: .28em; text-transform: uppercase; color: #E8620C; }
+.chapter-card .ch-over { font-size: 14px; letter-spacing: .28em; text-transform: uppercase; color: var(--ch-accent, #E8620C); }
 .chapter-card .ch-name { font-size: clamp(34px, 8vw, 64px); line-height: 1.1; }
 .chapter-card .ch-under { font-size: clamp(18px, 3.4vw, 26px); font-style: italic; opacity: .85; }
-.chapter-card .ch-rule { width: 72px; height: 2px; background: #E8620C; margin-top: 8px; }
+.chapter-card .ch-rule { width: 72px; height: 2px; background: var(--ch-accent, #E8620C); margin-top: 8px; }
 @keyframes chapter-in { 0% { opacity: 0; } 12% { opacity: 1; } 86% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .chapter-card { animation: none; } }
 .story-said { margin: 2px 0 0 0; font-size: 13px; opacity: .85; }
@@ -67,4 +67,46 @@
   .list-row .chip { min-height: 24px; padding: 2px 8px; }
   .tree-row { padding: 7px 8px; min-height: 42px; }
   .tree-row:hover, .list-row:hover { background: var(--ink-2); }
+}
+
+/* ---- 1.13 reward screens and the realm look ---- */
+.chapter-card.reward-card { animation: wheel-in 300ms ease-out; cursor: default; z-index: 73; }
+.chapter-card .ch-text { max-width: 30em; font-size: clamp(16px, 2.6vw, 20px); line-height: 1.5; margin: 8px 0 14px; white-space: pre-line; }
+.study.realm { background: var(--realm-bg); }
+.study.realm .study-top { border-bottom: 2px solid var(--realm-accent); }
+.study.realm .progress i { background: var(--realm-accent); }
+.study.realm .study-meta .where { color: var(--realm-accent); }
+.study.realm .study-meta, .study.realm .swipe-tip { color: var(--realm-fg); }
+
+/* ---- 1.13 final: the 27" monitor ---- */
+@media (min-width: 1700px) {
+  .lib-panes { display: grid; grid-template-columns: minmax(340px, 36%) 1fr; gap: 28px; align-items: start; }
+  .lib-panes .lib-pane-a { position: sticky; top: 12px; max-height: calc(100dvh - 24px); overflow: auto; }
+  .lib-panes .lib-pane-a h2:first-child, .lib-panes .lib-pane-b h2 { margin-top: 0; }
+}
+@media (min-width: 1700px) and (min-height: 900px) {
+  .study-top, .study-meta, .study-body, .answer-bar, .show-bar, .study .plan, .study > .screen, .study-foot { max-width: 1240px; }
+  .study .paper { min-height: 44vh; }
+  .study .study-body .card-host { zoom: 1.35; }
+}
+@media (min-width: 2300px) and (min-height: 1200px) {
+  .study-top, .study-meta, .study-body, .answer-bar, .show-bar, .study .plan, .study > .screen, .study-foot { max-width: 1500px; }
+  .study .study-body .card-host { zoom: 1.6; }
+}
+.today-board { display: none; }
+@media (min-width: 1700px) {
+  .screen { position: relative; }
+  .today-board { display: grid; gap: 14px; position: absolute; right: 16px; top: 70px; width: 340px; }
+  .today-board section { background: var(--ink-2); border: 2px solid var(--line); box-shadow: inset 2px 2px 0 rgba(255,255,255,.04), inset -2px -2px 0 rgba(0,0,0,.35); padding: 12px 14px; }
+  .today-board h3 { margin: 0 0 10px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+  .tb-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 108px; }
+  .tb-week > div { display: grid; justify-items: center; align-content: end; gap: 2px; font-size: 11px; color: var(--muted); }
+  .tb-week i { display: block; width: 100%; background: var(--line); }
+  .tb-week .now i { background: var(--accent); } .tb-week b { font-size: 12px; color: var(--text); }
+  .tb-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; width: 100%; text-align: left; padding: 8px 0; background: none; border: 0; border-top: 1px solid var(--line-soft); color: var(--text); font: inherit; cursor: pointer; }
+  .tb-row:first-of-type { border-top: 0; padding-top: 0; } .tb-row:disabled { cursor: default; opacity: .7; }
+  .tb-row:hover:not(:disabled) b { color: var(--accent); }
+  .tb-t { display: grid; min-width: 0; grid-column: 1 / -1; } .tb-t b, .tb-t span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tb-bar { display: block; height: 4px; background: var(--line-soft); } .tb-bar i { display: block; height: 100%; background: var(--accent); }
+  :root[data-ui="clean"] .today-board section { border-width: 1px; border-radius: 10px; box-shadow: none; }
 }

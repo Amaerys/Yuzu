@@ -21,7 +21,7 @@ import { savedToken, tokenValid, signIn, signOut, inTap, prepareSignIn, onLateTo
 import { DriveMedia, DriveSync, writePacket, readReviews, writeStatus, readStatus, statusFingerprint, readPlan, newRotaFiles, trashStale, applyMediaChanges, type HubMetric, type HubProgress, type HubProposal, type HubAction, listBackups, pruneBackups, readBackup, todayName, type BackupInfo, PATHS, BUNDLE_BYTES, BUNDLE_FILES, LOOSE_ABOVE, type DriveIndex, type HubStatus, type CitrusPlan } from "./drive";
 import { rotaFromXlsx, shiftInfo } from "./rota.js";
 import { buildLexicon, addToLexicon, lookup, type Lexicon, type Entry } from "./lexicon";
-import { resolveOpts, resolveStyle, compareLines, comparePaths, deckLang, renameKeys, ancestors, type DeckOpts, type DeckOptsMap, type DeckStylesMap, type Resolved } from "./deckopts";
+import { resolveOpts, resolveStyle, compareLines, comparePaths, deckLang, renameKeys, ancestors, type DeckOpts, type DeckOptsMap, type DeckStylesMap, type Resolved , storyKind , cleanDeckOpts } from "./deckopts";
 import { mergeSettings, stampChanges, sanitizeSettings, shareable, withoutDeviceFields } from "./settingsync";
 import { buildSearchDoc, housekeepingText, parseQuery, scoreDoc } from "./search";
 declare const __VERSION__: string;
@@ -96,6 +96,9 @@ export interface Settings {
   loopDone: Record<string, Record<string, "done" | "dismissed">>;
   /** Where each book or story was left in the reader (book id → place); synced so another device opens at the same page. */
   reader?: Record<string, { sec: number; frac: number; pct: number; at: number; title?: string } | null>;
+  /** Highlights and notes made in the reader ("<book id>|<mark id>" → the mark; null = removed) and the saved words. */
+  readerMarks?: Record<string, { sec: number; text: string; note?: string; at: number } | null>;
+  readerWords?: Record<string, { s: string; from: string; at: number } | null>;
   /** A story's choice cards: what was picked the first time (note id → the answer, whether it was right, when). */
   storySaid?: Record<string, { t: string; ok: boolean; at: number } | null>;
   /** Note fields never shown and whose media is never kept (synced), e.g. AnKing's Sketchy fields. */
@@ -1082,6 +1085,7 @@ export class Store {
     await this.migrations(); mark("meta");
     this.loaded = true;
     this.watchDayTurn();
+    this.copyBeforeUpdate().catch(() => {});
     // Ask the browser to keep Yuzu's storage when the device runs low (granted to installed apps); without it a full phone may clear it.
     try { (navigator as any).storage?.persist?.().then((ok: boolean) => { this.storagePersisted = ok; }).catch(() => {}); } catch { /* fine */ }
     if (this.syncConfigured()) this.syncStatus = { state: "idle", message: "Ready", at: 0 };
@@ -1287,7 +1291,7 @@ export class Store {
 
   /** Apply a curation file made by Claude: deck moves, note merges (keep one note, drop the copies, union tags) and tag additions. */
   async importCuration(json: unknown, onProgress?: (msg: string, frac: number) => void): Promise<string> {
-    const c = json as { yuzu_curation: 1; name?: string; decks?: Record<string, string | null>; merges?: { keep: string; drop: string[]; tags?: string[] }[]; review?: string[][]; untag?: Record<string, string[]>; tags?: Record<string, string[]>; suspend?: string[]; edits?: { id: string; fields: Record<string, string>; tags?: string[]; deck?: string }[]; packs?: unknown[]; inherit?: { from: string; to: string; word?: string }[] };
+    const c = json as { yuzu_curation: 1; name?: string; decks?: Record<string, string | null>; merges?: { keep: string; drop: string[]; tags?: string[] }[]; review?: string[][]; deckopts?: Record<string, unknown>; untag?: Record<string, string[]>; tags?: Record<string, string[]>; suspend?: string[]; edits?: { id: string; fields: Record<string, string>; tags?: string[]; deck?: string }[]; packs?: unknown[]; inherit?: { from: string; to: string; word?: string }[] };
     if (!c || c.yuzu_curation !== 1) throw new Error("Not a Yuzu curation file");
     // Every part is checked: one number where text belongs used to break the collection for good (and "toString" is a deck name, not a built-in).
     const merges = (Array.isArray(c.merges) ? c.merges : []).filter((m) => m && typeof m.keep === "string").map((m) => ({ keep: m.keep, drop: strList(m.drop), tags: strTags(m.tags) }));
@@ -1336,6 +1340,17 @@ export class Store {
     // "untag": { tag: [note ids] } takes a tag off again (e.g. needs-review::similar on lines a story repeats on purpose)
     if (c.untag && typeof c.untag === "object") for (const [tag, ids] of Object.entries(c.untag as Record<string, unknown>)) for (const id of strList(ids)) { const n = this.notes.get(id); if (n && n.tags.includes(tag)) { touchNote(id, (x) => { x.tags = x.tags.filter((t) => t !== tag); if (tag === "needs-review::similar") delete x.similarTo; }); untagged++; } }
     for (const g of reviewGroups) for (const id of g) { const n = this.notes.get(id); if (n && !n.tags.includes("needs-review::similar")) touchNote(id, (x) => x.tags.push("needs-review::similar")); }
+    // "deckopts": { deck path: { story, tint, reward, lang, ordered, prevLine } } — what a deck file may say about a deck. The
+    // story's own content (colours, reward lines) is updated; the other options are taken only where nothing is set yet.
+    let deckSet = 0;
+    if (c.deckopts && typeof c.deckopts === "object") {
+      const clean = cleanDeckOpts(c.deckopts); const map = { ...(this.settings.deckOpts ?? {}) }; let diff = false;
+      for (const [path, o] of Object.entries(clean)) { if (!o) continue; const mine = { ...(map[path] ?? {}) } as Record<string, unknown>; const have = this.optsFor(path).opts as Record<string, unknown>; let ch = false;
+        for (const k of ["tint", "reward"] as const) if (o[k] !== undefined && JSON.stringify(mine[k]) !== JSON.stringify(o[k])) { mine[k] = o[k]; ch = true; }
+        for (const k of ["story", "lang", "ordered", "prevLine"] as const) if (o[k] !== undefined && have[k] === undefined) { mine[k] = o[k]; ch = true; }
+        if (ch) { map[path] = mine as DeckOpts; diff = true; deckSet++; } }
+      if (diff) await this.saveSettings({ deckOpts: map });
+    }
     // 4. edits: rewrite fields of existing notes in place (note type, cards and review history stay).
     // Marked as edited, so a later Anki update of the same note is flagged instead of overwriting the fix.
     let edited = 0;
@@ -1394,7 +1409,7 @@ export class Store {
       }
       if (out.length) { await db.putMany("cards", out); this.bump(); this.touch(); }
     }
-    const k = countOf; const did = [merged ? `${k(merged, "duplicate group")} merged (${k(dropped, "note")} removed)` : dropped ? `${k(dropped, "note")} removed` : "", moved ? `${k(moved, "card")} moved to new categories` : "", untagged ? `${k(untagged, "review flag")} cleared` : "", inherited ? `study progress carried over to ${k(inherited, "card")}` : "", tagged ? `${k(tagged, "tag")} added` : "", reviewGroups.length ? `${k(reviewGroups.length, "similar pair")} tagged needs-review::similar` : "", edited ? `${k(edited, "card")} improved` : "", suspended ? `${k(suspended, "card")} suspended` : ""].filter(Boolean);
+    const k = countOf; const did = [merged ? `${k(merged, "duplicate group")} merged (${k(dropped, "note")} removed)` : dropped ? `${k(dropped, "note")} removed` : "", moved ? `${k(moved, "card")} moved to new categories` : "", untagged ? `${k(untagged, "review flag")} cleared` : "", deckSet ? `${k(deckSet, "deck")} got story settings` : "", inherited ? `study progress carried over to ${k(inherited, "card")}` : "", tagged ? `${k(tagged, "tag")} added` : "", reviewGroups.length ? `${k(reviewGroups.length, "similar pair")} tagged needs-review::similar` : "", edited ? `${k(edited, "card")} improved` : "", suspended ? `${k(suspended, "card")} suspended` : ""].filter(Boolean);
     return `${did.length ? did.join(", ").replace(/^./, (x) => x.toUpperCase()) + "." : "Nothing to change."}${packMsgs.length ? " " + packMsgs.join(" ") : ""}`;
   }
 
@@ -1629,6 +1644,26 @@ export class Store {
     await this.persist("restoring", (async () => { await db.putMany("notes", notes); await db.putMany("cards", cards); await db.setMeta("tombstones", this.tombstones); await db.setMeta("undoStack", this.undoStack); })());
     this.treeCache.clear(); this.bump(); this.touch(); return notes.length;
   }
+  // ---- A full copy before an update: the first time a new version (1.13 → 1.14) opens on cards that exist, everything
+  // is copied into the device's own storage once the app is idle, before anyone studies. One copy is kept (the newest
+  // update's). Settings → Backups and data offers it as a file.
+  updateCopy: { from: string; to: string; at: number; cards: number } | null = null;
+  private async copyBeforeUpdate(): Promise<void> {
+    const now = (typeof __VERSION__ !== "undefined" ? __VERSION__ : "dev").split("-")[0]; const minor = (v: string) => v.split(".").slice(0, 2).join(".");
+    this.updateCopy = await db.getMeta<typeof this.updateCopy>("updateCopyInfo", null);
+    const last = await db.getMeta<string | null>("lastVersion", null);
+    if (last === now) return;
+    if (now === "dev" || this.cards.size === 0 || (last && minor(last) === minor(now))) { await db.setMeta("lastVersion", now); return; }
+    this.whenIdle(async () => {
+      try {
+        const blob = await this.backupBlob(false);
+        await db.setMeta("updateCopy", blob); const info = { from: last ?? "an earlier version", to: now, at: Date.now(), cards: this.cards.size };
+        await db.setMeta("updateCopyInfo", info); await db.setMeta("lastVersion", now); this.updateCopy = info; this.uiBump();
+      } catch { /* storage full or the tab closed: tried again on the next open */ }
+    }, 1500);
+  }
+  async updateCopyBlob(): Promise<Blob | null> { const b = await db.getMeta<Blob | null>("updateCopy", null); return b instanceof Blob ? b : null; }
+
   // ---- Rolling Drive backups: one dated copy a day (server-side), 7 days + 4 weeks kept; restore brings back what's missing -------------
   backups: { list: BackupInfo[]; busy: boolean; message: string; at: string } = { list: [], busy: false, message: "", at: "" };
   private backupTimer: ReturnType<typeof setTimeout> | null = null;
@@ -2467,7 +2502,7 @@ export class Store {
     const lists = [...byCat].map(([k, l]) => { const root = k.startsWith("§") ? k.slice(1) : null;
       let cmp = (a: Card, b: Card) => a.due - b.due || a.created - b.created;
       if (root !== null) { const nc = this.noteOrder(root); const sub = this.optsFor(root).opts.orderBy === "subdeck"; cmp = (a, b) => (sub ? comparePaths(a.source, b.source) : 0) || nc(this.notes.get(a.nid), this.notes.get(b.nid)) || a.ord - b.ord || a.created - b.created; }
-      return Object.assign(Store.orderedTaker(l, cmp), { key: root ?? k, dead: false, first: this.optsFor(root ?? k).opts.priority ?? /(^|::)(Geschichte|Story)(::|$)/i.test(root ?? k) }); });   // a story leads the day's new cards unless its deck says otherwise
+      return Object.assign(Store.orderedTaker(l, cmp), { key: root ?? k, dead: false, first: this.optsFor(root ?? k).opts.priority ?? storyKind(this.settings.deckOpts ?? {}, root ?? k) === "story" }); });   // a story leads the day's new cards unless its deck says otherwise
     lists.sort((a, b) => Number(b.first) - Number(a.first)); // priority decks first (their turn comes before the others' in every round)
     // Bury siblings: one card per note a day (notes seen today and learning cards count). Reviews are filtered; new cards are
     // picked around it, so a buried sibling's place goes to the next new card and the day's new-card count stays full.

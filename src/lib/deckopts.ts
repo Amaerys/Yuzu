@@ -40,9 +40,17 @@ export interface DeckOpts {
   typeAnswer?: boolean;
   /** Listening cards: the front stays hidden and the whole line is read aloud; understand it by ear, then flip. */
   listen?: boolean;
+  /** "story": told in order with a map, recap, chapter title screens, and the reader hides what is not studied yet;
+   *  "course": the same map and chapters with nothing hidden (a textbook, a medical deck); "off": never. Unset: not a story
+   *  (only the Mephisto deck's Geschichte shelf is one without being told). */
+  story?: "story" | "course" | "off";
+  /** The colours of a realm or a part (the study screen and title screens take them): background, text, accent as #hex. */
+  tint?: { bg: string; fg: string; accent: string };
+  /** A few lines shown when every card of this deck has been started: a chapter's or a realm's reward. Not inherited. */
+  reward?: string;
 }
 export type DeckOptsMap = Record<string, DeckOpts | null>;
-export const OPT_KEYS = ["ordered", "newPerDay", "look", "prevLine", "lang", "readAloud", "tapWord", "orderBy", "prevLines", "readPace", "lineNo", "art", "orderField", "priority", "sayIt", "typeAnswer", "listen"] as const;
+export const OPT_KEYS = ["ordered", "newPerDay", "look", "prevLine", "lang", "readAloud", "tapWord", "orderBy", "prevLines", "readPace", "lineNo", "art", "orderField", "priority", "sayIt", "typeAnswer", "listen", "story", "tint", "reward"] as const;
 export type OptKey = (typeof OPT_KEYS)[number];
 
 /** A deck's look, shared by all its cards instead of repeated in every card (and so in every file): CSS, and fonts kept as media. */
@@ -75,6 +83,10 @@ export function cleanDeckOpts(v: unknown): DeckOptsMap {
     if (typeof x.art === "boolean") d.art = x.art;
     if (typeof x.typeAnswer === "boolean") d.typeAnswer = x.typeAnswer;
     if (typeof x.listen === "boolean") d.listen = x.listen;
+    if (x.story === "story" || x.story === "course" || x.story === "off") d.story = x.story;
+    const t = x.tint as Record<string, unknown> | undefined; const hex = (v: unknown) => typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v);
+    if (t && typeof t === "object" && hex(t.bg) && hex(t.fg) && hex(t.accent)) d.tint = { bg: t.bg as string, fg: t.fg as string, accent: t.accent as string };
+    if (typeof x.reward === "string" && x.reward.trim()) d.reward = x.reward.slice(0, 600);
     out[path] = d;
   }
   return out;
@@ -144,4 +156,12 @@ export function renameKeys<T>(map: Record<string, T | null>, from: string, to: s
   let out: Record<string, T | null> | null = null;
   for (const [k, v] of Object.entries(map)) { if (v === null) continue; const nk = re(k); if (nk === k) continue; out ??= { ...map }; out[k] = null; if (!out[nk]) out[nk] = v; }
   return out;
+}
+
+// The one built-in story: the Mephisto deck's Geschichte shelf. Every other deck is a story only when its option says so.
+const STORY_SHELF = /(^|::)Mephisto::Geschichte(::|$)/i;
+/** Is this deck part of a story or a course? The deck option decides; without it, the shelf's name does. */
+export function storyKind(map: DeckOptsMap, path: string): "story" | "course" | null {
+  const o = resolveOpts(map, path).opts.story; if (o === "off") return null; if (o) return o;
+  return STORY_SHELF.test(path) ? "story" : null;
 }

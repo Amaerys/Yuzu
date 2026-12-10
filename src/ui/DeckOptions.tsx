@@ -1,6 +1,6 @@
 // Deck options (1.9.0): what one deck does differently. Each option set here holds for this deck and every deck under it,
 // unless a deeper deck sets it too; an option set higher up shows where it comes from.
-import { isStoryPath } from "../lib/story";
+import { kindOf } from "../lib/story";
 import { useSyncExternalStore } from "react";
 import { store } from "../lib/store";
 import { langFromPath, type DeckOpts, type OptKey } from "../lib/deckopts";
@@ -36,6 +36,8 @@ export function DeckOptions({ path, onClose }: { path: string; onClose: () => vo
 
       <label className="opt-row"><input type="checkbox" checked={!!opts.ordered} onChange={(e) => set({ ordered: e.target.checked })} data-testid="opt-ordered" />
         <span className="grow"><b>Strict order for new cards</b>{from("ordered")}<div className="small muted">New cards come line by line in the deck's own order (a pack's line numbers, else the order the author made them), never taking turns between its subdecks. Reviews are unchanged.</div></span></label>
+      <div className="opt-row"><span className="grow"><b>Story or course</b>{from("story")}<div className="small muted">{kindOf(path) === "story" ? "A story: a map of chapters, a recap before each session, a title screen for each new chapter, and the reader shows only the lines you have studied." : kindOf(path) === "course" ? "A course: the same map and chapters, nothing hidden. Good for a textbook or a medical deck." : "An ordinary deck."} Choosing one also turns on strict order.</div></span>
+        <div className="seg" role="radiogroup" aria-label="Story or course">{([["off", "No"], ["story", "Story"], ["course", "Course"]] as const).map(([k, l]) => <button key={k} role="radio" aria-checked={(kindOf(path) ?? "off") === k} className={(kindOf(path) ?? "off") === k ? "on" : ""} onClick={() => set(k === "off" ? { story: opts.story || kindOf(path) ? "off" : undefined } : { story: k, ...(opts.ordered ? {} : { ordered: true }) })} data-testid={"opt-story-" + k}>{l}</button>)}</div></div>
       {opts.ordered && <>
         <div className="opt-row sub-row"><span className="grow"><b>Order</b>{from("orderBy")}<div className="small muted">{(opts.orderBy ?? "line") === "line" ? "By line, across the whole deck." : opts.orderBy === "field" ? `By the number in a field${opts.orderField ? ` (“${opts.orderField}”)` : ""} — for decks that number their notes; notes without one come after.` : "Subdeck by subdeck in name order (Kapitel 2 before Kapitel 10), line by line inside each — like Anki's deck order."}</div></span>
           <div className="seg" role="radiogroup" aria-label="Order">{([["line", "By line"], ["subdeck", "By subdeck"], ["field", "By a field"]] as const).map(([k, l]) => <button key={String(k)} role="radio" aria-checked={(opts.orderBy ?? "line") === k} className={(opts.orderBy ?? "line") === k ? "on" : ""} disabled={false} onClick={() => set(k === "field" && !opts.orderField ? { orderBy: k, orderField: fields.find((f) => /^(nr|no|number|nummer|index|sort|order|id|#)$/i.test(f)) ?? fields[0] } : { orderBy: k })} data-testid={"opt-orderBy-" + k}>{l}</button>)}</div></div>
@@ -47,8 +49,8 @@ export function DeckOptions({ path, onClose }: { path: string; onClose: () => vo
 
       <div className="opt-row"><span className="grow"><b>New cards a day from this deck</b>{from("newPerDay")}<div className="small muted">{cap === undefined ? `No limit of its own (the overall ${store.settings.newPerDay} a day applies)` : `At most ${cap}, inside the overall ${store.settings.newPerDay}${capLeft !== null ? ` · ${capLeft} left today` : ""}`}</div></span>
         <input className="num-in" type="number" min={0} max={999} inputMode="numeric" aria-label="New cards a day from this deck" placeholder="none" value={own.newPerDay ?? ""} onChange={(e) => { const v = e.target.value.trim(); set({ newPerDay: v === "" ? undefined : Math.max(0, Math.min(999, Math.round(Number(v) || 0))) }); }} data-testid="opt-cap" /></div>
-      <label className="opt-row sub-row"><input type="checkbox" checked={opts.priority ?? isStoryPath(path)} onChange={(e) => set({ priority: e.target.checked ? true : isStoryPath(path) ? false : undefined })} data-testid="opt-priority" />
-        <span className="grow"><b>Its new cards first</b>{from("priority")}<div className="small muted">Each day this deck gets its new cards (up to its own limit) before the other decks take turns — so a story capped at 10 really gets 10. On for stories (a deck on a “Geschichte” or “Story” shelf) unless you turn it off.</div></span></label>
+      <label className="opt-row sub-row"><input type="checkbox" checked={opts.priority ?? kindOf(path) === "story"} onChange={(e) => set({ priority: e.target.checked ? true : kindOf(path) === "story" ? false : undefined })} data-testid="opt-priority" />
+        <span className="grow"><b>Its new cards first</b>{from("priority")}<div className="small muted">Each day this deck gets its new cards (up to its own limit) before the other decks take turns — so a story capped at 10 really gets 10. On by itself for a deck set as a story below.</div></span></label>
 
       <label className="opt-row"><input type="checkbox" checked={!!opts.prevLine} onChange={(e) => set({ prevLine: e.target.checked })} data-testid="opt-prev" />
         <span className="grow"><b>Show the previous line above each card</b>{from("prevLine")}<div className="small muted">The line before this one, in the deck's order, so a story reads on. {opts.ordered ? "" : "Best with strict order on."}</div></span></label>

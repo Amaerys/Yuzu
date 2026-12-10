@@ -235,12 +235,16 @@ test("gaps that cover several cards: {{c1,2::…}} (Anki 26.05) asks on each of 
   assert.deepEqual(p.cards.map((c) => c.ord), [0, 1]); assert.equal(p.invalid.length, 0);
 });
 
-test("a story leads: a deck on a Story or Geschichte shelf gets its new cards first unless its options say no", () => {
-  const s = store(); k = 0; s.settings = { ...s.settings, newPerDay: 4, deckOpts: { "German::Geschichte": { ordered: true } } };
+test("a story leads: a deck marked as a story gets its new cards first unless its options say no; other decks never do by name", () => {
+  const s = store(); k = 0; s.settings = { ...s.settings, newPerDay: 4, deckOpts: { "German::Geschichte": { ordered: true, story: "story" } } };
   const st = [1, 2, 3, 4, 5].map((i) => add(s, "German::Geschichte::Kapitel " + i, { created: i * 10, seq: i }));
   const med = [1, 2, 3, 4].map((i) => add(s, "Medicine::Cardio", { created: i }));
   assert.deepEqual(ids(s.queue("")), st.slice(0, 4), "all four of today's new cards are the story's next lines");
-  s.settings = { ...s.settings, deckOpts: { "German::Geschichte": { ordered: true, priority: false } } };
+  s.settings = { ...s.settings, deckOpts: { "German::Geschichte": { ordered: true, story: "story", priority: false } } };
   const q = ids(s.queue("")); assert.equal(q.filter((n) => med.includes(n)).length, 2, "turned off: the decks take turns again");
+  s.settings = { ...s.settings, deckOpts: { "German::Geschichte": { ordered: true } } };
+  assert.equal(ids(s.queue("")).filter((n) => med.includes(n)).length, 2, "the name alone makes no story");
+  s.settings = { ...s.settings, deckOpts: { "German::Geschichte": { ordered: true, story: "course" } } };
+  assert.equal(ids(s.queue("")).filter((n) => med.includes(n)).length, 2, "a course does not lead by itself");
 });
 

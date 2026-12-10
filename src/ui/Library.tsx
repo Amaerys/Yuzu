@@ -137,6 +137,8 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
   const [sort, setSort] = useState<"best" | "due" | "new" | "state" | "deck">("best");
   const [allTags, setAllTags] = useState(false);
   const [preview, setPreview] = useState<Card | null>(null); const wide = useMedia("(min-width: 1500px)");
+  // A very wide screen (the 27" monitor): inside a deck, its subdecks sit on the left and its cards on the right.
+  const veryWide = useMedia("(min-width: 1700px)"); const cardsOn = showCards || (veryWide && !!path);
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [editSmart, setEditSmart] = useState<SmartDeck | null | "new">(null);
@@ -173,6 +175,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
   const similarCount = useMemo(() => store.similarPairs().length, [store.getDataVersion()]);
   const tree = store.tree(view === "smart" ? "decks" : view);
   const node = view === "smart" ? null : (findNode(tree, path) ?? tree);
+  const panes = veryWide && !!path && !query && !only && !!node && node.children.length > 0;
   const crumbs = path ? path.split("::") : [];
   const smart = view === "smart" && path ? store.settings.smart.find((s) => s.id === path) : null;
   const pinned = store.settings.pins.some((p) => p.view === view && p.path === path);
@@ -189,7 +192,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
   const sortBy = sort === "best" && !scores ? "due" : sort;
   const matches = useMemo(() => {
     const first = new Map<string, Card>(); const all: Card[] = []; let out: Card[] = [];
-    if (!showCards && !q && !only) return { rows: out, all, cards: 0 };
+    if (!cardsOn && !q && !only) return { rows: out, all, cards: 0 };
     if (q && !scores) return { rows: out, all, cards: 0 };
     const over = only === "overfilled" ? overSet() : undefined;
     for (const c of scopeCards) {
@@ -206,7 +209,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
     else if (sortBy === "state") out = keyed((c) => (c.suspended ? 3 : order[c.state]));
     else out.sort((a, b) => a.source.localeCompare(b.source));
     return { rows: out, all, cards: all.length };
-  }, [scopeCards, showCards, q, scores, sortBy, only, v]);
+  }, [scopeCards, cardsOn, q, scores, sortBy, only, v]);
   const groupOf = (c: Card) => { const g = matches.all.filter((x) => x.nid === c.nid); return g.length ? g : [c]; };
   const matchedCards = () => scores ? matches.all.map((c) => ({ c, k: -scores.get(c.nid)! })).sort((a, b) => a.k - b.k).map((x) => x.c) : matches.all;
   const filterCounts = useMemo(() => memoOn(scopeCards, "filters", () => { const k = { flagged: 0, improve: 0, suspended: 0, leech: 0, overfilled: 0 }; const over = overSet(); const overN = new Set<string>(); const notes = { improve: new Set<string>(), leech: new Set<string>() }; for (const c of scopeCards) { if (c.flag) k.flagged++; if (c.suspended) k.suspended++; if (store.improveFor(c.nid)) notes.improve.add(c.nid); if (store.noteFor(c)?.tags.includes("leech")) notes.leech.add(c.nid); if (over.has(c.nid)) overN.add(c.nid); } k.overfilled = overN.size; k.improve = notes.improve.size; k.leech = notes.leech.size; return k; }), [scopeCards]);
@@ -321,6 +324,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
             {([["flagged", "Flagged"], ["improve", "To improve"], ["overfilled", "Overfilled"], ["leech", "Leeches"], ["suspended", "Paused"]] as const).filter(([k]) => filterCounts[k] > 0 || only === k).map(([k, label]) => (
               <button key={k} data-hint={FILTER_HINT[k]} className={"chip" + (only === k ? " orange" : "")} disabled={!filterCounts[k] && only !== k} onClick={() => setOnly(only === k ? null : k)}>{label} · {filterCounts[k].toLocaleString()}</button>))}
           </div>
+          <div className={panes ? "lib-panes" : undefined}><div className="lib-pane-a">
           {!query && !only && node && node.children.length > 0 && (
             <>
               <h2>{view === "tags" ? "Tags" : "Categories"}</h2>
@@ -342,10 +346,11 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
             const rows = [...by].sort((a, b) => b[1].total - a[1].total).slice(0, 12);
             return rows.length > 1 ? (<><h2>Where these cards live</h2>{rows.map(([k, e]) => <div key={k} className="tree-row"><span className="name" style={{ fontWeight: 500 }}>{k}</span><span className="counts">{e.due ? <span><b className="c-due">{e.due.toLocaleString()}</b> due</span> : null}<span><b>{e.total.toLocaleString()}</b> cards</span></span></div>)}</>) : null;
           })()}
-          {!query && !only && !showCards && <button className="btn ghost block" style={{ marginTop: 12 }} onClick={() => { setShowCards(true); setTimeout(() => document.getElementById("lib-cards")?.scrollIntoView({ block: "start", behavior: "smooth" }), 60); }}>Show cards in {title}</button>}
-          {(showCards || query || only) && (
+          {!query && !only && !cardsOn && <button className="btn ghost block" style={{ marginTop: 12 }} onClick={() => { setShowCards(true); setTimeout(() => document.getElementById("lib-cards")?.scrollIntoView({ block: "start", behavior: "smooth" }), 60); }}>Show cards in {title}</button>}
+          </div><div className="lib-pane-b">
+          {(cardsOn || query || only) && (
             <>
-              <div className="row" id="lib-cards" style={{ marginTop: 18 }}>
+              <div className="row" id="lib-cards" style={{ marginTop: panes ? 0 : 18 }}>
                 <h2 className="grow list-head" style={{ margin: 0 }} aria-live="polite">{q && !scores ? "Searching…" : <>{matches.rows.length === matches.cards ? `${matches.cards.toLocaleString()} card${matches.cards === 1 ? "" : "s"}` : <>{matches.rows.length.toLocaleString()} notes <span className="small muted" style={{ whiteSpace: "nowrap" }}>· {matches.cards.toLocaleString()} cards</span></>}{matches.rows.length > 300 ? ", first 300 shown" : ""}{searching ? " · searching…" : ""}</>}</h2>
                 {matches.rows.length > 0 && !selecting && <button className="chip orange" onClick={() => { const pool = matchedCards(); onStudy(path, view, { preset: pool.filter((c) => only === "suspended" || !c.suspended).slice(0, 500), title: only ? { flagged: "Flagged cards", improve: "Cards to improve", leech: "Leeches", suspended: "Paused cards", overfilled: "Overfilled cards" }[only] : `“${query}”` }); }}><IconPlay /> Study these</button>}
                 <select className="chip" value={sortBy} onChange={(e) => setSort(e.target.value as any)} aria-label="Sort">{scores && <option value="best">best match</option>}<option value="due">by due</option><option value="new">newest</option><option value="state">by state</option><option value="deck">by deck</option></select>
@@ -362,6 +367,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
               ))}
             </>
           )}
+          </div></div>
         </>
       )}
       {selecting && selected.size > 0 && (

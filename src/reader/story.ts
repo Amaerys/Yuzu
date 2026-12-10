@@ -1,3 +1,4 @@
+import { storyKind } from "../lib/deckopts";
 // A deck built in sequence (a story, a Kafka text) as a document: one paragraph per line, in line order. Tapping a line
 // in the reader opens that card's answer side (its translation and notes). Lines you have not studied yet can stay closed.
 import { store } from "../lib/store";
@@ -35,7 +36,7 @@ export function listStories(): StoryInfo[] {
   return out;
 }
 /** Stories are told once: by default a story under "Geschichte" shows only the lines already studied. */
-export const spoilerSafe = (root: string) => /(^|::)(Geschichte|Story)(::|$)/i.test(root);
+export const spoilerSafe = (root: string) => storyKind(store.settings.deckOpts ?? {}, root) === "story";
 
 export function storyDoc(root: string, all: boolean): Doc & { hidden: number } {
   const nids = store.lineOrder(root).nids; const byNote = cardsByNote(); const lang = deckLang(store.settings.deckOpts ?? {}, root);

@@ -1,4 +1,5 @@
-import { Doors } from "./Story";
+import { TodayBoard, Doors } from "./Story";
+import { lastRead } from "../lib/story";
 import { store, type View, type ExamStatus } from "../lib/store";
 import { LoopReviewSheet } from "./LoopReview";
 import type { LoopReview } from "../lib/claudeloop";
@@ -191,6 +192,7 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
   return (
     <div className="screen">
       <PullToSync enabled={store.syncConfigured()} onSync={() => store.sync()} />
+      <TodayBoard onStudy={(root) => onStudy(root)} onRead={() => { const r = lastRead(); try { if (r) sessionStorage.setItem("yuzu-reader-open", r.id); } catch { /* fine */ } onTab?.("read" as any); }} />
       {sheet && <ActionSheet title={sheet.title} sub={sheet.sub} items={sheet.items} onClose={() => setSheet(null)} />}
       {capture && <CaptureSheet onClose={() => setCapture(false)} />}
       {work && <DiagnoseSheet onClose={() => setWork(false)} />}

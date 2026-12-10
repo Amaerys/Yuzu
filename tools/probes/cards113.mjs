@@ -12,10 +12,10 @@ const begin = async (pathName) => { await p.evaluate((d) => window.yuzu.__probeS
 await p.evaluate(async () => { const y = window.yuzu;
   await y.importPack({ yuzu_pack: 1, id: "c-gap", name: "Gaps", category: "Probe::Gaps", lang: "de-DE", cards: [{ id: "g1", type: "cloze", text: "Der {{c1::Wald}} ist still.", extra: "The forest is quiet." }] });
   await y.importPack({ yuzu_pack: 1, id: "c-ear", name: "Ear", category: "Probe::Ear", lang: "de-DE", cards: [{ id: "e1", type: "cloze", text: "Die {{c1::Nacht}} ist lang.", extra: "The night is long." }] });
-  await y.importPack({ yuzu_pack: 1, id: "c-story", name: "Story", category: "Probe::Geschichte", ordered: true, lang: "de-DE", cards: [
-    { id: "s1", type: "cloze", category: "Probe::Geschichte::Reich I::Kapitel 01 · Der Anfang", text: "Es war {{c1::einmal}}.", extra: "Once upon a time." },
-    { id: "s2", type: "mcq", category: "Probe::Geschichte::Reich I::Kapitel 01 · Der Anfang", question: "Was sagen Sie?", options: ["Guten Abend.", "Gute Nacht."], answer: 0 },
-    { id: "s3", type: "cloze", category: "Probe::Geschichte::Reich I::Kapitel 01 · Der Anfang", text: "Dann kam der {{c1::Morgen}}.", extra: "Then came the morning." }] });
+  await y.importPack({ yuzu_pack: 1, id: "c-story", name: "Story", category: "Probe::Mephisto::Geschichte", ordered: true, lang: "de-DE", cards: [
+    { id: "s1", type: "cloze", category: "Probe::Mephisto::Geschichte::Reich I::Kapitel 01 · Der Anfang", text: "Es war {{c1::einmal}}.", extra: "Once upon a time." },
+    { id: "s2", type: "mcq", category: "Probe::Mephisto::Geschichte::Reich I::Kapitel 01 · Der Anfang", question: "Was sagen Sie?", options: ["Guten Abend.", "Gute Nacht."], answer: 0 },
+    { id: "s3", type: "cloze", category: "Probe::Mephisto::Geschichte::Reich I::Kapitel 01 · Der Anfang", text: "Dann kam der {{c1::Morgen}}.", extra: "Then came the morning." }] });
   await y.setDeckOpts("Probe::Gaps", { typeAnswer: true }); await y.setDeckOpts("Probe::Ear", { listen: true }); });
 const study = async (deck) => { await p.click('nav.tabs button:has-text("Today")'); await p.waitForTimeout(200);
   await p.evaluate(async (d) => { const y = window.yuzu; for (const c of [...y.cards.values()]) { const want = !c.source.startsWith(d); if (c.suspended !== want) await y.setSuspended(c.id, want); } }, deck);
@@ -34,7 +34,7 @@ if (shots) await p.screenshot({ path: path.join(shots, "listening.png") });
 await p.locator('.listen-panel button:has-text("Show the text")').tap(); await p.waitForTimeout(200); ok("Show the text brings the card back", (await p.locator(".study-body[data-listen]").count()) === 0);
 await leave();
 // ---- chapter title screen and a remembered choice
-await study("Probe::Geschichte");
+await study("Probe::Mephisto::Geschichte");
 ok("a new chapter opens with its title screen", (await p.locator('[data-testid="chapter-card"]').count()) === 1, await p.locator(".chapter-card").textContent().catch(() => ""));
 const ch = await p.locator(".chapter-card").textContent().catch(() => ""); ok("…naming realm, chapter and title", /Reich I/.test(ch) && /Kapitel 01/.test(ch) && /Der Anfang/.test(ch), ch);
 if (shots) await p.screenshot({ path: path.join(shots, "chapter.png") });

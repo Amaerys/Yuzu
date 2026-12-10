@@ -8,7 +8,7 @@ import { sanitizeHtml } from "../lib/sanitize";
 import { wordAt } from "../ui/Word";
 import { snackbar, confirmSheet } from "../ui/kit";
 import { pullPlaces, pushPlaces } from "./placesync";
-import { addFiles, getBook, listBooks, loadLocal, saveLocal, removeBook, touchBook, hashId, prefsFromText, prefsToText, DEFAULT_PREFS, type BookInfo, type Prefs, type Mark } from "./books";
+import { addFiles, getBook, listBooks, loadLocal, saveLocal, saveMarksFor, saveWords, removeBook, touchBook, hashId, prefsFromText, prefsToText, DEFAULT_PREFS, type BookInfo, type Prefs, type Mark } from "./books";
 import { epubDoc, htmlDoc, textDoc, type Doc } from "./docs";
 import { listStories, storyDoc, lineBack, spoilerSafe, type StoryInfo } from "./story";
 
@@ -49,7 +49,7 @@ export default function Reader({ onStudy }: { onStudy?: (path: string) => void }
   const close = () => { if (open?.kind === "doc") open.doc.urls.forEach((u) => URL.revokeObjectURL(u)); setOpen(null); refresh(); void pushPlaces(); };
   // Places from the other devices come in when the shelf opens and whenever a sync lands; this device's go out when a
   // book closes or the app goes to the background.
-  const sv = useSyncExternalStore(store.subscribe, () => store.settings.reader, () => store.settings.reader);
+  const sv = useSyncExternalStore(store.subscribe, () => store.settings, () => store.settings);
   useEffect(() => { if (pullPlaces()) refresh(); }, [sv]);
   useEffect(() => { const f = () => { if (document.visibilityState === "hidden") void pushPlaces(); }; document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f); }, []);
 
@@ -65,6 +65,8 @@ export default function Reader({ onStudy }: { onStudy?: (path: string) => void }
       </div>
       {busy && <p className="small muted" role="status">{busy}</p>}
       {recent && <button className="rd-continue" onClick={recent.run}><span className="small muted">Continue reading</span><b>{recent.title}</b><span className="rd-bar"><i style={{ width: recent.pct + "%" }} /></span></button>}
+      {(() => { let n = 0, fresh = 0; for (const c of store.cards.values()) if (c.source === "Reading" || c.source.startsWith("Reading::")) { n++; if (c.state === "new" && !c.suspended) fresh++; } if (!n) return null;
+        return <div className="rd-made" data-testid="rd-made"><span><b>{n}</b> {n === 1 ? "card" : "cards"} made while reading{fresh ? ` · ${fresh} not studied yet` : ""}</span>{onStudy && <button className="btn" onClick={() => onStudy("Reading")}>Study them</button>}</div>; })()}
       <h2 className="rd-h">Books</h2>
       {books && !books.length && <p className="small muted">No books yet. Tap <b>＋ Add</b> or drop files here: EPUB, PDF, text, saved web pages. Books stay on this device; your place, highlights and notes are remembered.</p>}
       <div className="rd-grid">{(books ?? []).map((b) => (
@@ -88,7 +90,7 @@ function SavedWords() {
   const send = () => { const blob = new Blob([JSON.stringify({ yuzu_reader_words: 1, for_claude: "Words the owner saved while reading. Make vocabulary cards (word, meaning, article, plural, example = the sentence it was found in) as a Yuzu pack.", words }, null, 1)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `yuzu-saved-words-${today()}.json`; a.click(); };
   return (<details className="rd-group"><summary><h2 className="rd-h">Saved words</h2><span className="small muted">{words.length}</span></summary>
     <ul className="rd-words">{words.slice(-200).reverse().map((w) => <li key={w.w + w.at}><b>{w.w}</b> <span className="small muted">{w.s}</span></li>)}</ul>
-    <div className="row"><button className="btn grow" onClick={send}>Save as a file for Claude</button><button className="btn" onClick={() => { saveLocal({ words: [] }); setWords([]); }}>Clear</button></div></details>);
+    <div className="row"><button className="btn grow" onClick={send}>Save as a file for Claude</button><button className="btn" onClick={() => { saveWords([]); setWords([]); }}>Clear</button></div></details>);
 }
 
 type Panel = null | "toc" | "look" | "find" | "cmd" | "marks";
@@ -146,7 +148,17 @@ function FlowView({ doc, hidden, onClose, onShowAll, onStudy }: { doc: Doc; hidd
     (CSS as any).highlights.set("rd-mark", new (window as any).Highlight(...ranges));
     return () => { (CSS as any).highlights.delete("rd-mark"); };
   }, [marks, html, shown]);
-  const saveMarks = (next: Mark[]) => { setMarks(next); const l = loadLocal(); saveLocal({ marks: { ...l.marks, [doc.id]: next } }); };
+  // Two fingers change the text size: the page stretches under the fingers, the new size is set on release.
+  useEffect(() => {
+    const sc = scroller.current; if (!sc) return; let d0 = 0, live = 1;
+    const dist = (e: TouchEvent) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    const ts = (e: TouchEvent) => { if (e.touches.length === 2) { d0 = dist(e); live = 1; } };
+    const tm = (e: TouchEvent) => { if (e.touches.length !== 2 || !d0) return; if (e.cancelable) e.preventDefault(); live = Math.max(0.6, Math.min(2, dist(e) / d0)); sc.style.setProperty("--rd-pinch", String(live)); };
+    const te = (e: TouchEvent) => { if (!d0 || e.touches.length >= 2) return; d0 = 0; sc.style.removeProperty("--rd-pinch"); if (Math.abs(live - 1) > 0.05) setPrefsState((cur) => { const n = { ...cur, size: Math.max(12, Math.min(40, Math.round(cur.size * live))) }; saveLocal({ prefs: n }); return n; }); };
+    sc.addEventListener("touchstart", ts, { passive: true }); sc.addEventListener("touchmove", tm, { passive: false }); sc.addEventListener("touchend", te); sc.addEventListener("touchcancel", te);
+    return () => { sc.removeEventListener("touchstart", ts); sc.removeEventListener("touchmove", tm); sc.removeEventListener("touchend", te); sc.removeEventListener("touchcancel", te); };
+  }, []);
+  const saveMarks = (next: Mark[]) => { setMarks(next); saveMarksFor(doc.id, next); };
   const addMark = (note?: string) => { if (!sel) return; saveMarks([...marks, { id: hashId(sel.text + Date.now()), sec: sel.sec, text: sel.text.slice(0, 600), note, at: Date.now() }]); window.getSelection()?.removeAllRanges(); setSel(null); snackbar("Highlighted"); };
   const makeCard = async () => {
     if (!sel) return; const s = sel.sentence || sel.text; let gap = sel.text.trim();

@@ -49,13 +49,16 @@ export interface Place { sec: number; frac: number; pct: number; at: number; tit
 export interface Mark { id: string; sec: number; text: string; note?: string; at: number }
 export interface Prefs { size: number; lead: number; width: number; font: "serif" | "sans" | "mono" | "card"; paper: "theme" | "sepia" | "white" | "night"; fg?: string; bg?: string; hi?: string; mode: "scroll" | "pages"; tapTurn: boolean; pdfFit: "width" | "page"; pdfInvert: boolean; /** two pages side by side on a wide screen, like an open book */ pdfTwo?: boolean; rate: number }
 export const DEFAULT_PREFS: Prefs = { size: 19, lead: 1.6, width: 680, font: "serif", paper: "theme", mode: "scroll", tapTurn: true, pdfFit: "width", pdfInvert: false, pdfTwo: false, rate: 1 };
-interface Local { places: Record<string, Place>; marks: Record<string, Mark[]>; words: { w: string; s: string; from: string; at: number }[]; prefs: Prefs }
+export interface Local { places: Record<string, Place>; marks: Record<string, Mark[]>; words: { w: string; s: string; from: string; at: number }[]; prefs: Prefs; /** highlights and words removed here, until the other devices know (key → when) */ gone: Record<string, number> }
 const KEY = "yuzu-reader";
 export function loadLocal(): Local {
-  try { const v = JSON.parse(localStorage.getItem(KEY) || "{}"); return { places: v.places ?? {}, marks: v.marks ?? {}, words: Array.isArray(v.words) ? v.words : [], prefs: { ...DEFAULT_PREFS, ...(v.prefs ?? {}) } }; }
-  catch { return { places: {}, marks: {}, words: [], prefs: { ...DEFAULT_PREFS } }; }
+  try { const v = JSON.parse(localStorage.getItem(KEY) || "{}"); return { places: v.places ?? {}, marks: v.marks ?? {}, words: Array.isArray(v.words) ? v.words : [], prefs: { ...DEFAULT_PREFS, ...(v.prefs ?? {}) }, gone: v.gone ?? {} }; }
+  catch { return { places: {}, marks: {}, words: [], prefs: { ...DEFAULT_PREFS }, gone: {} }; }
 }
 export function saveLocal(patch: Partial<Local>) { const cur = loadLocal(); try { localStorage.setItem(KEY, JSON.stringify({ ...cur, ...patch })); } catch { /* storage full: the place is simply not remembered */ } }
+/** Save a book's highlights; the ones taken away are remembered so the other devices drop them too. */
+export function saveMarksFor(id: string, next: Mark[]) { const l = loadLocal(); const gone = { ...l.gone }; const keep = new Set(next.map((m) => m.id)); for (const m of l.marks[id] ?? []) if (!keep.has(m.id)) gone[id + "|" + m.id] = Date.now(); saveLocal({ marks: { ...l.marks, [id]: next }, gone }); }
+export function saveWords(next: Local["words"]) { const l = loadLocal(); const gone = { ...l.gone }; const keep = new Set(next.map((w) => w.w)); for (const w of l.words) if (!keep.has(w.w)) gone["w|" + w.w] = Date.now(); saveLocal({ words: next, gone }); }
 /** Reader settings as plain text (Sumatra's "advanced settings" idea): one `name = value` per line, # for comments. */
 export function prefsToText(p: Prefs): string {
   const help: Record<string, string> = { size: "text size in px (12-40)", lead: "line spacing (1.2-2.4)", width: "widest text column in px (360-1200)", font: "serif | sans | mono | card", paper: "theme | sepia | white | night", fg: "text colour, e.g. #222222 (empty = from paper)", bg: "page colour", hi: "highlight colour", mode: "scroll | pages", tapTurn: "true: tapping the left or right edge turns the page", pdfFit: "width | page", pdfInvert: "true: PDF pages in dark colours", rate: "listening speed (0.5-1.5)", pdfTwo: "true: two pages side by side on a wide screen (PDF)" };

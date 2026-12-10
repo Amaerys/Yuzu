@@ -8,7 +8,7 @@ import { lookup } from "../lib/lexicon";
 import { speak } from "../lib/voice";
 import { wordAt } from "../ui/Word";
 import { snackbar } from "../ui/kit";
-import { hashId, loadLocal, saveLocal, touchBook, type BookInfo, type Mark, type Prefs } from "./books";
+import { hashId, loadLocal, saveLocal, saveMarksFor, touchBook, type BookInfo, type Mark, type Prefs } from "./books";
 import { LookPanel, Palette } from "./Reader";
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL("./assets/pdf.worker.min.mjs", document.baseURI).href;
@@ -107,7 +107,7 @@ export default function PdfView({ book, blob, onClose }: { book: BookInfo; blob:
     for (const m of mine) { const key = m.text.slice(0, 60); const w = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT); let n: Node | null; while ((n = w.nextNode())) { const t = n.textContent ?? ""; const at = t.indexOf(key.slice(0, Math.min(key.length, t.length))); if (at >= 0 && t.length > 1 && key.startsWith(t.slice(at, at + key.length))) { const r = document.createRange(); r.setStart(n, at); r.setEnd(n, Math.min(t.length, at + m.text.length)); set.add(r); break; } } }
     H.set("rd-mark", set);
   };
-  const saveMarks = (next: Mark[]) => { setMarks(next); const l = loadLocal(); saveLocal({ marks: { ...l.marks, [book.id]: next } }); (CSS as any).highlights?.delete?.("rd-mark"); scroller.current?.querySelectorAll<HTMLElement>(".rd-page").forEach((h) => { const t = h.querySelector<HTMLElement>(".textLayer"); if (t) paintMarks(+h.dataset.page!, t); }); };
+  const saveMarks = (next: Mark[]) => { setMarks(next); saveMarksFor(book.id, next); (CSS as any).highlights?.delete?.("rd-mark"); scroller.current?.querySelectorAll<HTMLElement>(".rd-page").forEach((h) => { const t = h.querySelector<HTMLElement>(".textLayer"); if (t) paintMarks(+h.dataset.page!, t); }); };
   useEffect(() => () => { (CSS as any).highlights?.delete?.("rd-mark"); (CSS as any).highlights?.delete?.("rd-find"); }, []);
   useEffect(() => {
     const onSel = () => { const s = window.getSelection(); const text = s?.toString().replace(/\s+/g, " ").trim() ?? ""; const sc = scroller.current; if (!s || !text || !sc || !s.rangeCount || !sc.contains(s.anchorNode)) { setSel(null); return; } const r = s.getRangeAt(0).getBoundingClientRect(); const host = (s.anchorNode instanceof Element ? s.anchorNode : s.anchorNode?.parentElement)?.closest<HTMLElement>(".rd-page"); setSel({ x: r.left + r.width / 2, y: r.top, text, page: +(host?.dataset.page ?? 0) }); setBubble(null); };

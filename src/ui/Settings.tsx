@@ -5,7 +5,7 @@ import { IconBrush, IconCap, IconCards, IconCloud, IconHelp } from "./icons";
 import { fmtDate, fmtDateTime, fmtTime } from "../lib/dates";
 import { store } from "../lib/store";
 import { ImproveSection, improveRoute } from "./Improve";
-import { Slider, snackbar, DateField, confirmSheet, ActionSheet } from "./kit";
+import { Slider, snackbar, DateField, confirmSheet, ActionSheet , pref, setPref } from "./kit";
 import { retentionTradeoff } from "../scheduler/optimize";
 import { importAnki } from "../import/anki";
 import { inflateRaw, zstd } from "../lib/decompress";
@@ -250,6 +250,11 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
         <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={s.nightCards} onChange={(e) => store.saveSettings({ nightCards: e.target.checked })} /> Slate cards (dark card paper, easier at night)</label>
         <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={s.swipe} onChange={(e) => store.saveSettings({ swipe: e.target.checked })} /> Swipe to rate (← Again · ↓ Hard · → Good · ↑ Easy)</label>
         <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" defaultChecked={(() => { try { return localStorage.getItem("yuzu-tabswipe") !== "0"; } catch { return true; } })()} onChange={(e) => { try { localStorage.setItem("yuzu-tabswipe", e.target.checked ? "1" : "0"); } catch { /* fine */ } window.dispatchEvent(new Event("yuzu-tabswipe")); }} data-testid="opt-tabswipe" /> Swipe sideways to change tabs (rows in the Library swipe on their own: flag, pause, study, pin)</label>
+        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" defaultChecked={(() => { try { return localStorage.getItem("yuzu-wheel") === "1"; } catch { return false; } })()} onChange={(e) => { try { localStorage.setItem("yuzu-wheel", e.target.checked ? "1" : "0"); } catch { /* fine */ } }} data-testid="opt-wheel" /> Quick action wheel: holding a card with a finger opens six actions around it (off: the card menu)</label>
+        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" defaultChecked={pref("yuzu-rowswipe", true)} onChange={(e) => setPref("yuzu-rowswipe", e.target.checked)} data-testid="opt-rowswipe" /> Swipe rows in the Library (a card: flag or pause; a deck: study or pin)</label>
+        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" defaultChecked={pref("yuzu-storyscreens", true)} onChange={(e) => setPref("yuzu-storyscreens", e.target.checked)} data-testid="opt-storyscreens" /> Story screens: a title when a chapter opens and a reward when it is finished</label>
+        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" defaultChecked={pref("yuzu-realmlook", true)} onChange={(e) => setPref("yuzu-realmlook", e.target.checked)} data-testid="opt-realmlook" /> Realm colours: the study screen takes a story part's own colours</label>
+        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" defaultChecked={pref("yuzu-board", true)} onChange={(e) => setPref("yuzu-board", e.target.checked)} data-testid="opt-board" /> Side board on Today on a very wide screen (the week ahead, stories, reading)</label>
         <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={s.typeAnswers} onChange={(e) => store.saveSettings({ typeAnswers: e.target.checked })} /> Type the answer on language cards</label>
         <div className="row small" style={{ margin: "8px 0", gap: 8, flexWrap: "wrap" }}><span className="grow">A break reminder during a session</span>
           <div className="seg" role="radiogroup" aria-label="Break reminder">{[0, 20, 30, 45].map((m) => <button key={m} role="radio" aria-checked={(s.timebox ?? 0) === m} className={(s.timebox ?? 0) === m ? "on" : ""} onClick={() => store.saveSettings({ timebox: m })} data-testid={"timebox-" + m}>{m ? `${m} min` : "Off"}</button>)}</div></div>
@@ -424,6 +429,11 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
       </details>
       <details className="section" id="s-data"><summary>Backups and data <span className="small muted">{(() => { let at = 0; try { at = Number(localStorage.getItem("yuzu-last-backup") ?? 0); } catch { /* fine */ } return at ? `last backup ${fmtDate(at)}` : "no backup file yet"; })()} · restore · wipe</span><span className="where dev" title="Only this phone, tablet or computer">this device</span></summary>
       <div className="card-box">
+        {store.updateCopy && <div className="small" data-testid="update-copy" style={{ margin: "0 0 10px", padding: "8px 10px", border: "2px solid var(--line-soft)" }}>
+          A full copy of your {store.updateCopy.cards.toLocaleString()} cards and their history was kept on this device before the update to {store.updateCopy.to} ({fmtDate(store.updateCopy.at)}).{" "}
+          <button className="btn" style={{ marginLeft: 6 }} onClick={async () => { const b = await store.updateCopyBlob(); if (b) downloadBlob(b, `yuzu-before-${store.updateCopy!.to}.json`); else snackbar("That copy is no longer on this device"); }}>Save it as a file</button>
+          <div className="muted" style={{ marginTop: 4 }}>To go back to it: Restore from a file, below.</div>
+        </div>}
         <SketchyRow />
         <div className="small muted">{store.notes.size.toLocaleString()} notes · {store.cards.size.toLocaleString()} cards · {store.reviews.length.toLocaleString()} reviews on this device. A quick backup holds only what cannot be rebuilt (reviews, scheduling, settings, your hooks; about 1 MB); the full one includes every card's text.</div>
         <div className="row" style={{ marginTop: 10 }}>
