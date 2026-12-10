@@ -77,7 +77,7 @@ test("a deck's new cards first (priority): it gets its cap before the others tak
   const story = [1, 2, 3, 4, 5].map(() => add(s, "Story")); const med = [1, 2, 3, 4].map(() => add(s, "Med"));
   const q = s.queue("").map((c) => c.nid);
   assert.equal(q.filter((n) => story.includes(n)).length, 4, "4 from the story (its cap)"); assert.equal(q.filter((n) => med.includes(n)).length, 2);
-  s.settings = { ...s.settings, deckOpts: { Story: { ordered: true, newPerDay: 4 } } };
+  s.settings = { ...s.settings, deckOpts: { Story: { ordered: true, newPerDay: 4, priority: false } } };
   assert.equal(s.queue("").filter((c) => story.includes(c.nid)).length, 3, "without priority: turns (3 and 3)");
 });
 

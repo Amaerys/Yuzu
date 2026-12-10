@@ -45,7 +45,7 @@ export async function addFiles(files: Iterable<File>): Promise<{ added: BookInfo
 }
 
 // ---- what the reader remembers on this device: places, look, saved words -----------------------------------------------
-export interface Place { sec: number; frac: number; pct: number; at: number }
+export interface Place { sec: number; frac: number; pct: number; at: number; title?: string }
 export interface Mark { id: string; sec: number; text: string; note?: string; at: number }
 export interface Prefs { size: number; lead: number; width: number; font: "serif" | "sans" | "mono" | "card"; paper: "theme" | "sepia" | "white" | "night"; fg?: string; bg?: string; hi?: string; mode: "scroll" | "pages"; tapTurn: boolean; pdfFit: "width" | "page"; pdfInvert: boolean; rate: number }
 export const DEFAULT_PREFS: Prefs = { size: 19, lead: 1.6, width: 680, font: "serif", paper: "theme", mode: "scroll", tapTurn: true, pdfFit: "width", pdfInvert: false, rate: 1 };

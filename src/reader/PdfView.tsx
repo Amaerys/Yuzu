@@ -85,7 +85,7 @@ export default function PdfView({ book, blob, onClose }: { book: BookInfo; blob:
     cancelAnimationFrame(raf.current); raf.current = requestAnimationFrame(() => {
       if (restoring.current) return; const mid = sc.scrollTop + 8; let i = 0; const pages = sc.querySelectorAll<HTMLElement>(".rd-page"); let lo = 0, hi = pages.length - 1; while (lo <= hi) { const m = (lo + hi) >> 1; if (pages[m].offsetTop <= mid) { i = m; lo = m + 1; } else hi = m - 1; }
       const el = pages[i]; const frac = el ? Math.min(0.999, Math.max(0, (sc.scrollTop - el.offsetTop) / Math.max(1, el.offsetHeight))) : 0; keep.current = { i, frac }; setPageNo(sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 4 ? pages.length : i + 1);   // at the very end the last page counts, even when it is too short to reach the top
-      const l = loadLocal(); saveLocal({ places: { ...l.places, [book.id]: { sec: i, frac, pct: ((i + frac) / Math.max(1, pages.length)) * 100, at: Date.now() } } });
+      const l = loadLocal(); saveLocal({ places: { ...l.places, [book.id]: { sec: i, frac, pct: ((i + frac) / Math.max(1, pages.length)) * 100, at: Date.now(), title: book.title } } });
     });
   };
   const turn = (d: number) => { const sc = scroller.current; if (!sc) return; if (prefs.pdfFit === "page") goPage(pageNo + d); else sc.scrollBy({ top: d * (sc.clientHeight - 60), behavior: "smooth" }); };

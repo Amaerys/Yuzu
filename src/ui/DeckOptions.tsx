@@ -1,5 +1,6 @@
 // Deck options (1.9.0): what one deck does differently. Each option set here holds for this deck and every deck under it,
 // unless a deeper deck sets it too; an option set higher up shows where it comes from.
+import { isStoryPath } from "../lib/story";
 import { useSyncExternalStore } from "react";
 import { store } from "../lib/store";
 import { langFromPath, type DeckOpts, type OptKey } from "../lib/deckopts";
@@ -46,8 +47,8 @@ export function DeckOptions({ path, onClose }: { path: string; onClose: () => vo
 
       <div className="opt-row"><span className="grow"><b>New cards a day from this deck</b>{from("newPerDay")}<div className="small muted">{cap === undefined ? `No limit of its own (the overall ${store.settings.newPerDay} a day applies)` : `At most ${cap}, inside the overall ${store.settings.newPerDay}${capLeft !== null ? ` · ${capLeft} left today` : ""}`}</div></span>
         <input className="num-in" type="number" min={0} max={999} inputMode="numeric" aria-label="New cards a day from this deck" placeholder="none" value={own.newPerDay ?? ""} onChange={(e) => { const v = e.target.value.trim(); set({ newPerDay: v === "" ? undefined : Math.max(0, Math.min(999, Math.round(Number(v) || 0))) }); }} data-testid="opt-cap" /></div>
-      <label className="opt-row sub-row"><input type="checkbox" checked={!!opts.priority} onChange={(e) => set({ priority: e.target.checked || undefined })} data-testid="opt-priority" />
-        <span className="grow"><b>Its new cards first</b>{from("priority")}<div className="small muted">Each day this deck gets its new cards (up to its own limit) before the other decks take turns — so a story capped at 10 really gets 10.</div></span></label>
+      <label className="opt-row sub-row"><input type="checkbox" checked={opts.priority ?? isStoryPath(path)} onChange={(e) => set({ priority: e.target.checked ? true : isStoryPath(path) ? false : undefined })} data-testid="opt-priority" />
+        <span className="grow"><b>Its new cards first</b>{from("priority")}<div className="small muted">Each day this deck gets its new cards (up to its own limit) before the other decks take turns — so a story capped at 10 really gets 10. On for stories (a deck on a “Geschichte” or “Story” shelf) unless you turn it off.</div></span></label>
 
       <label className="opt-row"><input type="checkbox" checked={!!opts.prevLine} onChange={(e) => set({ prevLine: e.target.checked })} data-testid="opt-prev" />
         <span className="grow"><b>Show the previous line above each card</b>{from("prevLine")}<div className="small muted">The line before this one, in the deck's order, so a story reads on. {opts.ordered ? "" : "Best with strict order on."}</div></span></label>

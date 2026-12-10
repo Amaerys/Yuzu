@@ -75,7 +75,7 @@ test("strict order: Anki notes without line numbers go by when they were made; a
 });
 
 test("strict order: an ordered deck is one stream that takes its turn with the other decks", () => {
-  const s = store(); k = 0; s.settings = { ...s.settings, newPerDay: 4, deckOpts: { "Story": { ordered: true } } };
+  const s = store(); k = 0; s.settings = { ...s.settings, newPerDay: 4, deckOpts: { "Story": { ordered: true, priority: false } } };
   const st = [1, 2, 3, 4].map((i) => add(s, "Story::Part " + i, { created: i * 10, seq: i }));
   const med = [1, 2, 3, 4].map((i) => add(s, "Medicine::Cardio", { created: i }));
   const q = ids(s.queue(""));
@@ -233,4 +233,13 @@ test("gaps that cover several cards: {{c1,2::…}} (Anki 26.05) asks on each of 
   assert.match(renderCard({ note, notetype: nt, ord: 1 }).back, /<span class="cloze" data-cloze="2">Aspirin<\/span>/);
   const p = parsePack({ yuzu_pack: 1, cards: [{ text: "{{c1,2::Ja}} oder {{c2::nein}}" }] }, []);
   assert.deepEqual(p.cards.map((c) => c.ord), [0, 1]); assert.equal(p.invalid.length, 0);
+});
+
+test("a story leads: a deck on a Story or Geschichte shelf gets its new cards first unless its options say no", () => {
+  const s = store(); k = 0; s.settings = { ...s.settings, newPerDay: 4, deckOpts: { "German::Geschichte": { ordered: true } } };
+  const st = [1, 2, 3, 4, 5].map((i) => add(s, "German::Geschichte::Kapitel " + i, { created: i * 10, seq: i }));
+  const med = [1, 2, 3, 4].map((i) => add(s, "Medicine::Cardio", { created: i }));
+  assert.deepEqual(ids(s.queue("")), st.slice(0, 4), "all four of today's new cards are the story's next lines");
+  s.settings = { ...s.settings, deckOpts: { "German::Geschichte": { ordered: true, priority: false } } };
+  const q = ids(s.queue("")); assert.equal(q.filter((n) => med.includes(n)).length, 2, "turned off: the decks take turns again");
 });

@@ -25,6 +25,8 @@ export default function Reader({ onStudy }: { onStudy?: (path: string) => void }
   const [busy, setBusy] = useState("");
   const refresh = useCallback(() => { listBooks().then(setBooks).catch(() => setBooks([])); }, []);
   useEffect(refresh, [refresh]);
+  // Today's "Continue reading" door names what to open.
+  useEffect(() => { if (!books) return; let want = ""; try { want = sessionStorage.getItem("yuzu-reader-open") ?? ""; sessionStorage.removeItem("yuzu-reader-open"); } catch { /* nothing asked */ } if (!want) return; if (want.startsWith("s:")) openStory(want.slice(2)); else { const b = books.find((x) => x.id === want); if (b) openBook(b); } }, [books]);
   const stories = useMemo<StoryInfo[]>(() => (open ? [] : listStories()), [open, store.structureVersion]);
 
   const openBook = async (b: BookInfo) => {
@@ -122,7 +124,7 @@ function FlowView({ doc, hidden, onClose, onShowAll, onStudy }: { doc: Doc; hidd
     const secs = sc.querySelectorAll<HTMLElement>("[data-sec]"); for (let k = 0; k < secs.length; k++) if (secs[k].offsetTop <= top) i = k;
     const el = secs[i]; const frac = el ? Math.min(0.999, Math.max(0, (sc.scrollTop - el.offsetTop) / Math.max(1, el.offsetHeight))) : 0;
     const p = sc.scrollHeight > sc.clientHeight ? Math.min(100, (sc.scrollTop / (sc.scrollHeight - sc.clientHeight)) * 100) : 100;
-    setPct(p); setSec(i); const l = loadLocal(); saveLocal({ places: { ...l.places, [doc.id]: { sec: i, frac, pct: p, at: Date.now() } } });
+    setPct(p); setSec(i); const l = loadLocal(); saveLocal({ places: { ...l.places, [doc.id]: { sec: i, frac, pct: p, at: Date.now(), title: doc.title } } });
   }, [doc.id]);
   const lastY = useRef(0); const raf = useRef(0);
   const onScroll = () => { const sc = scroller.current; if (!sc) return; const y = sc.scrollTop; if (Math.abs(y - lastY.current) > 24) { if (y > lastY.current && y > 80 && !panel) setBar(false); lastY.current = y; } setBubble(null); cancelAnimationFrame(raf.current); raf.current = requestAnimationFrame(measure); };

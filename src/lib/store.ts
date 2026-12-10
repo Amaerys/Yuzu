@@ -2460,7 +2460,7 @@ export class Store {
     const lists = [...byCat].map(([k, l]) => { const root = k.startsWith("§") ? k.slice(1) : null;
       let cmp = (a: Card, b: Card) => a.due - b.due || a.created - b.created;
       if (root !== null) { const nc = this.noteOrder(root); const sub = this.optsFor(root).opts.orderBy === "subdeck"; cmp = (a, b) => (sub ? comparePaths(a.source, b.source) : 0) || nc(this.notes.get(a.nid), this.notes.get(b.nid)) || a.ord - b.ord || a.created - b.created; }
-      return Object.assign(Store.orderedTaker(l, cmp), { key: root ?? k, dead: false, first: !!this.optsFor(root ?? k).opts.priority }); });
+      return Object.assign(Store.orderedTaker(l, cmp), { key: root ?? k, dead: false, first: this.optsFor(root ?? k).opts.priority ?? /(^|::)(Geschichte|Story)(::|$)/i.test(root ?? k) }); });   // a story leads the day's new cards unless its deck says otherwise
     lists.sort((a, b) => Number(b.first) - Number(a.first)); // priority decks first (their turn comes before the others' in every round)
     // Bury siblings: one card per note a day (notes seen today and learning cards count). Reviews are filtered; new cards are
     // picked around it, so a buried sibling's place goes to the next new card and the day's new-card count stays full.
