@@ -28,6 +28,8 @@ for (const [label, vp] of [["phone", { width: 412, height: 915, isMobile: true, 
   // the mixed queue takes the story's new lines before the word cards
   const first = await p.evaluate(() => { const y = window.yuzu; const q = y.buildQueue ? y.buildQueue("", "decks") : null; return q ? q.filter((c) => c.state === "new").slice(0, 3).map((c) => c.source.split("::").pop()) : null; });
   ok(label + " story leads the new cards", first === null || /Kapitel 01/.test(first[0] ?? ""), JSON.stringify(first));
+  const un = await p.evaluate(async () => { const y = window.yuzu; const ids = [...y.notes.keys()].slice(0, 2); for (const id of ids) { const n = y.notes.get(id); y.notes.set(id, { ...n, tags: [...n.tags, "needs-review::similar"], similarTo: "x" }); } const msg = await y.importCuration({ yuzu_curation: 1, untag: { "needs-review::similar": [ids[0], "nope"] } }); return { msg: String(msg), a: y.notes.get(ids[0]).tags.includes("needs-review::similar"), b: y.notes.get(ids[1]).tags.includes("needs-review::similar") }; });
+  ok(label + " a deck file can clear the look-alike flag", !un.a && un.b && /1 review flag cleared/.test(un.msg), JSON.stringify(un));
   await p.click(".door >> nth=2"); await p.waitForSelector(".rd-home"); ok(label + " Read door opens the shelf", true);
   ok(label + " no errors", errs.length === 0, errs.slice(0, 2).join(" | ")); await c.close();
 }

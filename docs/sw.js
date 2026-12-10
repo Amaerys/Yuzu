@@ -2,10 +2,10 @@
 // App shell is precached and served cache-first so Yuzu opens offline. Updates wait until the
 // user taps "Update" so a session is never interrupted. Third-party modules fetched at runtime
 // (the zstd decoder) are cached on first use.
-const VERSION = "1.12.2-a07ce8a378";
+const VERSION = "1.12.2-0e7ff48208";
 const CACHE = `yuzu-${VERSION}`;
 const RUNTIME = "yuzu-runtime";
-const PRECACHE = ["./","./index.html","./manifest.webmanifest","./assets/app-0dd57cfc28.js","./assets/app-1c6b34725f.css","./assets/part-db-HY4CODB6.js","./assets/part-tabs-AI4XDLDG.js","./assets/part-chunk-WJRMPHER.js","./assets/part-fzstd-EWFKDRUM.js","./assets/part-PdfView-ODVYHEFN.js","./assets/part-Reader-LAQP5CRS.js","./assets/part-chunk-4MSHFBPJ.js","./assets/part-chunk-4T3GRU4R.js","./assets/part-chunk-MVJESZ6C.js","./assets/part-chunk-SRRSZ5KG.js","./icons/apple-touch-icon.png","./icons/crest.svg","./icons/favicon-32.png","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./fonts/eb-garamond-latin-400-italic.woff2","./fonts/eb-garamond-latin-400-normal.woff2","./fonts/eb-garamond-latin-600-normal.woff2","./fonts/unifrakturmaguntia-latin-400-normal.woff2","./fonts/yuzu-pixel.woff"];
+const PRECACHE = ["./","./index.html","./manifest.webmanifest","./assets/app-4d43e6213c.js","./assets/app-1c6b34725f.css","./assets/part-db-HY4CODB6.js","./assets/part-tabs-AI4XDLDG.js","./assets/part-chunk-WJRMPHER.js","./assets/part-fzstd-EWFKDRUM.js","./assets/part-PdfView-NJHLQWGM.js","./assets/part-Reader-XWS2FJSY.js","./assets/part-chunk-PEFMITMB.js","./assets/part-chunk-FSMA36PA.js","./assets/part-chunk-MVJESZ6C.js","./assets/part-chunk-SRRSZ5KG.js","./icons/apple-touch-icon.png","./icons/crest.svg","./icons/favicon-32.png","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./fonts/eb-garamond-latin-400-italic.woff2","./fonts/eb-garamond-latin-400-normal.woff2","./fonts/eb-garamond-latin-600-normal.woff2","./fonts/unifrakturmaguntia-latin-400-normal.woff2","./fonts/yuzu-pixel.woff"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE.map((p) => new Request(p, { cache: "reload" })))));

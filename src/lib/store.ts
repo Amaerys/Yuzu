@@ -1283,7 +1283,7 @@ export class Store {
 
   /** Apply a curation file made by Claude: deck moves, note merges (keep one note, drop the copies, union tags) and tag additions. */
   async importCuration(json: unknown, onProgress?: (msg: string, frac: number) => void): Promise<string> {
-    const c = json as { yuzu_curation: 1; name?: string; decks?: Record<string, string | null>; merges?: { keep: string; drop: string[]; tags?: string[] }[]; review?: string[][]; tags?: Record<string, string[]>; suspend?: string[]; edits?: { id: string; fields: Record<string, string>; tags?: string[]; deck?: string }[]; packs?: unknown[]; inherit?: { from: string; to: string; word?: string }[] };
+    const c = json as { yuzu_curation: 1; name?: string; decks?: Record<string, string | null>; merges?: { keep: string; drop: string[]; tags?: string[] }[]; review?: string[][]; untag?: Record<string, string[]>; tags?: Record<string, string[]>; suspend?: string[]; edits?: { id: string; fields: Record<string, string>; tags?: string[]; deck?: string }[]; packs?: unknown[]; inherit?: { from: string; to: string; word?: string }[] };
     if (!c || c.yuzu_curation !== 1) throw new Error("Not a Yuzu curation file");
     // Every part is checked: one number where text belongs used to break the collection for good (and "toString" is a deck name, not a built-in).
     const merges = (Array.isArray(c.merges) ? c.merges : []).filter((m) => m && typeof m.keep === "string").map((m) => ({ keep: m.keep, drop: strList(m.drop), tags: strTags(m.tags) }));
@@ -1326,8 +1326,11 @@ export class Store {
       const m = { ...card, source: to, mod: now }; this.cards.set(card.id, m); changedCards.set(card.id, m); moved++;
     }
     // 3. tags
+    let untagged = 0;
     onProgress?.("Tagging", 0.7);
     for (const [tag, ids] of tagMap) for (const id of ids) { const n = this.notes.get(id); if (n && !n.tags.includes(tag)) { touchNote(id, (x) => x.tags.push(tag)); tagged++; } }
+    // "untag": { tag: [note ids] } takes a tag off again (e.g. needs-review::similar on lines a story repeats on purpose)
+    if (c.untag && typeof c.untag === "object") for (const [tag, ids] of Object.entries(c.untag as Record<string, unknown>)) for (const id of strList(ids)) { const n = this.notes.get(id); if (n && n.tags.includes(tag)) { touchNote(id, (x) => { x.tags = x.tags.filter((t) => t !== tag); if (tag === "needs-review::similar") delete x.similarTo; }); untagged++; } }
     for (const g of reviewGroups) for (const id of g) { const n = this.notes.get(id); if (n && !n.tags.includes("needs-review::similar")) touchNote(id, (x) => x.tags.push("needs-review::similar")); }
     // 4. edits: rewrite fields of existing notes in place (note type, cards and review history stay).
     // Marked as edited, so a later Anki update of the same note is flagged instead of overwriting the fix.
@@ -1387,7 +1390,7 @@ export class Store {
       }
       if (out.length) { await db.putMany("cards", out); this.bump(); this.touch(); }
     }
-    const k = countOf; const did = [merged ? `${k(merged, "duplicate group")} merged (${k(dropped, "note")} removed)` : dropped ? `${k(dropped, "note")} removed` : "", moved ? `${k(moved, "card")} moved to new categories` : "", inherited ? `study progress carried over to ${k(inherited, "card")}` : "", tagged ? `${k(tagged, "tag")} added` : "", reviewGroups.length ? `${k(reviewGroups.length, "similar pair")} tagged needs-review::similar` : "", edited ? `${k(edited, "card")} improved` : "", suspended ? `${k(suspended, "card")} suspended` : ""].filter(Boolean);
+    const k = countOf; const did = [merged ? `${k(merged, "duplicate group")} merged (${k(dropped, "note")} removed)` : dropped ? `${k(dropped, "note")} removed` : "", moved ? `${k(moved, "card")} moved to new categories` : "", untagged ? `${k(untagged, "review flag")} cleared` : "", inherited ? `study progress carried over to ${k(inherited, "card")}` : "", tagged ? `${k(tagged, "tag")} added` : "", reviewGroups.length ? `${k(reviewGroups.length, "similar pair")} tagged needs-review::similar` : "", edited ? `${k(edited, "card")} improved` : "", suspended ? `${k(suspended, "card")} suspended` : ""].filter(Boolean);
     return `${did.length ? did.join(", ").replace(/^./, (x) => x.toUpperCase()) + "." : "Nothing to change."}${packMsgs.length ? " " + packMsgs.join(" ") : ""}`;
   }
 

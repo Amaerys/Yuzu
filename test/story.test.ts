@@ -243,3 +243,4 @@ test("a story leads: a deck on a Story or Geschichte shelf gets its new cards fi
   s.settings = { ...s.settings, deckOpts: { "German::Geschichte": { ordered: true, priority: false } } };
   const q = ids(s.queue("")); assert.equal(q.filter((n) => med.includes(n)).length, 2, "turned off: the decks take turns again");
 });
+

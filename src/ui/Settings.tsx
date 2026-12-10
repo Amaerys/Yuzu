@@ -124,6 +124,22 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
     window.addEventListener("beforeunload", h); return () => window.removeEventListener("beforeunload", h);
   }, [busy]);
 
+  /** Several files at once (deck files from Claude): each is applied in a sensible order and the results are listed together. */
+  async function onFiles(list: File[]) {
+    if (list.length === 1) return onFile(list[0]);
+    const rank = (n: string) => (/merge-stage/i.test(n) ? 0 : /stage\d/i.test(n) ? 1 : /cleanup|beispiele/i.test(n) ? 3 : 2);   // merge stages first, clean-ups after what they clean
+    const files = [...list].sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name, undefined, { numeric: true }));
+    const json = files.filter((f) => /\.json$/i.test(f.name)); const other = files.filter((f) => !/\.json$/i.test(f.name));
+    setBusy(true); setResult(""); const lines: string[] = [];
+    for (let i = 0; i < json.length; i++) {
+      const f = json[i]; setFrac(0); setMsg(`File ${i + 1} of ${json.length}: ${f.name}`);
+      try { const data = JSON.parse(await f.text()); const r = data?.yuzu_curation === 1 ? await store.importCuration(data, (m, fr) => { setMsg(`File ${i + 1} of ${json.length}: ${m}`); setFrac(fr); }) : await store.importPack(data); lines.push(`✓ ${f.name}: ${String(r).split(" — ")[0]}`); }
+      catch (e: any) { lines.push(`✗ ${f.name}: ${e?.message ?? String(e)}`); }
+    }
+    setBusy(false); setMsg(""); if (fileRef.current) fileRef.current.value = "";
+    for (const f of other) await onFile(f);
+    if (lines.length) setResult((r) => `${json.length} files, in this order:\n${lines.join("\n")}${other.length && r ? "\n" + r : ""}`);
+  }
   async function onFile(file: File) {
     setBusy(true); setResult(""); setFrac(0);
     try {
@@ -272,10 +288,10 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
       <div className="card-box">
         <p className="small muted" style={{ marginTop: 0 }}>Export from Anki as a <b>collection package (.colpkg)</b> or a deck (.apkg) with scheduling included; if it includes media, the images and sounds are added right after the cards. Importing again later only adds what's new. Also accepts <b>Yuzu card packs</b> and <b>curation files</b> (.json) made by Claude: duplicates are skipped or merged, cards move to their categories, similar cards get the tag <i>needs-review::similar</i>. Large collections: import on a PC first, then sync to the phone.</p>
         <label className="row small" style={{ marginBottom: 10 }}><input type="checkbox" checked={skipLanguages} onChange={(e) => setSkipLanguages(e.target.checked)} /> Skip the Languages decks</label>
-        <input ref={fileRef} type="file" accept=".colpkg,.apkg,.zip,.json" style={{ display: "none" }} onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
-        <button className="btn primary block" disabled={busy} onClick={() => fileRef.current?.click()}>{busy ? "Importing…" : "Choose file"}</button>
+        <input ref={fileRef} type="file" multiple accept=".colpkg,.apkg,.zip,.json" style={{ display: "none" }} onChange={(e) => e.target.files?.length && onFiles([...e.target.files])} />
+        <button className="btn primary block" disabled={busy} onClick={() => fileRef.current?.click()}>{busy ? "Importing…" : "Choose files"}</button>
         {busy && (<><div className="bar"><i style={{ width: `${frac * 100}%` }} /></div><div className="small muted">{msg} — keep this tab open</div></>)}
-        {result && <p className="small" style={{ marginBottom: 0 }}>{result}</p>}
+        {result && <p className="small" style={{ marginBottom: 0, whiteSpace: "pre-line" }} data-testid="import-result">{result}</p>}
         {last && !busy && <p className="small muted" style={{ marginBottom: 0 }}>Last import {fmtDateTime(last.at)}: {last.summary?.cards?.toLocaleString()} cards.</p>}
       </div>
 
