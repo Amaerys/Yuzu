@@ -9,6 +9,7 @@ import { toSpot, roundOf, hit, nameOptions, spotGrade, type Spot } from "../lib/
 import { toBench, compute, startVars, bandOf, curve, roll, fill, genRight, parseTyped, type Bench } from "../lib/engine/bench";
 import { calcSafe, fmt, type Vars } from "../lib/engine/expr";
 import { strip, stripPath, RHYTHMS } from "../lib/engine/ecg";
+import { shuffled } from "../lib/mcq";
 import { toListen, render as renderSound, RATE } from "../lib/engine/synth";
 
 export interface EngineResult { grade: Rating; right: boolean; log: string; /** scene steps that were missed, ready as small cards of their own */ steps?: { id: string; front: string; back: string }[] }
@@ -41,7 +42,9 @@ export function Monitor({ vitals, bad, ecg }: { vitals?: Record<string, string>;
     {vitals && <div className="sc-vitals">{Object.entries(vitals).map(([k, v]) => <span key={k} className={"sc-vital" + (isBad(k) ? " bad" : "")}><small>{k.replace("SpO2", "SpO₂")}</small><b>{v}</b></span>)}</div>}
   </div>;
 }
-function SceneGame({ scene, seed, done, clock, onDone }: PanelProps & { scene: Scene }) {
+function SceneGame({ scene: written, seed, done, clock, onDone }: PanelProps & { scene: Scene }) {
+  // the options of every step are put in a new order each review (never the order they were written in); a recall list keeps its order
+  const scene = useMemo<Scene>(() => ({ ...written, steps: written.steps.map((s) => (s.kind === "recall" ? s : { ...s, opts: shuffled(s.opts, seed + ":" + s.id) })) }), [written, seed]);
   const [play, setPlay] = useState<Play>(() => startPlay(scene)); const [view, setView] = useState(scene.start); const [told, setTold] = useState(false);
   const [ticked, setTicked] = useState<number[]>([]); const [listed, setListed] = useState(false); const [ended, setEnded] = useState(false); const [timedOut, setTimedOut] = useState(false);
   useEffect(() => { setPlay(startPlay(scene)); setView(scene.start); setTold(false); setTicked([]); setListed(false); setEnded(false); setTimedOut(false); }, [seed]);
