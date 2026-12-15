@@ -100,6 +100,8 @@ export interface Settings {
   readerMarks?: Record<string, { sec: number; text: string; note?: string; at: number } | null>;
   readerWords?: Record<string, { s: string; from: string; at: number } | null>;
   /** A story's choice cards: what was picked the first time (note id → the answer, whether it was right, when). */
+  /** Today's new story lines come first in a session (1.15). Unset = on. */
+  storyFirst?: boolean;
   storySaid?: Record<string, { t: string; ok: boolean; at: number } | null>;
   /** A story deck's save file (1.15): a few flags its cards set and read, per deck root, so an early choice can change a later card. Synced flag by flag. */
   deckSave?: Record<string, Record<string, string> | null>;
@@ -2588,7 +2590,7 @@ export class Store {
       for (const c of learning) seenNotes.add(c.nid);
       review = review.filter((c) => { if (seenNotes.has(c.nid)) return false; seenNotes.add(c.nid); return true; });
     }
-    const fresh: Card[] = [];
+    let fresh: Card[] = [];
     const firstN = lists.filter((l) => l.first).length;
     for (let i = 0; fresh.length < budget && lists.some((l) => !l.dead && l.left() > 0); i++) {
       // a priority deck is drained (to its cap) before the round robin of the rest begins
@@ -2601,8 +2603,12 @@ export class Store {
       if (caps) for (const p of this.capPaths(c.source)) caps.set(p, (caps.get(p) ?? 0) - 1);
       fresh.push(c);
     }
+    // A story opens the session (1.15): today's new story lines come before anything else, so the day starts with the story and
+    // not with whichever word happens to be due. Settings → "Stories open the session" turns it off.
+    let lead: Card[] = [];
+    if (this.settings.storyFirst !== false && fresh.length) { const isStory = (c: Card) => { const r = storyRootOf(dmap, c.source); return !!r && storyKind(dmap, r) === "story"; }; lead = fresh.filter(isStory); if (lead.length) fresh = fresh.filter((c) => !isStory(c)); }
     // Interleave new cards among reviews so a session isn't all-new at the end.
-    const out: Card[] = [...learning];
+    const out: Card[] = [...lead, ...learning];
     const step = fresh.length ? Math.max(1, Math.floor((review.length + fresh.length) / fresh.length)) : Infinity;
     let fi = 0;
     for (let i = 0; i < review.length; i++) {
