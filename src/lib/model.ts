@@ -37,6 +37,8 @@ export interface Note {
   pm?: { f?: PartStamp[]; t?: Record<string, number> };
   /** Notes this one rests on (1.15): a fact behind a case step, a word behind a sentence. Missing the note brings them forward. */
   links?: string[];
+  /** This note's new cards wait until that note has been started (1.15): a word before its form drills, a fact before its case. */
+  after?: string;
   /** Where the fact comes from and when it was last checked against it (1.15): { src: "ERC 2025", checked: "2026-12", region: "UK" }. */
   meta?: { src?: string; checked?: string; region?: string };
   /** Set on a note tagged needs-review::similar when it was added: the existing note it resembles. */

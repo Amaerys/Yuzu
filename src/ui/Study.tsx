@@ -227,8 +227,9 @@ export function CardInfo({ card, onClose, onSaved, onTag }: { card: Card; onClos
             {card.lastReview > 0 && card.stability > 0 && <MemoryCurve card={card} />}
             <p className="small muted">Due {card.state === "new" ? "never studied" : fmtDateTime(card.due)}<br />Source: {card.source}<br />Type: {nt.name}</p>
             {note.tags.length > 0 && <div className="row" style={{ flexWrap: "wrap", gap: 6, marginBottom: 8 }}>{note.tags.filter((t) => !t.startsWith("manual::")).map((t) => <button key={t} className={"chip" + (t.startsWith("auto::") ? " orange" : "")} onClick={() => onTag?.(t)} title="Browse this tag">{t.replace(/^auto::(System|Specialty|Exam|Level)::/, "$1: ")}</button>)}</div>}
-            {(note.meta || note.links?.length) && <div className="small muted" style={{ marginBottom: 8 }} data-testid="card-meta">
+            {(note.meta || note.links?.length || note.after) && <div className="small muted" style={{ marginBottom: 8 }} data-testid="card-meta">
               {note.meta && <div>{[note.meta.src && `Source: ${note.meta.src}`, note.meta.region && `Region: ${note.meta.region}`, note.meta.checked && `Checked: ${note.meta.checked.split("-").reverse().join("/")}`].filter(Boolean).join(" · ")}</div>}
+              {note.after && <div>{store.waitsFor(card) ? "Waits for: " : "Came after: "}{(() => { const n = store.notes.get(note.after!); return n ? noteTitle(n, store.notetypeFor(n)).slice(0, 70) : "a card not in this collection"; })()}</div>}
               {!!note.links?.length && <div>Rests on: {note.links.map((id) => { const n = store.notes.get(id); return n ? noteTitle(n, store.notetypeFor(n)).slice(0, 70) : null; }).filter(Boolean).join(" · ") || "cards not in this collection"}</div>}
             </div>}
             {history.length > 0 && (<><h2 style={{ marginTop: 6 }}>History</h2>

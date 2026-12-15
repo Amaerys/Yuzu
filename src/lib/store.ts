@@ -1349,6 +1349,9 @@ export class Store {
     for (const [tag, ids] of tagMap) for (const id of ids) { const n = this.notes.get(id); if (n && !n.tags.includes(tag)) { touchNote(id, (x) => x.tags.push(tag)); tagged++; } }
     // "untag": { tag: [note ids] } takes a tag off again (e.g. needs-review::similar on lines a story repeats on purpose)
     if (c.untag && typeof c.untag === "object") for (const [tag, ids] of Object.entries(c.untag as Record<string, unknown>)) for (const id of strList(ids)) { const n = this.notes.get(id); if (n && n.tags.includes(tag)) { touchNote(id, (x) => { x.tags = x.tags.filter((t) => t !== tag); if (tag === "needs-review::similar") delete x.similarTo; }); untagged++; } }
+    // "after": { note id: note id | null } — a note's new cards wait until the other note has been started (null lifts it)
+    let gated = 0;
+    if ((c as any).after && typeof (c as any).after === "object") for (const [id, to] of Object.entries((c as any).after as Record<string, unknown>)) { const n = this.notes.get(id); const want = typeof to === "string" && to.trim() && to !== id ? to.trim() : undefined; if (n && (n.after ?? undefined) !== want) { touchNote(id, (x) => { if (want) x.after = want; else delete x.after; }); gated++; } }
     for (const g of reviewGroups) for (const id of g) { const n = this.notes.get(id); if (n && !n.tags.includes("needs-review::similar")) touchNote(id, (x) => x.tags.push("needs-review::similar")); }
     // "deckopts": { deck path: { story, tint, reward, lang, ordered, prevLine } } — what a deck file may say about a deck. The
     // story's own content (colours, reward lines) is updated; the other options are taken only where nothing is set yet.
@@ -1421,7 +1424,7 @@ export class Store {
       }
       if (out.length) { await db.putMany("cards", out); this.bump(); this.touch(); }
     }
-    const k = countOf; const did = [merged ? `${k(merged, "duplicate group")} merged (${k(dropped, "note")} removed)` : dropped ? `${k(dropped, "note")} removed` : "", moved ? `${k(moved, "card")} moved to new categories` : "", untagged ? `${k(untagged, "review flag")} cleared` : "", deckSet ? `${k(deckSet, "deck")} got story settings` : "", inherited ? `study progress carried over to ${k(inherited, "card")}` : "", tagged ? `${k(tagged, "tag")} added` : "", reviewGroups.length ? `${k(reviewGroups.length, "similar pair")} tagged needs-review::similar` : "", edited ? `${k(edited, "card")} improved` : "", suspended ? `${k(suspended, "card")} suspended` : ""].filter(Boolean);
+    const k = countOf; const did = [merged ? `${k(merged, "duplicate group")} merged (${k(dropped, "note")} removed)` : dropped ? `${k(dropped, "note")} removed` : "", moved ? `${k(moved, "card")} moved to new categories` : "", untagged ? `${k(untagged, "review flag")} cleared` : "", gated ? `${k(gated, "card")} set to wait for another card` : "", deckSet ? `${k(deckSet, "deck")} got story settings` : "", inherited ? `study progress carried over to ${k(inherited, "card")}` : "", tagged ? `${k(tagged, "tag")} added` : "", reviewGroups.length ? `${k(reviewGroups.length, "similar pair")} tagged needs-review::similar` : "", edited ? `${k(edited, "card")} improved` : "", suspended ? `${k(suspended, "card")} suspended` : ""].filter(Boolean);
     return `${did.length ? did.join(", ").replace(/^./, (x) => x.toUpperCase()) + "." : "Nothing to change."}${packMsgs.length ? " " + packMsgs.join(" ") : ""}`;
   }
 
@@ -1633,6 +1636,11 @@ export class Store {
   lastDeleted: { notes: Note[]; cards: Card[]; undo?: { reviewId: string; card: Card }[] } | null = null;
   /** note id → its cards, built once (cardsOfNote scans all cards; fine for one note, not for thousands). */
   private cardsByNote(): Map<string, Card[]> { const m = new Map<string, Card[]>(); for (const c of this.cards.values()) (m.get(c.nid) ?? m.set(c.nid, []).get(c.nid)!).push(c); return m; }
+  private newMemo: { v: number; n: number; size: number; set: Set<string> } | null = null;
+  /** Notes that still have a card never shown (1.15, for "waits until that note has been started"); worked out once per change. */
+  private newNotes(): Set<string> { const m = this.newMemo; if (m && m.v === this.version && m.n === this.reviews.length && m.size === this.cards.size) return m.set; const set = new Set<string>(); for (const c of this.cards.values()) if (c.state === "new" && !c.suspended) set.add(c.nid); this.newMemo = { v: this.version, n: this.reviews.length, size: this.cards.size, set }; return set; }
+  /** A new card whose note waits for another note that has not been started yet. */
+  waitsFor(c: Card): string | null { const a = this.notes.get(c.nid)?.after; return a && a !== c.nid && this.newNotes().has(a) ? a : null; }
   /** Forget review-undo entries for cards that no longer exist (↶ must never resurrect a deleted card). */
   private dropUndo(cardIds: Set<string>): { reviewId: string; card: Card }[] { const out = this.undoStack.filter((u) => cardIds.has(u.card.id)); if (out.length) { this.undoStack = this.undoStack.filter((u) => !cardIds.has(u.card.id)); db.setMeta("undoStack", this.undoStack).catch(() => {}); } return out; }
   /** Put review-undo entries back (a deletion or retirement was undone), in the order their reviews were made. */
@@ -2551,7 +2559,7 @@ export class Store {
     const caps = budget > 0 ? this.capsLeft(now) : null; const dmap = this.settings.deckOpts ?? {};
     for (const c of path || view === "smart" ? this.cardsIn(path, view) : this.cards.values()) {
       if (c.suspended) continue;
-      if (c.state === "new") { if (budget > 0 && !this.lockedDeck(c.source)) { const o = this.optsFor(c.source); const sr = storyRootOf(dmap, c.source); const k = sr ? "§§" + sr : o.opts.ordered ? "§" + o.at.ordered : this.catOf(c.source); (byCat.get(k) ?? byCat.set(k, []).get(k)!).push(c); } }
+      if (c.state === "new") { if (budget > 0 && !this.lockedDeck(c.source) && !this.waitsFor(c)) { const o = this.optsFor(c.source); const sr = storyRootOf(dmap, c.source); const k = sr ? "§§" + sr : o.opts.ordered ? "§" + o.at.ordered : this.catOf(c.source); (byCat.get(k) ?? byCat.set(k, []).get(k)!).push(c); } }
       else if (only === "new" || c.due > now) continue;
       else if (c.state === "review") review.push(c);
       else learning.push(c);
