@@ -227,8 +227,12 @@ export function CardInfo({ card, onClose, onSaved, onTag }: { card: Card; onClos
             {card.lastReview > 0 && card.stability > 0 && <MemoryCurve card={card} />}
             <p className="small muted">Due {card.state === "new" ? "never studied" : fmtDateTime(card.due)}<br />Source: {card.source}<br />Type: {nt.name}</p>
             {note.tags.length > 0 && <div className="row" style={{ flexWrap: "wrap", gap: 6, marginBottom: 8 }}>{note.tags.filter((t) => !t.startsWith("manual::")).map((t) => <button key={t} className={"chip" + (t.startsWith("auto::") ? " orange" : "")} onClick={() => onTag?.(t)} title="Browse this tag">{t.replace(/^auto::(System|Specialty|Exam|Level)::/, "$1: ")}</button>)}</div>}
+            {(note.meta || note.links?.length) && <div className="small muted" style={{ marginBottom: 8 }} data-testid="card-meta">
+              {note.meta && <div>{[note.meta.src && `Source: ${note.meta.src}`, note.meta.region && `Region: ${note.meta.region}`, note.meta.checked && `Checked: ${note.meta.checked.split("-").reverse().join("/")}`].filter(Boolean).join(" · ")}</div>}
+              {!!note.links?.length && <div>Rests on: {note.links.map((id) => { const n = store.notes.get(id); return n ? noteTitle(n, store.notetypeFor(n)).slice(0, 70) : null; }).filter(Boolean).join(" · ") || "cards not in this collection"}</div>}
+            </div>}
             {history.length > 0 && (<><h2 style={{ marginTop: 6 }}>History</h2>
-              {history.map((h) => <div key={h.id} className="list-row"><span className="t">{fmtDate(h.ts)} <span className="muted">{fmtTime(h.ts)}</span></span><span className={"chip " + (h.rating === 1 ? "" : "orange")}>{labels[h.rating]}</span><span className="small muted">{h.scheduledDays ? h.scheduledDays + "d" : ""}</span></div>)}
+              {history.map((h) => <div key={h.id} className="list-row"><span className="t">{fmtDate(h.ts)} <span className="muted">{fmtTime(h.ts)}</span></span><span className={"chip " + (h.rating === 1 ? "" : "orange")}>{labels[h.rating]}</span><span className="small muted">{h.scheduledDays ? h.scheduledDays + "d" : ""}</span>{h.a && <span className="small muted" style={{ flexBasis: "100%" }} data-testid="hist-answer">{h.a}</span>}</div>)}
             </>)}
             <button className="btn block" style={{ marginTop: 12 }} onClick={() => setEditing(true)}>Edit this card</button>
           </>
@@ -773,7 +777,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   return (
     <div className={"study" + (tint ? " realm" : "")} data-input={inputMode} style={tint ? ({ "--realm-bg": tint.bg, "--realm-fg": tint.fg, "--realm-accent": tint.accent } as React.CSSProperties) : undefined}>
       <h1 className="sr-only">Studying {title ?? card.source.split("::").slice(-2).join(" › ")}, {total - idx} left</h1>
-      <div className="sr-only" aria-live="polite" data-testid="study-live">{showAnswer ? (played !== null ? (played ? "Correct. Good is suggested. " : "Not quite. Again is suggested. ") : "") + "Answer shown" : ""}</div>
+      <div className="sr-only" aria-live="polite" data-testid="study-live">{showAnswer ? (played !== null ? (engRes ? `Finished. ${GRADE_NAME[earned]} is suggested. ` : played ? "Correct. Good is suggested. " : "Not quite. Again is suggested. ") : "") + "Answer shown" : ""}</div>
       <div className="study-top">
         <button className="icon-btn" onClick={onExit} aria-label="Close"><IconClose /></button>
         <div className="progress"><i style={{ width: `${total ? (idx / total) * 100 : 0}%` }} /></div>
@@ -888,7 +892,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
         : inputMode === "pad" ? <div className="swipe-tip key-tip">{showAnswer ? "D-pad: ← Again · ↓ Hard · → Good · ↑ Easy · A = Good · X undo" : "A: show the answer · Y card info · Menu: more"}</div>
         : store.settings.swipe && swipes < 5 && <div className="swipe-tip">{showAnswer ? "Swipe: ← Again · ↓ Hard · → Good · ↑ Easy" : "Tap or swipe the card to see the answer · hold it for more"}</div>}
       {!showAnswer ? (
-        <div className="show-bar row">{hintText && !hint && <button className="btn" onClick={() => setHint(true)} title="First letters (h)">Hint</button>}<button className="btn primary grow" onClick={() => setShowAnswer(true)}>Show answer</button></div>
+        <div className="show-bar row">{hintText && !hint && <button className="btn" onClick={() => setHint(true)} title="First letters (h)">Hint</button>}<button className="btn primary grow" onClick={() => setShowAnswer(true)}>{engine && engineGraded ? "Skip to the answer" : "Show answer"}</button></div>
       ) : selfGrade ? (
         <div className="answer-bar self" data-testid="self-grade">
           <button className={(played ? "good" : "again") + " suggest next-btn"} onClick={() => answer(earned)} data-hint={played ? "Next|Right: graded Good. It moves on by itself; touch the card to stay." : "Next|Wrong: graded Again. It comes back in a minute."}>{played && !autoHold && <i className="self-fuse" aria-hidden="true" />}<KeyBadge k="space" pad="A" />Next<small>{`${GRADE_NAME[earned]} · ${intervals?.[earned] ?? ""}`}</small></button>

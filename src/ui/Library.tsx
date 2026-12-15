@@ -27,14 +27,17 @@ const overSet = () => { const ids = store.overfilled(); if (overMemo?.ids !== id
 const FILTER_HINT: Record<string, string> = {
   flagged: "Flagged|Cards you flagged while studying or here.", improve: "To improve|Cards marked “Needs improving” — send them to Claude from Settings → Cards to improve.",
   overfilled: "Overfilled|Answers with too much on one card (long text or 6+ list items). One fact per card sticks better (Wozniak's minimum-information rule). Select them → Needs improving → Claude splits them.",
-  leech: "Leeches|Cards you keep forgetting after learning them.", suspended: "Paused|Kept with their history but never shown until unpaused.",
+  leech: "Leeches|Cards you keep forgetting after learning them.", check: "Check due|Cards whose fact was last checked against its source (a guideline, a book) more than a year ago. Select them → Needs improving → Claude re-checks them.", suspended: "Paused|Kept with their history but never shown until unpaused.",
 };
+/** A card whose fact was last checked against its source over a year ago (Note.meta.checked, "2025-11" or "2025-11-03"). */
+export function checkDue(checked: string | undefined, now = Date.now()): boolean { if (!checked) return false; const t = Date.parse(checked.length === 7 ? checked + "-01" : checked); return Number.isFinite(t) && now - t > 365 * 86400000; }
 /** Quick filters in the card list. `over` is the overfilled set, read once per pass over the cards (not once per card). */
-function passes(c: Card, only: "flagged" | "improve" | "suspended" | "leech" | "overfilled", over?: Set<string>): boolean {
+function passes(c: Card, only: "flagged" | "improve" | "suspended" | "leech" | "overfilled" | "check", over?: Set<string>): boolean {
   if (only === "flagged") return !!c.flag;
   if (only === "suspended") return c.suspended;
   if (only === "improve") return !!store.improveFor(c.nid);
   if (only === "overfilled") return (over ?? overSet()).has(c.nid);
+  if (only === "check") return checkDue(store.noteFor(c)?.meta?.checked);
   return !!store.noteFor(c)?.tags.includes("leech");
 }
 
@@ -120,14 +123,14 @@ function SmartEditor({ initial, onClose }: { initial?: SmartDeck; onClose: () =>
   );
 }
 
-export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, view: View, extra?: Partial<StudyScope>) => void; onBoss: (path: string, view: View, name: string) => void; initial?: { view: View; path: string; query?: string; only?: "flagged" | "improve" | "suspended" | "leech" | "overfilled"; n: number } | null }) {
+export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, view: View, extra?: Partial<StudyScope>) => void; onBoss: (path: string, view: View, name: string) => void; initial?: { view: View; path: string; query?: string; only?: "flagged" | "improve" | "suspended" | "leech" | "overfilled" | "check"; n: number } | null }) {
   const [view, setView] = useState<View>(initial?.view ?? "decks");
   const [path, setPath] = useState(initial?.path ?? "");
   useEffect(() => { if (initial) { setView(initial.view); setPath(initial.path); setQuery(initial.query ?? ""); setShowCards(!!initial.query); if (initial.only) setOnly(initial.only); } }, [initial?.n]);
   const [showCards, setShowCards] = useState(false);
   const [query, setQuery] = useState("");
   const [q, setQ] = useState(""); // debounced
-  const [only, setOnly] = useState<null | "flagged" | "improve" | "suspended" | "leech" | "overfilled">(null); // quick filters
+  const [only, setOnly] = useState<null | "flagged" | "improve" | "suspended" | "leech" | "overfilled" | "check">(null); // quick filters
   useEffect(() => { const t = setTimeout(() => setQ(latinDigits(query).trim().toLowerCase()), 160); return () => clearTimeout(t); }, [query]);
   // Search runs in slices off the keystroke (store.searchNotes); the list shows the last finished result meanwhile.
   const [hits, setHits] = useState<{ q: string; sv: number; scores: Map<string, number> } | null>(null);
@@ -214,7 +217,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
   }, [scopeCards, cardsOn, q, scores, sortBy, only, v]);
   const groupOf = (c: Card) => { const g = matches.all.filter((x) => x.nid === c.nid); return g.length ? g : [c]; };
   const matchedCards = () => scores ? matches.all.map((c) => ({ c, k: -scores.get(c.nid)! })).sort((a, b) => a.k - b.k).map((x) => x.c) : matches.all;
-  const filterCounts = useMemo(() => memoOn(scopeCards, "filters", () => { const k = { flagged: 0, improve: 0, suspended: 0, leech: 0, overfilled: 0 }; const over = overSet(); const overN = new Set<string>(); const notes = { improve: new Set<string>(), leech: new Set<string>() }; for (const c of scopeCards) { if (c.flag) k.flagged++; if (c.suspended) k.suspended++; if (store.improveFor(c.nid)) notes.improve.add(c.nid); if (store.noteFor(c)?.tags.includes("leech")) notes.leech.add(c.nid); if (over.has(c.nid)) overN.add(c.nid); } k.overfilled = overN.size; k.improve = notes.improve.size; k.leech = notes.leech.size; return k; }), [scopeCards]);
+  const filterCounts = useMemo(() => memoOn(scopeCards, "filters", () => { const k = { flagged: 0, improve: 0, suspended: 0, leech: 0, overfilled: 0, check: 0 }; const checkN = new Set<string>(); const over = overSet(); const overN = new Set<string>(); const notes = { improve: new Set<string>(), leech: new Set<string>() }; for (const c of scopeCards) { if (c.flag) k.flagged++; if (c.suspended) k.suspended++; if (store.improveFor(c.nid)) notes.improve.add(c.nid); if (store.noteFor(c)?.tags.includes("leech")) notes.leech.add(c.nid); if (over.has(c.nid)) overN.add(c.nid); if (checkDue(store.noteFor(c)?.meta?.checked)) checkN.add(c.nid); } k.overfilled = overN.size; k.check = checkN.size; k.improve = notes.improve.size; k.leech = notes.leech.size; return k; }), [scopeCards]);
   const list = useMemo(() => matches.rows.slice(0, 300).map((c) => { const n = store.noteFor(c)!; return { card: c, title: noteTitle(n, store.notetypeFor(n)), state: c.suspended ? "paused" : c.state }; }), [matches]);
 
   // Hooks first, always in the same order (the empty-library screen below returns early).
@@ -324,7 +327,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
           </div>
           <div className="field"><input type="search" aria-label="Search cards and tags" placeholder="Search cards and tags here" title="Searches every field and the tags. tag:x searches tags only; #… or auto::… also searches housekeeping tags." value={query} onChange={(e) => setQuery(e.target.value)} /></div>
           <div className="row" style={{ flexWrap: "wrap", gap: 6, margin: "-4px 0 10px" }}>
-            {([["flagged", "Flagged"], ["improve", "To improve"], ["overfilled", "Overfilled"], ["leech", "Leeches"], ["suspended", "Paused"]] as const).filter(([k]) => filterCounts[k] > 0 || only === k).map(([k, label]) => (
+            {([["flagged", "Flagged"], ["improve", "To improve"], ["overfilled", "Overfilled"], ["leech", "Leeches"], ["check", "Check due"], ["suspended", "Paused"]] as const).filter(([k]) => filterCounts[k] > 0 || only === k).map(([k, label]) => (
               <button key={k} data-hint={FILTER_HINT[k]} className={"chip" + (only === k ? " orange" : "")} disabled={!filterCounts[k] && only !== k} onClick={() => setOnly(only === k ? null : k)}>{label} · {filterCounts[k].toLocaleString()}</button>))}
           </div>
           <div className={panes ? "lib-panes" : undefined}><div className="lib-pane-a">
@@ -355,7 +358,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
             <>
               <div className="row" id="lib-cards" style={{ marginTop: panes ? 0 : 18 }}>
                 <h2 className="grow list-head" style={{ margin: 0 }} aria-live="polite">{q && !scores ? "Searching…" : <>{matches.rows.length === matches.cards ? `${matches.cards.toLocaleString()} card${matches.cards === 1 ? "" : "s"}` : <>{matches.rows.length.toLocaleString()} notes <span className="small muted" style={{ whiteSpace: "nowrap" }}>· {matches.cards.toLocaleString()} cards</span></>}{matches.rows.length > 300 ? ", first 300 shown" : ""}{searching ? " · searching…" : ""}</>}</h2>
-                {matches.rows.length > 0 && !selecting && <button className="chip orange" onClick={() => { const pool = matchedCards(); onStudy(path, view, { preset: pool.filter((c) => only === "suspended" || !c.suspended).slice(0, 500), title: only ? { flagged: "Flagged cards", improve: "Cards to improve", leech: "Leeches", suspended: "Paused cards", overfilled: "Overfilled cards" }[only] : `“${query}”` }); }}><IconPlay /> Study these</button>}
+                {matches.rows.length > 0 && !selecting && <button className="chip orange" onClick={() => { const pool = matchedCards(); onStudy(path, view, { preset: pool.filter((c) => only === "suspended" || !c.suspended).slice(0, 500), title: only ? { flagged: "Flagged cards", improve: "Cards to improve", leech: "Leeches", suspended: "Paused cards", overfilled: "Overfilled cards", check: "Cards to re-check" }[only] : `“${query}”` }); }}><IconPlay /> Study these</button>}
                 <select className="chip" value={sortBy} onChange={(e) => setSort(e.target.value as any)} aria-label="Sort">{scores && <option value="best">best match</option>}<option value="due">by due</option><option value="new">newest</option><option value="state">by state</option><option value="deck">by deck</option></select>
                 <button className="chip" onClick={() => { setSelecting(!selecting); setSelected(new Set()); }}>{selecting ? "Cancel" : "Select"}</button>
                 {selecting && <button className="chip" onClick={() => setSelected(new Set(matchedCards().map((c) => c.id)))}>All {matches.cards.toLocaleString()} card{matches.cards === 1 ? "" : "s"}</button>}

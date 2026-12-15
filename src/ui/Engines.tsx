@@ -45,12 +45,11 @@ function SceneGame({ scene, seed, done, clock, onDone }: PanelProps & { scene: S
   const [play, setPlay] = useState<Play>(() => startPlay(scene)); const [view, setView] = useState(scene.start); const [told, setTold] = useState(false);
   const [ticked, setTicked] = useState<number[]>([]); const [listed, setListed] = useState(false); const [ended, setEnded] = useState(false); const [timedOut, setTimedOut] = useState(false);
   useEffect(() => { setPlay(startPlay(scene)); setView(scene.start); setTold(false); setTicked([]); setListed(false); setEnded(false); setTimedOut(false); }, [seed]);
-  const st = stepOf(scene, view); const idx = play.results.length + (told ? 0 : 1); const res = told ? play.results[play.results.length - 1] : undefined;
-  const vit = st?.vitals ?? scene.vitals; const bad = st?.bad?.length ? st.bad : scene.bad;
+  const real = stepOf(scene, view); const st: SStep = real ?? { id: "", kind: "pick", opts: [] }; const idx = play.results.length + (told ? 0 : 1); const res = told ? play.results[play.results.length - 1] : undefined;
+  const vit = st.vitals ?? scene.vitals; const bad = st.bad?.length ? st.bad : scene.bad;
   // the deck's clock: seconds for this step; running out counts as a miss and shows the answer
-  const allow = scene.clock ?? (st?.kind === "pick" ? 40 : 75); const [left, setLeft] = useState(allow);
-  useEffect(() => { if (!clock || done || told || ended || !st) return; const t0 = Date.now(); setLeft(allow); const t = setInterval(() => { const l = allow - (Date.now() - t0) / 1000; setLeft(Math.max(0, l)); if (l <= 0) { clearInterval(t); setTimedOut(true); setPlay((p) => timeOut(scene, p)); setTold(true); } }, 200); return () => clearInterval(t); }, [clock, done, told, ended, view, seed]);
-  if (done || !st) return null;
+  const allow = scene.clock ?? (st.kind === "pick" ? 40 : 75); const [left, setLeft] = useState(allow);
+  useEffect(() => { if (!clock || done || told || ended || !real) return; const t0 = Date.now(); setLeft(allow); const t = setInterval(() => { const l = allow - (Date.now() - t0) / 1000; setLeft(Math.max(0, l)); if (l <= 0) { clearInterval(t); setTimedOut(true); setPlay((p) => timeOut(scene, p)); setTold(true); } }, 200); return () => clearInterval(t); }, [clock, done, told, ended, view, seed]);
   const finish = () => { if (ended) return; setEnded(true); onDone({ grade: gradeOf(play), right: !play.died && missed(play).length === 0, log: logOf(play), steps: missed(play).map((id) => { const c = stepCard(scene, id); return c ? { id, ...c } : null; }).filter((x): x is { id: string; front: string; back: string } => !!x) }); };
   const cont = () => { if (!told) return; if (play.over) { finish(); return; } setView(play.at); setTold(false); setTicked([]); setListed(false); setTimedOut(false); };
   const pick = (i: number) => { if (told) return; const next = pickOne(scene, play, i); if (next === play) return; setPlay(next); if (next.results.length > play.results.length) setTold(true); };
@@ -62,11 +61,12 @@ function SceneGame({ scene, seed, done, clock, onDone }: PanelProps & { scene: S
     if (!told) return ticked.includes(i) ? " on" : ""; return o.ok ? (ticked.includes(i) ? " right" : " missed") : ticked.includes(i) ? (o.harm || o.lethal ? " wrong" : " extra") : " idle";
   };
   const showWhy = (o: SStep["opts"][number], i: number) => (st.kind === "pick" ? tried.includes(o.t) || (told && o.ok) : told && (o.ok || ticked.includes(i)));
-  useKeys(!ended, (e) => {
+  useKeys(!ended && !done && !!real, (e) => {
     if (e.key === "Enter" || e.key === " ") { if (told) { cont(); return true; } if (st.kind === "recall" && !listed) { setListed(true); return true; } if (st.kind !== "pick") { check(); return true; } return true; }
     if (/^[1-9]$/.test(e.key) && !told) { const i = Number(e.key) - 1; if (!st.opts[i] || (st.kind === "recall" && !listed)) return true; st.kind === "pick" ? pick(i) : toggle(i); return true; }
     return false;
   });
+  if (done || !real) return null; // (after every hook: a card flipped mid-scene must not change their number)
   const total = scene.steps.length;
   return (
     <div className="game scene" data-testid="scene" data-step={st.id} {...keepInside}>

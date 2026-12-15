@@ -1,7 +1,7 @@
 // Deck options (1.9.0): what one deck does differently. Each option set here holds for this deck and every deck under it,
 // unless a deeper deck sets it too; an option set higher up shows where it comes from.
 import { kindOf } from "../lib/story";
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, useMemo } from "react";
 import { store } from "../lib/store";
 import { langFromPath, type DeckOpts, type OptKey } from "../lib/deckopts";
 import { fmtDate } from "../lib/dates";
@@ -25,6 +25,7 @@ export function DeckOptions({ path, onClose }: { path: string; onClose: () => vo
   const fields = opts.ordered ? store.deckFields(at.ordered ?? path) : [];
   const style = store.styleFor(path); const look = store.lookFor(path);
   const line = opts.ordered ? store.lineProgress(at.ordered ?? path) : null;
+  const lock = store.lockOf(path); const deckPaths = useMemo(() => { const set = new Set<string>(); for (const c of store.cards.values()) { const parts = c.source.split("::"); for (let i = 1; i <= Math.min(parts.length, 6); i++) set.add(parts.slice(0, i).join("::")); if (set.size > 3000) break; } return [...set].filter((d) => d !== path && !d.startsWith(path + "::")).sort().slice(0, 1500); }, [path]);
   const cap = opts.newPerDay; const capLeft = cap !== undefined && at.newPerDay ? Math.max(0, store.capsLeft().get(at.newPerDay) ?? cap) : null;
   return (
     <Sheet title={`Deck options: ${name}`} onClose={onClose} className="deck-opts">
@@ -73,6 +74,13 @@ export function DeckOptions({ path, onClose }: { path: string; onClose: () => vo
         <span className="grow"><b>Listening cards</b>{from("listen")}<div className="small muted">The front stays hidden and the whole line is read aloud. Understand it by ear, then flip to check. Good for a story or sentences you already know by sight.</div></span></label>
       <label className="opt-row"><input type="checkbox" checked={!!opts.typeAnswer} onChange={(e) => set({ typeAnswer: e.target.checked ? true : undefined })} data-testid="opt-type" />
         <span className="grow"><b>Type the answer</b>{from("typeAnswer")}<div className="small muted">Write the word or the gap before you flip; Yuzu checks it and forgives a small slip. Slower, but the strongest way to learn spelling and articles.</div></span></label>
+      <label className="opt-row"><input type="checkbox" checked={opts.clock === true} onChange={(e) => set({ clock: e.target.checked ? true : undefined })} data-testid="opt-clock" />
+        <span className="grow"><b>Clock on cases</b>{from("clock")}<div className="small muted">Patient cases and simulations in this deck run against a clock: each step has a time limit, and running out counts as a miss.</div></span></label>
+      <label className="opt-row"><input type="checkbox" checked={opts.ladder === true} onChange={(e) => set({ ladder: e.target.checked ? true : undefined })} data-testid="opt-ladder" />
+        <span className="grow"><b>Harder as you learn</b>{from("ladder")}<div className="small muted">Once a pick-one card is well known (three weeks or more between reviews), its options stay hidden until you have said the answer. Recalling beats recognising.</div></span></label>
+      <div className="opt-row"><span className="grow"><b>Opens after</b>{from("unlockAfter")}<div className="small muted">{lock ? (lock.locked ? `Locked: ${lock.left.toLocaleString()} new card${lock.left === 1 ? "" : "s"} still to start in ${lock.after.replace(/^note:/, "note ").replace(/::/g, " › ")}. Reviews are not held back.` : `Open: ${lock.after.replace(/::/g, " › ")} has been started in full.`) : "New cards of this deck wait until every card of another deck has been started. Leave empty for no rule."}</div>
+        <input className="typeans" style={{ marginTop: 6 }} list="deck-paths" placeholder="Deck path, for example Languages::German::Words" defaultValue={opts.unlockAfter ?? ""} data-testid="opt-unlock" onBlur={(e) => { const v = e.target.value.trim(); if (v !== (opts.unlockAfter ?? "")) set({ unlockAfter: v || undefined }); }} />
+        <datalist id="deck-paths">{deckPaths.map((d) => <option key={d} value={d} />)}</datalist></span></div>
       <label className="opt-row"><input type="checkbox" checked={!!lang && opts.sayIt !== false} disabled={!lang} onChange={(e) => set({ sayIt: e.target.checked ? undefined : false })} data-testid="opt-sayit" />
         <span className="grow"><b>“Say it” on the back</b>{from("sayIt")}<div className="small muted">Record yourself saying the line, then hear yours and the model one after the other. Nothing is kept.</div></span></label>
       <label className="opt-row"><input type="checkbox" checked={!!lang && opts.tapWord !== false} disabled={!lang} onChange={(e) => set({ tapWord: e.target.checked })} data-testid="opt-tap" />
