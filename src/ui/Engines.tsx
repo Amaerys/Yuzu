@@ -13,7 +13,7 @@ import { shuffled } from "../lib/mcq";
 import { toListen, render as renderSound, RATE } from "../lib/engine/synth";
 
 export interface EngineResult { grade: Rating; right: boolean; log: string; /** scene steps that were missed, ready as small cards of their own */ steps?: { id: string; front: string; back: string }[] }
-interface PanelProps { payload: Payload; /** changes with every review, so rolls and rounds differ each time */ seed: string; done: boolean; /** the deck's clock is on */ clock?: boolean; /** the card is well known: ask the harder way */ mature?: boolean; onDone: (r: EngineResult) => void; /** the data could not be played: show the card as an ordinary one */ onNone?: () => void }
+interface PanelProps { payload: Payload; /** changes with every review, so rolls and rounds differ each time */ seed: string; done: boolean; /** the deck's clock is on */ clock?: boolean; /** the card is well known: ask the harder way */ mature?: boolean; /** the card front's own words: what it already says is not said again by the panel */ frontText?: string; onDone: (r: EngineResult) => void; /** the data could not be played: show the card as an ordinary one */ onNone?: () => void }
 
 /** Keys for a panel: taken before the study screen sees them (so 1–9 pick here and Space does not flip the card mid-scene). */
 function useKeys(active: boolean, handler: (e: KeyboardEvent) => boolean) {
@@ -42,12 +42,15 @@ export function Monitor({ vitals, bad, ecg }: { vitals?: Record<string, string>;
     {vitals && <div className="sc-vitals">{Object.entries(vitals).map(([k, v]) => <span key={k} className={"sc-vital" + (isBad(k) ? " bad" : "")}><small>{k.replace("SpO2", "SpO₂")}</small><b>{v}</b></span>)}</div>}
   </div>;
 }
-function SceneGame({ scene: written, seed, done, clock, onDone }: PanelProps & { scene: Scene }) {
+function SceneGame({ scene: written, seed, done, clock, frontText, onDone }: PanelProps & { scene: Scene }) {
   // the options of every step are put in a new order each review (never the order they were written in); a recall list keeps its order
   const scene = useMemo<Scene>(() => ({ ...written, steps: written.steps.map((s) => (s.kind === "recall" ? s : { ...s, opts: shuffled(s.opts, seed + ":" + s.id) })) }), [written, seed]);
   const [play, setPlay] = useState<Play>(() => startPlay(scene)); const [view, setView] = useState(scene.start); const [told, setTold] = useState(false);
   const [ticked, setTicked] = useState<number[]>([]); const [listed, setListed] = useState(false); const [ended, setEnded] = useState(false); const [timedOut, setTimedOut] = useState(false);
   useEffect(() => { setPlay(startPlay(scene)); setView(scene.start); setTold(false); setTicked([]); setListed(false); setEnded(false); setTimedOut(false); }, [seed]);
+  // A story deck's card already tells the opening (the patient, the numbers, often the first question): the panel then starts at the choices
+  const told0 = useMemo(() => { const norm = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); const f = norm(frontText ?? ""); const has = (x?: string) => { const n = norm((x ?? "").split(/\n\n/)[0]).slice(0, 36); return n.length >= 20 && f.includes(n); };
+    const first = written.steps.find((s) => s.id === written.start); return { stem: has(written.stem), ask: has(first?.stem), vitals: (() => { const v0 = first?.vitals ?? written.vitals; return !!v0 && Object.values(v0).filter((v) => norm(v).length > 0 && f.includes(norm(v))).length >= Math.min(3, Object.keys(v0).length); })() }; }, [written, frontText]);
   const real = stepOf(scene, view); const st: SStep = real ?? { id: "", kind: "pick", opts: [] }; const idx = play.results.length + (told ? 0 : 1); const res = told ? play.results[play.results.length - 1] : undefined;
   const vit = st.vitals ?? scene.vitals; const bad = st.bad?.length ? st.bad : scene.bad;
   // the deck's clock: seconds for this step; running out counts as a miss and shows the answer
@@ -74,10 +77,10 @@ function SceneGame({ scene: written, seed, done, clock, onDone }: PanelProps & {
   return (
     <div className="game scene" data-testid="scene" data-step={st.id} {...keepInside}>
       <div className="sc-head"><b>{scene.title}</b><span className="small muted">step {Math.min(idx, total)}{total > 1 ? ` of ${play.results.length >= total ? total : "about " + total}` : ""}{st.title ? ` · ${st.title}` : ""}</span></div>
-      {scene.stem && view === scene.start && !told && <p className="sc-stem">{scene.stem}</p>}
-      <Monitor vitals={vit} bad={bad} ecg={scene.ecg} />
+      {scene.stem && view === scene.start && !told && !told0.stem && <p className="sc-stem">{scene.stem}</p>}
+      {!(view === scene.start && !told && told0.vitals && (told0.stem || told0.ask) && !scene.ecg) && <Monitor vitals={vit} bad={bad} ecg={scene.ecg} />}
       {clock && !told && <div className="sc-clock" data-testid="scene-clock" aria-label={`${Math.ceil(left)} seconds left`}><i style={{ width: `${(left / allow) * 100}%` }} /></div>}
-      {st.stem && <p className="sc-ask">{st.stem}</p>}
+      {st.stem && !(view === scene.start && told0.ask && !told) && <p className="sc-ask">{st.stem}</p>}
       {st.kind === "recall" && !listed && !told ? <button className="btn primary block" data-testid="scene-list" onClick={() => setListed(true)}>I have said it: show the list</button> : (
         <div className={"sc-opts" + (st.kind !== "pick" ? " multi" : "")}>
           {st.kind === "recall" && !told && <p className="small muted" style={{ margin: "0 0 2px" }}>Tick the ones you had.</p>}

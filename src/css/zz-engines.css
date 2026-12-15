@@ -54,3 +54,5 @@
 /* the Boss chip on Progress was 24 px high on wide screens */
 .sys-head .boss-chip { min-height: 44px !important; min-width: 56px; display: inline-flex; align-items: center; justify-content: center; }
 .list-row:has([data-testid=hist-answer]) { flex-wrap: wrap; }
+/* on a monitor the study card is bigger; the panels on it grow with it */
+@media (min-width: 1700px) { .study .game.scene, .study .game.bench, .study .game.spot, .study .game.listen, .study .game.explain { zoom: 1.45; } }

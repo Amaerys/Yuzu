@@ -420,6 +420,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const duel = !!mcq && mcq.length === 2; // two options: side by side, and a swipe left or right picks
   const order = useMemo(() => (card && note && nt && nt.id === ORDER_ID ? { answers: orderAnswers(note.fields[1] ?? ""), decoys: orderDecoys(note.fields[5] ?? "") } : null), [card?.id, rev]);
   const pairs = useMemo(() => (card && note && nt && nt.id === MATCH_ID ? parsePairs(note.fields[1] ?? "") : null), [card?.id, rev]);
+  const frontText = useMemo(() => (engine && rendered ? rendered.front.replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").slice(0, 6000) : ""), [rendered, engine]);
   const gameCard = (!!nt && isGameType(nt.id)) || engineGraded;
   // "Explain it": what was typed is kept when the card is flipped (Settings → outbox sends it to Claude with the rest)
   useEffect(() => { if (showAnswer && explainP && note && explainDraft.current !== null && !practice) void store.setExplain(note.id, explainDraft.current); }, [showAnswer]);
@@ -844,7 +845,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
         {showAnswer && canRead && lineToSay && <button className="btn read-line" onClick={readLine} aria-label="Read the line aloud" title="Read the line aloud (L). Again: slower"><IconSound size={18} /> Read</button>}
       </div>
       {drawing && <Whiteboard key={card.id} target={bodyRef.current} onClose={() => setDrawing(false)} />}
-      <div ref={bodyRef} onPointerDownCapture={() => { if (selfGrade && played && !autoHold) setAutoHold(true); }} className={"study-body" + (flying ? " fly-off" : "")} data-hold-mode={holdMode} data-listen={hidden ? "" : undefined} {...holdPaper.bind} onContextMenu={(e) => { if ((e.nativeEvent as PointerEvent).pointerType === "touch") return; e.preventDefault(); setMenuAt(e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : null); setMenu(true); }} onClick={(e) => { if (holdPaper.wasHeld()) return; if (bubble) { setBubble(null); return; } if (!showAnswer) { setShowAnswer(true); return; } if (tapWords) tapWord(e); }} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}
+      <div ref={bodyRef} onPointerDownCapture={() => { if (selfGrade && played && !autoHold) setAutoHold(true); }} className={"study-body" + (flying ? " fly-off" : "")} data-hold-mode={holdMode} data-nid={card.nid} data-listen={hidden ? "" : undefined} {...holdPaper.bind} onContextMenu={(e) => { if ((e.nativeEvent as PointerEvent).pointerType === "touch") return; e.preventDefault(); setMenuAt(e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : null); setMenu(true); }} onClick={(e) => { if (holdPaper.wasHeld()) return; if (bubble) { setBubble(null); return; } if (!showAnswer) { setShowAnswer(true); return; } if (tapWords) tapWord(e); }} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}
         style={flying ? { transform: flyTo[flying] } : { transform: drag ? `translate(${drag.dx * 0.45}px, ${drag.dy * 0.35}px)` : undefined, transition: drag ? "none" : "transform .15s" }}>
         {drag && showAnswer && (() => { const g = dirOf(drag); const near = g ?? dirOf({ dx: drag.dx * 1.6, dy: drag.dy * 1.6 }); if (!near) return null; const [t, col] = SWIPE_LABEL[near]; return <div className="swipe-label" style={{ color: col, opacity: g ? 1 : 0.55, left: Math.max(8, Math.min(window.innerWidth - 110, drag.x - 50)), top: Math.max(60, drag.y - 120), position: "fixed" }}>{t}</div>; })()}
         {prevTexts.length > 0 && <div className="prev-line" data-testid="prev-line" title={prevTexts.length > 1 ? `The ${prevTexts.length} lines before this one` : "The line before this one"}><span className="pl-tag">before</span><span className="pl-text" lang={lang ?? undefined}>{prevTexts.map((t, i) => <span key={i} className="pl-one">{t}</span>)}</span></div>}
@@ -857,7 +858,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
           <Suspense fallback={null}>
             {listenP && <ListenBar payload={listenP} />}
             {ecgP && <EcgCard payload={ecgP} back={showAnswer} />}
-            {engine && <EnginePanel payload={engine} seed={card.id + ":" + card.reps} done={showAnswer} clock={dOpts.clock === true} mature={card.state === "review" && card.stability >= 21} onDone={(r) => { setEngRes(r); setShowAnswer(true); }} onNone={() => setEngOff(true)} />}
+            {engine && <EnginePanel payload={engine} seed={card.id + ":" + card.reps} done={showAnswer} clock={dOpts.clock === true} mature={card.state === "review" && card.stability >= 21} frontText={frontText} onDone={(r) => { setEngRes(r); setShowAnswer(true); }} onNone={() => setEngOff(true)} />}
             {explainP && note && <ExplainBox value={store.explainFor(note.id)} back={showAnswer} onChange={(t) => { explainDraft.current = t; }} />}
           </Suspense>
           {order && <OrderGame answers={order.answers} decoys={order.decoys} seed={card.id + ":" + card.reps} done={showAnswer} onDone={(ok) => { setGameRes(ok); setShowAnswer(true); }} />}

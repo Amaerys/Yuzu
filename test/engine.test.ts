@@ -88,3 +88,45 @@ test("sounds: the parts are where they should be", () => {
   const wz = lung({ base: "ves", amp: 0.35, wheeze: true }, 9); assert.ok(rms(wz, 2.0, 3.4) > 2 * rms(ves, 2.0, 3.4), "wheeze sits in breathing out");
   assert.equal(toListen({ kind: "song" }), null); assert.equal(render(toListen({ kind: "lung", syn: { base: "bron" } })!).length, 9 * RATE); assert.deepEqual(heart({ rub: 0.5 }, 2), heart({ rub: 0.5 }, 2), "the same numbers give the same sound");
 });
+
+// ---- 1.15: what must survive a sync, a backup and a pack import ----
+import { mergeNote, mergeReviews } from "../src/lib/sync";
+import { mergeSettings, stampChanges, sanitizeSettings } from "../src/lib/settingsync";
+import { parsePack } from "../src/import/pack";
+import { cleanDeckOpts, resolveOpts } from "../src/lib/deckopts";
+import { flagsToSet, flagTest, faceFor } from "../src/lib/engine/flags";
+
+test("sync keeps the answer log, links, source and check date", () => {
+  const rev = (id: string, a?: string) => ({ id, cid: "c", ts: Number(id), rating: 1 as const, state: "review" as const, elapsedDays: 1, scheduledDays: 1, durationMs: 1, ...(a ? { a } : {}) });
+  const m = mergeReviews([rev("1", "picked: MR")], [rev("2", "n0!=x; n1=y"), rev("1", "picked: MR")]); assert.equal(m.list.length, 2); assert.deepEqual(m.list.map((r) => r.a).sort(), ["n0!=x; n1=y", "picked: MR"]);
+  const base = { id: "n", ntid: "t", guid: "n", fields: ["a", "b"], tags: [], created: 1, modified: 5 };
+  const newer = { ...base, modified: 9, fields: ["a2", "b"], links: ["x", "y"], meta: { src: "ERC 2025", checked: "2026-12", region: "UK" } };
+  for (const out of [mergeNote(base as any, newer as any), mergeNote(newer as any, base as any)]) { assert.deepEqual(out.links, ["x", "y"]); assert.equal(out.meta?.checked, "2026-12"); assert.equal(out.fields[0], "a2"); }
+});
+test("save files and explain-it answers merge deck by deck and note by note", async () => {
+  const start = { stamps: {}, deckSave: {}, explains: {} } as any;
+  const phone = stampChanges(start, { ...start, deckSave: { "Languages::German": { door: "left" } }, explains: { n1: { t: "because bradykinin", at: 5 } } }, 100);
+  const tablet = stampChanges(start, { ...start, deckSave: { "Medicine::Stories::ATLS": { mercy: "yes" } }, explains: { n2: { t: "afterload", at: 6 } } }, 200);
+  const a = mergeSettings(phone, tablet).settings as any, b = mergeSettings(tablet, phone).settings as any;
+  for (const s of [a, b]) { assert.equal(s.deckSave["Languages::German"].door, "left"); assert.equal(s.deckSave["Medicine::Stories::ATLS"].mercy, "yes"); assert.equal(s.explains.n1.t, "because bradykinin"); assert.equal(s.explains.n2.t, "afterload"); }
+  const { DEFAULT_SETTINGS } = await import("../src/lib/store");
+  const dirty = sanitizeSettings({ ...DEFAULT_SETTINGS, ...a, deckSave: { ok: { "a.b": 1, "bad key!": "x", long: "y".repeat(500) }, arr: [1], gone: null }, explains: { n1: { t: "x".repeat(9000) }, n2: { t: "  " }, n3: "text", n4: null } } as any, DEFAULT_SETTINGS as any) as any;
+  assert.deepEqual(Object.keys(dirty.deckSave.ok), ["a.b", "long"]); assert.equal(dirty.deckSave.ok.long.length, 80); assert.equal(dirty.deckSave.arr, undefined); assert.equal(dirty.deckSave.gone, null);
+  assert.equal(dirty.explains.n1.t.length, 4000); assert.equal(dirty.explains.n2, undefined); assert.equal(dirty.explains.n3, undefined); assert.equal(dirty.explains.n4, null);
+});
+test("packs: links to other cards of the pack, source and check date; a change of only those updates the note", () => {
+  const pack = { yuzu_pack: 1, id: "lk", category: "T", cards: [{ id: "fact", type: "basic", front: "Dose of adrenaline in arrest?", back: "1 mg IV", meta: { src: "ERC 2025", checked: "2026-12", region: "UK" } }, { id: "case", type: "basic", front: "Arrest case", back: "Plan", links: ["fact", "nope"], meta: { checked: "next week" } }] };
+  const r = parsePack(pack, [], 1000, {}); const fact = r.notes.find((n) => n.fields[0].includes("adrenaline"))!, cas = r.notes.find((n) => n.fields[0].includes("Arrest"))!;
+  assert.deepEqual(fact.meta, { src: "ERC 2025", checked: "2026-12", region: "UK" }); assert.equal(cas.links![0], fact.id); assert.equal(cas.links!.length, 2); assert.equal(cas.meta, undefined, "a date that is not YYYY-MM is not kept");
+  const again = parsePack(pack, r.notes, 2000, { hasCards: () => true }); assert.equal(again.notes.length, 0, "the same pack again changes nothing");
+  const moved = parsePack({ ...pack, cards: [{ ...pack.cards[0], meta: { src: "ERC 2025", checked: "2027-01", region: "UK" } }, pack.cards[1]] }, r.notes, 3000, { hasCards: () => true }); assert.equal(moved.notes.length, 1); assert.equal(moved.notes[0].meta?.checked, "2027-01"); assert.equal(moved.notes[0].id, fact.id);
+});
+test("deck options: unlock rule, clock and ladder are kept and inherited; the save file's conditions", () => {
+  const map = cleanDeckOpts({ "A": { unlockAfter: " B::Words ", clock: true, ladder: "yes", look: "own", newPerDay: 12 }, "A::Sub": { clock: false } });
+  assert.equal(map.A!.unlockAfter, "B::Words"); assert.equal(map.A!.clock, true); assert.equal(map.A!.ladder, undefined); assert.equal(resolveOpts(map, "A::Sub::Deep").opts.unlockAfter, "B::Words"); assert.equal(resolveOpts(map, "A::Sub::Deep").opts.clock, false);
+  const f = [`x<span hidden data-yuzu-set="door=left"></span><span hidden data-yuzu-set='mercy=yes' data-on="right"></span><span data-yuzu-set="bad key=1"></span><span data-yuzu-set="seen"></span>`];
+  assert.deepEqual(flagsToSet(f, true), { door: "left", mercy: "yes", seen: "1" }); assert.deepEqual(flagsToSet(f, false), { door: "left", seen: "1" }); assert.deepEqual(flagsToSet(f, null), { door: "left", seen: "1" });
+  assert.ok(flagTest("door=left", { door: "left" })); assert.ok(!flagTest("door=right", { door: "left" })); assert.ok(flagTest("door", { door: "left" })); assert.ok(flagTest("!door", {})); assert.ok(!flagTest("!door", { door: "left" })); assert.ok(flagTest("", {}));
+  const faces = [{ from: 0, front: "easy" }, { from: 21, front: "harder" }, { from: 90, front: "hardest" }, { from: "x", front: "bad" }];
+  assert.equal(faceFor(faces, 3), "easy"); assert.equal(faceFor(faces, 30), "harder"); assert.equal(faceFor(faces, 400), "hardest"); assert.equal(faceFor([{ from: 21, front: "later" }], 2), null); assert.equal(faceFor("nope", 2), null);
+});
