@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, lazy, Suspense } from "react";
 import { fmtDate, fmtDateTime, fmtTime } from "../lib/dates";
 import { store, type View } from "../lib/store";
 import type { Card, Rating } from "../lib/model";
@@ -28,6 +28,15 @@ import { SKIN_CSS, isShortCard } from "./cardskin";
 import { artFor, deckTheme, THEME_COLORS, THEME_CSS } from "./subjectart";
 import { wireSounds, playSounds, stopSounds, cardSounds, whenSoundsDone } from "./sound";
 import { insertApart } from "../lib/drill";
+import { findPayloads, KNOWN, type Payload } from "../lib/engine/payload";
+import { applyFlags, flagsToSet, faceFor } from "../lib/engine/flags";
+import type { EngineResult } from "./Engines";
+// Playable cards (scenes, pictures, benches, sounds, strips): their part of the app is fetched the first time one is shown.
+const EnginePanel = lazy(() => import("./Engines"));
+const ListenBar = lazy(() => import("./Engines").then((m) => ({ default: m.ListenBar })));
+const EcgCard = lazy(() => import("./Engines").then((m) => ({ default: m.EcgCard })));
+const ExplainBox = lazy(() => import("./Engines").then((m) => ({ default: m.ExplainBox })));
+const GRADE_NAME: Record<number, string> = { 1: "Again", 2: "Hard", 3: "Good", 4: "Easy" };
 
 export const BASE_CSS = `
 :host { display:block; contain: layout paint; }
@@ -69,7 +78,8 @@ export function CardView({ html, css, dark, side = "front", autoplay = false, qu
     root.innerHTML = `<style></style><style></style>${skin ? "<style></style>" : ""}${themed ? "<style></style>" : ""}<div class="${cls}"><div dir="auto" class="card ${cls}${skin && isShortCard(html) ? " yz-short" : ""}"></div></div>`;
     // Deck CSS and HTML are set as text / cleaned nodes, never spliced into markup (no </style> breakout, no handlers).
     const sheets = root.querySelectorAll("style"); sheets[0].textContent = BASE_CSS; sheets[1].textContent = sanitizeCss(deckCss ? css + "\n" + deckCss : css); if (skin) sheets[2].textContent = SKIN_CSS; if (themed) sheets[3].textContent = themed; host.dataset.theme = themed ? theme! : "";
-    root.querySelector(".card")!.append(sanitizeFragment(html));
+    const frag = sanitizeFragment(html); if (deck !== undefined && html.includes("data-yuzu-if")) applyFlags(frag, store.deckFlags(deck)); // a story deck's save file decides which parts show
+    root.querySelector(".card")!.append(frag);
     host.scrollTop = 0;
     const own = wireSounds(root, side);
     if (quiet) return;
@@ -259,6 +269,8 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const [showAnswer, setShowAnswer] = useState(false); const [picked, setPicked] = useState<number | null>(null);
   // game cards: how a built sentence or a round of pairs came out; whether the four grades are opened; whether the self-grading countdown was stopped
   const [gameRes, setGameRes] = useState<boolean | null>(null); const [gradeOpen, setGradeOpen] = useState(false); const [autoHold, setAutoHold] = useState(false);
+  // playable cards (1.15): how the scene, picture or bench came out; whether its data turned out unplayable; whether hidden options were opened
+  const [engRes, setEngRes] = useState<EngineResult | null>(null); const [engOff, setEngOff] = useState(false); const [optsShown, setOptsShown] = useState(false); const explainDraft = useRef<string | null>(null);
   const [doneCount, setDoneCount] = useState(resume?.done ?? 0);
   const onExit = () => { saveSession(null); exit(); };
   // Save the session after every step (cheap: ids only). Cleared on exit and when the session is finished.
@@ -334,7 +346,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
     setQueue((q) => { const seen = new Set(q.slice(idx).map((c) => c.id)); const add = back.filter((c) => !seen.has(c.id)); if (!add.length) return q; const at = Math.min(q.length, idx + 1); setGrew({ n: add.length, at: now }); if (preset) return insertApart(q, at, add, (c) => store.drillSystem(c)); return [...q.slice(0, at), ...add, ...q.slice(at)]; }); // a drill keeps systems apart
   }, [idx]);
 
-  useEffect(() => { shownAt.current = Date.now(); setBubble(null); lastRead.current = 0; setShowAnswer(false); setPicked(null); setGameRes(null); setGradeOpen(false); setAutoHold(false); setInfo(false); setTyped(""); setHint(false); setHookOpen(false); setHookText(card ? store.hookFor(card.nid) : ""); }, [card?.id]);
+  useEffect(() => { shownAt.current = Date.now(); setBubble(null); lastRead.current = 0; setShowAnswer(false); setPicked(null); setGameRes(null); setEngRes(null); setEngOff(false); setOptsShown(false); explainDraft.current = null; setGradeOpen(false); setAutoHold(false); setInfo(false); setTyped(""); setHint(false); setHookOpen(false); setHookText(card ? store.hookFor(card.nid) : ""); }, [card?.id]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -362,7 +374,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
         return;
       }
       if ((e.key === " " || e.key === "Enter") && t?.classList?.contains("mcq-opt")) return; // the highlighted option is pressed by the browser
-      if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!showAnswer) setShowAnswer(true); else answer(selfGrade && played === false ? 1 : 3); }
+      if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!showAnswer) setShowAnswer(true); else answer(selfGrade ? earned : 3); }
       if (showAnswer && ["1", "2", "3", "4"].includes(e.key)) answer(Number(e.key) as Rating);
       if (!showAnswer && mcq && /^[1-9]$/.test(e.key) && Number(e.key) <= mcq.length) { setPicked(Number(e.key) - 1); setShowAnswer(true); return; }
       if (e.key === "i") setInfo(true);
@@ -387,20 +399,33 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const note = card && store.noteFor(card);
   const nt = note && store.notetypeFor(note);
   const mediaRev = useSyncExternalStore(store.subscribe, () => store.mediaVersion, () => store.mediaVersion); // a file fetched from Drive re-renders the card
-  const rendered = useMemo(() => (card && note && nt ? renderCard({ note, notetype: nt, ord: card.ord, deck: card.source, resolveMedia: store.mediaUrl }) : null), [card?.id, rev, mediaRev]);
+  // What the card carries for the app to play (lib/engine/payload.ts); a kind or version this build does not know is left alone.
+  const payloads = useMemo<Payload[]>(() => (note && note.fields.some((f) => f.includes("data-yuzu")) ? findPayloads(note.fields).filter((p) => p.v <= KNOWN[p.kind]) : []), [card?.id, rev]);
+  const pOf = (k: Payload["kind"]) => payloads.find((p) => p.kind === k);
+  const engine = engOff ? undefined : payloads.find((p) => p.kind === "scene" || p.kind === "spot" || p.kind === "bench"); const listenP = pOf("listen"), ecgP = pOf("ecg"), explainP = pOf("explain");
+  /** A bench with no task and no question is a model to play with: it is not graded. */
+  const engineGraded = !!engine && (engine.kind !== "bench" || !!(engine.data as any)?.gen || !!(engine.data as any)?.tasks || !!(engine.data as any)?.task);
+  const rendered = useMemo(() => { if (!(card && note && nt)) return null; const r = renderCard({ note, notetype: nt, ord: card.ord, deck: card.source, resolveMedia: store.mediaUrl });
+    const face = pOf("faces") ? faceFor(pOf("faces")!.data, card.stability) : null; return face ? { ...r, front: face } : r; }, [card?.id, rev, mediaRev]);
   const intervals = useMemo(() => (card && !practice ? previewIntervals(card, Date.now(), store.settings.scheduler) : card ? (["", "again soon", "practice", "practice", "practice"] as any) : null), [card?.id, rev]);
   // Typed answers for language cards: the answer is whatever the back shows that the front did not.
   const mcq = useMemo(() => { if (!(card && note && nt && nt.id === MCQ_ID)) return null; const o = parseOptions(note.fields[1] ?? ""); return duelOrder(shuffled(o, card.id + ":" + card.reps), o); }, [card?.id, card?.reps, rev]);
   const mcqRight = picked !== null && !!mcq && !!mcq[picked]?.correct;
+  // "Harder as you learn" (deck option): a pick-one card that is well known keeps its options back until the answer has been said
+  const ladderHide = !!mcq && !showAnswer && !optsShown && !!card && store.optsFor(card.source).opts.ladder === true && card.state === "review" && card.stability >= 21 && !hands;
   const duel = !!mcq && mcq.length === 2; // two options: side by side, and a swipe left or right picks
   const order = useMemo(() => (card && note && nt && nt.id === ORDER_ID ? { answers: orderAnswers(note.fields[1] ?? ""), decoys: orderDecoys(note.fields[5] ?? "") } : null), [card?.id, rev]);
   const pairs = useMemo(() => (card && note && nt && nt.id === MATCH_ID ? parsePairs(note.fields[1] ?? "") : null), [card?.id, rev]);
-  const gameCard = !!nt && isGameType(nt.id);
+  const gameCard = (!!nt && isGameType(nt.id)) || engineGraded;
+  // "Explain it": what was typed is kept when the card is flipped (Settings → outbox sends it to Claude with the rest)
+  useEffect(() => { if (showAnswer && explainP && note && explainDraft.current !== null && !practice) void store.setExplain(note.id, explainDraft.current); }, [showAnswer]);
   /** How the game card was played: true right, false wrong, null not played (flipped, or not a game card). */
-  const played: boolean | null = mcq ? (picked !== null ? mcqRight : null) : gameRes;
+  const played: boolean | null = mcq ? (picked !== null ? mcqRight : null) : engRes ? engRes.right : gameRes;
+  /** The grade a played card earns: a scene's own grade (Easy to Again), otherwise Good or Again. */
+  const earned: Rating = engRes ? engRes.grade : played ? 3 : 1;
   const selfGrade = gameCard && showAnswer && played !== null && (store.settings.autoGrade ?? true) && !gradeOpen;
   // A right answer moves on by itself after a moment (touching the card stops that); a wrong one waits for "Next".
-  useEffect(() => { if (!selfGrade || played !== true || autoHold || hands) return; const t = setTimeout(() => { void answer(3); }, 1700); return () => clearTimeout(t); }, [selfGrade, played, autoHold, card?.id]);
+  useEffect(() => { if (!selfGrade || played !== true || autoHold || hands) return; const t = setTimeout(() => { void answer(earned); }, 1700); return () => clearTimeout(t); }, [selfGrade, played, autoHold, card?.id]);
   // The deck's run of right answers (shown beside the deck name; kept per deck, synced)
   const statSkip = useRef(false); // the render right after a card change still carries the last card's result: not counted
   const statFor = useRef<string | null>(null); // a card counts once per showing (its options reshuffle when the grade is saved)
@@ -524,7 +549,11 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
     const sure = g === 1 && card.state === "review" && card.stability >= 21 && rNow >= 0.9;
     sfx.answer(g);
     const view = snap();
-    try { await store.answer(card.id, g, ms); } finally { busy.current = false; }
+    // what was answered goes with the review (which wrong option, which steps of a case): the grade alone cannot show a mix-up
+    const said = engRes ? engRes.log : mcq && picked !== null ? (mcqRight ? "" : "picked: ") + (mcq[picked]?.text ?? "").slice(0, 120) : typing && typed ? "typed: " + typed.slice(0, 120) : order || pairs ? (gameRes === null ? "" : gameRes ? "played right" : "played wrong") : "";
+    try { await store.answer(card.id, g, ms, undefined, said ? { a: said } : undefined); } finally { busy.current = false; }
+    if (engRes?.steps?.length) { const n = await store.sceneMisses(card.id, engRes.steps).catch(() => 0); if (n) flash(`${n} missed step${n > 1 ? "s" : ""} will come back as ${n > 1 ? "cards of their own" : "a card of its own"}`); }
+    if (note && note.fields.some((f) => f.includes("data-yuzu-set"))) { const fl = flagsToSet(note.fields, played); if (Object.keys(fl).length) void store.setDeckFlags(card.source, fl); }
     const undoAct: Act = { kind: "grade", cardId: card.id, view }; push(undoAct);
     if (before < store.settings.dailyGoal && before + 1 >= store.settings.dailyGoal) { setTimeout(() => sfx.goal(), 180); flash("Daily goal reached ★"); setEvents((e) => ({ ...e, goal: true })); }
     setResults((r) => [...r, { id: card.id, g, ms, sure }]);
@@ -821,9 +850,16 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
           <div className="small muted">Understand it by ear first. Tap the card to flip.</div>
         </div>}
         {rendered && <Paper card={card} html={showAnswer ? ((mcq || order || pairs) && rendered.mcqBack !== undefined ? rendered.mcqBack : rendered.back) : rendered.front} side={showAnswer ? "back" : "front"} css={rendered.css} dark={dark}>
+          <Suspense fallback={null}>
+            {listenP && <ListenBar payload={listenP} />}
+            {ecgP && <EcgCard payload={ecgP} back={showAnswer} />}
+            {engine && <EnginePanel payload={engine} seed={card.id + ":" + card.reps} done={showAnswer} clock={dOpts.clock === true} mature={card.state === "review" && card.stability >= 21} onDone={(r) => { setEngRes(r); setShowAnswer(true); }} onNone={() => setEngOff(true)} />}
+            {explainP && note && <ExplainBox value={store.explainFor(note.id)} back={showAnswer} onChange={(t) => { explainDraft.current = t; }} />}
+          </Suspense>
           {order && <OrderGame answers={order.answers} decoys={order.decoys} seed={card.id + ":" + card.reps} done={showAnswer} onDone={(ok) => { setGameRes(ok); setShowAnswer(true); }} />}
           {pairs && <MatchGame pairs={pairs} seed={card.id + ":" + card.reps} done={showAnswer} onDone={(ok) => { setGameRes(ok); setShowAnswer(true); }} />}
-          {mcq && mcq.length > 0 && <div className={"mcq" + (duel ? " duel" : "")} onClick={(e) => e.stopPropagation()}>
+          {mcq && mcq.length > 0 && ladderHide && <div className="mcq" onClick={(e) => e.stopPropagation()}><button className="btn block" data-testid="ladder-show" onClick={() => setOptsShown(true)}>Say the answer first, then show the options</button></div>}
+          {mcq && mcq.length > 0 && !ladderHide && <div className={"mcq" + (duel ? " duel" : "")} onClick={(e) => e.stopPropagation()}>
             {mcq.map((o, i) => { const done = showAnswer; const cls = "mcq-opt" + optionClass(o.text) + (done ? (o.correct ? " right" : picked === i ? " wrong" : " idle") : ""); return <div key={i}>
               <button className={cls} disabled={done} onClick={() => { setPicked(i); setShowAnswer(true); }}><span className="mcq-key">{duel ? (i === 0 ? "←" : "→") : String.fromCharCode(65 + i)}</span><span>{o.text}</span>{done && o.correct && <b className="mcq-mark">✓</b>}{done && !o.correct && picked === i && <b className="mcq-mark">✗</b>}</button>
               {done && o.why && (o.correct || picked === i) && <p className="mcq-why small">{o.why}</p>}
@@ -855,7 +891,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
         <div className="show-bar row">{hintText && !hint && <button className="btn" onClick={() => setHint(true)} title="First letters (h)">Hint</button>}<button className="btn primary grow" onClick={() => setShowAnswer(true)}>Show answer</button></div>
       ) : selfGrade ? (
         <div className="answer-bar self" data-testid="self-grade">
-          <button className={(played ? "good" : "again") + " suggest next-btn"} onClick={() => answer(played ? 3 : 1)} data-hint={played ? "Next|Right: graded Good. It moves on by itself; touch the card to stay." : "Next|Wrong: graded Again. It comes back in a minute."}>{played && !autoHold && <i className="self-fuse" aria-hidden="true" />}<KeyBadge k="space" pad="A" />Next<small>{played ? `Good · ${intervals?.[3] ?? ""}` : `Again · ${intervals?.[1] ?? ""}`}</small></button>
+          <button className={(played ? "good" : "again") + " suggest next-btn"} onClick={() => answer(earned)} data-hint={played ? "Next|Right: graded Good. It moves on by itself; touch the card to stay." : "Next|Wrong: graded Again. It comes back in a minute."}>{played && !autoHold && <i className="self-fuse" aria-hidden="true" />}<KeyBadge k="space" pad="A" />Next<small>{`${GRADE_NAME[earned]} · ${intervals?.[earned] ?? ""}`}</small></button>
           <button className="other-grade" onClick={() => setGradeOpen(true)} aria-label="Choose another grade" title="Choose Again, Hard, Good or Easy yourself">Other</button>
         </div>
       ) : (

@@ -71,7 +71,7 @@ export const PACK_VOCAB: Notetype = {
 // Revisions: give a card a stable "id" (unique within the pack) and re-importing a later version updates
 // that note in place, keeping its review history. "replaces" names an existing note id to update instead
 // (used to revise cards imported before they had ids).
-export interface PackCard { id?: string; seq?: number; replaces?: string; source?: string; type?: "cloze" | "basic" | "mcq" | "occlusion" | "vocab" | "order" | "match"; /** order: the right sentence (or several accepted ones) */ sentence?: string | string[]; /** order: extra tiles that do not belong */ decoys?: string[]; /** match: [["left","right"], …] */ pairs?: unknown; masks?: Mask[]; word?: string; meaning?: string; article?: string; plural?: string; example?: string; audio?: string; lang?: string; question?: string; options?: unknown; answer?: number | string; explanation?: string; text?: string; extra?: string; front?: string; back?: string; image?: string; tags?: string[]; category?: string }
+export interface PackCard { id?: string; /** other cards of this pack (by id) or notes (by note id) this card rests on: a missed case step brings them forward */ links?: string[]; /** where the fact comes from and when it was last checked: { src: "ERC 2025", checked: "2026-12", region: "UK" } */ meta?: { src?: string; checked?: string; region?: string }; seq?: number; replaces?: string; source?: string; type?: "cloze" | "basic" | "mcq" | "occlusion" | "vocab" | "order" | "match"; /** order: the right sentence (or several accepted ones) */ sentence?: string | string[]; /** order: extra tiles that do not belong */ decoys?: string[]; /** match: [["left","right"], …] */ pairs?: unknown; masks?: Mask[]; word?: string; meaning?: string; article?: string; plural?: string; example?: string; audio?: string; lang?: string; question?: string; options?: unknown; answer?: number | string; explanation?: string; text?: string; extra?: string; front?: string; back?: string; image?: string; tags?: string[]; category?: string }
 export interface Pack { yuzu_pack: 1; id?: string; name?: string; source?: string; category?: string; tags?: string[]; cards: PackCard[];
   ordered?: boolean; seqStart?: number; prevLine?: boolean; lang?: string; style?: { css?: string; fonts?: Record<string, string> } }
 /** What a pack says about its deck as a whole: its look, and options it suggests (applied only where the deck has none). */
@@ -232,11 +232,16 @@ export function parsePack(json: unknown, existing: Iterable<Note>, now = Date.no
       target = replaces;
     }
     const prev = target ? byId.get(target) : undefined;
-    const cat = normCategory(c.category, base); const seq = seqOf(c, i); const withSeq = seq !== undefined ? { seq } : {};
+    const cat = normCategory(c.category, base); const seq = seqOf(c, i);
+    const links = Array.isArray(c.links) ? [...new Set(c.links.map((x) => str(x).trim()).filter(Boolean).slice(0, 12).map((x) => (byId.has(x) ? x : "p" + hash(packKey + "#" + x))))] : [];
+    const mraw = c.meta && typeof c.meta === "object" && !Array.isArray(c.meta) ? (c.meta as Record<string, unknown>) : null; const meta: NonNullable<Note["meta"]> = {};
+    if (mraw) { if (str(mraw.src).trim()) meta.src = str(mraw.src).trim().slice(0, 200); if (/^\d{4}-\d{2}(-\d{2})?$/.test(str(mraw.checked).trim())) meta.checked = str(mraw.checked).trim(); if (str(mraw.region).trim()) meta.region = str(mraw.region).trim().slice(0, 40); }
+    const withSeq = { ...(seq !== undefined ? { seq } : {}), ...(links.length ? { links } : {}), ...(Object.keys(meta).length ? { meta } : {}) };
+    const extraSame = (n: Note) => JSON.stringify(n.links ?? []) === JSON.stringify(links) && JSON.stringify(n.meta ?? {}) === JSON.stringify(meta);
     if (prev) {
       // Revision of a card already in the collection: update in place, keep scheduling.
       const tags = [...new Set([...prev.tags.filter((t) => t !== "needs-review::similar"), ...packTags, ...strTags(c.tags)])];
-      if (normOf.get(prev.id) === norm && fields.every((f, i) => (prev.fields[i] ?? "") === (f ?? "")) && tags.length === prev.tags.length) {
+      if (normOf.get(prev.id) === norm && fields.every((f, i) => (prev.fields[i] ?? "") === (f ?? "")) && tags.length === prev.tags.length && extraSame(prev)) {
         if (!hasCards(prev.id) && !madeHere.has(prev.id)) { repaired.push(prev.id); madeHere.add(prev.id); if (seq !== undefined && prev.seq !== seq) notes.push({ ...prev, seq, modified: Math.max(now + i, prev.modified + 1) }); pushCards(prev.id, type, text, masks.length, cat, now + i); warn(); return; }
         if (seq !== undefined && prev.seq !== seq) { notes.push({ ...prev, seq, modified: Math.max(now + i, prev.modified + 1) }); reordered.push(prev.id); madeHere.add(prev.id); return; }
         unchanged++; return;
@@ -260,7 +265,7 @@ export function parsePack(json: unknown, existing: Iterable<Note>, now = Date.no
     if (isDeleted(id)) { deleted++; deletedIds.push(id); return; }
     // near-duplicate check against existing notes
     const sh = shingles(norm); const cand = new Map<string, number>();
-    if (!lineOfStory) for (const x of sh) { const ids = index.get(x); if (ids && ids.size < 2000) for (const id of ids) if (!own(id)) cand.set(id, (cand.get(id) ?? 0) + 1); }
+    if (!lineOfStory && packKey !== "scene-steps") for (const x of sh) { /* a missed step's own card always resembles its case: never flagged */ const ids = index.get(x); if (ids && ids.size < 2000) for (const id of ids) if (!own(id)) cand.set(id, (cand.get(id) ?? 0) + 1); }
     let isSimilar = false; let similarTo: string | undefined; // the note it resembles, so the pair can be shown side by side
     for (const [id, k] of cand) {
       const other = texts.get(id)!; const j = k / (sh.size + other.size - k); const containment = k / Math.max(1, Math.min(sh.size, other.size));

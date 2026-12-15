@@ -10,7 +10,7 @@ export const DEVICE_ONLY = ["sync", "deviceName", "nightCards", "swipe", "typeAn
 const DEVICE = new Set<string>(DEVICE_ONLY);
 const META = new Set(["updatedAt", "stamps"]);
 /** Objects whose fields are stamped one by one (the rota read on one device, Drive-is-master toggled on another). */
-const NESTED = new Set(["google", "deckOpts", "deckStyles", "loopDone", "reader", "storySaid", "readerMarks", "readerWords"]);
+const NESTED = new Set(["google", "deckOpts", "deckStyles", "loopDone", "reader", "storySaid", "readerMarks", "readerWords", "deckSave", "explains"]);
 /** The fallback stamp for fields never stamped individually (settings saved before per-field stamps). */
 const BASE = "*";
 
@@ -110,7 +110,7 @@ export function sanitizeSettings<T extends Obj>(s: T, d: Obj): T {
   for (const k of ["bosses", "deckMap"]) o[k] = obj(o[k], d[k]);
   o.deckOpts = cleanDeckOpts(o.deckOpts); o.deckStyles = cleanDeckStyles(o.deckStyles);
   // 1.13: where each book was left (one stamped entry per book), and what was answered at a story's choice cards.
-  for (const k of ["reader", "storySaid", "readerMarks", "readerWords"]) { const v = o[k]; const out: Record<string, unknown> = {}; if (v && typeof v === "object" && !Array.isArray(v)) for (const [id, e] of Object.entries(v as Record<string, unknown>)) if (id.length <= 200 && (e === null || (e && typeof e === "object" && !Array.isArray(e) && JSON.stringify(e).length <= 1400))) out[id] = e; o[k] = out; }
+  for (const k of ["reader", "storySaid", "readerMarks", "readerWords", "deckSave", "explains"]) { const v = o[k]; const out: Record<string, unknown> = {}; if (v && typeof v === "object" && !Array.isArray(v)) for (const [id, e] of Object.entries(v as Record<string, unknown>)) if (id.length <= 200 && (e === null || (e && typeof e === "object" && !Array.isArray(e) && JSON.stringify(e).length <= 1400))) out[id] = e; o[k] = out; }
   const m = obj(o.mastery, d.mastery); o.mastery = { developing: num(m.developing, 1, 36500, d.mastery.developing, false), mastered: num(m.mastered, 1, 36500, d.mastery.mastered, false), durable: num(m.durable, 1, 36500, d.mastery.durable, false) };
   const sc = obj(o.scheduler, d.scheduler); const w = Array.isArray(sc.w) && sc.w.every((x: unknown) => typeof x === "number" && Number.isFinite(x)) ? sc.w : d.scheduler.w;
   const steps = (v: unknown, dflt: number[]) => (Array.isArray(v) && v.every((x) => typeof x === "number" && Number.isFinite(x) && x > 0) ? v : dflt);

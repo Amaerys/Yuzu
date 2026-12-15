@@ -48,9 +48,15 @@ export interface DeckOpts {
   tint?: { bg: string; fg: string; accent: string };
   /** A few lines shown when every card of this deck has been started: a chapter's or a realm's reward. Not inherited. */
   reward?: string;
+  /** New cards of this deck wait until another deck (a path) or one note ("note:<id>") has been started in full (1.15). */
+  unlockAfter?: string;
+  /** Cases and simulations in this deck run against a clock (1.15). Off unless set. */
+  clock?: boolean;
+  /** "Harder as you learn" (1.15): once a pick-one card is well known its options stay hidden until you have said the answer. */
+  ladder?: boolean;
 }
 export type DeckOptsMap = Record<string, DeckOpts | null>;
-export const OPT_KEYS = ["ordered", "newPerDay", "look", "prevLine", "lang", "readAloud", "tapWord", "orderBy", "prevLines", "readPace", "lineNo", "art", "orderField", "priority", "sayIt", "typeAnswer", "listen", "story", "tint", "reward"] as const;
+export const OPT_KEYS = ["ordered", "newPerDay", "look", "prevLine", "lang", "readAloud", "tapWord", "orderBy", "prevLines", "readPace", "lineNo", "art", "orderField", "priority", "sayIt", "typeAnswer", "listen", "story", "tint", "reward", "unlockAfter", "clock", "ladder"] as const;
 export type OptKey = (typeof OPT_KEYS)[number];
 
 /** A deck's look, shared by all its cards instead of repeated in every card (and so in every file): CSS, and fonts kept as media. */
@@ -87,6 +93,9 @@ export function cleanDeckOpts(v: unknown): DeckOptsMap {
     const t = x.tint as Record<string, unknown> | undefined; const hex = (v: unknown) => typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v);
     if (t && typeof t === "object" && hex(t.bg) && hex(t.fg) && hex(t.accent)) d.tint = { bg: t.bg as string, fg: t.fg as string, accent: t.accent as string };
     if (typeof x.reward === "string" && x.reward.trim()) d.reward = x.reward.slice(0, 600);
+    if (typeof x.unlockAfter === "string" && x.unlockAfter.trim() && x.unlockAfter.length <= 400) d.unlockAfter = x.unlockAfter.trim();
+    if (typeof x.clock === "boolean") d.clock = x.clock;
+    if (typeof x.ladder === "boolean") d.ladder = x.ladder;
     out[path] = d;
   }
   return out;

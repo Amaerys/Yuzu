@@ -1,0 +1,52 @@
+/* Playable cards (1.15): scenes, pictures, benches, listening, rhythm strips. They sit on the card's paper and use its colours. */
+.game.scene, .game.bench, .game.spot, .game.listen, .game.explain { max-width: 68ch; }
+.sc-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 2px solid var(--paper-edge); }
+.sc-head b { font-size: 17px; }
+.sc-stem { margin: 0 0 10px; white-space: pre-line; line-height: 1.45; }
+.sc-ask { margin: 10px 0 8px; font-weight: 700; font-size: 17px; line-height: 1.4; }
+.sc-monitor { margin: 0 0 8px; padding: 8px; background: #0d1117; color: #d7f5df; border-radius: 10px; border: 2px solid #1f2a33; }
+.sc-vitals { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.sc-vital { display: inline-flex; flex-direction: column; min-width: 54px; font-variant-numeric: tabular-nums; }
+.sc-vital small { font-size: 11px; letter-spacing: .06em; opacity: .7; text-transform: uppercase; }
+.sc-vital b { font-size: 19px; color: #7CE38B; }
+.sc-vital.bad b { color: #FF7B72; }
+.sc-monitor .ecg { margin-bottom: 6px; }
+.sc-clock { height: 6px; margin: 0 0 8px; background: var(--paper-2); border-radius: 3px; overflow: hidden; }
+.sc-clock i { display: block; height: 100%; background: var(--yuzu, #E8620C); transition: width .2s linear; }
+.sc-opts { display: grid; gap: 8px; }
+.sc-opt { width: 100%; text-align: left; }
+.sc-opt.on { border-color: var(--yuzu, #E8620C); box-shadow: inset 4px 0 0 var(--yuzu, #E8620C); }
+.sc-opt.missed { border-style: dashed; border-color: #7fa34a; }
+.sc-opt.extra { opacity: .7; }
+.sc-told { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; border: 2px solid #7fa34a; line-height: 1.45; }
+.sc-told.miss { border-color: #e0694a; }
+.sp-ask { margin: 4px 0 8px; font-size: 17px; }
+.bn-plot { display: block; width: 100%; max-width: 460px; margin: 4px auto 10px; background: var(--paper-2); border-radius: 10px; }
+.bn-grid { stroke: var(--paper-edge); stroke-width: .5; opacity: .45; }
+.bn-tick { font-size: 9px; fill: var(--paper-ink); opacity: .75; }
+.bn-lab { font-size: 10px; fill: var(--paper-ink); font-weight: 700; }
+.bn-area { fill: var(--yuzu, #E8620C); opacity: .1; }
+.bn-curve { fill: none; stroke: var(--paper-ink); stroke-width: 2; }
+.bn-curve.c1 { stroke: #4D8FD6; } .bn-curve.c2 { stroke: #B4609B; } .bn-curve.c3 { stroke: #4DB37E; }
+.bn-point { fill: var(--yuzu, #E8620C); stroke: var(--paper); stroke-width: 1.5; }
+.bn-inputs { display: grid; gap: 10px; margin: 6px 0 10px; }
+.bn-input { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; }
+.bn-input b { font-variant-numeric: tabular-nums; }
+.bn-input input[type=range] { grid-column: 1 / -1; width: 100%; min-height: 36px; margin: 0; accent-color: var(--yuzu, #E8620C); touch-action: pan-y; }
+.bn-outs { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.bn-out { display: flex; flex-direction: column; padding: 8px 10px; border: 2px solid var(--paper-edge); border-radius: 10px; }
+.bn-out span { font-size: 12px; opacity: .75; } .bn-out b { font-size: 20px; font-variant-numeric: tabular-nums; } .bn-out small { font-size: 12px; }
+.bn-out.ok { border-color: #7fa34a; } .bn-out.warn { border-color: #d9a441; } .bn-out.bad { border-color: #e0694a; }
+.bn-bars { display: grid; gap: 6px; margin-top: 10px; }
+.bn-bar { display: grid; grid-template-columns: minmax(70px, 30%) 1fr auto; gap: 8px; align-items: center; font-size: 14px; }
+.bn-bar i { display: block; height: 12px; background: var(--paper-2); border-radius: 6px; overflow: hidden; } .bn-bar u { display: block; height: 100%; background: var(--yuzu, #E8620C); transition: width .15s; }
+.bn-tasks { margin-top: 12px; display: grid; gap: 6px; }
+.bn-task { display: flex; gap: 8px; } .bn-task.met { opacity: .6; }
+.bn-gen .row { gap: 8px; }
+.ecg svg { display: block; width: 100%; height: 84px; background: #0d1117; border-radius: 8px; }
+.ecg-grid { stroke: #23404a; stroke-width: .5; } .ecg-grid.big { stroke-width: 1; }
+.ecg-line { fill: none; stroke: #7CE38B; stroke-width: 1.8; stroke-linejoin: round; }
+.game.listen { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0; }
+.game.listen .btn { min-width: 120px; }
+.ex-mine p { margin: 4px 0 0; white-space: pre-wrap; padding: 8px 10px; border-left: 4px solid var(--yuzu, #E8620C); background: var(--paper-2); }
+@media (prefers-reduced-motion: reduce) { .sc-clock i, .bn-bar u { transition: none; } }

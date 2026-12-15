@@ -35,6 +35,10 @@ export interface Note {
   /** Part stamps for sync (lib/sync.ts mergeNotes): per field [time, hash of the text it stamps], and per user tag
    *  +time (added) / −time (removed). A stamp whose hash no longer matches was overtaken by a change made elsewhere. */
   pm?: { f?: PartStamp[]; t?: Record<string, number> };
+  /** Notes this one rests on (1.15): a fact behind a case step, a word behind a sentence. Missing the note brings them forward. */
+  links?: string[];
+  /** Where the fact comes from and when it was last checked against it (1.15): { src: "ERC 2025", checked: "2026-12", region: "UK" }. */
+  meta?: { src?: string; checked?: string; region?: string };
   /** Set on a note tagged needs-review::similar when it was added: the existing note it resembles. */
   similarTo?: string;
 }
@@ -73,6 +77,8 @@ export interface Review {
   elapsedDays: number;
   scheduledDays: number;
   durationMs: number;
+  /** What was answered (1.15): the option picked on a pick-one card, the steps of a scene with misses marked, a typed number. */
+  a?: string;
 }
 
 

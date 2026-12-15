@@ -101,6 +101,10 @@ export interface Settings {
   readerWords?: Record<string, { s: string; from: string; at: number } | null>;
   /** A story's choice cards: what was picked the first time (note id → the answer, whether it was right, when). */
   storySaid?: Record<string, { t: string; ok: boolean; at: number } | null>;
+  /** A story deck's save file (1.15): a few flags its cards set and read, per deck root, so an early choice can change a later card. Synced flag by flag. */
+  deckSave?: Record<string, Record<string, string> | null>;
+  /** "Explain it" answers (1.15), by note id: what was typed, kept for the weekly review with Claude. Synced note by note. */
+  explains?: Record<string, { t: string; at: number } | null>;
   /** Game cards (pick-one, build the sentence, match pairs) grade themselves: right = Good, wrong = Again. Default on. */
   autoGrade?: boolean;
   /** Per deck: the run of right answers on game cards, the best run, and totals (synced). */
@@ -1354,6 +1358,8 @@ export class Store {
       for (const [path, o] of Object.entries(clean)) { if (!o) continue; const mine = { ...(map[path] ?? {}) } as Record<string, unknown>; const have = this.optsFor(path).opts as Record<string, unknown>; let ch = false;
         for (const k of ["tint", "reward"] as const) if (o[k] !== undefined && JSON.stringify(mine[k]) !== JSON.stringify(o[k])) { mine[k] = o[k]; ch = true; }
         for (const k of ["story", "lang", "ordered", "prevLine"] as const) if (o[k] !== undefined && have[k] === undefined) { mine[k] = o[k]; ch = true; }
+        // the look, a daily cap, an unlock rule, the clock and the ladder belong to the very deck they are written on (a cap inside a capped deck still counts), so they are taken where that deck itself has none
+        for (const k of ["look", "newPerDay", "unlockAfter", "clock", "ladder"] as const) if (o[k] !== undefined && mine[k] === undefined) { mine[k] = o[k]; ch = true; }
         if (ch) { map[path] = mine as DeckOpts; diff = true; deckSet++; } }
       if (diff) await this.saveSettings({ deckOpts: map });
     }
@@ -1606,6 +1612,9 @@ export class Store {
       // The cards marked for improving, as Yuzu's own export: rewritten when the list changes, removed when it empties.
       const list = this.improveList(); const fp = list.map((x) => x.note.id + ":" + x.mark.r.join(",") + x.mark.t + x.mark.m).sort().join("|"); const prev = await db.getMeta<string>("improveSent", "");
       if (fp !== prev) { const have = (await d.listOutbox()).find((f) => f.name === "improve.json"); if (list.length) await d.putOutbox("improve.json", JSON.stringify(this.improveExport()), have?.id); else if (have) await d.deleteOutbox(have.id); await db.setMeta("improveSent", fp); n++; }
+      // "Explain it" answers, the same way
+      const ex = this.explainExport(); const efp = ex.items.map((x: any) => x.id + ":" + x.at).sort().join("|"); const eprev = await db.getMeta<string>("explainSent", "");
+      if (efp !== eprev) { const have = (await d.listOutbox()).find((f) => f.name === "explain.json"); if (ex.count) await d.putOutbox("explain.json", JSON.stringify(ex), have?.id); else if (have) await d.deleteOutbox(have.id); await db.setMeta("explainSent", efp); n++; }
       if (n) this.bump(); return n;
     } finally { this.outboxBusy = false; }
   }
@@ -2480,6 +2489,58 @@ export class Store {
     return { reviews, newCards: newIds.size };
   }
 
+  // ---- 1.15: unlock rules, missed steps, links, save files, explain-it ----
+  private lockMemo: { v: number; n: number; map: Map<string, { locked: boolean; after: string; left: number }> } | null = null;
+  /** A deck whose new cards wait for another deck (or one note) to be started in full. `left` = cards of that deck still new. */
+  lockOf(source: string): { locked: boolean; after: string; left: number } | null {
+    const r = this.optsFor(source); const after = r.opts.unlockAfter; if (!after) return null;
+    if (!this.lockMemo || this.lockMemo.v !== this.version || this.lockMemo.n !== this.reviews.length) this.lockMemo = { v: this.version, n: this.reviews.length, map: new Map() };
+    const hit = this.lockMemo.map.get(after); if (hit) return hit; let left = 0;
+    if (after.startsWith("note:")) { const nid = after.slice(5); for (const c of this.cardsByNote().get(nid) ?? []) if (!c.suspended && c.state === "new") left++; }
+    else for (const c of this.cardsIn(after)) if (!c.suspended && c.state === "new") left++;
+    const out = { locked: left > 0, after, left }; this.lockMemo.map.set(after, out); return out;
+  }
+  lockedDeck(source: string): boolean { return !!this.lockOf(source)?.locked; }
+  /** The id a pack gives one of its cards (import/pack.ts). */
+  static packNoteId(packId: string, cardId: string) { return "p" + packHash(packId + "#" + cardId); }
+  static STEP_PACK = "scene-steps";
+  /** A scene's missed steps come back alone: each becomes a small card in the same deck (made once; missed again → Again on it).
+   *  Notes the scene's card links to are brought forward too. Returns how many step cards were made or re-armed. */
+  async sceneMisses(cardId: string, steps: { id: string; front: string; back: string }[]): Promise<number> {
+    const card = this.cards.get(cardId); const note = card && this.notes.get(card.nid); if (!card || !note || !steps.length) return 0; let n = 0; const fresh: { id: string; type: "basic"; front: string; back: string; tags: string[]; links: string[] }[] = [];
+    for (const st of steps.slice(0, 12)) { const cid = `${note.id}~${st.id}`; const nid = Store.packNoteId(Store.STEP_PACK, cid); const have = this.cardsByNote().get(nid)?.[0];
+      if (have && this.notes.has(nid)) { if (!have.suspended && have.state !== "new" && have.state !== "learning") { await this.answer(have.id, 1, 0, stamp(), { a: "missed again in the case" }); n++; } }
+      else if (!this.tombstones["n:" + nid]) fresh.push({ id: cid, type: "basic", front: st.front, back: st.back, tags: ["scene-step"], links: [note.id] }); }
+    if (fresh.length) { await this.importPack({ yuzu_pack: 1, id: Store.STEP_PACK, name: "Missed steps", category: card.source, cards: fresh }); n += fresh.length; }
+    await this.pullForward(note.links ?? []);
+    return n;
+  }
+  /** Linked notes' review cards that are not due yet become due now (a fact behind something just missed). */
+  async pullForward(nids: string[]): Promise<number> {
+    const now = stamp(); const out: Card[] = []; const by = this.cardsByNote();
+    for (const nid of nids.slice(0, 12)) for (const c of by.get(nid) ?? []) if (!c.suspended && c.state === "review" && c.due > now) out.push({ ...c, due: now, mod: now });
+    if (!out.length) return 0; for (const c of out) this.cards.set(c.id, c); this.dueByDay = null; await this.persist("bringing linked cards forward", db.putMany("cards", out)); this.bump(); this.touch(); return out.length;
+  }
+  /** The deck whose save file a card uses: its story's root, else its top-level deck. */
+  private saveRoot(source: string) { return storyRootOf(this.settings.deckOpts ?? {}, source) ?? source.split("::")[0]; }
+  deckFlags(source: string): Record<string, string> { return this.settings.deckSave?.[this.saveRoot(source)] ?? {}; }
+  async setDeckFlags(source: string, flags: Record<string, string>): Promise<void> {
+    const root = this.saveRoot(source); const cur = this.settings.deckSave?.[root] ?? {}; const next = { ...cur }; let ch = false;
+    for (const [k, v] of Object.entries(flags).slice(0, 20)) { const key = k.trim().slice(0, 40), val = String(v).trim().slice(0, 80); if (!/^[\w.-]+$/.test(key) || next[key] === val) continue; if (Object.keys(next).length >= 200 && !(key in next)) continue; next[key] = val; ch = true; }
+    if (ch) await this.saveSettings({ deckSave: { ...(this.settings.deckSave ?? {}), [root]: next } });
+  }
+  explainFor(nid: string): string { return this.settings.explains?.[nid]?.t ?? ""; }
+  async setExplain(nid: string, text: string): Promise<void> {
+    const t = text.slice(0, 4000); const cur = this.settings.explains?.[nid]?.t ?? ""; if (t.trim() === cur.trim()) return;
+    await this.saveSettings({ explains: { ...(this.settings.explains ?? {}), [nid]: t.trim() ? { t, at: stamp() } : null } });
+  }
+  /** The explain-it answers as a file for Claude (outbox "explain.json"). */
+  explainExport() {
+    const items = Object.entries(this.settings.explains ?? {}).filter(([, v]) => v && v.t.trim()).map(([nid, v]) => { const note = this.notes.get(nid); const nt = note && this.notetypes.get(note.ntid); const text = (h: string) => h.replace(/<span[^>]*data-yuzu[^>]*>[\s\S]*?<\/span>/gi, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 1500);
+      return note ? { id: nid, at: new Date(v!.at).toISOString(), deck: this.cardsByNote().get(nid)?.[0]?.source ?? "", question: text(note.fields[0] ?? ""), model_answer: text(note.fields[nt?.id === "yuzu-mcq" ? 2 : 1] ?? ""), my_answer: v!.t } : null; }).filter(Boolean);
+    return { yuzu_explain: 1, count: items.length, for_claude: "These are the owner's own-words explanations of flashcards. For each: say what is right, what is missing or wrong (be specific and plain), and if a gap shows, add one small card to a Yuzu pack ({\"yuzu_pack\":1, ...}) that fixes exactly that gap. Put the pack in ../inbox.", items };
+  }
+
   /** Build today's queue for a scope: learning due → reviews due → new (within budget). */
   queue(path: string, now = Date.now(), view: View = "decks", only: "all" | "due" | "new" = "all"): Card[] {
     // One pass over the scope (the whole collection for "", without copying it): due learning, due reviews, new cards by category.
@@ -2490,7 +2551,7 @@ export class Store {
     const caps = budget > 0 ? this.capsLeft(now) : null; const dmap = this.settings.deckOpts ?? {};
     for (const c of path || view === "smart" ? this.cardsIn(path, view) : this.cards.values()) {
       if (c.suspended) continue;
-      if (c.state === "new") { if (budget > 0) { const o = this.optsFor(c.source); const sr = storyRootOf(dmap, c.source); const k = sr ? "§§" + sr : o.opts.ordered ? "§" + o.at.ordered : this.catOf(c.source); (byCat.get(k) ?? byCat.set(k, []).get(k)!).push(c); } }
+      if (c.state === "new") { if (budget > 0 && !this.lockedDeck(c.source)) { const o = this.optsFor(c.source); const sr = storyRootOf(dmap, c.source); const k = sr ? "§§" + sr : o.opts.ordered ? "§" + o.at.ordered : this.catOf(c.source); (byCat.get(k) ?? byCat.set(k, []).get(k)!).push(c); } }
       else if (only === "new" || c.due > now) continue;
       else if (c.state === "review") review.push(c);
       else learning.push(c);
@@ -2764,10 +2825,11 @@ export class Store {
     }
     this.overCache = { key, ids }; return ids;
   }
-  async answer(cardId: string, g: Rating, durationMs = 0, now = stamp()) {
+  async answer(cardId: string, g: Rating, durationMs = 0, now = stamp(), extra?: { /** what was answered (kept with the review) */ a?: string }) {
     const card = this.cards.get(cardId);
     if (!card) return;
     const { card: next0, review } = rate(card, g, now, this.settings.scheduler, durationMs);
+    if (extra?.a) review.a = String(extra.a).slice(0, 600);
     const next = this.balance(next0, review, now);
     const matured = card.state === "review" && (card.due - card.lastReview) / DAY < 21 && next.state === "review" && (next.due - now) / DAY >= 21;
     this.lastMatured = matured ? cardId : null;
