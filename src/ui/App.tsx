@@ -1,16 +1,23 @@
 import { Component, Suspense, lazy, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { store, type View } from "../lib/store";
 import { Today } from "./Today";
-import { Library } from "./Library";
-import { Settings } from "./Settings";
 import { Study, loadSession, type StudyScope } from "./Study";
 import { IconToday, IconLibrary, IconProgress, IconSettings, YuzuMark } from "./icons";
-import { Progress } from "./Progress";
 import { Boss } from "./Boss";
-import { Inbox } from "./Inbox";
-import { ShortcutsSheet } from "./Shortcuts";
 import { startGamepad } from "../lib/gamepad";
 const Reader = lazy(() => import("../reader/Reader"));
+// 1.16: screens that aren't the first one load as their own parts, fetched while the app sits idle after start-up, so the
+// first screen comes up sooner and a tab still opens at once (the parts are in the offline copy too).
+const loadLibrary = () => import("./Library"), loadSettings = () => import("./Settings"), loadProgress = () => import("./Progress"), loadInbox = () => import("./Inbox"), loadKeys = () => import("./Shortcuts");
+const Library = lazy(() => loadLibrary().then((m) => ({ default: m.Library })));
+const Settings = lazy(() => loadSettings().then((m) => ({ default: m.Settings })));
+const Progress = lazy(() => loadProgress().then((m) => ({ default: m.Progress })));
+const Inbox = lazy(() => loadInbox().then((m) => ({ default: m.Inbox })));
+const ShortcutsSheet = lazy(() => loadKeys().then((m) => ({ default: m.ShortcutsSheet })));
+let warmed = false;
+/** Fetch and parse the other screens once the first one is up and the browser is idle. */
+function warmScreens() { if (warmed) return; warmed = true; const go = () => { for (const f of [loadLibrary, loadSettings, loadProgress, loadInbox, loadKeys]) f().catch(() => {}); }; const ric = (globalThis as any).requestIdleCallback; if (ric) ric(go, { timeout: 4000 }); else setTimeout(go, 1500); }
+const Wait = () => <div className="screen" aria-busy="true" />;
 /** An open book. */
 const IconRead = () => <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" aria-hidden="true"><path d="M3 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7z" /></svg>;
 import { ConfirmHost, FieldLabels, HintLayer, PickHost, SnackbarHost, TabSwipe, confirmSheet, tellSheet, snackbar } from "./kit";
@@ -101,7 +108,7 @@ function AppInner() {
   // Keyboard everywhere (study has its own keys), the gamepad, and the "?" list of both.
   const [keysOpen, setKeysOpen] = useState(false);
   const [, swipePref] = useState(0); useEffect(() => { const f = () => swipePref((n) => n + 1); window.addEventListener("yuzu-tabswipe", f); return () => window.removeEventListener("yuzu-tabswipe", f); }, []);
-  useEffect(() => { startGamepad(); }, []);
+  useEffect(() => { startGamepad(); warmScreens(); }, []);
   useEffect(() => {
     const tabs: Tab[] = ["today", "library", "read", "progress", "settings"];
     const onTab = (e: Event) => { if (study || document.querySelector(".sheet-backdrop, [role=dialog]")) return; /* not behind a sheet */ const d = (e as CustomEvent).detail as number; setInbox(false); setTab((t) => tabs[(tabs.indexOf(t) + d + tabs.length) % tabs.length]); };
@@ -179,18 +186,18 @@ function AppInner() {
     return <div className="screen" style={{ display: "flex", flexDirection: "column", gap: 16, alignItems: "center", justifyContent: "center", minHeight: "80dvh" }}><YuzuMark size={64} /><div className="px muted" style={{ fontSize: 10, lineHeight: "10px" }}>loading…{store.loadProgress > 0 && ` ${Math.round(store.loadProgress * 100)}%`}</div>{store.loadProgress > 0 && <div className="load-bar" role="progressbar" aria-label="Loading your cards" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(store.loadProgress * 100)}><i style={{ width: `${Math.round(store.loadProgress * 100)}%` }} /></div>}{slow && <div className="small muted" style={{ textAlign: "center" }}>Still loading… a large collection can take a few seconds.<br /><button className="btn" style={{ marginTop: 10 }} onClick={repairApp}>Repair app</button></div>}</div>;
   }
   if (study !== null && study.boss !== undefined) return <Boss path={study.path} view={study.view ?? "decks"} name={study.boss} onExit={() => setStudy(null)} />;
-  if (study !== null) return <><Study {...study} onExit={() => setStudy(null)} onBrowseTag={browseTag} onSearch={(q) => browse("decks", "", q)} />{keysOpen && <ShortcutsSheet onClose={() => setKeysOpen(false)} />}</>;
+  if (study !== null) return <><Study {...study} onExit={() => setStudy(null)} onBrowseTag={browseTag} onSearch={(q) => browse("decks", "", q)} />{keysOpen && <Suspense fallback={null}><ShortcutsSheet onClose={() => setKeysOpen(false)} /></Suspense>}</>;
 
   return (
     <div className="app">
-      {inbox ? <Inbox onClose={() => setInbox(false)} /> : <>
+      <Suspense fallback={<Wait />}>{inbox ? <Inbox onClose={() => setInbox(false)} /> : <>
       {tab === "today" && <Today onStudy={startStudy} onInbox={() => setInbox(true)} onSearch={(q) => browse("decks", "", q)} onBoss={startBoss} onFilter={(f) => browse("decks", "", undefined, f)} onTab={setTab} />}
       {tab === "library" && <Library onStudy={startStudy} onBoss={startBoss} initial={libraryTarget} />}
       {tab === "read" && <Suspense fallback={<div className="screen"><p className="small muted">Opening the reader…</p></div>}><Reader onStudy={(path) => startStudy(path)} /></Suspense>}
       {tab === "progress" && <Progress onBoss={startBoss} />}
-      {keysOpen && <ShortcutsSheet onClose={() => setKeysOpen(false)} />}
+      {keysOpen && <Suspense fallback={null}><ShortcutsSheet onClose={() => setKeysOpen(false)} /></Suspense>}
       {tab === "settings" && <Settings onInbox={() => setInbox(true)} />}
-      </>}
+      </>}</Suspense>
       {store.saveError && <div className="toast row" style={{ borderColor: "var(--again)" }}>Changes are not being saved ({store.saveError}). <button className="btn" style={{ minHeight: 32, padding: "4px 12px" }} onClick={downloadBackup}>Back up now</button></div>}
       {update && <div className="toast row">New version ready <button className="btn primary" style={{ minHeight: 32, padding: "4px 12px" }} onClick={update}>Update</button></div>}
       <TabSwipe enabled={!study && !inbox && (() => { try { return localStorage.getItem("yuzu-tabswipe") !== "0"; } catch { return true; } })()} onSwipe={(d) => { const order: Tab[] = ["today", "library", "read", "progress", "settings"]; const i = order.indexOf(tab) + d; if (i < 0 || i >= order.length || document.querySelector(".sheet-backdrop, [role=dialog]")) return; setTab(order[i]); }} />
