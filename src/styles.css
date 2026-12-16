@@ -481,3 +481,5 @@ kbd { font-family: var(--sans); font-size: 12.5px; padding: 2px 6px; border: 1px
 :root:is([data-ui="clean"], [data-ui="paper"]) kbd { border-radius: 5px !important; }
 .tab.rail-only { display: none; }
 @media (min-width: 1100px) { .tab.rail-only { display: flex; margin-top: auto; } }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.mcq-opt.right.chosen { box-shadow: 0 0 0 2px var(--accent) inset; }
