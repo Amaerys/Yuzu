@@ -2602,14 +2602,18 @@ export class Store {
   /** Build today's queue for a scope: learning due → reviews due → new (within budget). */
   queue(path: string, now = Date.now(), view: View = "decks", only: "all" | "due" | "new" = "all"): Card[] {
     // One pass over the scope (the whole collection for "", without copying it): due learning, due reviews, new cards by category.
-    const budget = only === "due" ? 0 : Math.max(0, this.settings.newPerDay - this.reviewedToday(now).newCards);
+    // 2.0.3: no limit (the setting at "no limit", or Keep going today) takes new cards a batch at a time, past every cap;
+    // a deck set to "no limit" does the same for its own cards and they don't use up the other decks' share.
+    const allFree = this.newUnlimited(now); const freePaths = allFree ? [] : this.freeDecks();
+    const budget = only === "due" ? 0 : allFree ? Store.NEW_BATCH : Math.max(0, this.settings.newPerDay - this.newCountedToday(now, freePaths));
+    const canNew = only !== "due" && (budget > 0 || freePaths.length > 0);
     const learning: Card[] = []; let review: Card[] = []; const byCat = new Map<string, Card[]>();
     // A deck set to strict order is one stream of its own (its subdecks don't take turns); a deck's new-card cap holds
     // for it and everything under it, inside the overall budget.
-    const caps = budget > 0 ? this.capsLeft(now) : null;
+    const caps = canNew && !allFree ? this.capsLeft(now) : null;
     for (const c of path || view === "smart" ? this.cardsIn(path, view) : this.cards.values()) {
       if (c.suspended) continue;
-      if (c.state === "new") { if (budget > 0 && !this.lockedDeck(c.source) && !this.waitsFor(c)) { const o = this.optsFor(c.source); const side = o.opts.side === true ? o.at.side : undefined; const sr = side ? null : this.storyRoot(c.source); const k = side ? "§~" + side : sr ? "§§" + sr : o.opts.ordered ? "§" + o.at.ordered : this.catOf(c.source); (byCat.get(k) ?? byCat.set(k, []).get(k)!).push(c); } }
+      if (c.state === "new") { if (canNew && !this.lockedDeck(c.source) && !this.waitsFor(c)) { const o = this.optsFor(c.source); const side = o.opts.side === true ? o.at.side : undefined; const sr = side ? null : this.storyRoot(c.source); const k = side ? "§~" + side : sr ? "§§" + sr : o.opts.ordered ? "§" + o.at.ordered : this.catOf(c.source); (byCat.get(k) ?? byCat.set(k, []).get(k)!).push(c); } }
       else if (only === "new" || c.due > now) continue;
       else if (c.state === "review") review.push(c);
       else learning.push(c);
@@ -2627,7 +2631,8 @@ export class Store {
     const lists = [...byCat].map(([k, l]) => { const side = k.startsWith("§~"); const story = side || k.startsWith("§§"); const root = story ? k.slice(2) : k.startsWith("§") ? k.slice(1) : null;
       let cmp = (a: Card, b: Card) => a.due - b.due || a.created - b.created;
       if (root !== null) { const nc = this.noteOrder(root); const sub = story || this.optsFor(root).opts.orderBy === "subdeck"; cmp = (a, b) => (sub ? comparePaths(a.source, b.source) : 0) || nc(this.notes.get(a.nid), this.notes.get(b.nid)) || a.ord - b.ord || a.created - b.created; }
-      return Object.assign(Store.orderedTaker(l, cmp), { key: root ?? k, side, dead: false, first: !side && (this.optsFor(root ?? k).opts.priority ?? this.storyKindOf(root ?? k) === "story") }); });   // a story leads the day's new cards unless its deck says otherwise
+      const key = root ?? k; const mayFree = freePaths.some((p) => p === key || p.startsWith(key + "::") || key.startsWith(p + "::"));
+      return Object.assign(Store.orderedTaker(l, cmp), { key, mayFree, side, dead: false, first: !side && (this.optsFor(root ?? k).opts.priority ?? this.storyKindOf(root ?? k) === "story") }); });   // a story leads the day's new cards unless its deck says otherwise
     lists.sort((a, b) => Number(b.first) - Number(a.first)); // priority decks first (their turn comes before the others' in every round)
     // Bury siblings: one card per note a day (notes seen today and learning cards count). Reviews are filtered; new cards are
     // picked around it, so a buried sibling's place goes to the next new card and the day's new-card count stays full.
@@ -2640,11 +2645,18 @@ export class Store {
     }
     let fresh: Card[] = [];
     const firstN = lists.filter((l) => l.first).length;
-    for (let i = 0; fresh.length < budget && lists.some((l) => !l.dead && l.left() > 0); i++) {
+    let freeTaken = 0;
+    for (let i = 0; lists.some((l) => !l.dead && l.left() > 0); i++) {
+      const room = fresh.length - freeTaken < budget, freeRoom = freePaths.length > 0 && freeTaken < Store.NEW_BATCH;
+      if (!room && !freeRoom) break;
       // a priority deck is drained (to its cap) before the round robin of the rest begins
       const live = firstN ? lists.slice(0, firstN).find((l) => !l.dead && l.left() > 0) : undefined;
       const l = live ?? lists[i % lists.length]; if (l.dead || !l.left()) continue;
+      if (!room && !l.mayFree) { l.dead = true; continue; } // the day's share is used and nothing here is set to no limit
       const c = l.take();
+      const free = freePaths.length > 0 && this.noLimitDeck(c.source);
+      if (free ? !freeRoom : !room) continue;
+      if (free) { if (bury) { if (seenNotes.has(c.nid)) continue; seenNotes.add(c.nid); } fresh.push(c); freeTaken++; continue; }
       const capped = caps ? this.capPaths(c.source).find((p) => Store.capStart(caps, p) <= 0) : undefined;
       if (capped !== undefined) { if (l.key === capped || l.key.startsWith(capped + "::")) l.dead = true; continue; } // this deck's day is full (the whole list, when the cap covers it)
       if (bury) { if (seenNotes.has(c.nid)) continue; seenNotes.add(c.nid); }
@@ -2687,7 +2699,7 @@ export class Store {
   private capCache: { map: DeckOptsMap | null; by: Map<string, string[]> } = { map: null, by: new Map() };
   private capPathsOf(map: DeckOptsMap, source: string): string[] {
     const o = this.optsFor(source); const side = o.opts.side === true ? o.at.side : undefined; // a side deck's cards count only against its own caps
-    const out = ancestors(source).filter((p) => typeof map[p]?.newPerDay === "number" && (!side || p === side || p.startsWith(side + "::")));
+    const out = ancestors(source).filter((p) => typeof map[p]?.newPerDay === "number" && map[p]!.newPerDay! < Store.NO_LIMIT && (!side || p === side || p.startsWith(side + "::")));
     // 2.0: a root's cap per chapter ("§N§chapter path"): each chapter under it gets its own N a day, unless it has a cap of its own
     for (const p of ancestors(source)) { const per = map[p]?.newPerChapter; if (typeof per !== "number" || !source.startsWith(p + "::")) continue; const chapter = p + "::" + source.slice(p.length + 2).split("::")[0];
       if (typeof map[chapter]?.newPerDay !== "number" && (!side || chapter === side || chapter.startsWith(side + "::") || side.startsWith(chapter + "::"))) out.push(`§${per}§${chapter}`); }
@@ -2695,15 +2707,51 @@ export class Store {
   }
   /** What a cap starts the day at: its own number, or the root's per-chapter number for a chapter cap. */
   static capStart(caps: Map<string, number>, p: string): number { const v = caps.get(p); if (v !== undefined) return v; return p.startsWith("§") ? Number(p.slice(1, p.indexOf("§", 1))) : 0; }
+  static NEW_BATCH = 100; static NO_LIMIT = 9999;
+  /** No new-card limit right now: the setting is at "no limit", or Keep going was pressed today (this device). */
+  newUnlimited(now = Date.now()): boolean { if (this.settings.newPerDay >= Store.NO_LIMIT) return true; try { return localStorage.getItem("yuzu-keep-going") === this.isoToday(new Date(now)); } catch { return false; } }
+  /** Keep going: no new-card limit for the rest of today on this device. */
+  keepGoing(now = Date.now()) { try { localStorage.setItem("yuzu-keep-going", this.isoToday(new Date(now))); } catch { /* fine */ } this.treeCache.clear(); this.bump(); }
+  /** "No limits" (2.0.3): new cards without a daily limit, no cap on reviews, and every deck's own caps cleared in one go. Returns an undo. */
+  async setNoLimits(on: boolean): Promise<() => Promise<void>> {
+    const prev = { newPerDay: this.settings.newPerDay, maxReviewsPerDay: this.settings.maxReviewsPerDay, deckOpts: this.settings.deckOpts };
+    if (on) {
+      const deckOpts: DeckOptsMap = {};
+      for (const [p, o] of Object.entries(this.settings.deckOpts ?? {})) { if (!o) continue; const { newPerDay: _a, newPerChapter: _b, ...rest } = o as DeckOpts; deckOpts[p] = Object.keys(rest).length ? (rest as DeckOpts) : null; }
+      try { if (prev.newPerDay < Store.NO_LIMIT) localStorage.setItem("yuzu-last-new-limit", String(prev.newPerDay)); } catch { /* fine */ }
+      await this.saveSettings({ newPerDay: Store.NO_LIMIT, maxReviewsPerDay: 0, deckOpts });
+    } else {
+      let back = 20; try { back = Number(localStorage.getItem("yuzu-last-new-limit")) || 20; } catch { /* fine */ }
+      await this.saveSettings({ newPerDay: back });
+    }
+    this.treeCache.clear();
+    return async () => { await this.saveSettings(prev); this.treeCache.clear(); };
+  }
+  /** Decks set to "no limit" in their options. */
+  freeDecks(): string[] { const out: string[] = []; for (const [p, o] of Object.entries(this.settings.deckOpts ?? {})) if (o && (o.newPerDay ?? 0) >= Store.NO_LIMIT) out.push(p); return out; }
+  /** A deck's new cards come without a daily limit (its own setting, or the nearest one above it). */
+  noLimitDeck(source: string): boolean { const v = this.optsFor(source).opts.newPerDay; return typeof v === "number" && v >= Store.NO_LIMIT; }
+  /** New cards started today that count against the overall limit (those from no-limit decks don't). */
+  newCountedToday(now = Date.now(), free = this.freeDecks()): number {
+    if (!free.length) return this.reviewedToday(now).newCards;
+    const start = this.dayStart(now); const seen = new Set<string>(); let n = 0;
+    for (let i = this.reviews.length - 1; i >= 0 && this.reviews[i].ts >= start; i--) { const r = this.reviews[i]; if (r.state !== "new" || seen.has(r.cid)) continue; seen.add(r.cid); const c = this.cards.get(r.cid); if (!c || !this.noLimitDeck(c.source)) n++; }
+    return n;
+  }
+  /** Whether a scope still has new cards a limit is holding back (for the Keep going button). */
+  newWaiting(path: string, view: View = "decks"): boolean {
+    for (const c of path || view === "smart" ? this.cardsIn(path, view) : this.cards.values()) if (c.state === "new" && !c.suspended && !this.lockedDeck(c.source) && !this.waitsFor(c)) return true;
+    return false;
+  }
   /** Each capped deck's new cards left today (cap minus new cards from it seen today). */
   capsLeft(now = Date.now()): Map<string, number> {
     const map = this.settings.deckOpts ?? {}; const out = new Map<string, number>();
-    for (const [p, o] of Object.entries(map)) if (o && typeof o.newPerDay === "number") out.set(p, o.newPerDay);
-    if (!out.size) return out;
+    for (const [p, o] of Object.entries(map)) if (o && typeof o.newPerDay === "number" && o.newPerDay < Store.NO_LIMIT) out.set(p, o.newPerDay);
+    if (!out.size && !Object.values(map).some((o) => typeof o?.newPerChapter === "number")) return out;
     const start = this.dayStart(now); const seen = new Set<string>();
     for (let i = this.reviews.length - 1; i >= 0 && this.reviews[i].ts >= start; i--) {
       const r = this.reviews[i]; if (r.state !== "new" || seen.has(r.cid)) continue; seen.add(r.cid);
-      const c = this.cards.get(r.cid); if (!c) continue;
+      const c = this.cards.get(r.cid); if (!c || this.noLimitDeck(c.source)) continue;
       for (const p of this.capPaths(c.source)) out.set(p, Store.capStart(out, p) - 1);
     }
     return out;

@@ -857,6 +857,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
             )}
             {slow.length > 0 && <p className="muted small">Slowest: {slow.map((r) => `${Math.round(r.ms / 1000)} s`).join(", ")} — correct but slow is a card worth reading twice.</p>}
             {left > 0 && <p className="muted small">{left.toLocaleString()} more ready. <button className="btn" style={{ marginLeft: 6 }} onClick={() => { setQueue(store.queue(path, Date.now(), view, only)); setIdx(0); setPlan(left); setResults([]); setDoneCount(0); setEvents({ goal: false, matured: 0, leeches: [] }); startedAt.current = Date.now(); }}>Keep going</button></p>}
+            {left === 0 && !preset && only !== "due" && !store.newUnlimited() && store.newWaiting(path, view) && <p className="muted small">Today's new-card limit is reached. <button className="btn primary" style={{ marginLeft: 6 }} data-testid="keep-going-study" onClick={() => { store.keepGoing(); const q = store.queue(path, Date.now(), view, only); setQueue(q); setIdx(0); setPlan(q.length); setResults([]); setDoneCount(0); setEvents({ goal: false, matured: 0, leeches: [] }); startedAt.current = Date.now(); }}>Keep going</button></p>}
             {ahead.length > 0 && <p className="muted small">{ahead.length} learning card{ahead.length > 1 ? "s" : ""} will come back later today.</p>}
             {(events.goal || events.matured > 0 || events.leeches.length > 0) && (
               <div className="session-events small">

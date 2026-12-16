@@ -236,12 +236,13 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
       </details>
       </Chapter>
       <Chapter id="study" title="Studying" sub="what you learn, and when" icon={<IconCap size={18} />}>
-      <details className="section" id="s-study"><summary>Daily study <span className="small muted">{s.newPerDay} new a day · goal {s.dailyGoal} · {Math.round(s.scheduler.desiredRetention * 100)}% recall · day starts {String(s.rollover).padStart(2, "0")}:00</span><SyncTag title="Kept the same on all your devices" /></summary>
+      <details className="section" id="s-study"><summary>Daily study <span className="small muted">{s.newPerDay >= 9999 ? "no limits" : `${s.newPerDay} new a day`} · goal {s.dailyGoal} · {Math.round(s.scheduler.desiredRetention * 100)}% recall · day starts {String(s.rollover).padStart(2, "0")}:00</span><SyncTag title="Kept the same on all your devices" /></summary>
       <div className="card-box">
         <fieldset className="set-group"><legend>How much each day</legend>
-        <Slider label="New cards per day" value={s.newPerDay} min={0} max={100} step={1} onCommit={(v) => store.saveSettings({ newPerDay: v })} sub="Each new card brings about 10 reviews over its first year." />
+        <label className="row no-limits" data-testid="no-limits"><input type="checkbox" checked={s.newPerDay >= 9999} onChange={async (e) => { const on = e.target.checked; const undo = await store.setNoLimits(on); snackbar(on ? "No limits: study as many cards as you like" : `Back to ${store.settings.newPerDay} new cards a day`, undo); }} /> <b>No limits</b> <span className="small muted">as many new cards as you like, every deck</span></label>
+        {s.newPerDay < 9999 && <Slider label="New cards per day" value={Math.min(s.newPerDay, 100)} min={0} max={100} step={1} onCommit={(v) => store.saveSettings({ newPerDay: v })} sub="Each new card brings about 10 reviews over its first year." />}
         <Slider label="Daily review goal" value={Math.min(s.dailyGoal, 500)} min={10} max={500} step={10} onCommit={(v) => store.saveSettings({ dailyGoal: v })} />
-        <Slider label="Max due cards per day" value={Math.min(s.maxReviewsPerDay, 1000)} min={0} max={1000} step={25} format={(v) => (v ? String(v) : "no limit")} onCommit={(v) => store.saveSettings({ maxReviewsPerDay: v })} sub="With a backlog, keeps each day to a size you'll actually finish. The rest waits; nothing is lost." />
+        {s.newPerDay < 9999 && <Slider label="Max due cards per day" value={Math.min(s.maxReviewsPerDay, 1000)} min={0} max={1000} step={25} format={(v) => (v ? String(v) : "no limit")} onCommit={(v) => store.saveSettings({ maxReviewsPerDay: v })} sub="With a backlog, keeps each day to a size you'll actually finish. The rest waits; nothing is lost." />}
         <div className="field"><label>New day starts at</label>
           <select value={s.rollover} onChange={(e) => store.saveSettings({ rollover: Number(e.target.value) })}>
             {Array.from({ length: 13 }, (_, h) => <option key={h} value={h}>{String(h).padStart(2, "0")}:00</option>)}

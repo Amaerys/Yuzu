@@ -125,7 +125,7 @@ function derive() {
   const mastery = store.masteryBySystem(now);
   // "ready" is the boss's own pool (well-learned = in review with stability ≥ 7 days), so the tip says what the fight will hold.
   const bossReady = [...mastery].filter(([name, m]) => m.mastered + m.durable >= 10 && (now - (store.settings.bosses[`systems:${name}`]?.at ?? 0)) > 14 * DAY).sort((a, b) => (b[1].mastered + b[1].durable) - (a[1].mastered + a[1].durable)).slice(0, 3).map(([name]) => ({ name, ready: bossCount(name, now) })).find((b) => b.ready >= 10) ?? null;
-  const newLeft = Math.max(0, store.settings.newPerDay - store.reviewedToday(now).newCards);
+  const newLeft = store.newUnlimited(now) ? Infinity : Math.max(0, store.settings.newPerDay - store.newCountedToday(now));
   // reviews the daily cap keeps out of today's session
   const capped = store.settings.maxReviewsPerDay > 0 && reviewNow > Math.max(0, store.settings.maxReviewsPerDay - stats.today);
   return { pins, tree, stats, queue, counts, now, day0, forecast, maxF, overdue, top, missed, weakest, bossReady, reviewNow, learnNow, laterLearn, laterReview, nextDue, newLeft, capped };
@@ -155,7 +155,8 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
   const action = (<>{queue.length > 0 ? <button className="btn primary" style={{ marginTop: 14 }} onClick={() => onStudy("")}><IconPlay /> Study</button>
                 : missed.length > 0 ? <button className="btn primary" style={{ marginTop: 14 }} onClick={() => onStudy("", "decks", { preset: missed, title: "Missed today" })}><IconPlay /> Redo misses ({missed.length})</button>
                 : counts.review + counts.learning + counts.relearning > 0 ? <button className="btn primary" style={{ marginTop: 14 }} onClick={() => { const drill = store.drillQueue(30); if (drill.length) onStudy("", "decks", { preset: drill, title: "Mixed drill" }); else snackbar("Nothing to drill yet"); }}><IconPlay /> Mixed drill</button>
-                : <button className="btn primary" style={{ marginTop: 14 }} disabled><IconPlay /> Study</button>}</>);
+                : <button className="btn primary" style={{ marginTop: 14 }} disabled><IconPlay /> Study</button>}
+                {newLeft <= 0 && store.newWaiting("") && <button className="btn" style={{ marginTop: 14, marginLeft: 8 }} data-testid="keep-going" data-hint="Keep going|Today's new-card limit is used up. This lifts every limit for the rest of today on this device." onClick={() => { store.keepGoing(); snackbar("No limit for the rest of today"); }}>Keep going</button>}</>);
   const week = (<><h2>Next 7 days</h2>
           <p className="small muted" style={{ margin: "-4px 0 8px" }}>Reviews falling due each day, so you see heavy days coming.{overdue > 0 ? (overdue > Math.max(1, stats.goal) || capped ? <> Plus <b style={{ color: "var(--orange)" }}>{overdue.toLocaleString()} overdue</b>: about <b>{Math.ceil(overdue / 7).toLocaleString()} extra a day</b> clears them in a week.</> : <> Plus <b style={{ color: "var(--orange)" }}>{overdue.toLocaleString()} overdue</b>, already in today's session.</>) : null}</p>
           <div className="card-box forecast" style={{ height: 108 }}>
@@ -187,7 +188,7 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
             ))}</>);
   const search = onSearch && <form className="field" style={{ margin: "12px 0 0" }} onSubmit={(e) => { e.preventDefault(); if (q.trim()) onSearch(q.trim()); }}><input type="search" aria-label="Search all cards and tags" placeholder="Search all cards and tags" value={q} onChange={(e) => setQ(e.target.value)} /></form>;
   const calm = store.settings.todayLayout !== "full";
-  const newDone = Math.max(0, store.settings.newPerDay - newLeft);
+  const newDone = store.reviewedToday(now).newCards; const noLimit = store.newUnlimited(now);
   const mins = queue.length ? store.minutesFor(queue.length) : 0;
   const [moreOpen, setMoreOpen] = useState(() => { try { return localStorage.getItem("yuzu-calm-more") === "open"; } catch { return false; } });
   return (
@@ -226,7 +227,7 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
           <div className="rings" data-testid="today-rings">
             <MiniRing value={stats.today} max={stats.goal} label="done today" hint={`Goal|${stats.today} of ${stats.goal} reviews today.`} />
             <MiniRing value={parts.review + parts.learning} max={Math.max(1, queue.length)} label="due" hint={`Due|${parts.review.toLocaleString()} due and ${parts.learning.toLocaleString()} learning in today's session${held ? `; ${held.toLocaleString()} more wait for another day` : ""}.`} />
-            <MiniRing value={newDone} max={Math.max(1, store.settings.newPerDay)} label="new" hint={`New|${newDone} of today's ${store.settings.newPerDay} new cards started.`} />
+            <MiniRing value={newDone} max={noLimit ? Math.max(1, newDone) : Math.max(1, store.settings.newPerDay)} label="new" hint={noLimit ? `New|${newDone} new cards started today, with no limit.` : `New|${newDone} of today's ${store.settings.newPerDay} new cards started.`} />
             {store.settings.showStreak && <MiniRing value={stats.streak} max={7} label="streak" hint="Streak|Days in a row with at least one review." />}
           </div>
           <Countdowns onStudy={onStudy} />
