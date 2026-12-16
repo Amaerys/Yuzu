@@ -491,3 +491,12 @@ kbd { font-family: var(--sans); font-size: 12.5px; padding: 2px 6px; border: 1px
 @media (min-width: 1100px) { .tab.rail-only { display: flex; margin-top: auto; } }
 .link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
 .mcq-opt.right.chosen { box-shadow: 0 0 0 2px var(--accent) inset; }
+
+/* 2.0.4: star and quick tag on the study screen */
+.study-meta .meta-btn { min-height: 32px; min-width: 36px; padding: 2px 8px; gap: 4px; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); background: transparent; border-color: transparent; }
+.study-meta .meta-btn:hover, .study-meta .meta-btn:focus-visible { color: var(--text); border-color: var(--line); }
+.study-meta .star-btn.on { color: #f5b800; }
+.study-meta .tag-btn.on { color: var(--accent); }
+.quick-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 16px 8px; }
+.quick-tags .qt-input { flex: 1 1 160px; min-width: 120px; max-width: 280px; min-height: 32px; }
+.study-top ~ .quick-tags, .quick-tags { max-width: 1240px; margin-left: auto; margin-right: auto; width: 100%; box-sizing: border-box; }

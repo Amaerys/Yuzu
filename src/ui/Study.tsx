@@ -13,7 +13,7 @@ import { OrderGame, MatchGame, optionClass } from "./Games";
 import { expectedAnswer, clozeExpected, checkTyped, plainField, VOCAB_NT } from "../lib/typed";
 import { voiceSupported, canSpeak, speaking, speak, stopSpeaking, listen, stopListening, spokenText, backOnly, RATING_WORDS, LETTER_WORDS } from "../lib/voice";
 import { previewIntervals, humanInterval, retrievability, DAY } from "../scheduler/fsrs";
-import { IconClose, IconUndo, IconFlag, IconPause, IconInfo, IconMore, IconEdit, IconSound } from "./icons";
+import { IconClose, IconUndo, IconFlag, IconPause, IconInfo, IconMore, IconEdit, IconSound, IconStar, IconTag } from "./icons";
 import { systemColor, stamp, tilt } from "./theme";
 import { useBack } from "./useBack";
 import { ImproveSheet } from "./Improve";
@@ -425,6 +425,8 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
       if (showAnswer && ["1", "2", "3", "4"].includes(e.key)) answer(Number(e.key) as Rating);
       if (!showAnswer && mcq && /^[1-9]$/.test(e.key) && Number(e.key) <= mcq.length) { setPicked(Number(e.key) - 1); setShowAnswer(true); return; }
       if (e.key === "i") setInfo(true);
+      if (e.key === "f" && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); toggleStar(); }
+      if (e.key === "t" && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); setTagOpen((o) => !o); }
       if (e.key === "m") setMenu((m) => !m);
       if (e.key === "h" && !showAnswer) setHint(true);
       if (e.key === "l" && showAnswer && canRead) readLine();
@@ -719,12 +721,26 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
       restore(a.view); flash("Answer undone"); return;
     }
     if (a.kind === "pause") { await store.setSuspended(a.cardId, false); restore(a.view); flash("Unpaused"); return; }
-    if (a.kind === "flag") { await store.setFlag(a.cardId, a.flag ?? 0); flash(a.flag ? "Flag put back" : "Flag removed"); return; }
+    if (a.kind === "flag") { await store.setFlag(a.cardId, a.flag ?? 0); flash(a.flag ? "Star put back" : "Star removed"); return; }
     if (a.kind === "delete") { const n = await store.undoDelete(a.del); if (n) { restore(a.view); flash("Card restored"); } else flash("Nothing to undo"); return; } // its sibling cards come back too
     if (a.kind === "master") { const n = await store.undoMaster(a.master); if (n) { restore(a.view); flash("Brought back — no longer retired"); } else flash("Nothing to undo"); return; }
   }
   const canUndo = acts.current.length > 0 || !!store.canUndoLast();
   const flashT = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // Star and quick tag (2.0.4): on the study screen itself, F and T. A star is the card's flag (Library › Starred).
+  const [tagOpen, setTagOpen] = useState(false);
+  const [tagText, setTagText] = useState("");
+  const toggleStar = () => { if (!card) return; push({ kind: "flag", cardId: card.id, flag: card.flag }); void store.setFlag(card.id, card.flag ? 0 : 1); flash(card.flag ? "Star removed" : "Starred"); };
+  const userTags = note ? note.tags.filter((t) => !t.startsWith("auto::")) : [];
+  const recentTags = (): string[] => { try { const r = JSON.parse(localStorage.getItem("yuzu-recent-tags") || "[]"); return Array.isArray(r) ? r.filter((x) => typeof x === "string").slice(0, 8) : []; } catch { return []; } };
+  const addTag = async (raw: string) => {
+    const tag = raw.trim().replace(/\s+/g, "_").replace(/^#/, "").slice(0, 60); if (!tag || !note || tag.startsWith("auto::")) return;
+    if (!userTags.includes(tag)) await store.updateNote(note.id, note.fields, [...userTags, tag]);
+    try { localStorage.setItem("yuzu-recent-tags", JSON.stringify([tag, ...recentTags().filter((x) => x !== tag)].slice(0, 8))); } catch { /* private mode */ }
+    setTagText(""); flash(`Tagged ${tag}`);
+  };
+  const dropTag = async (tag: string) => { if (note) { await store.updateNote(note.id, note.fields, userTags.filter((t) => t !== tag)); flash(`Removed ${tag}`); } };
+  useEffect(() => { setTagOpen(false); setTagText(""); }, [card?.id]);
   function flash(msg: string) { setToast(msg); clearTimeout(flashT.current); flashT.current = setTimeout(() => setToast(""), 1400); } // a newer message gets its own full time
 
   // Swipe to rate (← Again · ↓ Hard · → Good · ↑ Easy); a swipe on the question shows the answer. A label follows the
@@ -834,7 +850,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
             </div>}
             {tomorrow > 0 && <p className="small muted" data-testid="end-tomorrow" style={{ margin: "8px 0 0" }}>Tomorrow: {tomorrow.toLocaleString()} card{tomorrow === 1 ? "" : "s"} come back.</p>}
             {practice && <p className="small muted" data-testid="practice-done" style={{ margin: "8px 0 0" }}>Practice: nothing was rescheduled and no review was saved. {[...new Set(results.filter((r) => r.g === 1).map((r) => r.id))].length ? `${[...new Set(results.filter((r) => r.g === 1).map((r) => r.id))].length} needed a second go.` : "Every card known."}</p>}
-            {acts.current.length > 0 && <p className="small" style={{ margin: "8px 0 0" }}><button className="btn" onClick={undo}><IconUndo /> {{ grade: "Undo the last answer", pause: "Undo the pause", flag: "Undo the flag", delete: "Undo the delete", master: "Undo retiring it" }[acts.current[acts.current.length - 1].kind]}</button></p>}
+            {acts.current.length > 0 && <p className="small" style={{ margin: "8px 0 0" }}><button className="btn" onClick={undo}><IconUndo /> {{ grade: "Undo the last answer", pause: "Undo the pause", flag: "Undo the star", delete: "Undo the delete", master: "Undo retiring it" }[acts.current[acts.current.length - 1].kind]}</button></p>}
             <p className="small muted tip">{TIPS[(doneCount + new Date().getDate()) % TIPS.length]}</p>
             {surprises.length > 0 && (
               <div className="card-box surprise" style={{ textAlign: "left", marginTop: 18 }} data-hint="Confident errors|Cards the scheduler was ≥90% sure you knew. Errors you were sure about are the ones you correct best — if you look again now (the hypercorrection effect).">
@@ -918,7 +934,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
         <div className="ch-rule" aria-hidden="true" />
       </div>}
       {wheel && card && <Wheel at={wheel} onClose={() => setWheel(null)} items={[
-        { key: "flag", label: card.flag ? "Unflag" : "Flag", icon: <IconFlag />, run: () => { push({ kind: "flag", cardId: card.id, flag: card.flag }); store.setFlag(card.id, card.flag ? 0 : 1); flash(card.flag ? "Flag removed" : "Flagged") } },
+        { key: "flag", label: card.flag ? "Unstar" : "Star", icon: <IconStar />, run: toggleStar },
         { key: "info", label: "Info, edit", icon: <IconInfo />, run: () => setInfo(true) },
         { key: "hook", label: hookText ? "My hook" : "Add hook", icon: <IconEdit />, run: () => { setShowAnswer(true); setHookOpen(true); } },
         { key: "more", label: "More", icon: <IconMore />, run: () => setMenu(true) },
@@ -940,7 +956,8 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
           {voiceSupported() && <button role="menuitem" onClick={() => { setMenu(false); setHands((h) => !h); flash(hands ? "Hands-free off" : "Hands-free on — say again, hard, good or easy"); }}>{hands ? "Stop hands-free" : "Hands-free (read aloud, answer by voice)"}</button>}
           <button role="menuitem" onClick={() => { setMenu(false); setDrawing((d) => !d); }}><IconEdit /> {drawing ? "Stop drawing" : "Draw on the card"}</button>
           <button role="menuitem" onClick={() => { setMenu(false); setShowAnswer(true); setHookOpen(true); }}><IconEdit /> {hookText ? "Edit my hook" : "Add my hook"}</button>
-          <button role="menuitem" onClick={() => { setMenu(false); push({ kind: "flag", cardId: card.id, flag: card.flag }); store.setFlag(card.id, card.flag ? 0 : 1); }}><IconFlag /> {card.flag ? "Remove flag" : "Flag this card"}</button>
+          <button role="menuitem" onClick={() => { setMenu(false); toggleStar(); }}><IconStar /> {card.flag ? "Remove the star (F)" : "Star this card (F)"}</button>
+          <button role="menuitem" onClick={() => { setMenu(false); setTagOpen(true); }}><IconTag /> Tag this card (T)</button>
           <button role="menuitem" onClick={() => { setMenu(false); setImproveOpen(true); }}><IconEdit /> {store.improveFor(card.nid) ? "Marked to improve — change" : "Needs improving…"}</button>
           <button role="menuitem" className="danger" onClick={async () => { setMenu(false); const view = snap(); await store.setSuspended(card.id, true); push({ kind: "pause", cardId: card.id, view }); flash("Paused — ↶ to undo"); setIdx((i) => i + 1); }}><IconPause /> Pause this card</button>
           <button role="menuitem" onClick={async () => { setMenu(false); if (!(await confirmSheet({ title: "Retire this card as mastered?", sub: "It is deleted and kept in the Mastered log (Progress).", yes: "I’ve mastered it", danger: false }))) return; const view = snap(); await store.masterCards([card.id], "you"); push({ kind: "master", cardId: card.id, view, master: store.lastMastered }); setQueue((q) => q.filter((c, i) => i <= idx || c.id !== card.id)); flash("Retired as mastered — ↶ to undo"); setIdx((i) => i + 1); }}><IconFlag /> I've mastered this</button>
@@ -949,11 +966,19 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
       </>)}
       <div className="study-meta">
         <span className="where">{title ?? card.source.split("::").slice(-2).join(" › ")}</span>
-        {card.flag ? <span className="chip orange" style={{ minHeight: 24, padding: "2px 8px" }}>flagged</span> : null}
+        <button className={"btn meta-btn star-btn" + (card.flag ? " on" : "")} data-testid="star" aria-pressed={!!card.flag} aria-label={card.flag ? "Starred. Remove the star" : "Star this card"} title={card.flag ? "Starred: press to remove (F). Starred cards are in Library › Starred" : "Star this card (F)"} onClick={toggleStar}><IconStar size={18} /></button>
+        <button className={"btn meta-btn tag-btn" + (tagOpen ? " on" : "")} data-testid="quick-tag" aria-expanded={tagOpen} aria-label={userTags.length ? `Tags: ${userTags.join(", ")}. Add or remove` : "Tag this card"} title="Tag this card (T)" onClick={() => setTagOpen((o) => !o)}><IconTag size={18} />{userTags.length > 0 && <span className="num small">{userTags.length}</span>}</button>
         {stat && stat.seen > 0 && <span className="chip run-chip small num" data-testid="run-chip" title={`Right answers in a row in this deck. Best run: ${stat.best}. ${stat.right} of ${stat.seen} right so far.`}>run {stat.run} · best {stat.best}</span>}
         {lineInfo?.showNo && <span className="line-no small muted num" title="This line's place in its deck" data-testid="line-no">line {lineInfo.n.toLocaleString()} of {lineInfo.total.toLocaleString()}</span>}
         {showAnswer && canRead && lineToSay && <button className="btn read-line" onClick={readLine} aria-label="Read the line aloud" title="Read the line aloud (L). Again: slower"><IconSound size={18} /> Read</button>}
       </div>
+      {tagOpen && note && <div className="quick-tags" data-testid="quick-tags" role="group" aria-label="Tags of this card">
+        {userTags.map((t) => <button key={t} className="chip" onClick={() => void dropTag(t)} aria-label={`Remove tag ${t}`} title="Remove this tag">{t} ×</button>)}
+        <input className="qt-input" autoFocus value={tagText} placeholder={userTags.length ? "Add a tag" : "Tag, then Enter"} aria-label="New tag"
+          onChange={(e) => setTagText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); if (tagText.trim()) void addTag(tagText); else setTagOpen(false); } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); setTagOpen(false); } }} />
+        {recentTags().filter((t) => !userTags.includes(t)).slice(0, 5).map((t) => <button key={"r" + t} className="chip orange" onClick={() => void addTag(t)} title="Add this tag">+ {t}</button>)}
+        <button className="btn" onClick={() => setTagOpen(false)}>Done</button>
+      </div>}
       {drawing && <Whiteboard key={card.id} target={bodyRef.current} onClose={() => setDrawing(false)} />}
       <div ref={bodyRef} onPointerDownCapture={() => { if (selfGrade && played && !autoHold) setAutoHold(true); }} className={"study-body" + (flying ? " fly-off" : "")} data-hold-mode={holdMode} data-nid={card.nid} data-listen={hidden ? "" : undefined} {...holdPaper.bind} onContextMenu={(e) => { if ((e.nativeEvent as PointerEvent).pointerType === "touch") return; e.preventDefault(); setMenuAt(e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : null); setMenu(true); }} onClick={(e) => { if (holdPaper.wasHeld()) return; if (bubble) { setBubble(null); return; } if (!showAnswer) { setShowAnswer(true); return; } if (tapWords) tapWord(e); }} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}
         style={flying ? { transform: flyTo[flying] } : { transform: drag ? `translate(${drag.dx * 0.45}px, ${drag.dy * 0.35}px)` : undefined, transition: drag ? "none" : "transform .15s" }}>
@@ -1009,7 +1034,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
           </div>}
         </Paper>}
       </div>
-      {inputMode === "keys" ? <div className="swipe-tip key-tip">{showAnswer ? `Keys: 1 Again · 2 Hard · 3 Good · 4 Easy · Space = Good${canRead ? " · L read aloud" : ""} · Ctrl+Z undo` : `Space: show the answer${mcq ? ` · 1–${mcq.length} pick an option` : ""}${hintText ? " · H hint" : ""} · M menu`}</div>
+      {inputMode === "keys" ? <div className="swipe-tip key-tip">{showAnswer ? `Keys: 1 Again · 2 Hard · 3 Good · 4 Easy · Space = Good${canRead ? " · L read aloud" : ""} · F star · T tag · Ctrl+Z undo` : `Space: show the answer${mcq ? ` · 1–${mcq.length} pick an option` : ""}${hintText ? " · H hint" : ""} · F star · T tag · M menu`}</div>
         : inputMode === "pad" ? <div className="swipe-tip key-tip">{showAnswer ? "D-pad: ← Again · ↓ Hard · → Good · ↑ Easy · A = Good · X undo" : "A: show the answer · Y card info · Menu: more"}</div>
         : store.settings.swipe && swipes < 5 && <div className="swipe-tip">{showAnswer ? "Swipe: ← Again · ↓ Hard · → Good · ↑ Easy" : "Tap or swipe the card to see the answer · hold it for more"}</div>}
       {readOnce ? (

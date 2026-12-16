@@ -27,7 +27,7 @@ import { isHousekeepingTag } from "../lib/search";
 let overMemo: { ids: string[]; set: Set<string> } | null = null;
 const overSet = () => { const ids = store.overfilled(); if (overMemo?.ids !== ids) overMemo = { ids, set: new Set(ids) }; return overMemo.set; };
 const FILTER_HINT: Record<string, string> = {
-  flagged: "Flagged|Cards you flagged while studying or here.", improve: "To improve|Cards marked “Needs improving” — send them to Claude from Settings → Cards to improve.",
+  flagged: "Starred|Cards you starred (or flagged) while studying or here.", improve: "To improve|Cards marked “Needs improving” — send them to Claude from Settings → Cards to improve.",
   overfilled: "Overfilled|Answers with too much on one card (long text or 6+ list items). One fact per card sticks better (Wozniak's minimum-information rule). Select them → Needs improving → Claude splits them.",
   leech: "Leeches|Cards you keep forgetting after learning them.", check: "Check due|Cards whose fact was last checked against its source (a guideline, a book) more than a year ago. Select them → Needs improving → Claude re-checks them.", suspended: "Paused|Kept with their history but never shown until unpaused.",
 };
