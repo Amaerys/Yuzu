@@ -2,3 +2,21 @@
 .set-group > .card-box { background: none; border: 0; box-shadow: none; padding: 0; }
 /* der/die/das colours outside the card (the sample in Settings); on cards they come from the card's own style */
 .yz-g { font-weight: 600; } .yz-g-m { color: #3d8be0; } .yz-g-f { color: #e0484f; } .yz-g-n { color: #2f9e62; }
+/* 2.0.2: the one sync button sits beside the title */
+.set-top { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; margin: 8px 0 10px; }
+.set-top h1 { margin: 0; }
+.sync-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-width: 0; }
+.sync-top .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 18px; }
+.sync-line { color: var(--muted); }
+.sync-line.bad { color: var(--again); }
+/* chapter headings: the subtitle sits apart from the title, smaller and quieter */
+.set-chapter { margin: 0 0 18px; }
+.ch-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 18px 0 8px; font-size: 20px; line-height: 1.2; }
+.ch-icon { align-self: center; display: inline-flex; color: var(--muted); }
+.ch-sub { font-family: var(--sans); font-size: 13px; font-weight: 400; color: var(--muted); letter-spacing: 0; text-transform: none; }
+/* the green "syncs" tag is a button that syncs now */
+details.section > summary button.where { background: none; cursor: pointer; font: inherit; font-family: var(--sans); font-size: 11px; line-height: 11px; min-height: 0; }
+details.section > summary button.where.sync:hover:not(:disabled), details.section > summary button.where.sync:focus-visible { background: color-mix(in srgb, var(--leaf) 18%, transparent); }
+details.section > summary button.where:disabled { opacity: .7; cursor: default; }
+/* Help holds only advanced sections: hidden with them */
+:root[data-adv="0"] .set-chapter[data-ch="help"]:not(:has(details.section[open])) { display: none; }

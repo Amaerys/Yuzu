@@ -1,3 +1,4 @@
+import { whenIdle } from "./lib/busywork";
 import { logError } from "./lib/errlog";
 import { setHiddenFields } from "./lib/render";
 import { createRoot } from "react-dom/client";
@@ -52,7 +53,8 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
       // under the user while they are importing, and lose the import).
       const hadController = !!navigator.serviceWorker.controller;
       let reloading = false;
-      navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController && !reloading) { reloading = true; location.reload(); } });
+      // (an import or other long job still running waits: the reload comes once it ends)
+      navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController && !reloading) { reloading = true; whenIdle(() => location.reload()); } });
     } catch (e) { console.warn("sw", e); }
   });
 }

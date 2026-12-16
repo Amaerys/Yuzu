@@ -1,4 +1,5 @@
 // In-memory collection + persistence + derived views (category tree, study queue, stats).
+import { holdReloads, whenIdle } from "./busywork";
 import type { Card, CardState, Note, Notetype, Rating, Review } from "./model";
 import * as db from "./db";
 import { rate, replay, retrievability, DEFAULT_CONFIG, type SchedulerConfig, DAY, toFsrs6, setActiveWeights } from "../scheduler/fsrs";
@@ -337,7 +338,7 @@ export class Store {
   async renewOnTap(): Promise<boolean> {
     if (tokenValid()) return true; if (!savedToken()?.email || !inTap()) return false;
     // signing in through the page leaves Yuzu: only Settings → Google → Reconnect does that, never a sync or a pull-down
-    if (signInMode() === "page") { this.setGoogle("error", "Google's hour is up: Settings › Google › Reconnect (Google opens in this page and comes back)"); return false; }
+    if (signInMode() === "page") { this.setGoogle("error", "Google's hour is up: press Reconnect and sync at the top of Settings"); return false; }
     try { await signIn(this.clientId(), { renew: true }); this.setGoogle("ok", `Connected as ${this.googleEmail() || "you"}`); return true; }
     catch (e: any) { this.setGoogle("error", e?.message ?? String(e)); return false; }
   }
@@ -983,7 +984,7 @@ export class Store {
   /** "Use Yuzu here": take the lock from the other tab, then open the collection. */
   async useHere() { const { takeTab } = await import("./tabs"); this.tabBusy = false; this.movedAway = false; this.bump(); await takeTab(() => this.lostTab?.()); await this.startAfterTakeover?.(); }
   /** Another tab took over: stop writing. Reload, so this copy shows the "open elsewhere" screen with nothing stale in memory. */
-  handedOff() { this.movedAway = true; this.bump(); setTimeout(() => location.reload(), 400); /* lets a save already under way finish */ }
+  handedOff() { this.movedAway = true; this.bump(); setTimeout(() => whenIdle(() => location.reload()), 400); /* lets a save already under way finish */ }
   /** Problems found while loading (orphan cards dropped, bad values fixed). Shown in Settings → Diagnostics. */
   loadNotes: string[] = [];
 
@@ -3555,6 +3556,11 @@ export class Store {
   }
 }
 
+// Imports, restores and adding media must finish: while one runs, an update or another tab taking over waits (2.0.2).
+for (const k of ["applyImport", "importPackDetailed", "importCuration", "restoreBackup", "addMediaFrom", "restore"] as const) {
+  const f = (Store.prototype as any)[k] as (...a: unknown[]) => Promise<unknown>;
+  (Store.prototype as any)[k] = function (this: Store, ...a: unknown[]) { return holdReloads(() => f.apply(this, a)); };
+}
 export const store = new Store();
 
 /** Replace `re` in the text of an HTML field, never inside a tag (<img src=…>, <span class=…>), nor in [sound:…] or a

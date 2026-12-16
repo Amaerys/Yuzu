@@ -3,7 +3,8 @@ import { LoopSettings } from "./LoopReview";
 import { readErrors, clearErrors } from "../lib/errlog";
 import { copyReport } from "../lib/report";
 import { LangSettings } from "./LangSettings";
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { busyStart, isBusy, onBusyChange } from "../lib/busywork";
 import { IconBrush, IconCap, IconCards, IconCloud, IconHelp } from "./icons";
 import { fmtDate, fmtDateTime, fmtTime } from "../lib/dates";
 import { store } from "../lib/store";
@@ -100,6 +101,7 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
     finally { setBusy(false); setMediaBusy(false); }
   }
   const [busy, setBusy] = useState(false);
+  useEffect(() => (busy ? busyStart() : undefined), [busy]); // reading the file counts too: no reload mid-import
   const [dlParts, setDlParts] = useState<{ name: string; blob: Blob }[]>([]);
   const [msg, setMsg] = useState("");
   const [frac, setFrac] = useState(0);
@@ -192,13 +194,13 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
   </>);
   return (
     <div className="screen" ref={root}>
-      <h1>Settings</h1>
+      <div className="set-top"><h1>Settings</h1><SyncTop /></div>
       <JumpRow />
       <div className="settings-cols">
       <div className="settings-col">
       <AdvancedToggle />
       <Chapter id="look" title="Look & feel" sub="this device only" icon={<IconBrush size={18} />}>
-      <details className="section" id="s-look"><summary>Look and sound <span className="small muted">{({ arcade: "Arcade", clean: "Clean", paper: "Paper" } as Record<string, string>)[ui] ?? ui} · {size} text · {THEMES.find((t) => t.id === s.theme)?.name ?? s.theme} colours{s.sfx ? " · sounds on" : ""}</span><span className="where dev" title="Only this phone, tablet or computer">this device</span></summary>
+      <details className="section" id="s-look"><summary>Look and sound <span className="small muted">{({ arcade: "Arcade", clean: "Clean", paper: "Paper" } as Record<string, string>)[ui] ?? ui} · {size} text · {THEMES.find((t) => t.id === s.theme)?.name ?? s.theme} colours{s.sfx ? " · sounds on" : ""}</span></summary>
         <div className="card-box">
         <fieldset className="set-group"><legend>Screen</legend>
           <div className="row" style={{ gap: 8, margin: "0 0 4px" }}><span className="small grow">Interface</span></div>
@@ -234,7 +236,7 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
       </details>
       </Chapter>
       <Chapter id="study" title="Studying" sub="what you learn, and when" icon={<IconCap size={18} />}>
-      <details className="section" id="s-study"><summary>Daily study <span className="small muted">{s.newPerDay} new a day · goal {s.dailyGoal} · {Math.round(s.scheduler.desiredRetention * 100)}% recall · day starts {String(s.rollover).padStart(2, "0")}:00</span><span className="where sync" title="Kept the same on all your devices">syncs</span></summary>
+      <details className="section" id="s-study"><summary>Daily study <span className="small muted">{s.newPerDay} new a day · goal {s.dailyGoal} · {Math.round(s.scheduler.desiredRetention * 100)}% recall · day starts {String(s.rollover).padStart(2, "0")}:00</span><SyncTag title="Kept the same on all your devices" /></summary>
       <div className="card-box">
         <fieldset className="set-group"><legend>How much each day</legend>
         <Slider label="New cards per day" value={s.newPerDay} min={0} max={100} step={1} onCommit={(v) => store.saveSettings({ newPerDay: v })} sub="Each new card brings about 10 reviews over its first year." />
@@ -290,7 +292,7 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
       </div>
 
       </details>
-      <details className="section" id="s-lang"><summary>Language and voice <span className="small muted">voice, typing and dictation, der/die/das colours{reversible.length ? ", reverse cards" : ""}</span><span className="where sync mix" title="Reverse cards and typed answers sync; the voice, dictation and colours stay on this device">syncs · voice this device</span></summary>
+      <details className="section" id="s-lang"><summary>Language and voice <span className="small muted">voice, typing and dictation, der/die/das colours{reversible.length ? ", reverse cards" : ""}</span><SyncTag title="Reverse cards and typed answers sync; the voice, dictation and colours stay on this device" /></summary>
         <LangSettings reverse={reversible.length > 0 && <fieldset className="set-group"><legend>Reverse cards</legend>
           <p className="small muted" style={{ marginTop: 0 }}>Reverse cards ask the other direction (German → English as well as English → German), only for cards in your Languages decks — medical cards of the same note type are left alone. Turning one off pauses its reverse cards; history is kept.</p>
           {reversible.map(({ nt, notes, on }) => (
@@ -304,7 +306,7 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
       </Chapter>
       </div><div className="settings-col">
       <Chapter id="cards" title="Cards & files" sub="bringing cards and pictures in" icon={<IconCards size={18} />}>
-      <details className="section" id="s-import"><summary>Import <span className="small muted">Anki, packs, Claude files</span><span className="where dev" title="Only this phone, tablet or computer">this device</span></summary>
+      <details className="section" id="s-import"><summary>Import <span className="small muted">Anki, packs, Claude files</span></summary>
       <div className="card-box">
         <p className="small muted" style={{ marginTop: 0 }}>Export from Anki as a <b>collection package (.colpkg)</b> or a deck (.apkg) with scheduling included; if it includes media, the images and sounds are added right after the cards. Importing again later only adds what's new. Also accepts <b>Yuzu card packs</b> and <b>curation files</b> (.json) made by Claude: duplicates are skipped or merged, cards move to their categories, similar cards get the tag <i>needs-review::similar</i>. Large collections: import on a PC first, then sync to the phone.</p>
         <label className="row small" style={{ marginBottom: 10 }}><input type="checkbox" checked={skipLanguages} onChange={(e) => setSkipLanguages(e.target.checked)} /> Skip the Languages decks</label>
@@ -316,7 +318,7 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
       </div>
 
       </details>
-      <details className="section" id="s-claude"><summary>Claude <span className="small muted">{[store.inbox.length ? `${store.inbox.length} pack${store.inbox.length === 1 ? "" : "s"} waiting` : "inbox empty", (() => { const n = store.improveList().length; return n ? `${n.toLocaleString()} to improve` : ""; })(), s.claudeLoop ? "weekly review on" : ""].filter(Boolean).join(" · ")}</span><span className="where sync" title="Kept the same on all your devices">syncs</span></summary>
+      <details className="section" id="s-claude"><summary>Claude <span className="small muted">{[store.inbox.length ? `${store.inbox.length} pack${store.inbox.length === 1 ? "" : "s"} waiting` : "inbox empty", (() => { const n = store.improveList().length; return n ? `${n.toLocaleString()} to improve` : ""; })(), s.claudeLoop ? "weekly review on" : ""].filter(Boolean).join(" · ")}</span><SyncTag title="Kept the same on all your devices" /></summary>
       <div className="card-box">
         <fieldset className="set-group" id="s-inbox"><legend>Inbox</legend>
         <p className="small muted" style={{ marginTop: 0 }}>Packs placed in the <b>inbox</b> folder {store.syncBackend() === "drive" ? <>on Drive (My Apps › Yuzu › collection › inbox)</> : <>of your sync repository</>} arrive here on the next sync and wait for your review. {store.inbox.length ? `${store.inbox.length} waiting.` : "Nothing waiting."}{store.packLog.length ? ` ${store.packLog.length} packs added so far (removable).` : ""}</p>
@@ -330,7 +332,7 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
         </fieldset>
       </div>
       </details>
-      <details className="section" id="s-media"><summary>Images and sounds <span className="small muted">files for your cards</span><span className="where dev mix" title="The files, playing sounds automatically and downloading shared images stay on this device; Hidden fields and Share images between devices are the same on all your devices">this device · 2 sync</span></summary>
+      <details className="section" id="s-media"><summary>Images and sounds <span className="small muted">files for your cards</span></summary>
       <div className="card-box">
         {(() => { const m = mediaStat; const pct = m.total ? Math.round((m.stored / m.total) * 100) : 100; return (<>
           <div className="stat-grid" style={{ marginTop: 0 }}>
@@ -397,43 +399,9 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
 
       </details>
       </Chapter>
-      <Chapter id="sync" title="Google, sync & backups" sub="where your cards are kept" icon={<IconCloud size={18} />}>
-      <GoogleSection />
-      <details className="section" id="s-sync"><summary>Sync between devices <span className="small muted">{store.syncBackend() === "drive" ? "through Google Drive" : s.sync.owner && s.sync.repo && s.sync.token ? "through GitHub" : "not set up"}{store.syncStatus.at ? ` · last ${fmtTime(store.syncStatus.at)}` : ""}</span><span className="where dev" title="Only this phone, tablet or computer">this device</span></summary>
-      <div className="card-box">
-        {store.syncBackend() === "drive"
-          ? <p className="small muted" style={{ marginTop: 0 }}>Cards sync through <b>Google Drive</b> (My Apps › Yuzu › collection), with your Google sign-in — no tokens to manage. Change it under Google above.</p>
-          : null}
-        {store.syncBackend() === "drive" ? <details className="how" style={{ margin: "0 0 8px" }}><summary className="small">GitHub (fallback)</summary>
-        {githubForm}
-        </details> : <>
-        {githubForm}
-        </>}
-        <div className="field"><label>This device's name</label><input defaultValue={s.deviceName} onBlur={(e) => store.saveSettings({ deviceName: e.target.value })} placeholder="S25 Ultra" /></div>
-        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={sy.auto} onChange={(e) => setSync({ auto: e.target.checked })} /> Sync automatically after changes</label>
-        <div className="row" style={{ marginTop: 8 }}>
-          {store.syncBackend() !== "drive" && <button className="btn" disabled={!store.syncConfigured()} onClick={async () => { setSyncMsg("Checking…"); const r = await new GitHubSync({ owner: sy.owner, repo: sy.repo, token: sy.token }).check(); setSyncMsg(r.message); }}>Test</button>}
-          <button className="btn primary grow" disabled={!store.syncConfigured() || store.syncStatus.state === "syncing"} onClick={() => store.sync()}>{store.syncStatus.state === "syncing" ? "Syncing…" : "Sync now"}</button>
-        </div>
-        <p className="small" style={{ marginBottom: 0, color: store.syncStatus.state === "error" ? "var(--again)" : undefined }}>{syncMsg || store.syncStatus.message}{store.syncStatus.at && store.syncStatus.state !== "syncing" ? ` · ${fmtTime(store.syncStatus.at)}` : ""}</p>
-        {store.syncLog.length > 0 && (
-          <details style={{ marginTop: 8 }}>
-            <summary className="small muted">Sync history</summary>
-            <ul className="small" style={{ margin: "6px 0 0", paddingLeft: 18 }}>
-              {store.syncLog.map((l) => <li key={l.at} className={l.ok ? "" : "muted"}>{fmtDateTime(l.at)} · {l.ok ? "✓" : "✗"} {l.message} ({(l.ms / 1000).toFixed(1)} s)</li>)}
-            </ul>
-            <div className="row" style={{ marginTop: 8 }}>
-              <button className="btn" onClick={async () => { if (await confirmSheet({ title: "Re-check everything?", sub: "Nothing is deleted. The next sync compares every file with the repository and re-sends what differs.", yes: "Re-check on next sync", danger: false })) { await store.resetSyncState(); store.sync(); } }}>Re-check everything</button>
-              {store.syncBackend() !== "drive" && <button className="btn" onClick={async () => { setSyncMsg("Compacting…"); setSyncMsg(await store.compactNow()); }}>Compact history</button>}
-            </div>
-            {store.syncBackend() !== "drive" && <p className="small muted" style={{ marginBottom: 0 }}>Compacting folds the repository's history into one commit so it stays the size of your collection; Yuzu does this by itself every 300 syncs.</p>}
-          </details>
-        )}
-        <ReplacedEdits />
-      </div>
-
-      </details>
-      <details className="section" id="s-data"><summary>Backups and data <span className="small muted">{(() => { let at = 0; try { at = Number(localStorage.getItem("yuzu-last-backup") ?? 0); } catch { /* fine */ } return at ? `last backup ${fmtDate(at)}` : "no backup file yet"; })()} · restore · wipe</span><span className="where dev" title="Only this phone, tablet or computer">this device</span></summary>
+      <Chapter id="sync" title="Sync & backups" sub="where your cards are kept" icon={<IconCloud size={18} />}>
+      <GoogleSection githubForm={githubForm} />
+      <details className="section" id="s-data"><summary>Backups and data <span className="small muted">{(() => { let at = 0; try { at = Number(localStorage.getItem("yuzu-last-backup") ?? 0); } catch { /* fine */ } return at ? `last backup ${fmtDate(at)}` : "no backup file yet"; })()} · restore · wipe</span></summary>
       <div className="card-box">
         {store.updateCopy && <div className="small" data-testid="update-copy" style={{ margin: "0 0 10px", padding: "8px 10px", border: "2px solid var(--line-soft)" }}>
           A full copy of your {store.updateCopy.cards.toLocaleString()} cards and their history was kept on this device before the update to {store.updateCopy.to} ({fmtDate(store.updateCopy.at)}).{" "}
@@ -464,7 +432,7 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
       </details>
       </Chapter>
       <Chapter id="help" title="Help" sub="when something looks wrong" icon={<IconHelp size={18} />}>
-      <details className="section" id="s-diag"><summary>Diagnostics <span className="small muted">storage, errors, repair the app</span><span className="where dev" title="Only this phone, tablet or computer">this device</span></summary>
+      <details className="section" id="s-diag"><summary>Diagnostics <span className="small muted">storage, errors, repair the app</span></summary>
       <Diagnostics />
       </details>
       </Chapter>
@@ -631,38 +599,34 @@ function EasyDays() {
 }
 
 
-/** Google: Yuzu's home on Drive (collection + media), the shifts and plan from Citrus Maxima, and Yuzu's status for Citrus. */
-function GoogleSection() {
-  const s = store.settings; const g = s.google; const st = store.googleStatus; const on = store.googleConnected(); const signed = store.googleSignedIn(); const ds = store.driveState();
+/** 2.0.2: one button at the top does it all (Google sign-in, cards, media, Citrus); this folded section keeps the options. */
+function GoogleSection({ githubForm }: { githubForm: ReactNode }) {
+  const s = store.settings; const g = s.google; const signed = store.googleSignedIn(); const ds = store.driveState(); const sy = s.sync; const drive = store.syncBackend() === "drive";
   const [busy, setBusy] = useState(false); const [msg, setMsg] = useState("");
-  const ghReady = !!(s.sync.owner && s.sync.repo && s.sync.token); // GitHub filled in: switching to it keeps cards syncing
+  const ghReady = !!(sy.owner && sy.repo && sy.token); // GitHub filled in: switching to it keeps cards syncing
   const setG = (patch: Partial<typeof g>) => store.saveSettings({ google: { ...g, ...patch } });
+  const setSync = (patch: Partial<typeof sy>) => store.saveSettings({ sync: { ...store.settings.sync, ...patch } });
   const act = async (f: () => Promise<string | void>) => { setBusy(true); setMsg(""); try { const m = await f(); if (m) setMsg(m); } catch (e: any) { setMsg(e?.message ?? String(e)); } finally { setBusy(false); } };
   const coming: string[] = []; const d = new Date();
   for (let i = 0; i < 10; i++) { const iso = store.isoToday(d); const sh = store.shiftOn(iso); if (sh && sh.kind !== "off") coming.push(`${iso.slice(8, 10)}/${iso.slice(5, 7)} ${sh.kind === "night" ? "🌙" : sh.kind === "leave" ? "✈" : "☀️"} ${sh.code}`); d.setDate(d.getDate() + 1); }
   const plan = store.planToday(); const months = Object.keys(g.rota ?? {}).sort();
   return (
-    <details className="section" id="s-google"><summary>Google <span className="small muted">{on ? "connected" : signed ? "connected, needs a tap to renew" : "not connected"} · Drive home · Citrus Maxima</span><span className="where sync mix" title="Kept the same on all your devices, except the Google sign-in and whether cards sync through Drive or GitHub, which belong to this device">syncs · sign-in this device</span></summary>
+    <details className="section" id="s-google"><summary>Sync settings <span className="small muted">{signed ? `Google Drive${store.googleEmail() ? " · " + store.googleEmail() : ""}` : drive || !ghReady ? "Google not connected" : "GitHub"}</span></summary>
       <div className="card-box">
-        <p className="small muted" style={{ marginTop: 0 }}>One Google sign-in shared with Citrus Maxima, Orange and your other apps. <b>Drive</b> keeps the collection and the master copy of every image and sound (<b>My Apps › Yuzu</b>). Yuzu reports what it needs to <b>Citrus</b> (My Apps › hub › yuzu) and reads back Citrus's plan and your shifts, so nights become light days.</p>
-        <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-          {!on ? <button className="btn primary" disabled={busy} onClick={() => act(() => store.googleConnect())}>{signed ? "Reconnect Google" : "Connect Google"}</button>
-               : <button className="btn" disabled={busy} onClick={async () => { const drive = store.syncBackend() === "drive"; if (!(await confirmSheet(drive ? { title: "Stop syncing through Drive?", sub: `This device will not sync its cards until you connect Google again${ghReady ? "" : " or set up GitHub under Sync"}. Shifts, Citrus's plan and Drive media stop too. Nothing is deleted.`, yes: "Disconnect" } : { title: "Disconnect Google?", sub: "Shifts, Citrus's plan and Drive media stop until you connect again. Nothing is deleted.", yes: "Disconnect" }))) return; act(async () => { await store.googleDisconnect(); return drive ? "Disconnected: cards are not syncing until you connect Google again or set up GitHub" : "Disconnected"; }); }}>Disconnect</button>}
-          {on && <button className="btn" disabled={busy || st.state === "working"} onClick={() => act(() => store.googleRefresh("manual"))}>Refresh now</button>}
-          <span className={"small " + (st.state === "error" ? "" : "muted")} style={st.state === "error" ? { color: "var(--again)" } : undefined}>{st.message}</span>
-        </div>
-        <SignInWay />
-        {signed && !on && <p className="small muted" style={{ margin: "6px 0 0" }}>Google's sign-in lasts an hour; phones only let it renew from a tap. <b>Sync now</b> or a pull-down on Today renews it without asking again.</p>}
-        {msg && <p className="small" style={{ marginBottom: 0 }}>{msg}</p>}
-        {signed && <p className="small muted" style={{ margin: "8px 0 0" }}>Cards sync through <b>{store.syncBackend() === "drive" ? "Google Drive" : "GitHub"}</b>. {store.syncBackend() === "drive" ? (ghReady && <button className="chip" onClick={async () => { if (!(await confirmSheet({ title: "Sync through GitHub instead of Drive?", sub: `Cards will sync with ${s.sync.owner}/${s.sync.repo} from now on. Drive keeps its copy but stops getting new changes from this device.`, yes: "Use GitHub", danger: false }))) return; await store.saveSettings({ sync: { ...s.sync, backend: "github" } }); snackbar("Cards now sync through GitHub", async () => { await store.saveSettings({ sync: { ...store.settings.sync, backend: "drive" } }); }); }}>Use GitHub instead</button>) : <button className="chip orange" onClick={() => { store.saveSettings({ sync: { ...s.sync, backend: "drive" } }); store.scheduleSync(500); }}>Use Drive</button>}</p>}
-        <label className="row small" style={{ margin: "12px 0 0" }}><input type="checkbox" checked={g.driveMedia} onChange={(e) => setG({ driveMedia: e.target.checked })} /> Drive is the master copy of my media</label>
-        {ds && g.driveMedia && <p className="small muted" style={{ margin: "4px 0 0 24px" }}>{ds.onDrive.toLocaleString()} files on Drive{ds.complete ? "" : " (still listing)"} · {ds.toUpload.toLocaleString()} here that Drive lacks · {ds.toDownload.toLocaleString()} this device's cards need{ds.downBytes ? ` (${(ds.downBytes / 1048576).toFixed(0)} MB)` : ""}.{ds.here ? ` This device's library: ${(ds.here - ds.toUpload).toLocaleString()} of ${ds.here.toLocaleString()} on Drive (${Math.floor(((ds.here - ds.toUpload) / ds.here) * 100)}%).` : ""} Files travel in bundles of a few hundred; while they move the screen stays on, and if Yuzu is closed it carries on from where it stopped. A card that needs a missing file fetches it on the spot.</p>}
+        <label className="row small" style={{ margin: 0 }}><input type="checkbox" checked={sy.auto} onChange={(e) => setSync({ auto: e.target.checked })} /> Sync by itself after changes</label>
+        <label className="row small" style={{ margin: "10px 0 0" }}><input type="checkbox" checked={g.driveMedia} onChange={(e) => setG({ driveMedia: e.target.checked })} /> Pictures and sounds sync through Drive</label>
+        {ds && g.driveMedia && <p className="small muted" style={{ margin: "4px 0 0 24px" }}>{ds.onDrive.toLocaleString()} on Drive{ds.complete ? "" : " (still listing)"} · {ds.toUpload.toLocaleString()} to send · {ds.toDownload.toLocaleString()} to fetch{ds.downBytes ? ` (${(ds.downBytes / 1048576).toFixed(0)} MB)` : ""}</p>}
         <label className="row small" style={{ margin: "12px 0 0" }}><input type="checkbox" checked={g.shiftDays} onChange={(e) => setG({ shiftDays: e.target.checked })} /> My shifts make light days</label>
         {g.shiftDays && <div style={{ marginLeft: 24 }}>
           <p className="small muted" style={{ margin: "4px 0 0" }}>{store.plan?.days ? "Shifts come from Citrus Maxima's plan (swaps included)" : months.length ? `Rota read from Drive for ${months.map((m) => m.slice(5, 7) + "/" + m.slice(0, 4)).join(", ")}` : "No shifts yet: Citrus shares them once it has your rota (or save the month's .xlsx into My Apps › Rotas)"}.{coming.length ? ` Coming up: ${coming.join(" · ")}` : ""}</p>
           {!store.plan?.days && <div className="field"><label>My name as written in the schedule</label><input defaultValue={g.rotaName} onBlur={(e) => setG({ rotaName: e.target.value.trim() || "Amro" })} placeholder="Amro" /></div>}
         </div>}
         {plan.length > 0 && <p className="small" style={{ margin: "10px 0 0" }}>{plan[0].accepted ? "Citrus planned" : "Citrus suggests"} for today: {plan.map((b) => `${b.start || "any time"}${b.end ? `–${b.end}` : ""} · ${b.minutes || "?"} min`).join(", ")}</p>}
+        <div className="row small" style={{ gap: 8, marginTop: 12, flexWrap: "wrap", alignItems: "center" }}>
+          <label className="row small grow" style={{ margin: 0 }}><input type="checkbox" checked={!!store.settings.citrusPlans} onChange={(e) => store.saveSettings({ citrusPlans: e.target.checked })} /> Let Citrus plan Yuzu time</label>
+          <button className="btn" disabled={busy || !signed} onClick={() => act(async () => { if (!(await store.renewOnTap())) return "Google needs a tap to reconnect first"; return (await store.writeHubStatus(true)) ? "Sent to Citrus" : "Nothing new to tell Citrus"; })}>Tell Citrus now</button>
+        </div>
+        <div className="field" style={{ marginTop: 12 }}><label>This device's name</label><input defaultValue={s.deviceName} onBlur={(e) => store.saveSettings({ deviceName: e.target.value })} placeholder="S25 Ultra" /></div>
         {signed && store.syncBackend() === "drive" && <details className="how" style={{ marginTop: 10 }} onToggle={(e) => { if ((e.target as HTMLDetailsElement).open) act(async () => { await store.refreshBackups().catch(() => {}); }); }}><summary className="small">Backups on Drive{store.backups.at ? ` (${store.backups.list.length})` : ""}</summary>
           <p className="small muted" style={{ margin: "6px 0" }}>Once a day, after a sync that changed something, Drive copies the whole collection into <b>My Apps/Yuzu/backups/&lt;date&gt;</b> (nothing is uploaded again). The last 7 days and one a week for 4 weeks are kept. <b>Bring back deleted</b> restores the notes, cards and reviews deleted since that day; cards retired as mastered and merged duplicates stay as they are. <b>Roll back</b> makes the collection what it was that day: every note and card goes back to its state then (retired and merged ones included), notes added since are deleted and reviews made since are removed. Settings are not touched. Both show the numbers and ask first.</p>
           <div className="row" style={{ gap: 8, flexWrap: "wrap" }}><button className="btn" disabled={busy || store.backups.busy} onClick={() => act(async () => { if (!(await store.renewOnTap())) return "Google needs a tap to reconnect first"; return store.backupNow(true); })}>Back up now</button>{store.backups.busy && <span className="small muted">{store.backups.message}</span>}</div>
@@ -684,17 +648,64 @@ function GoogleSection() {
               const r = await store.restoreBackup(b.name, "all"); return `Rolled back to ${day}: ${(r.notes + r.cards).toLocaleString()} notes and cards reset, ${r.notesRemoved.toLocaleString()} notes added since deleted, ${r.reviewsRemoved.toLocaleString()} later reviews removed`; })}>Roll back</button>
           </div>)}
         </details>}
-        <label className="row small" style={{ margin: "12px 0 0" }}><input type="checkbox" checked={!!store.settings.citrusPlans} onChange={(e) => store.saveSettings({ citrusPlans: e.target.checked })} /> Let Citrus plan Yuzu time (off: Citrus only sees your numbers)</label>
-        <div className="row" style={{ gap: 8, marginTop: 12, flexWrap: "wrap", alignItems: "center" }}>
-          <button className="btn" disabled={busy || !signed} onClick={() => act(async () => { if (!(await store.renewOnTap())) return "Google needs a tap to reconnect first"; return (await store.writeHubStatus(true)) ? "Sent to Citrus" : "Nothing new to tell Citrus"; })}>Tell Citrus now</button>
-          <span className="small muted">Yuzu also tells Citrus after every sync that changes something.</span>
-        </div>
-        <details className="how" style={{ marginTop: 10 }}><summary className="small">Client ID (advanced)</summary>
+        {store.syncLog.length > 0 && (
+          <details style={{ marginTop: 8 }}>
+            <summary className="small muted">Sync history</summary>
+            <ul className="small" style={{ margin: "6px 0 0", paddingLeft: 18 }}>
+              {store.syncLog.map((l) => <li key={l.at} className={l.ok ? "" : "muted"}>{fmtDateTime(l.at)} · {l.ok ? "✓" : "✗"} {l.message} ({(l.ms / 1000).toFixed(1)} s)</li>)}
+            </ul>
+            <div className="row" style={{ marginTop: 8 }}>
+              <button className="btn" onClick={async () => { if (await confirmSheet({ title: "Re-check everything?", sub: "Nothing is deleted. The next sync compares every file with the repository and re-sends what differs.", yes: "Re-check on next sync", danger: false })) { await store.resetSyncState(); store.sync(); } }}>Re-check everything</button>
+              {store.syncBackend() !== "drive" && <button className="btn" onClick={async () => { setMsg("Compacting…"); setMsg(await store.compactNow()); }}>Compact history</button>}
+            </div>
+            {store.syncBackend() !== "drive" && <p className="small muted" style={{ marginBottom: 0 }}>Compacting folds the repository's history into one commit so it stays the size of your collection; Yuzu does this by itself every 300 syncs.</p>}
+          </details>
+        )}
+        <ReplacedEdits />
+        <details className="how" style={{ marginTop: 10 }}><summary className="small">Other ways to sync</summary>
+          <SignInWay />
+          {signed && <p className="small muted" style={{ margin: "8px 0 0" }}>Cards go through <b>{drive ? "Google Drive" : "GitHub"}</b>. {store.syncBackend() === "drive" ? (ghReady && <button className="chip" onClick={async () => { if (!(await confirmSheet({ title: "Sync through GitHub instead of Drive?", sub: `Cards will sync with ${s.sync.owner}/${s.sync.repo} from now on. Drive keeps its copy but stops getting new changes from this device.`, yes: "Use GitHub", danger: false }))) return; await store.saveSettings({ sync: { ...s.sync, backend: "github" } }); snackbar("Cards now sync through GitHub", async () => { await store.saveSettings({ sync: { ...store.settings.sync, backend: "drive" } }); }); }}>Use GitHub instead</button>) : <button className="chip orange" onClick={() => { store.saveSettings({ sync: { ...s.sync, backend: "drive" } }); store.scheduleSync(500); }}>Use Drive</button>}</p>}
+          <div style={{ marginTop: 10 }}>{githubForm}</div>
+          <button className="btn" disabled={!ghReady} onClick={() => act(async () => { setMsg("Checking…"); return (await new GitHubSync({ owner: sy.owner, repo: sy.repo, token: sy.token }).check()).message; })}>Test GitHub</button>
+          <details className="how" style={{ marginTop: 10 }}><summary className="small">Client ID (advanced)</summary>
           <div className="field"><label>Google Cloud web client</label><input defaultValue={g.clientId} autoCapitalize="none" placeholder="shared Citrus apps client" onBlur={(e) => setG({ clientId: e.target.value.trim() })} /><span className="small muted">Empty = the shared client Citrus Maxima and Orange use. This app's address ({typeof location !== "undefined" ? location.origin : ""}) must be among that client's authorised JavaScript origins.</span></div>
         </details>
+        </details>
+        {signed && <div className="row" style={{ marginTop: 12 }}><button className="btn" disabled={busy} onClick={async () => { const drive = store.syncBackend() === "drive"; if (!(await confirmSheet(drive ? { title: "Stop syncing through Drive?", sub: `This device will not sync its cards until you connect Google again${ghReady ? "" : " or set up GitHub under Other ways to sync"}. Shifts, Citrus's plan and Drive media stop too. Nothing is deleted.`, yes: "Disconnect" } : { title: "Disconnect Google?", sub: "Shifts, Citrus's plan and Drive media stop until you connect again. Nothing is deleted.", yes: "Disconnect" }))) return; act(async () => { await store.googleDisconnect(); return drive ? "Disconnected: cards are not syncing until you connect Google again or set up GitHub" : "Disconnected"; }); }}>Disconnect</button></div>}
+        {msg && <p className="small" style={{ marginBottom: 0 }}>{msg}</p>}
       </div>
     </details>
   );
+}
+
+/** One button for everything: connects Google if needed (or renews it), then cards, media and Citrus in one go. */
+export async function syncEverything(): Promise<void> {
+  if (isBusy()) { snackbar("Syncing waits until the import finishes"); return; }
+  try {
+    const signed = store.googleSignedIn(); const github = store.syncBackend() !== "drive" && store.syncConfigured();
+    // not signed in (or Google can only renew by leaving the page): Google first; afterwards Yuzu syncs everything by itself
+    if ((!signed && !github) || (signed && !store.googleConnected() && signInMode() === "page")) { await store.googleConnect(); return; }
+    await store.sync("manual"); // renews Google from this tap, syncs the cards, then media, Citrus's plan and the rota
+  } catch (e: any) { snackbar(e?.message ?? String(e)); }
+}
+function lastSynced(): number { let t = store.syncStatus.state === "ok" ? store.syncStatus.at : 0; for (const l of store.syncLog) if (l.ok && l.at > t) t = l.at; return t; }
+function SyncTop() {
+  const busyNow = useSyncExternalStore(onBusyChange, isBusy, isBusy);
+  const st = store.syncStatus; const gs = store.googleStatus; const signed = store.googleSignedIn(); const github = store.syncBackend() !== "drive" && store.syncConfigured();
+  const working = st.state === "syncing" || gs.state === "working";
+  const label = working ? "Syncing…" : !signed && !github ? "Connect Google and sync" : signed && !store.googleConnected() && signInMode() === "page" ? "Reconnect and sync" : "Sync";
+  const err = st.state === "error" ? st.message : gs.state === "error" && signed ? gs.message : "";
+  const at = lastSynced();
+  const line = busyNow ? "Sync waits for the import" : working ? (st.state === "syncing" ? st.message : gs.message) : err || (st.state === "idle" && st.message ? st.message : at ? `Synced ${Date.now() - at < 20 * 3600000 ? fmtTime(at) : fmtDateTime(at)}` : "");
+  return <div className="sync-top" data-testid="sync-top">
+    <button className="btn primary" disabled={working || busyNow} onClick={() => { syncEverything(); }}><IconCloud size={18} /> {label}</button>
+    {line && <span className={"small sync-line" + (err ? " bad" : "")} role="status" aria-live="polite">{line}</span>}
+  </div>;
+}
+/** The green "syncs" tag on a group: a button that syncs now and shows how it is going. */
+function SyncTag({ title }: { title: string }) {
+  const st = store.syncStatus; const working = st.state === "syncing" || store.googleStatus.state === "working";
+  return <button type="button" className="where sync" title={`${title}. Tap to sync now.`} disabled={working} onClick={(e) => { e.preventDefault(); e.stopPropagation(); syncEverything(); }}>{working ? "syncing…" : st.state === "error" ? "sync again" : "syncs"}</button>;
 }
 
 /** "Delete everything": says exactly what goes, offers a full backup first, and needs DELETE typed (the one fully destructive action). */
@@ -730,7 +741,7 @@ function ExamSettings() {
   const decks = store.tree("decks").children.flatMap((c) => [c, ...c.children.map((g) => ({ ...g, name: c.name + " › " + g.name }))]);
   const list = [...(store.settings.deadlines ?? [])].sort((a, b) => (a.date < b.date ? -1 : 1)); const today = store.isoToday();
   return (
-    <details className="section" id="s-exam"><summary>Exam countdown <span className="small muted">{list.length ? `${list.length} set` : "dates and scope"}</span><span className="where sync" title="Kept the same on all your devices">syncs</span></summary>
+    <details className="section" id="s-exam"><summary>Exam countdown <span className="small muted">{list.length ? `${list.length} set` : "dates and scope"}</span><SyncTag title="Kept the same on all your devices" /></summary>
       <div className="card-box">
         <p className="small muted" style={{ marginTop: 0 }}>Set an exam date and which decks it covers. Today then shows how many new cards a day you need, how much you'd remember on the day, and a drill on the cards most likely to slip. It also tells Citrus when you're behind.</p>
         {list.map((d) => <div key={d.id} className={"row small" + (d.date < today ? " exam-past" : "")} style={{ gap: 8, margin: "6px 0" }}><b className="grow">{d.name}{d.date < today ? <span className="muted"> · finished</span> : null}</b><span className="muted">{d.date.split("-").reverse().join("/")} · {d.path ? d.path.split("::").slice(-1)[0] : "everything"}</span><button className="btn" onClick={async () => { await store.saveSettings({ deadlines: list.filter((x) => x.id !== d.id) }); snackbar(`${d.name} removed`, async () => { await store.saveSettings({ deadlines: [...(store.settings.deadlines ?? []).filter((x) => x.id !== d.id), d] }); }); }}>Remove</button></div>)}
@@ -748,7 +759,7 @@ function ReminderSettings() {
   const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false); store.getVersion(); const r = store.reminders;
   const act = async (f: () => Promise<string>) => { setBusy(true); try { setMsg(await f()); } catch (e: any) { setMsg(e?.message ?? String(e)); } finally { setBusy(false); } };
   return (
-    <details className="section" id="s-remind"><summary>Reminders <span className="small muted">{r.on ? `around ${r.at}` : "off"}</span><span className="where dev" title="Only this phone, tablet or computer">this device</span></summary>
+    <details className="section" id="s-remind"><summary>Reminders <span className="small muted">{r.on ? `around ${r.at}` : "off"}</span></summary>
       <div className="card-box">
         <p className="small muted" style={{ marginTop: 0 }}>One notification a day, after the time you choose, if cards are due and today's goal isn't met. It stays quiet on a night shift and the day after. Works in the installed app on Android Chrome; elsewhere Yuzu can't wake itself, so let Citrus Maxima put a calendar block in your day.</p>
         <label className="row small"><input type="checkbox" checked={r.on} disabled={busy} onChange={(e) => act(() => store.setReminders({ on: e.target.checked }))} /> Remind me</label>
@@ -761,8 +772,8 @@ function ReminderSettings() {
 }
 
 /** Jump row (Orange 8.11.0): one tap to a group; it opens the group and scrolls to it. */
-// In page order, chapter by chapter (Look · Studying · Cards & files · Google, sync & backups · Help); on a desktop the first two chapters are the left column.
-const GROUPS: [string, string][] = [["s-look", "Look"], ["s-study", "Studying"], ["s-lang", "Language and voice"], ["s-exam", "Exams"], ["s-remind", "Reminders"], ["s-import", "Import"], ["s-claude", "Claude"], ["s-media", "Media"], ["s-google", "Google"], ["s-sync", "Sync"], ["s-data", "Backups"], ["s-diag", "Diagnostics"]];
+// In page order, chapter by chapter (Look · Studying · Cards & files · Sync & backups · Help); on a desktop the first two chapters are the left column.
+const GROUPS: [string, string][] = [["s-look", "Look"], ["s-study", "Studying"], ["s-lang", "Language and voice"], ["s-exam", "Exams"], ["s-remind", "Reminders"], ["s-import", "Import"], ["s-claude", "Claude"], ["s-media", "Media"], ["s-google", "Sync"], ["s-data", "Backups"], ["s-diag", "Diagnostics"]];
 function JumpRow({ hide = [] }: { hide?: string[] }) {
   const go = (id: string) => { const d = document.getElementById(id) as HTMLDetailsElement | null; if (!d) return; d.open = true; d.scrollIntoView({ block: "start", behavior: "smooth" }); };
   return <nav className="jump-row" aria-label="Settings groups">{GROUPS.filter(([id]) => !hide.includes(id)).map(([id, l]) => <button key={id} className="chip" data-to={id} onClick={() => go(id)}>{l}</button>)}<button className="chip" data-hint="Controls|Every keyboard key, mouse action and gamepad button (also ? or View on a pad)." onClick={() => window.dispatchEvent(new CustomEvent("yuzu-keys"))}>Controls ⌨</button></nav>;

@@ -1,3 +1,4 @@
+import { whenIdle } from "./busywork";
 // One tab (or installed window) writes at a time. Two copies of Yuzu open on one device would each keep their own picture of the
 // collection and overwrite each other's bookkeeping (what still has to sync, what was deleted). The first copy holds a Web Lock;
 // a second one shows "Yuzu is open elsewhere — use it here", and taking over hands the lock across before anything is read.
@@ -6,7 +7,7 @@ let release: (() => void) | null = null; let chan: BroadcastChannel | null = nul
 const locks = (): any => (typeof navigator !== "undefined" ? (navigator as any).locks : null);
 
 function hold(lost: () => void) {
-  try { chan = new BroadcastChannel(CHANNEL); chan.onmessage = (e) => { if (e.data?.type === "take" && release) { const r = release; release = null; r(); lost(); } }; } catch { /* no channel: only the lock guards */ }
+  try { chan = new BroadcastChannel(CHANNEL); chan.onmessage = (e) => { if (e.data?.type === "take" && release) whenIdle(() => { if (!release) return; const r = release; release = null; r(); lost(); }); }; /* a running import finishes first */ } catch { /* no channel: only the lock guards */ }
 }
 /** Try to become the tab that writes. "mine" when this tab holds it (or the browser has no Web Locks), "busy" when another has it. */
 export async function claimTab(lost: () => void): Promise<"mine" | "busy"> {
