@@ -59,9 +59,13 @@ export interface DeckOpts {
   /** Side cards inside a story (recaps, listening tests, chronicles; 1.16): their new cards keep their own daily cap and come
    *  among the reviews, so they never take the story's daily lines or open the session. */
   side?: boolean;
+  /** 2.0.7 "Play in order": every new card under this deck is one stream, note by note in the deck's sequence (note.seq, then
+   *  card order): its stories, side decks, drills and subdecks together. No daily cap, no unlock waits, no story-first or
+   *  priority turns. Reviews still come among the new cards. */
+  playInOrder?: boolean;
 }
 export type DeckOptsMap = Record<string, DeckOpts | null>;
-export const OPT_KEYS = ["ordered", "newPerDay", "look", "prevLine", "lang", "readAloud", "tapWord", "orderBy", "prevLines", "readPace", "lineNo", "art", "orderField", "priority", "sayIt", "typeAnswer", "listen", "story", "tint", "reward", "unlockAfter", "clock", "ladder", "side"] as const;
+export const OPT_KEYS = ["ordered", "newPerDay", "look", "prevLine", "lang", "readAloud", "tapWord", "orderBy", "prevLines", "readPace", "lineNo", "art", "orderField", "priority", "sayIt", "typeAnswer", "listen", "story", "tint", "reward", "unlockAfter", "clock", "ladder", "side", "playInOrder"] as const;
 export type OptKey = (typeof OPT_KEYS)[number];
 
 /** A deck's look, shared by all its cards instead of repeated in every card (and so in every file): CSS, and fonts kept as media. */
@@ -103,6 +107,7 @@ export function cleanDeckOpts(v: unknown): DeckOptsMap {
     if (typeof x.clock === "boolean") d.clock = x.clock;
     if (typeof x.ladder === "boolean") d.ladder = x.ladder;
     if (typeof x.side === "boolean") d.side = x.side;
+    if (typeof x.playInOrder === "boolean") d.playInOrder = x.playInOrder;
     out[path] = d;
   }
   return out;

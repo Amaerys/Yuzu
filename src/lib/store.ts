@@ -1376,7 +1376,7 @@ export class Store {
         for (const k of ["tint", "reward"] as const) if (o[k] !== undefined && JSON.stringify(mine[k]) !== JSON.stringify(o[k])) { mine[k] = o[k]; ch = true; }
         for (const k of ["story", "lang", "ordered", "prevLine"] as const) if (o[k] !== undefined && have[k] === undefined) { mine[k] = o[k]; ch = true; }
         // the look, a daily cap, an unlock rule, the clock and the ladder belong to the very deck they are written on (a cap inside a capped deck still counts), so they are taken where that deck itself has none
-        for (const k of ["look", "newPerDay", "newPerChapter", "unlockAfter", "clock", "ladder", "side"] as const) if (o[k] !== undefined && mine[k] === undefined) { mine[k] = o[k]; ch = true; }
+        for (const k of ["look", "newPerDay", "newPerChapter", "unlockAfter", "clock", "ladder", "side", "playInOrder"] as const) if (o[k] !== undefined && mine[k] === undefined) { mine[k] = o[k]; ch = true; }
         if (ch) { map[path] = mine as DeckOpts; diff = true; deckSet++; } }
       if (diff) await this.saveSettings({ deckOpts: map });
     }
@@ -1415,6 +1415,20 @@ export class Store {
     // 8. waits whose note came with a pack of this file (before 1.16 they only held on a second import)
     if (laterWaits.length) { const out: Note[] = []; for (const [id, want] of laterWaits) { const n = this.notes.get(id); if (!n || (n.after ?? undefined) === want) continue; const m = { ...n, modified: stamp() }; if (want) m.after = want; else delete m.after; this.notes.set(id, m); out.push(m); }
       if (out.length) { await db.putMany("notes", out); gated += out.length; this.bump(); } }
+    // 2.0.7 "sequence": { root, order: [note ids] } (or a list of those): the order a deck set to Play in order goes through.
+    // Each listed note that exists gets seq = its place (1..N), replacing any line number it had (scheduling untouched; syncs
+    // like any note change). Unknown ids are skipped. Notes under the root that the list leaves out keep their old order
+    // but move after the whole list, so a stale line number from an older pack can't cut in.
+    let sequenced = 0;
+    { const sq = (c as any).sequence; const list = (Array.isArray(sq) ? sq : sq && typeof sq === "object" ? [sq] : []) as Record<string, unknown>[]; const out: Note[] = []; const t3 = stamp();
+      for (const x of list.slice(0, 20)) { const root = typeof x?.root === "string" ? normCategory(x.root) : ""; const order = Array.isArray(x?.order) ? x.order : []; if (!order.length) continue;
+        const listed = new Set<string>(); let n = 0;
+        for (const raw of order.slice(0, 500_000)) { if (typeof raw !== "string" || !raw.trim()) continue; const id = packRef(raw.trim()); if (listed.has(id)) continue; const note = this.notes.get(id); if (!note) continue; listed.add(id); n++;
+          if (note.seq !== n) { const m = { ...note, seq: n, modified: Math.max(t3, note.modified + 1) }; this.notes.set(id, m); out.push(m); sequenced++; } }
+        if (root && n) { const rest = new Set<string>(); for (const card of this.cards.values()) if ((card.source === root || card.source.startsWith(root + "::")) && !listed.has(card.nid) && this.notes.get(card.nid)?.seq !== undefined) rest.add(card.nid);
+          const tail = [...rest].map((id) => this.notes.get(id)!).sort(compareLines);
+          tail.forEach((note, i) => { const want = n + 1 + i; if (note.seq !== want) { const m = { ...note, seq: want, modified: Math.max(t3, note.modified + 1) }; this.notes.set(note.id, m); out.push(m); } }); } }
+      if (out.length) { await db.putMany("notes", out); this.lineCache.clear(); this.bump(); this.touch(); } }
     // 2.0 (after the packs, so either side may name a card of a pack in this file as "pack:<pack id>#<card id>"):
     //   "accept": { note id: { c1: [...], word: [...], meaning: [...], answer: [...] } }  other right answers (null removes them)
     //   "read":   { note id: "once" | "recap:30" | null }  read-once pages
@@ -1463,7 +1477,7 @@ export class Store {
     let renamed = 0;
     if ((c as any).rename && typeof (c as any).rename === "object" && !Array.isArray((c as any).rename)) for (const [from, to] of Object.entries((c as any).rename as Record<string, unknown>).slice(0, 200)) { const t = typeof to === "string" ? normCategory(to) : ""; if (from && t && from !== t && this.renameClash(from, t).moving > 0) { await this.renamePath(from, t); renamed++; } }
     if (renamed) this.lastRename = null; // one file's renames are not one Undo
-    const k = countOf; const did = [renamed ? `${k(renamed, "deck")} renamed` : "", accepted ? `${k(accepted, "note")} given other right answers` : "", paged ? `${k(paged, "page")} set to be read once` : "", codexed ? `${k(codexed, "codex entry", "codex entries")} written` : "", merged ? `${k(merged, "duplicate group")} merged (${k(dropped, "note")} removed)` : dropped ? `${k(dropped, "note")} removed` : "", moved ? `${k(moved, "card")} moved to new categories` : "", untagged ? `${k(untagged, "review flag")} cleared` : "", gated ? `${k(gated, "card")} set to wait for another card` : "", deckSet ? `${k(deckSet, "deck")} got story settings` : "", inherited ? `study progress carried over to ${k(inherited, "card")}` : "", tagged ? `${k(tagged, "tag")} added` : "", reviewGroups.length ? `${k(reviewGroups.length, "similar pair")} tagged needs-review::similar` : "", edited ? `${k(edited, "card")} improved` : "", suspended ? `${k(suspended, "card")} suspended` : ""].filter(Boolean);
+    const k = countOf; const did = [sequenced ? `${k(sequenced, "note")} put in play order` : "", renamed ? `${k(renamed, "deck")} renamed` : "", accepted ? `${k(accepted, "note")} given other right answers` : "", paged ? `${k(paged, "page")} set to be read once` : "", codexed ? `${k(codexed, "codex entry", "codex entries")} written` : "", merged ? `${k(merged, "duplicate group")} merged (${k(dropped, "note")} removed)` : dropped ? `${k(dropped, "note")} removed` : "", moved ? `${k(moved, "card")} moved to new categories` : "", untagged ? `${k(untagged, "review flag")} cleared` : "", gated ? `${k(gated, "card")} set to wait for another card` : "", deckSet ? `${k(deckSet, "deck")} got story settings` : "", inherited ? `study progress carried over to ${k(inherited, "card")}` : "", tagged ? `${k(tagged, "tag")} added` : "", reviewGroups.length ? `${k(reviewGroups.length, "similar pair")} tagged needs-review::similar` : "", edited ? `${k(edited, "card")} improved` : "", suspended ? `${k(suspended, "card")} suspended` : ""].filter(Boolean);
     return `${did.length ? did.join(", ").replace(/^./, (x) => x.toUpperCase()) + "." : "Nothing to change."}${packMsgs.length ? " " + packMsgs.join(" ") : ""}`;
   }
 
@@ -2607,13 +2621,13 @@ export class Store {
     const allFree = this.newUnlimited(now); const freePaths = allFree ? [] : this.freeDecks();
     const budget = only === "due" ? 0 : allFree ? Store.NEW_BATCH : Math.max(0, this.settings.newPerDay - this.newCountedToday(now, freePaths));
     const canNew = only !== "due" && (budget > 0 || freePaths.length > 0);
-    const learning: Card[] = []; let review: Card[] = []; const byCat = new Map<string, Card[]>();
+    const learning: Card[] = []; let review: Card[] = []; const byCat = new Map<string, Card[]>(); const play = new Map<string, Card[]>();
     // A deck set to strict order is one stream of its own (its subdecks don't take turns); a deck's new-card cap holds
     // for it and everything under it, inside the overall budget.
     const caps = canNew && !allFree ? this.capsLeft(now) : null;
     for (const c of path || view === "smart" ? this.cardsIn(path, view) : this.cards.values()) {
       if (c.suspended) continue;
-      if (c.state === "new") { if (canNew && !this.lockedDeck(c.source) && !this.waitsFor(c)) { const o = this.optsFor(c.source); const side = o.opts.side === true ? o.at.side : undefined; const sr = side ? null : this.storyRoot(c.source); const k = side ? "§~" + side : sr ? "§§" + sr : o.opts.ordered ? "§" + o.at.ordered : this.catOf(c.source); (byCat.get(k) ?? byCat.set(k, []).get(k)!).push(c); } }
+      if (c.state === "new") { const pr = only !== "due" ? this.playRoot(c.source) : null; if (pr) (play.get(pr) ?? play.set(pr, []).get(pr)!).push(c); else if (canNew && !this.lockedDeck(c.source) && !this.waitsFor(c)) { const o = this.optsFor(c.source); const side = o.opts.side === true ? o.at.side : undefined; const sr = side ? null : this.storyRoot(c.source); const k = side ? "§~" + side : sr ? "§§" + sr : o.opts.ordered ? "§" + o.at.ordered : this.catOf(c.source); (byCat.get(k) ?? byCat.set(k, []).get(k)!).push(c); } }
       else if (only === "new" || c.due > now) continue;
       else if (c.state === "review") review.push(c);
       else learning.push(c);
@@ -2643,6 +2657,11 @@ export class Store {
       for (const c of learning) seenNotes.add(c.nid);
       review = review.filter((c) => { if (seenNotes.has(c.nid)) return false; seenNotes.add(c.nid); return true; });
     }
+    // 2.0.7 Play in order: a deck's whole stream, note by note in its sequence, a batch at a time (Study asks for the next
+    // batch when one runs out). No cap, no waits, no turns; siblings come one after the other in card order.
+    const playFresh: Card[] = [];
+    for (const l of play.values()) { const t = Store.orderedTaker(l, (a, b) => compareLines(this.notes.get(a.nid), this.notes.get(b.nid)) || a.ord - b.ord || a.created - b.created);
+      for (let k = 0; k < Store.NEW_BATCH && t.left() > 0; k++) { const c = t.take(); playFresh.push(c); seenNotes.add(c.nid); } }
     let fresh: Card[] = [];
     const firstN = lists.filter((l) => l.first).length;
     let freeTaken = 0;
@@ -2667,6 +2686,7 @@ export class Store {
     // not with whichever word happens to be due. Settings → "Stories open the session" turns it off.
     let lead: Card[] = [];
     if (this.settings.storyFirst !== false && fresh.length) { const isStory = (c: Card) => { if (this.optsFor(c.source).opts.side === true) return false; const r = this.storyRoot(c.source); return !!r && this.storyKindOf(r) === "story"; }; lead = fresh.filter(isStory); if (lead.length) fresh = fresh.filter((c) => !isStory(c)); }
+    if (playFresh.length) fresh = [...playFresh, ...fresh];
     // Interleave new cards among reviews so a session isn't all-new at the end.
     const out: Card[] = [...lead, ...learning];
     const step = fresh.length ? Math.max(1, Math.floor((review.length + fresh.length) / fresh.length)) : Infinity;
@@ -2727,20 +2747,26 @@ export class Store {
     this.treeCache.clear();
     return async () => { await this.saveSettings(prev); this.treeCache.clear(); };
   }
+  /** 2.0.7: the deck set to Play in order that a deck sits in (null: none, or a deck under it turned it off). */
+  playRoot(source: string): string | null { const r = this.optsFor(source); return r.opts.playInOrder === true ? (r.at.playInOrder ?? null) : null; }
+  /** Some deck is set to Play in order. */
+  anyPlay(): boolean { for (const o of Object.values(this.settings.deckOpts ?? {})) if (o?.playInOrder) return true; return false; }
+  /** New cards from here don't count against the overall limit or the caps: a no-limit deck, or a deck played in order. */
+  private uncounted(source: string): boolean { return this.noLimitDeck(source) || this.playRoot(source) !== null; }
   /** Decks set to "no limit" in their options. */
   freeDecks(): string[] { const out: string[] = []; for (const [p, o] of Object.entries(this.settings.deckOpts ?? {})) if (o && (o.newPerDay ?? 0) >= Store.NO_LIMIT) out.push(p); return out; }
   /** A deck's new cards come without a daily limit (its own setting, or the nearest one above it). */
   noLimitDeck(source: string): boolean { const v = this.optsFor(source).opts.newPerDay; return typeof v === "number" && v >= Store.NO_LIMIT; }
   /** New cards started today that count against the overall limit (those from no-limit decks don't). */
   newCountedToday(now = Date.now(), free = this.freeDecks()): number {
-    if (!free.length) return this.reviewedToday(now).newCards;
+    if (!free.length && !this.anyPlay()) return this.reviewedToday(now).newCards;
     const start = this.dayStart(now); const seen = new Set<string>(); let n = 0;
-    for (let i = this.reviews.length - 1; i >= 0 && this.reviews[i].ts >= start; i--) { const r = this.reviews[i]; if (r.state !== "new" || seen.has(r.cid)) continue; seen.add(r.cid); const c = this.cards.get(r.cid); if (!c || !this.noLimitDeck(c.source)) n++; }
+    for (let i = this.reviews.length - 1; i >= 0 && this.reviews[i].ts >= start; i--) { const r = this.reviews[i]; if (r.state !== "new" || seen.has(r.cid)) continue; seen.add(r.cid); const c = this.cards.get(r.cid); if (!c || !this.uncounted(c.source)) n++; }
     return n;
   }
   /** Whether a scope still has new cards a limit is holding back (for the Keep going button). */
   newWaiting(path: string, view: View = "decks"): boolean {
-    for (const c of path || view === "smart" ? this.cardsIn(path, view) : this.cards.values()) if (c.state === "new" && !c.suspended && !this.lockedDeck(c.source) && !this.waitsFor(c)) return true;
+    for (const c of path || view === "smart" ? this.cardsIn(path, view) : this.cards.values()) if (c.state === "new" && !c.suspended && this.playRoot(c.source) === null && !this.lockedDeck(c.source) && !this.waitsFor(c)) return true;
     return false;
   }
   /** Each capped deck's new cards left today (cap minus new cards from it seen today). */
@@ -2751,7 +2777,7 @@ export class Store {
     const start = this.dayStart(now); const seen = new Set<string>();
     for (let i = this.reviews.length - 1; i >= 0 && this.reviews[i].ts >= start; i--) {
       const r = this.reviews[i]; if (r.state !== "new" || seen.has(r.cid)) continue; seen.add(r.cid);
-      const c = this.cards.get(r.cid); if (!c || this.noLimitDeck(c.source)) continue;
+      const c = this.cards.get(r.cid); if (!c || this.uncounted(c.source)) continue;
       for (const p of this.capPaths(c.source)) out.set(p, Store.capStart(out, p) - 1);
     }
     return out;
@@ -2832,18 +2858,23 @@ export class Store {
   private lineCache = new Map<string, { sv: number; by: unknown; nids: string[]; pos: Map<string, number>; deck: Map<string, string> }>();
   /** The notes of an ordered deck in line order (cached per structure version). */
   lineOrder(root: string, bySubdeck = false): { nids: string[]; pos: Map<string, number>; deck: Map<string, string> } {
-    const o = this.optsFor(root).opts; const by = `${bySubdeck ? "subdeck" : o.orderBy ?? "line"}|${o.orderField ?? ""}`;
+    const o = this.optsFor(root).opts; const playing = o.playInOrder === true && !bySubdeck; const by = playing ? "play" : `${bySubdeck ? "subdeck" : o.orderBy ?? "line"}|${o.orderField ?? ""}`;
     const hit = this.lineCache.get(root); if (hit && hit.sv === this.structureVersion && hit.by === by) return hit;
     const deck = new Map<string, string>(); for (const c of this.cardsIn(root, "decks")) { const d = deck.get(c.nid); if (d === undefined || comparePaths(c.source, d) < 0) deck.set(c.nid, c.source); }
-    const nc = this.noteOrder(root);
-    const nids = [...deck.keys()].sort((a, b) => (bySubdeck || o.orderBy === "subdeck" ? comparePaths(deck.get(a)!, deck.get(b)!) : 0) || nc(this.notes.get(a), this.notes.get(b)));
+    const nc = playing ? compareLines : this.noteOrder(root);
+    const nids = [...deck.keys()].sort((a, b) => (!playing && (bySubdeck || o.orderBy === "subdeck") ? comparePaths(deck.get(a)!, deck.get(b)!) : 0) || nc(this.notes.get(a), this.notes.get(b)));
     const pos = new Map<string, number>(); nids.forEach((id, i) => pos.set(id, i));
     const out = { sv: this.structureVersion, by, nids, pos, deck }; if (this.lineCache.size > 12) this.lineCache.clear(); this.lineCache.set(root, out); return out;
   }
   /** Where a card's note sits in its ordered deck ("line 12 of 340") and the line before it (when the deck shows it). */
   lineOf(card: Card): { n: number; total: number; root: string; prev: Note | null; prevs: Note[]; showNo: boolean } | null {
-    const r = this.optsFor(card.source); if (!r.opts.ordered && !r.opts.prevLine) return null;
-    const root = r.at.ordered ?? r.at.prevLine!; const o = this.lineOrder(root); const i = o.pos.get(card.nid); if (i === undefined) return null;
+    const r = this.optsFor(card.source); const pr = this.playRoot(card.source); if (!r.opts.ordered && !r.opts.prevLine && !pr) return null;
+    // 2.0.7: in a deck played in order the count is the whole sequence ("line 1,204 of 61,380"); the line before still comes from the story's own order
+    let count: { n: number; total: number } | null = null;
+    if (pr) { const po = this.lineOrder(pr); const pi = po.pos.get(card.nid); if (pi !== undefined) count = { n: pi + 1, total: po.nids.length }; }
+    const root0 = r.at.ordered ?? r.at.prevLine;
+    if (!root0 || !r.opts.prevLine) return count && pr ? { ...count, root: pr, prev: null, prevs: [], showNo: r.opts.lineNo !== false } : !root0 ? null : (() => { const o = this.lineOrder(root0); const i = o.pos.get(card.nid); return i === undefined ? null : { n: i + 1, total: o.nids.length, root: root0, prev: null, prevs: [], showNo: r.opts.lineNo !== false }; })();
+    const root = root0; const o = this.lineOrder(root); const i = o.pos.get(card.nid); if (i === undefined) return count && pr ? { ...count, root: pr, prev: null, prevs: [], showNo: r.opts.lineNo !== false } : null;
     // 2.0.6: the line before comes from the same story only (the deck one level under the ordered one, or the same deck),
     // never the end of another story that happens to sort just before this one.
     // A chapter deck ("1 · Die Wörter", "Kapitel 3", "Teil 2") reads on from the chapter before it; any other deck is a
@@ -2853,7 +2884,7 @@ export class Store {
     const unit = segs.length <= rootDepth ? root : chapter ? (segs.length - 1 <= rootDepth ? root : segs.slice(0, -1).join("::")) : deckOf;
     const inUnit = (src: string | undefined) => !!src && (src === unit || src.startsWith(unit + "::"));
     const prevs: Note[] = []; if (r.opts.prevLine) for (let k = i - 1; k >= Math.max(0, i - (r.opts.prevLines ?? 1)); k--) { const id = o.nids[k]; if (!inUnit(o.deck.get(id))) break; const n = this.notes.get(id); if (n) prevs.unshift(n); }
-    return { n: i + 1, total: o.nids.length, root, prev: prevs[prevs.length - 1] ?? null, prevs, showNo: r.opts.lineNo !== false };
+    return { n: count?.n ?? i + 1, total: count?.total ?? o.nids.length, root: count ? pr! : root, prev: prevs[prevs.length - 1] ?? null, prevs, showNo: r.opts.lineNo !== false };
   }
   /** Cards to practise without touching the schedule: the shakiest seen ones, new ones to preview (in the deck's order),
    *  a random mix, or the whole deck (in line order for an ordered deck, else shuffled). Paused cards are left out. */

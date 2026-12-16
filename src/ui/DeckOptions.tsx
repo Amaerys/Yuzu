@@ -24,7 +24,8 @@ export function DeckOptions({ path, onClose }: { path: string; onClose: () => vo
   const lang = store.langFor(path); const auto = langFromPath(path);
   const fields = opts.ordered ? store.deckFields(at.ordered ?? path) : [];
   const style = store.styleFor(path); const look = store.lookFor(path);
-  const line = opts.ordered ? store.lineProgress(at.ordered ?? path) : null;
+  const playing = opts.playInOrder === true;
+  const line = playing ? store.lineProgress(at.playInOrder ?? path) : opts.ordered ? store.lineProgress(at.ordered ?? path) : null;
   const lock = store.lockOf(path); const deckPaths = useMemo(() => { const set = new Set<string>(); for (const c of store.cards.values()) { const parts = c.source.split("::"); for (let i = 1; i <= Math.min(parts.length, 6); i++) set.add(parts.slice(0, i).join("::")); if (set.size > 3000) break; } return [...set].filter((d) => d !== path && !d.startsWith(path + "::")).sort().slice(0, 1500); }, [path]);
   const cap = opts.newPerDay; const capLeft = cap !== undefined && at.newPerDay ? Math.max(0, store.capsLeft().get(at.newPerDay) ?? cap) : null;
   return (
@@ -35,6 +36,8 @@ export function DeckOptions({ path, onClose }: { path: string; onClose: () => vo
         <div className="progress" style={{ marginTop: 6 }}><i style={{ width: `${line.total ? (line.started / line.total) * 100 : 0}%` }} /></div>
       </div>}
 
+      <label className="opt-row"><input type="checkbox" checked={playing} onChange={(e) => set({ playInOrder: e.target.checked ? true : at.playInOrder && at.playInOrder !== path ? false : undefined })} data-testid="opt-play" />
+        <span className="grow"><b>Play in order</b>{from("playInOrder")}<div className="small muted">Go through everything in this deck one card after the next, in its set order: story, drills and every subdeck as one line, like a visual novel. No daily limit and no waiting for other decks; when one batch ends the next follows. Reviews still come in between.</div></span></label>
       <label className="opt-row"><input type="checkbox" checked={!!opts.ordered} onChange={(e) => set({ ordered: e.target.checked })} data-testid="opt-ordered" />
         <span className="grow"><b>Strict order for new cards</b>{from("ordered")}<div className="small muted">New cards come line by line in the deck's own order (a pack's line numbers, else the order the author made them), never taking turns between its subdecks. Reviews are unchanged.</div></span></label>
       <div className="opt-row"><span className="grow"><b>Story or course</b>{from("story")}<div className="small muted">{kindOf(path) === "story" ? "A story: a map of chapters, a recap before each session, a title screen for each new chapter, and the reader shows only the lines you have studied." : kindOf(path) === "course" ? "A course: the same map and chapters, nothing hidden. Good for a textbook or a medical deck." : "An ordinary deck."} Choosing one also turns on strict order.</div></span>

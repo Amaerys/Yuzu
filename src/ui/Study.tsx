@@ -319,6 +319,13 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
     if (idx >= queue.length) { saveSession(null); return; }
     saveSession({ scope: { path, view, only, title }, ids: queue.map((c) => c.id), idx, plan, done: doneCount, results, startedAt: startedAt.current, savedAt: Date.now() });
   }, [queue, idx, plan, doneCount, results]);
+  // 2.0.7 Play in order: when a batch of the deck's stream runs out, the next one follows straight on (no summary, no limit).
+  useEffect(() => {
+    if (plan === null || practice || preset || only === "due" || idx < queue.length || !store.anyPlay()) return;
+    const have = new Set(queue.map((c) => c.id)); const q = store.queue(path, Date.now(), view, only).filter((c) => !have.has(c.id) || store.cards.get(c.id)?.state !== "new");
+    if (!q.some((c) => c.state === "new" && store.playRoot(c.source) !== null)) return;
+    setQueue((prev) => [...prev, ...q]); setPlan((p) => (p ?? 0) + q.length);
+  }, [idx, queue.length, plan]);
   const [toast, setToast] = useState("");
   const inputMode = useInputMode();
   // What happened this session that a toast announced, kept for the summary (a toast on the last card is gone in 1.4 s).
