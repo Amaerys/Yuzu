@@ -1,3 +1,4 @@
+import { dress } from "../lib/voices";
 // Card sounds: one shared <audio> element, tap-to-play buttons inside the card's shadow root,
 // and Anki-style autoplay (question sounds on the front; on the back only the answer's own sounds).
 let player: HTMLAudioElement | null = null;
@@ -16,8 +17,7 @@ function mark(b: HTMLElement | null) { current?.classList.remove("playing"); cur
 /** "tts:<lang>:<text>" is spoken by the device's own voice (German words without a recording). */
 function speakNext(spec: string) {
   const [, lang, ...rest] = spec.split(":"); const text = decodeURIComponent(rest.join(":"));
-  try { if (typeof speechSynthesis === "undefined") throw 0; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang || "de-DE"; u.rate = 0.95;
-    const voice = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith((lang || "de").slice(0, 2).toLowerCase())); if (voice) u.voice = voice;
+  try { if (typeof speechSynthesis === "undefined") throw 0; speechSynthesis.cancel(); const u = dress(new SpeechSynthesisUtterance(text), lang || "de-DE");
     u.onend = () => { mark(null); playNext(); }; u.onerror = () => { mark(null); playNext(); }; speechSynthesis.speak(u); } catch { mark(null); playNext(); }
 }
 function playNext() {

@@ -2723,6 +2723,21 @@ export class Store {
     const lex = buildLexicon(this.notes.values(), (id) => this.notetypes.get(id), (nid) => { const d = deck.get(nid); return d ? this.langFor(d) : null; }, (nid) => deck.get(nid) ?? "");
     this.lex = { key, opts, lex }; return lex;
   }
+  private gmap: { lex: Lexicon; map: Map<string, "m" | "f" | "n"> } | null = null;
+  /** The gender of each noun your vocab cards teach with one clear article (1.16, der/die/das colours); null until the
+   *  dictionary is built (it is then built in the background, so the next card has it). */
+  genders(): Map<string, "m" | "f" | "n"> | null {
+    const key = `${this.notesRev()}|${this.structureVersion}`; const opts = this.settings.deckOpts;
+    if (!(this.lex && this.lex.key === key && this.lex.opts === opts)) { this.warmLexicon(); return null; }
+    const lex = this.lex.lex; if (this.gmap?.lex === lex) return this.gmap.map;
+    const map = new Map<string, "m" | "f" | "n">(); const G = { der: "m", die: "f", das: "n" } as const;
+    for (const [k, list] of lex) {
+      let g: "m" | "f" | "n" | undefined; let clash = false;
+      for (const e of list) { const a = /^(der|die|das)\s+\p{Lu}[\p{L}-]*\s*$/u.exec(e.word.split(/[,(]/)[0].trim()); if (!a) continue; const x = G[a[1].toLowerCase() as keyof typeof G]; if (g && g !== x) clash = true; g = x; }
+      if (g && !clash) map.set(k, g);
+    }
+    this.gmap = { lex, map }; return map;
+  }
   /** What your own cards say a word means (best first). */
   meaningOf(word: string, near?: string, not?: string): Entry[] { return lookup(this.lexicon(), word, { near, not }); }
   /** How an ordered deck sorts its notes: by a number field when it says so (notes without one after, by line), else by line. */

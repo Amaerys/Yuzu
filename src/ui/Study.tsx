@@ -18,6 +18,9 @@ import { systemColor, stamp, tilt } from "./theme";
 import { useBack } from "./useBack";
 import { ImproveSheet } from "./Improve";
 import { useHold, Slider, buzz, confirmSheet, Sheet, pref } from "./kit";
+import { dictationMode, genderColours, colourGenders } from "../lib/langprefs";
+import { normWord } from "../lib/lexicon";
+import { findSlips, recordSlips } from "../lib/endings";
 import { Wheel } from "./Wheel";
 import { isStoryPath, tintOf } from "../lib/story";
 import { WordSheet, wordAt, type WordHit } from "./Word";
@@ -40,6 +43,7 @@ const ExplainBox = lazy(() => import("./Engines").then((m) => ({ default: m.Expl
 const GRADE_NAME: Record<number, string> = { 1: "Again", 2: "Hard", 3: "Good", 4: "Easy" };
 
 export const BASE_CSS = `
+.yz-g-m{color:#3d8be0}.yz-g-f{color:#e0484f}.yz-g-n{color:#2f9e62}.yz-g{font-weight:600}
 :host { display:block; contain: layout paint; }
 details.yz-hint { display:inline-block; vertical-align:top; margin:4px 6px 4px 0; }
 details.yz-hint[open] { display:block; }
@@ -80,6 +84,7 @@ export function CardView({ html, css, dark, side = "front", autoplay = false, qu
     // Deck CSS and HTML are set as text / cleaned nodes, never spliced into markup (no </style> breakout, no handlers).
     const sheets = root.querySelectorAll("style"); sheets[0].textContent = BASE_CSS; sheets[1].textContent = sanitizeCss(deckCss ? css + "\n" + deckCss : css); if (skin) sheets[2].textContent = SKIN_CSS; if (themed) sheets[3].textContent = themed; host.dataset.theme = themed ? theme! : "";
     const frag = sanitizeFragment(html); if (deck !== undefined && html.includes("data-yuzu-if")) applyFlags(frag, store.deckFlags(deck)); // a story deck's save file decides which parts show
+    if (deck !== undefined && genderColours() && (store.langFor(deck) ?? "").startsWith("de")) { const gm = store.genders(); if (gm?.size) colourGenders(frag, (w) => gm.get(normWord(w))); } // der / die / das in colour (1.16)
     root.querySelector(".card")!.append(frag);
     host.scrollTop = 0;
     const own = wireSounds(root, side);
@@ -491,11 +496,9 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   // Type the answer: a deck option (Library → hold a deck → Deck options), on word cards and gap cards. Without the
   // option, the older device setting still covers decks under "Languages".
   const typeOpt = card ? store.optsFor(card.source).opts.typeAnswer : undefined;
-  const typing = !!card && !!nt && (typeOpt ?? (store.settings.typeAnswers && card.source.startsWith("Languages") && nt.kind === "standard")) && (nt.kind === "standard" || nt.kind === "cloze") && !/^yuzu-(mcq|io)/.test(nt.id);
-  const expected = useMemo(() => { if (!(typing && nt && note)) return null; const e = nt.kind === "cloze" ? clozeExpected(note, card!.ord) : expectedAnswer(nt, note, card!.ord); const more = e ? extraAccepted(note.fields) : []; return e && more.length ? { ...e, accept: [...e.accept, ...more] } : e; }, [card?.id, typing]);
-  const answerText = expected?.shown ?? "";
+  const typingBase = !!card && !!nt && (typeOpt ?? (store.settings.typeAnswers && card.source.startsWith("Languages") && nt.kind === "standard")) && (nt.kind === "standard" || nt.kind === "cloze") && !/^yuzu-(mcq|io)/.test(nt.id);
+  const expectedBase = useMemo(() => { if (!(typingBase && nt && note)) return null; const e = nt.kind === "cloze" ? clozeExpected(note, card!.ord) : expectedAnswer(nt, note, card!.ord); const more = e ? extraAccepted(note.fields) : []; return e && more.length ? { ...e, accept: [...e.accept, ...more] } : e; }, [card?.id, typingBase]);
   const hintText = useMemo(() => (card ? hintFor(note ?? undefined, card.ord) : null), [card?.id]);
-  const verdict = typed && expected ? checkTyped(typed, expected) : null; const typedOk = verdict?.ok ?? null;
 
   async function saveHook() { if (!card) return; await store.setHook(card.nid, hookText); setHookOpen(false); flash(hookText.trim() ? "Hook saved" : "Hook removed"); }
   // Per-deck: the line's place in an ordered deck and the line before it; reading the line aloud; tapping words.
@@ -518,7 +521,23 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
     if (!listenMode || showAnswer || hands) return; const t = setTimeout(() => { lastRead.current = Date.now(); stopSounds(); void speak(lineToSay, lang!, dOpts.readPace === "slow"); }, 300);
     return () => clearTimeout(t);
   }, [card?.id, listenMode]);
-  const hidden = listenMode && !showAnswer && !textShown;
+  // Dictation (1.16): some review cards of a language deck are read aloud with the text hidden, and you type what you hear.
+  // Picked by the card and the day, so the same card stays a dictation if you undo it or come back to it.
+  const dictation = useMemo(() => {
+    if (!card || card.state !== "review" || practice || !lang || !canSpeak() || !lineToSay || lineToSay.length > 140 || listenMode) return false;
+    if (!nt || nt.id === MCQ_ID || /^yuzu-io/.test(nt.id) || note?.fields.some((f) => f.includes("data-yuzu-set") || f.includes("data-yuzu-if"))) return false;
+    const mode = dictationMode(); if (mode === "off") return false; if (mode === "all") return true;
+    let h = 0; for (const ch of card.id + store.isoToday()) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h) % 5 === 0;
+  }, [card?.id, lineToSay, listenMode]);
+  const typing = typingBase || dictation;
+  const expected = dictation ? { shown: lineToSay, accept: [lineToSay] } : expectedBase;
+  const answerText = expected?.shown ?? "";
+  const verdict = typed && expected ? checkTyped(typed, expected) : null; const typedOk = verdict?.ok ?? null;
+  useEffect(() => {
+    if (!dictation || showAnswer || hands) return; const t = setTimeout(() => { lastRead.current = Date.now(); stopSounds(); void speak(lineToSay, lang!, dOpts.readPace === "slow"); }, 300);
+    return () => clearTimeout(t);
+  }, [card?.id, dictation]);
+  const hidden = (listenMode || dictation) && !showAnswer && !textShown;
   // A story's choice cards: what was said the first time is kept (and shown on the story map).
   useEffect(() => {
     if (!card || !mcq || picked === null || practice || !isStoryPath(card.source) || store.settings.storySaid?.[card.nid]) return; const o = mcq[picked]; if (!o) return;
@@ -572,6 +591,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
       setIdx((i) => i + 1); buzz(g === 1 ? [30, 40, 30] : 12); return;
     }
     busy.current = true;
+    if (typing && typed && expected && verdict && !verdict.ok) recordSlips(findSlips(typed, expected.shown), card.id); // the ending tracker (1.16)
     const ms = Date.now() - shownAt.current;
     const before = store.reviewedToday().reviews; // not stats(): that walks the whole review log for a streak this throws away
     // A "surprise": forgotten although the scheduler was ≥90% sure you'd know it (a mature card). Confident errors are
@@ -888,8 +908,9 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
         {prevTexts.length > 0 && <div className="prev-line" data-testid="prev-line" title={prevTexts.length > 1 ? `The ${prevTexts.length} lines before this one` : "The line before this one"}><span className="pl-tag">before</span><span className="pl-text" lang={lang ?? undefined}>{prevTexts.map((t, i) => <span key={i} className="pl-one">{t}</span>)}</span></div>}
         {hidden && <div className="listen-panel" data-testid="listen-panel" onClick={(e) => e.stopPropagation()}>
           <button className="btn primary" onClick={readLine} aria-label="Play the line again"><IconSound size={20} /> Listen again</button>
+          {dictation ? <div className="small muted">Dictation: type what you hear, then Enter.</div> : <>
           <button className="btn" onClick={() => setTextShown(true)}>Show the text</button>
-          <div className="small muted">Understand it by ear first. Tap the card to flip.</div>
+          <div className="small muted">Understand it by ear first. Tap the card to flip.</div></>}
         </div>}
         {rendered && <Paper card={card} html={showAnswer ? ((mcq || order || pairs) && rendered.mcqBack !== undefined ? rendered.mcqBack : rendered.back) : rendered.front} side={showAnswer ? "back" : "front"} css={rendered.css} dark={dark}>
           <Suspense fallback={null}>
@@ -912,7 +933,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
               : <p className="small muted" style={{ margin: "8px 0 0" }}>{selfGrade ? (mcqRight ? "Correct." : "Not this one.") : mcqRight ? "Correct — Good is suggested." : "Not this one — Again is suggested."}</p>)}
           </div>}
           {(mcq || order || pairs) && showAnswer && rendered.mcqTail && <CardView html={rendered.mcqTail} css={rendered.css} dark={dark} side="back" quiet deck={card.source} />}
-          {typing && !showAnswer && <div style={{ marginTop: 12 }} onClick={(e) => e.stopPropagation()}><input className="typeans" autoFocus={typeof matchMedia === "function" && matchMedia("(pointer: fine)").matches} placeholder="Type the answer, then Enter" value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="none" autoCorrect="off" /></div>}
+          {typing && !showAnswer && <div style={{ marginTop: 12 }} onClick={(e) => e.stopPropagation()}><input className="typeans" autoFocus={typeof matchMedia === "function" && matchMedia("(pointer: fine)").matches} placeholder={dictation ? "Type what you hear, then Enter" : "Type the answer, then Enter"} value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="none" autoCorrect="off" /></div>}
           {!showAnswer && hint && hintText && <div className="hint-line" onClick={(e) => e.stopPropagation()}>{hintText}</div>}
           {showAnswer && (hookOpen || hookText) && (
             <div className="hook" onClick={(e) => e.stopPropagation()}>
