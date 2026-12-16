@@ -9,6 +9,7 @@ const DET = /^(d(er|ie|as|en|em|es)|(k?ein|mein|dein|sein|ihr|unser|euer|dies|je
 export function slipLabel(want: string, got: string): string {
   if (DET.test(want) && DET.test(got)) return `${got} → ${want}`;
   let i = 0; while (i < want.length && i < got.length && want[i] === got[i]) i++;
+  if (i > 0 && Math.max(want.length, got.length) - i < 2 && /[aeiouäöü]/.test(want[i - 1])) i--; // "-en → -em", not "-n → -m"
   return `-${got.slice(i) || "∅"} → -${want.slice(i) || "∅"}`;
 }
 /** The slips in one typed answer: word for word where the counts match, only articles and endings. */

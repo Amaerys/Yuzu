@@ -23,7 +23,14 @@ export function speak(text: string, lang = "en-US", slow = false): Promise<void>
   return new Promise((resolve) => {
     if (!text || typeof speechSynthesis === "undefined") return resolve();
     try { speechSynthesis.cancel(); const u = dress(new SpeechSynthesisUtterance(text), lang, slow); // the voice picked for that language (German read with the English voice is wrong practice)
-      current = u; u.onend = () => { if (current === u) current = null; resolve(); }; u.onerror = () => { if (current === u) current = null; resolve(); }; speechSynthesis.speak(u); } catch { resolve(); }
+      let done = false; let watch: ReturnType<typeof setInterval> | undefined; const finish = () => { if (done) return; done = true; clearInterval(watch); if (current === u) current = null; resolve(); };
+      current = u; u.onend = finish; u.onerror = finish; speechSynthesis.speak(u);
+      // Some voices (online ones in Edge or Chrome on Linux) can skip the end event: stop waiting once the voice has gone
+      // quiet, when another line replaced this one, or after the longest the line could take.
+      const t0 = Date.now(); const cap = 2500 + (text.length * 110) / Math.max(0.3, u.rate || 1); let heard = false;
+      watch = setInterval(() => { let busy = true; try { busy = speechSynthesis.speaking || speechSynthesis.pending; } catch { /* fine */ } if (busy) heard = true;
+        if (current !== u || (!busy && (heard || Date.now() - t0 > 1500)) || Date.now() - t0 > cap) finish(); }, 300);
+    } catch { resolve(); }
   });
 }
 export function stopSpeaking() { try { current = null; if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel(); } catch { /* fine */ } }
@@ -42,7 +49,7 @@ export function stopListening() { try { rec?.abort?.(); } catch { /* fine */ } r
 export function listen(vocab: Record<string, string[]>, ms = 9000, lang = "en-US"): Promise<string | null> {
   return new Promise((resolve) => {
     const R = w().SpeechRecognition || w().webkitSpeechRecognition; if (!R) return resolve(null);
-    let done = false; const finish = (k: string | null) => { if (done) return; done = true; clearTimeout(timer); try { r.abort?.(); } catch { /* fine */ } if (rec === r) rec = null; resolve(k); };
+    let done = false; let watch: ReturnType<typeof setInterval> | undefined; const finish = (k: string | null) => { if (done) return; done = true; clearTimeout(timer); try { r.abort?.(); } catch { /* fine */ } if (rec === r) rec = null; resolve(k); };
     const r = new R(); rec = r; r.lang = lang; r.interimResults = true; r.continuous = true; r.maxAlternatives = 3;
     r.onresult = (e: any) => { for (let i = e.resultIndex; i < e.results.length; i++) for (let j = 0; j < e.results[i].length; j++) { const k = matchWord(e.results[i][j].transcript, vocab); if (k) return finish(k); } };
     r.onerror = () => finish(null); r.onend = () => { if (!done) { try { r.start(); } catch { finish(null); } } };

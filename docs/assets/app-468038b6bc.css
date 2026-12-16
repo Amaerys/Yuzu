@@ -481,6 +481,8 @@ kbd { font-family: var(--sans); font-size: 12.5px; padding: 2px 6px; border: 1px
 :root:is([data-ui="clean"], [data-ui="paper"]) kbd { border-radius: 5px !important; }
 .tab.rail-only { display: none; }
 @media (min-width: 1100px) { .tab.rail-only { display: flex; margin-top: auto; } }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.mcq-opt.right.chosen { box-shadow: 0 0 0 2px var(--accent) inset; }
 
 /* ---- README.css */
 /* Styles added per piece of work; concatenated after styles.css by scripts/build.mjs in name order. */
@@ -1115,6 +1117,34 @@ body:has(.sheet-backdrop) .kit-snack { bottom: auto; top: calc(12px + var(--safe
 @media (prefers-reduced-motion: reduce) { .self-fuse, .tile.pair.bad { animation: none; } }
 .answer-bar.self button.suggest::after { content: none; }
 
+/* ---- zz-history.css */
+/* 1.16: the cards of this session beside the study column, on wide screens */
+.hist, .hist-show { display: none; }
+@media (min-width: 1300px) {
+  .study.with-hist { padding-left: 340px; }
+  .hist { display: flex; flex-direction: column; position: absolute; left: 0; top: 0; bottom: 0; width: 340px; padding: calc(12px + var(--safe-t)) 12px 12px 16px; border-right: 2px solid var(--line-soft); background: var(--ink); overflow: auto; z-index: 2; box-sizing: border-box; }
+  .hist-head { display: flex; align-items: baseline; gap: 8px; padding: 4px 0 10px; position: sticky; top: calc(-12px - var(--safe-t)); background: var(--ink); z-index: 1; }
+  .hist-head .icon-btn { font-size: 18px; line-height: 18px; }
+  .hist-empty { margin: 4px 0; }
+  .hist-path { list-style: none; margin: 0; padding: 0; position: relative; }
+  .hist-path::before { content: ""; position: absolute; left: 9px; top: 10px; bottom: 10px; width: 2px; background: var(--line); }
+  .hist-step { position: relative; }
+  .hist-row { display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left; background: none; border: 0; color: var(--text); padding: 6px 4px 6px 0; cursor: pointer; font: inherit; font-size: 14px; line-height: 1.35; }
+  .hist-row:hover .hist-text, .hist-step.open .hist-text { color: var(--accent); }
+  .hist-dot { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--ink); background: var(--muted); position: relative; z-index: 1; margin-top: 1px; font-style: normal; font-size: 12px; line-height: 16px; text-align: center; color: var(--ink); }
+  .hist-step.g1 .hist-dot { background: var(--again); } .hist-step.g2 .hist-dot { background: var(--hard); }
+  .hist-step.g3 .hist-dot { background: var(--good); } .hist-step.g4 .hist-dot { background: var(--easy); }
+  .hist-step.fork .hist-dot { background: var(--accent); }
+  .hist-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .hist-pick { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .hist-g { flex: none; color: var(--muted); }
+  .hist-card { margin: 2px 0 10px 30px; padding: 10px 12px; background: var(--paper); color: var(--paper-ink); border: 2px solid var(--paper-edge); font-size: 14px; max-height: 60vh; overflow: auto; }
+  .hist-card .mcq-why { margin: 8px 0 0; }
+  .hist-show { display: block; position: absolute; left: 12px; top: calc(14px + var(--safe-t)); z-index: 2; background: var(--ink-2); color: var(--text); border: 2px solid var(--line); padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+}
+:root:is([data-ui="clean"], [data-ui="paper"]) .hist-card, :root:is([data-ui="clean"], [data-ui="paper"]) .hist-show { border-radius: 10px; }
+.wb-forms { margin-top: 4px; font-style: italic; opacity: .85; } /* verb forms in the word bubble (1.16) */
+
 /* ---- zz-ios.css */
 /* iPhone only (-webkit-touch-callout is iOS Safari): fields under 16px make Safari zoom the page on every tap. */
 @supports (-webkit-touch-callout: none) {
@@ -1212,64 +1242,10 @@ body:has(.sheet-backdrop) .kit-snack { bottom: auto; top: calc(12px + var(--safe
 :root[data-ui="paper"] :is(.rd-continue, .rd-open, .rd-made, .door) { border-width: 1px; border-radius: 4px; box-shadow: 0 1px 0 rgba(0,0,0,.12); }
 
 /* ---- zz-settings.css */
-/* Settings chapters (25/11/2026: "the settings is just a mess, I can't tell what's what").
-   Five chapters, each with its own colour, shown on: the chapter heading's icon tile and rule, the spine of every group
-   inside it, a faint tint on its boxes, the open group's title, and the jump-row chips. The colours are fixed (not the
-   theme's accent), so the chapters stay distinct in every theme; they are never used for body text. */
-.set-chapter { --ch: #ff8a3d; margin: 26px 0 0; }
-.set-chapter[data-ch="look"]  { --ch: #ff8a3d; }
-.set-chapter[data-ch="study"] { --ch: #6cc04a; }
-.set-chapter[data-ch="sync"]  { --ch: #4aa3ff; }
-.set-chapter[data-ch="cards"] { --ch: #b48cff; }
-.set-chapter[data-ch="help"]  { --ch: #a3a8b5; }
-:root[data-ui="paper"] .set-chapter[data-ch="look"]  { --ch: #d9661a; }
-:root[data-ui="paper"] .set-chapter[data-ch="study"] { --ch: #3f8f24; }
-:root[data-ui="paper"] .set-chapter[data-ch="sync"]  { --ch: #1f6fc4; }
-:root[data-ui="paper"] .set-chapter[data-ch="cards"] { --ch: #7a4fd6; }
-:root[data-ui="paper"] .set-chapter[data-ch="help"]  { --ch: #6b7080; }
-@media (min-width: 1100px) { .settings-col > .set-chapter:first-child { margin-top: 6px; } }
-
-/* the heading: icon tile · title · what it covers, over a rule in the chapter's colour */
-.ch-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 4px; padding: 0 0 8px; border-bottom: 3px solid var(--ch); font-size: 20px; line-height: 1.15; color: var(--text); }
-.ch-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; flex: 0 0 32px; background: var(--ch); color: #14110c; }
-.ch-icon .px-icon { width: 18px; height: 18px; }
-.ch-title { flex: 0 1 auto; }
-.ch-sub { font-family: var(--sans); font-size: 13px; line-height: 1.2; color: var(--muted); font-weight: 400; letter-spacing: 0; text-transform: none; }
-:root:is([data-ui="clean"], [data-ui="paper"]) .ch-head { font-size: 19px; font-weight: 800; }
-:root:is([data-ui="clean"], [data-ui="paper"]) .ch-icon { border-radius: 8px; }
-
-/* every group in a chapter: a spine in the chapter's colour, so the eye groups them */
-.set-chapter details.section { border-left: 4px solid var(--ch); padding-left: 12px; margin-left: 0; }
-.set-chapter details.section > summary { margin-top: 8px; }
-.set-chapter details.section[open] { padding-bottom: 6px; }
-.set-chapter details.section[open] > summary::before { content: ""; position: absolute; left: -16px; top: 0; bottom: 0; width: 4px; background: var(--ch); filter: brightness(1.25); }
-.set-chapter details.section > summary { position: relative; }
-.set-chapter details.section > summary > .small:not(.where) { flex-basis: 100%; order: 3; line-height: 1.35; font-weight: 400; }
-.set-chapter .card-box { background: color-mix(in srgb, var(--ch) 5%, var(--ink-2)); }
-:root[data-ui="paper"] .set-chapter .card-box { background: color-mix(in srgb, var(--ch) 4%, var(--ink-2)); }
-
-/* labelled boxes inside a big group (Studying, Look) */
-.set-group { border: 1px solid var(--line); margin: 0 0 12px; padding: 4px 12px 10px; min-width: 0; }
-.set-group:last-child { margin-bottom: 0; }
-.set-group > legend { font-family: var(--sans); font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text); padding: 0 6px; margin-left: -6px; display: flex; align-items: center; gap: 6px; }
-.set-group > legend::before { content: ""; width: 8px; height: 8px; background: var(--ch, var(--accent)); flex: 0 0 8px; }
-.set-group > legend span { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted); }
-:root:is([data-ui="clean"], [data-ui="paper"]) .set-group { border-radius: 10px; }
-:root:is([data-ui="clean"], [data-ui="paper"]) .set-group > legend::before { border-radius: 50%; }
-
-/* the jump row: each chip carries its chapter's colour, and the chapters are separated */
-.jump-row .chip[data-to] { border-left: 4px solid var(--jc, var(--line)); }
-.jump-row .chip[data-to="s-look"] { --jc: #ff8a3d; }
-.jump-row .chip:is([data-to="s-study"], [data-to="s-exam"], [data-to="s-remind"], [data-to="s-lang"]) { --jc: #6cc04a; }
-.jump-row .chip:is([data-to="s-google"], [data-to="s-sync"], [data-to="s-data"]) { --jc: #4aa3ff; }
-.jump-row .chip:is([data-to="s-import"], [data-to="s-inbox"], [data-to="s-improve"], [data-to="s-media"]) { --jc: #b48cff; }
-.jump-row .chip[data-to="s-diag"] { --jc: #a3a8b5; }
-.jump-row .chip:is([data-to="s-study"], [data-to="s-import"], [data-to="s-google"], [data-to="s-diag"]) { margin-left: 10px; }
-@media (max-width: 600px) {
-  .set-chapter details.section { padding-left: 8px; }
-  .set-chapter .card-box { padding: 10px 10px; }
-  .set-group { padding: 2px 8px 8px; }
-}
+/* Settings tidy (1.16.0): a group's own box inside a section's box draws as plain content */
+.set-group > .card-box { background: none; border: 0; box-shadow: none; padding: 0; }
+/* der/die/das colours outside the card (the sample in Settings); on cards they come from the card's own style */
+.yz-g { font-weight: 600; } .yz-g-m { color: #3d8be0; } .yz-g-f { color: #e0484f; } .yz-g-n { color: #2f9e62; }
 
 /* ---- zz-story.css */
 /* Today's three doors, the scene before a story session, the story map */
@@ -1398,3 +1374,12 @@ body:has(.sheet-backdrop) .kit-snack { bottom: auto; top: calc(12px + var(--safe
 .menu { animation: fade-in 100ms ease-out; }
 .door, .rd-open, .tree-row, .list-row, .btn { transition: background-color 90ms, border-color 90ms; }
 .opt-row select { min-height: 40px; padding: 0 8px; }
+/* story extras (1.16.0): listening and who's who */
+.story-extras h3 { margin: 10px 0 4px; font: 700 12px Palatino, Georgia, serif; letter-spacing: .16em; text-transform: uppercase; color: #e8620c; }
+.story-extras select { background: #ffffff10; color: inherit; border: 1px solid #ffffff33; border-radius: 4px; padding: 4px 6px; margin-left: 6px; }
+.story-extras .say-it { justify-content: flex-start; }
+.listen-line p { min-height: 2.6em; } .listen-line p.muted { font-style: italic; }
+.who-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.who-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; padding-bottom: 6px; border-bottom: 1px solid #ffffff14; }
+.who-row p { grid-column: 1 / -1; margin: 0; font-size: 14px; opacity: .8; } .who-row .link-btn { grid-column: 1 / -1; justify-self: start; }
+.story-extra-links { display: flex; gap: 14px; justify-content: center; }
