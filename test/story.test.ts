@@ -278,3 +278,18 @@ test("reader places, highlights, saved words and story choices sync entry by ent
   const junk = sanitizeSettings({ ...DEFAULT_SETTINGS, reader: "x", readerMarks: [1], readerWords: { a: "b", ok: { s: "", from: "", at: 1 } }, storySaid: { big: { t: "x".repeat(5000) } } } as any, DEFAULT_SETTINGS) as any;
   assert.deepEqual(junk.reader, {}); assert.deepEqual(junk.readerMarks, {}); assert.deepEqual(Object.keys(junk.readerWords), ["ok"]); assert.deepEqual(junk.storySaid, {});
 });
+
+test("2.0.6: the line before comes from the same story, never the end of another one; chapters read on", () => {
+  const s = store(); k = 0; s.settings = { ...s.settings, burySiblings: false, deckOpts: { "M": { ordered: true, orderBy: "subdeck", prevLine: true, prevLines: 2 } } };
+  const kafka = add(s, "M::Lesesaal::Erzählungen::Entlarvung", { created: 1 });
+  const f1 = add(s, "M::Lesesaal::Erzählungen::Familienfoto::1 · Die Wörter", { created: 2 });
+  const f2 = add(s, "M::Lesesaal::Erzählungen::Familienfoto::2 · Die Geschichte", { created: 3 });
+  const solo = add(s, "M::Lesesaal::Erzählungen::Nachtzug", { created: 4 });
+  const solo2 = add(s, "M::Lesesaal::Erzählungen::Nachtzug", { created: 5 });
+  const line = (id: string) => s.lineOf(s.cards.get(id + "-0")!)!.prevs.map((n) => n.id);
+  assert.deepEqual(line(f1), [], "the first line of a story has no line before (not Kafka's)");
+  assert.deepEqual(line(f2), [f1], "chapter 2 reads on from chapter 1");
+  assert.deepEqual(line(solo), [], "a new story starts clean");
+  assert.deepEqual(line(solo2), [solo]);
+  void kafka;
+});

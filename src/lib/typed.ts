@@ -1,4 +1,5 @@
 // Typed answers on language cards: what the expected answer is, and how close a typed reply came to it.
+import { htmlText } from "./htmltext";
 import type { Note, Notetype } from "./model";
 import { latinDigits } from "./num";
 
@@ -7,8 +8,7 @@ const ARTICLES = ["der", "die", "das", "den", "dem", "des", "ein", "eine", "eine
 
 /** Plain text of a field: no HTML, no [sound:…] or [tts:…] tags. */
 export function plainField(s: string): string {
-  return (s ?? "").replace(/\[(sound|tts):[^\]]*\]/gi, "").replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
+  return htmlText(s ?? ""); // 2.0.6: no styles, pictures or hidden parts; words split by formatting stay whole
 }
 
 export interface Expected { /** shown after ✗ / near miss */ shown: string; /** each accepted answer (raw text) */ accept: string[]; /** German noun: the article, so a wrong article can be named */ article?: string; word?: string }

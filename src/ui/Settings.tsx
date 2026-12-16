@@ -1,4 +1,5 @@
 import { lastSignInEvent, setSignInMode, signInMode, type SignInMode } from "../lib/google";
+import { htmlText } from "../lib/htmltext";
 import { LoopSettings } from "./LoopReview";
 import { readErrors, clearErrors } from "../lib/errlog";
 import { copyReport } from "../lib/report";
@@ -832,7 +833,7 @@ function ReplacedEdits() {
     </details>
   );
 }
-const stripTags = (h: string) => h.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+const stripTags = (h: string) => htmlText(h);
 /** Full backup, written a slice at a time with a percentage (one JSON.stringify of the whole collection froze a tablet for ~8 s). */
 function FullBackupButton() {
   const [pct, setPct] = useState<number | null>(null);

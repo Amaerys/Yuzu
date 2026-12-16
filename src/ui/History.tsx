@@ -1,6 +1,7 @@
 // The cards of this session, beside the card on wide screens (1.16): a path from the first card to the one before this
 // one. Each stop shows how it went (and, on a story choice, what you chose); a click opens its back to read again.
 // Read-only: nothing here grades, and undo stays the way to take an answer back.
+import { htmlText } from "../lib/htmltext";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { store } from "../lib/store";
 import type { Rating } from "../lib/model";
@@ -21,7 +22,7 @@ function render(id: string) {
 
 function title(id: string): string {
   const x = render(id); if (!x) return "(card deleted)";
-  const t = plainField(x.r.front.replace(/<(style|script)[\s\S]*?<\/\1>/gi, "").replace(/<span[^>]*hidden[^>]*>[\s\S]*?<\/span>/gi, ""));
+  const t = htmlText(x.r.front, { skipLabels: true }) || htmlText(x.r.front);
   return t.length > 90 ? t.slice(0, 88) + "…" : t || "(picture card)";
 }
 

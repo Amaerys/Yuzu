@@ -1,10 +1,11 @@
 // Verb forms on hold (1.16.0): the forms of a verb that your own cards already teach. From the vocab card's "Formen:" line
 // (nimmt ab · nahm ab · hat abgenommen) and from drill cards that ask for the verb, like "Er ___ (nehmen)" → nimmt.
+import { htmlText } from "./htmltext";
 import type { Note } from "./model";
 import type { Entry } from "./lexicon";
 
 const VERB = /^(sich\s+)?\p{Ll}[\p{Ll}]*(en|ern|eln)$/u;
-const strip = (s: string) => s.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+const strip = (s: string) => htmlText(s);
 /** The infinitive, when the card's word (or the word itself) is a verb. */
 export function infinitiveOf(entry: Entry | undefined, word: string): string | null {
   const w = (entry?.word ?? "").split(/[,(;/]/)[0].trim();

@@ -544,7 +544,8 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const canRead = !!lang && readMode !== "off" && canSpeak();
   const tapWords = !!lang && dOpts.tapWord !== false;
   const lineToSay = useMemo(() => (note && nt && lang ? lineText(note, nt, { lang, example: true }) : ""), [card?.id, rev, lang]);
-  const prevTexts = useMemo(() => (lineInfo?.prevs ?? []).map((p) => lineText(p, store.notetypeFor(p), { lang })).filter(Boolean), [lineInfo, lang]);
+  // a line, not a page: a title or picture card (long, or mostly headings) is never shown as "the line before"
+  const prevTexts = useMemo(() => (lineInfo?.prevs ?? []).filter((p) => !p.fields.some((f) => /<(svg|img|figure)\b/i.test(f))).map((p) => lineText(p, store.notetypeFor(p), { lang })).filter((t) => t && t.length <= 280), [lineInfo, lang]);
   const lastRead = useRef(0);
   useEffect(() => { if (tapWords) store.warmLexicon(); }, [tapWords]); // the first tap shouldn't wait for the dictionary
   /** Read the line in the deck's language; again within a few seconds (or while it is still being read): slower. */
@@ -978,7 +979,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
       <div ref={bodyRef} className={"study-body" + (flying ? " fly-off" : "")} data-hold-mode={holdMode} data-nid={card.nid} data-listen={hidden ? "" : undefined} {...holdPaper.bind} onContextMenu={(e) => { if ((e.nativeEvent as PointerEvent).pointerType === "touch") return; e.preventDefault(); setMenuAt(e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : null); setMenu(true); }} onClick={(e) => { if (holdPaper.wasHeld()) return; if (bubble) { setBubble(null); return; } if (!showAnswer) { setShowAnswer(true); return; } if (tapWords) tapWord(e); }} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}
         style={flying ? { transform: flyTo[flying] } : { transform: drag ? `translate(${drag.dx * 0.45}px, ${drag.dy * 0.35}px)` : undefined, transition: drag ? "none" : "transform .15s" }}>
         {drag && showAnswer && (() => { const g = dirOf(drag); const near = g ?? dirOf({ dx: drag.dx * 1.6, dy: drag.dy * 1.6 }); if (!near) return null; const [t, col] = SWIPE_LABEL[near]; return <div className="swipe-label" style={{ color: col, opacity: g ? 1 : 0.55, left: Math.max(8, Math.min(window.innerWidth - 110, drag.x - 50)), top: Math.max(60, drag.y - 120), position: "fixed" }}>{t}</div>; })()}
-        {prevTexts.length > 0 && <div className="prev-line" data-testid="prev-line" title={prevTexts.length > 1 ? `The ${prevTexts.length} lines before this one` : "The line before this one"}><span className="pl-tag">before</span><span className="pl-text" lang={lang ?? undefined}>{prevTexts.map((t, i) => <span key={i} className="pl-one">{t}</span>)}</span></div>}
+        {prevTexts.length > 0 && <div className="prev-line" data-testid="prev-line" title={prevTexts.length > 1 ? `The ${prevTexts.length} lines before this one` : "The line before this one"}><span className="pl-tag">Before</span><span className="pl-text" lang={lang ?? undefined}>{prevTexts.map((t, i) => <span key={i} className="pl-one">{t}</span>)}</span></div>}
         {hidden && <div className="listen-panel" data-testid="listen-panel" onClick={(e) => e.stopPropagation()}>
           <button className="btn primary" onClick={readLine} aria-label="Play the line again"><IconSound size={20} /> Listen again</button>
           {dictation ? <div className="small muted">Dictation: type what you hear, then Enter.</div> : <>

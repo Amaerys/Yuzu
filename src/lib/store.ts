@@ -2829,22 +2829,30 @@ export class Store {
   }
   /** The fields of the notes in a deck (for "order by a field"), most common first. */
   deckFields(root: string): string[] { const n = new Map<string, number>(); let k = 0; for (const c of this.cardsIn(root, "decks")) { if (++k > 3000) break; const nt = this.notetypes.get(this.notes.get(c.nid)?.ntid ?? ""); for (const f of nt?.fields ?? []) n.set(f, (n.get(f) ?? 0) + 1); } return [...n].sort((a, b) => b[1] - a[1]).map((x) => x[0]); }
-  private lineCache = new Map<string, { sv: number; by: unknown; nids: string[]; pos: Map<string, number> }>();
+  private lineCache = new Map<string, { sv: number; by: unknown; nids: string[]; pos: Map<string, number>; deck: Map<string, string> }>();
   /** The notes of an ordered deck in line order (cached per structure version). */
-  lineOrder(root: string, bySubdeck = false): { nids: string[]; pos: Map<string, number> } {
+  lineOrder(root: string, bySubdeck = false): { nids: string[]; pos: Map<string, number>; deck: Map<string, string> } {
     const o = this.optsFor(root).opts; const by = `${bySubdeck ? "subdeck" : o.orderBy ?? "line"}|${o.orderField ?? ""}`;
     const hit = this.lineCache.get(root); if (hit && hit.sv === this.structureVersion && hit.by === by) return hit;
     const deck = new Map<string, string>(); for (const c of this.cardsIn(root, "decks")) { const d = deck.get(c.nid); if (d === undefined || comparePaths(c.source, d) < 0) deck.set(c.nid, c.source); }
     const nc = this.noteOrder(root);
     const nids = [...deck.keys()].sort((a, b) => (bySubdeck || o.orderBy === "subdeck" ? comparePaths(deck.get(a)!, deck.get(b)!) : 0) || nc(this.notes.get(a), this.notes.get(b)));
     const pos = new Map<string, number>(); nids.forEach((id, i) => pos.set(id, i));
-    const out = { sv: this.structureVersion, by, nids, pos }; if (this.lineCache.size > 12) this.lineCache.clear(); this.lineCache.set(root, out); return out;
+    const out = { sv: this.structureVersion, by, nids, pos, deck }; if (this.lineCache.size > 12) this.lineCache.clear(); this.lineCache.set(root, out); return out;
   }
   /** Where a card's note sits in its ordered deck ("line 12 of 340") and the line before it (when the deck shows it). */
   lineOf(card: Card): { n: number; total: number; root: string; prev: Note | null; prevs: Note[]; showNo: boolean } | null {
     const r = this.optsFor(card.source); if (!r.opts.ordered && !r.opts.prevLine) return null;
     const root = r.at.ordered ?? r.at.prevLine!; const o = this.lineOrder(root); const i = o.pos.get(card.nid); if (i === undefined) return null;
-    const prevs: Note[] = []; if (r.opts.prevLine) for (let k = Math.max(0, i - (r.opts.prevLines ?? 1)); k < i; k++) { const n = this.notes.get(o.nids[k]); if (n) prevs.push(n); }
+    // 2.0.6: the line before comes from the same story only (the deck one level under the ordered one, or the same deck),
+    // never the end of another story that happens to sort just before this one.
+    // A chapter deck ("1 · Die Wörter", "Kapitel 3", "Teil 2") reads on from the chapter before it; any other deck is a
+    // story of its own. The whole ordered deck counts as one story when the chapters sit right under it.
+    const deckOf = o.deck.get(card.nid) ?? card.source; const segs = deckOf.split("::"); const rootDepth = root.split("::").length;
+    const chapter = /^\s*(\d+\b|(kapitel|teil|chapter|part|akt|szene|lektion|lesson|tag|day)\b)/i.test(segs[segs.length - 1] ?? "");
+    const unit = segs.length <= rootDepth ? root : chapter ? (segs.length - 1 <= rootDepth ? root : segs.slice(0, -1).join("::")) : deckOf;
+    const inUnit = (src: string | undefined) => !!src && (src === unit || src.startsWith(unit + "::"));
+    const prevs: Note[] = []; if (r.opts.prevLine) for (let k = i - 1; k >= Math.max(0, i - (r.opts.prevLines ?? 1)); k--) { const id = o.nids[k]; if (!inUnit(o.deck.get(id))) break; const n = this.notes.get(id); if (n) prevs.unshift(n); }
     return { n: i + 1, total: o.nids.length, root, prev: prevs[prevs.length - 1] ?? null, prevs, showNo: r.opts.lineNo !== false };
   }
   /** Cards to practise without touching the schedule: the shakiest seen ones, new ones to preview (in the deck's order),

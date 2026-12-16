@@ -1,5 +1,6 @@
 // Story extras (1.16.0), loaded only when opened: listen to a chapter line by line, and who's who so far.
 // Both use only lines you have already seen, so nothing ahead of you in the story is given away.
+import { htmlText } from "../lib/htmltext";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { store } from "../lib/store";
 import { deckLang } from "../lib/deckopts";
@@ -13,7 +14,7 @@ import { codexView, type CodexEntry } from "../lib/codex";
 import { sanitizeHtml } from "../lib/sanitize";
 
 interface Seen { nid: string; deck: string; de: string; en: string; html: string }
-const strip = (html: string) => html.replace(/\[(tts|sound):[^\]]*\]/g, "").replace(/<(small|span|div|br)[^>]*>/gi, " ").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+const strip = (html: string) => htmlText(html.replace(/<(small|span)\b[^>]*>/gi, " "), { skipLabels: true });
 
 /** The lines of a story already seen, in story order. */
 function seenLines(root: string): Seen[] {

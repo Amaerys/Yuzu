@@ -1,6 +1,7 @@
 // Hands-free review: the card is read aloud, you answer by voice. Uses the browser's own speech (no server, nothing sent anywhere by Yuzu).
 export const RATING_WORDS: Record<string, string[]> = { "1": ["again", "forgot", "wrong", "no", "miss"], "2": ["hard", "difficult"], "3": ["good", "okay", "ok", "right", "yes", "correct", "got it", "next"], "4": ["easy", "perfect"] };
 export const LETTER_WORDS: Record<string, string[]> = { "0": ["a", "alpha", "option a", "first"], "1": ["b", "bravo", "option b", "second"], "2": ["c", "charlie", "option c", "third"], "3": ["d", "delta", "option d", "fourth"], "4": ["e", "echo", "option e", "fifth"] };
+import { htmlText } from "./htmltext";
 import { dress } from "./voices";
 const w = (): any => (typeof window !== "undefined" ? window : {});
 /** The device can read aloud (hands-free also needs it to listen). */
@@ -9,9 +10,10 @@ export const voiceSupported = () => typeof speechSynthesis !== "undefined" && !!
 
 /** What is said for a card side: tags and styles dropped, cloze gaps spoken as "blank". */
 export function spokenText(html: string): string {
-  return html.replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<span class="cloze"[^>]*>\s*\[[^\]]*\]\s*<\/span>/gi, " blank ").replace(/<br\s*\/?>|<\/(p|div|li|h\d)>/gi, ". ").replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ").replace(/&amp;/g, " and ").replace(/&lt;/g, " less than ").replace(/&gt;/g, " greater than ").replace(/&[a-z]+;/gi, " ").replace(/\s+/g, " ").replace(/(\.\s*){2,}/g, ". ").replace(/[\s.]+$/, "").trim();
+  // 2.0.6: labels marked "don't say", pictures and drawings are skipped; a block ends with a pause
+  const pre = html.replace(/<span class="cloze"[^>]*>\s*\[[^\]]*\]\s*<\/span>/gi, " blank ").replace(/&amp;/g, " and ").replace(/&lt;/g, " less than ").replace(/&gt;/g, " greater than ");
+  const t = htmlText(pre, { skipLabels: true, sep: ". " }) || htmlText(pre, { sep: ". " });
+  return t.replace(/(\.\s*){2,}/g, ". ").replace(/[\s.]+$/, "").trim();
 }
 /** The part of a back side after the line that separates it from the question (the whole back when there is none). */
 export function backOnly(back: string): string { const m = /<hr[^>]*id=["']?answer["']?[^>]*>/i.exec(back); const part = m ? back.slice(m.index + m[0].length) : back; return spokenText(part) || spokenText(back); }

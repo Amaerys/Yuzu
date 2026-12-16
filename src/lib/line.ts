@@ -2,6 +2,7 @@
 // line above the next card of a story. A cloze note's line is its text with every gap filled in; a vocab note's is the
 // article and the word (and its example when asked); any other note's is the field named after the deck's language
 // ("German", "Deutsch", "Satz"…), else its first field.
+import { htmlText } from "./htmltext";
 import type { Note, Notetype } from "./model";
 import { plainField, VOCAB_NT } from "./typed";
 import { fillClozes } from "./cloze";
@@ -14,7 +15,7 @@ const LANG_FIELD: Record<string, RegExp> = {
   es: /^(spanish|español|es|palabra|frase|word|sentence|expression)$/i,
 };
 /** A field as plain text; inline formatting goes without leaving a gap ("<b>bellt</b>." → "bellt."). */
-const plain = (s: string) => plainField((s ?? "").replace(/<\/?(b|i|u|em|strong|span|font|sub|sup|mark|small|a)\b[^>]*>/gi, ""));
+const plain = (s: string) => htmlText(s ?? "", { skipLabels: true }); // a card's own labels and headings aren't part of its line
 const GERMAN = /[äöüßÄÖÜ]|\b(der|die|das|den|dem|des|ein|eine|einen|und|ist|nicht|ich|du|wir|sie|es|mit|auf|zu|im)\b/;
 const ANY_LANG = /^(word|sentence|expression|text|phrase|line|zeile)$/i;
 
