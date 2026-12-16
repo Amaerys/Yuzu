@@ -39,6 +39,7 @@ import { applyFlags, flagsToSet, faceFor } from "../lib/engine/flags";
 import type { EngineResult } from "./Engines";
 import { timeToPaint } from "../lib/perfmon";
 import { History, type Step } from "./History";
+import { aiCheckOn, askAi, aiLine, type AiResult } from "../lib/aicheck";
 // Playable cards (scenes, pictures, benches, sounds, strips): their part of the app is fetched the first time one is shown.
 const EnginePanel = lazy(() => import("./Engines"));
 const DrillPanel = lazy(() => import("./Drills"));
@@ -336,6 +337,8 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const [flying, setFlying] = useState<Rating | null>(null);
   const [swipes, setSwipes] = useState(() => { try { return Number(localStorage.getItem("yuzu-swipes") ?? 0); } catch { return 0; } });
   const [typed, setTyped] = useState("");
+  // 2.0.1: the optional "Check with AI" second opinion on a typed answer (only on a tap; never in the card's way)
+  const [ai, setAi] = useState<"idle" | "busy" | AiResult>("idle"); const aiAbort = useRef<AbortController | null>(null);
   const [hint, setHint] = useState(false);
   const [hookOpen, setHookOpen] = useState(false);
   const [improveOpen, setImproveOpen] = useState(false);
@@ -389,7 +392,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
     setQueue((q) => { const seen = new Set(q.slice(idx).map((c) => c.id)); const add = back.filter((c) => !seen.has(c.id)); if (!add.length) return q; const at = Math.min(q.length, idx + 1); setGrew({ n: add.length, at: now }); if (preset) return insertApart(q, at, add, (c) => store.drillSystem(c)); return [...q.slice(0, at), ...add, ...q.slice(at)]; }); // a drill keeps systems apart
   }, [idx]);
 
-  useEffect(() => { shownAt.current = Date.now(); sayKey.b = null; setBubble(null); lastRead.current = 0; setShowAnswer(false); setPicked(null); setGameRes(null); setEngRes(null); setEngOff(false); setOptsShown(false); explainDraft.current = null; setGradeOpen(false); setAutoHold(false); setInfo(false); setTyped(""); setHint(false); setHookOpen(false); setHookText(card ? store.hookFor(card.nid) : "");
+  useEffect(() => { shownAt.current = Date.now(); sayKey.b = null; setBubble(null); lastRead.current = 0; setShowAnswer(false); setPicked(null); setGameRes(null); setEngRes(null); setEngOff(false); setOptsShown(false); explainDraft.current = null; setGradeOpen(false); setAutoHold(false); setInfo(false); setTyped(""); aiAbort.current?.abort(); aiAbort.current = null; setAi("idle"); setHint(false); setHookOpen(false); setHookText(card ? store.hookFor(card.nid) : "");
     const ro = reopen.current; reopen.current = null; if (card && ro?.id === card.id) { setPicked(ro.picked); setShowAnswer(true); setAutoHold(true); } }, [card?.id]);
 
   useEffect(() => {
@@ -567,6 +570,15 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const expected = dictation ? { shown: lineToSay, accept: [lineToSay] } : expectedBase;
   const answerText = expected?.shown ?? "";
   const verdict = typed && expected ? checkTyped(typed, expected) : null; const typedOk = verdict?.ok ?? null;
+  const aiRight = typeof ai === "object" && ai.status === "ok" && ai.verdict === "right";
+  /** Ask Claude Haiku (through Yuzu's Worker) whether the typed answer counts. Only when the button is tapped. */
+  async function checkWithAi() {
+    if (!card || !expected || !typed || ai === "busy") return;
+    const ctl = new AbortController(); aiAbort.current?.abort(); aiAbort.current = ctl; setAi("busy");
+    const q = dictation ? "(dictation: type the sentence you hear)" : plainField((rendered?.front ?? "").replace(/<style[\s\S]*?<\/style>/gi, " ")).slice(0, 600);
+    const res = await askAi({ q, accept: [...new Set([expected.shown, ...expected.accept])].slice(0, 10), typed, lang: lang ?? "de" }, ctl.signal);
+    if (ctl.signal.aborted) return; aiAbort.current = null; setAi(res); // a new card aborts the old check (see the reset above)
+  }
   useEffect(() => {
     if (!dictation || showAnswer || hands) return; const t = setTimeout(() => { lastRead.current = Date.now(); stopSounds(); void speak(lineToSay, lang!, dOpts.readPace === "slow"); }, 300);
     return () => clearTimeout(t);
@@ -627,7 +639,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
       setIdx((i) => i + 1); buzz(g === 1 ? [30, 40, 30] : 12); return;
     }
     busy.current = true;
-    if (typing && typed && expected && verdict && !verdict.ok) recordSlips(findSlips(typed, expected.shown), card.id); // the ending tracker (1.16)
+    if (typing && typed && expected && verdict && !verdict.ok && !aiRight) recordSlips(findSlips(typed, expected.shown), card.id); // the ending tracker (1.16)
     const ms = Date.now() - shownAt.current;
     const before = store.reviewedToday().reviews; // not stats(): that walks the whole review log for a streak this throws away
     // A "surprise": forgotten although the scheduler was ≥90% sure you'd know it (a mature card). Confident errors are
@@ -989,6 +1001,11 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
           {showAnswer && lang && lineToSay && dOpts.sayIt !== false && canRecord() && <SayIt key={card.id} model={async () => { const own = cardSounds(document.querySelector(".study .paper .card-host")?.shadowRoot); if (own.length) { playSounds(own); await new Promise((r) => setTimeout(r, 200)); await whenSoundsDone(15000); } else await speak(lineToSay, lang); }} />}
           {showAnswer && alsoRight.length > 0 && <p className="also-right small" data-testid="also-right" lang={lang ?? undefined}>Also right: {alsoRight.join(" · ")}</p>}
           {typing && showAnswer && typed && <div className="typed-res" style={{ marginTop: 10 }}><span className={"chip " + (typedOk ? "ok" : verdict && !verdict.ok && verdict.near ? "near" : "no")}>{typedOk ? "✓ " : verdict && !verdict.ok && verdict.near ? "≈ " : "✗ "}{typed}{!typedOk && answerText ? ` → ${answerText}` : ""}</span>{verdict && !verdict.ok && verdict.near && <span className="small muted typed-near">{verdict.near}</span>}</div>}
+          {typing && showAnswer && typed && !typedOk && expected && aiCheckOn() && <div className="ai-check" onClick={(e) => e.stopPropagation()}>
+            {ai === "idle" ? <button className="btn" data-testid="ai-check" onClick={() => void checkWithAi()} title="Ask Claude Haiku whether your answer counts. Yuzu's own check stays as it is.">Check with AI</button>
+              : ai === "busy" ? <span className="small muted" role="status" data-testid="ai-busy">Checking with AI…</span>
+              : (() => { const l = aiLine(ai); return <span className={"small ai-res " + l.mark} role="status" data-testid="ai-result">{l.text}</span>; })()}
+          </div>}
         </Paper>}
       </div>
       {inputMode === "keys" ? <div className="swipe-tip key-tip">{showAnswer ? `Keys: 1 Again · 2 Hard · 3 Good · 4 Easy · Space = Good${canRead ? " · L read aloud" : ""} · Ctrl+Z undo` : `Space: show the answer${mcq ? ` · 1–${mcq.length} pick an option` : ""}${hintText ? " · H hint" : ""} · M menu`}</div>
@@ -1007,7 +1024,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
         <div className="answer-bar">
           <button className={"again" + ((engRes ? earned === 1 : played === false) ? " suggest" : "")} {...holdAgain.bind} data-hint={`Again|Forgot it. Back in ${intervals?.[1] ?? "a minute"}. Swipe ←. Hold: Again and mark it "needs improving". Key 1.`} onClick={() => { if (holdAgain.wasHeld()) return; answer(1); }}><KeyBadge k="1" pad="←" />Again<small>{intervals?.[1]}</small></button>
           <button className={"hard" + (engRes && earned === 2 ? " suggest" : "")} data-hint={`Hard|Recalled with real effort. Next in ${intervals?.[2] ?? "…"}. Swipe ↓. Key 2.`} onClick={() => answer(2)}><KeyBadge k="2" pad="↓" />Hard<small>{intervals?.[2]}</small></button>
-          <button className={"good" + ((engRes ? earned === 3 : played === true) ? " suggest" : "")} {...holdGood.bind} data-hint={`Good|Recalled. Next in ${intervals?.[3] ?? "…"}. Swipe →. Hold: Good, and this note's other cards wait for another day. Key 3 or space.`} onClick={() => { if (holdGood.wasHeld()) return; answer(3); }}><KeyBadge k="3" pad="→" />Good<small>{intervals?.[3]}</small></button>
+          <button className={"good" + ((engRes ? earned === 3 : played === true || aiRight) ? " suggest" : "")} {...holdGood.bind} data-hint={`Good|Recalled. Next in ${intervals?.[3] ?? "…"}. Swipe →. Hold: Good, and this note's other cards wait for another day. Key 3 or space.`} onClick={() => { if (holdGood.wasHeld()) return; answer(3); }}><KeyBadge k="3" pad="→" />Good<small>{intervals?.[3]}</small></button>
           <button className={"easy" + (engRes && earned === 4 ? " suggest" : "")} data-hint={`Easy|Instant and certain. Next in ${intervals?.[4] ?? "…"}. Swipe ↑. Key 4.`} onClick={() => answer(4)}><KeyBadge k="4" pad="↑" />Easy<small>{intervals?.[4]}</small></button>
         </div>
       )}

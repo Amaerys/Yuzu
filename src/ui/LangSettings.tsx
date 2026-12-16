@@ -6,6 +6,7 @@ import { canSpeak, speak, stopSpeaking } from "../lib/voice";
 import { onVoices, pickVoice, pickedVoice, robotic, setVoiceSpeed, voiceSpeed, voicesFor } from "../lib/voices";
 import { dictationMode, genderColours, sayButtons, setDictationMode, setGenderColours, setSayButtons, type DictationMode } from "../lib/langprefs";
 import { clearSlips, slipSummary } from "../lib/endings";
+import { aiCheckOn, aiReady, setAiCheck } from "../lib/aicheck";
 
 const SAMPLE: Record<string, string> = { de: "Guten Abend. Mephisto trägt die Laterne langsam durch die dunkle Gasse.", en: "Good evening. The lantern burns low in the narrow street.", fr: "Bonsoir. La lanterne brûle dans la rue étroite.", es: "Buenas noches. La linterna arde en la calle estrecha." };
 const langName = (code: string) => { try { return new Intl.DisplayNames(["en"], { type: "language" }).of(code); } catch { return undefined; } };
@@ -35,6 +36,18 @@ export function VoiceSettings() {
   </div>);
 }
 
+/** 2.0.1: the optional "Check with AI" button under typed answers that Yuzu marks wrong. Off by default; decks never need it. */
+function AiCheck() {
+  const [on, setOn] = useState(aiCheckOn); const [ready, setReady] = useState<boolean | null | undefined>(undefined);
+  useEffect(() => { if (!on) return; let live = true; setReady(undefined); void aiReady().then((r) => { if (live) setReady(r); }); return () => { live = false; }; }, [on]);
+  return <div data-testid="ai-settings">
+    <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={on} onChange={(e) => { setAiCheck(e.target.checked); setOn(e.target.checked); }} data-testid="opt-aicheck" /> A "Check with AI" button when Yuzu marks a typed answer wrong</label>
+    <p className="small muted" style={{ margin: "-4px 0 8px" }} data-testid="ai-ready">{!on ? "Claude Haiku gives a second opinion, only when you tap the button. Yuzu's own check always counts first, and every deck works without it."
+      : ready === undefined ? "Looking for the API key…" : ready ? "Ready: the API key is in Cloudflare. Each check costs a tiny fraction of a cent, up to 300 a day."
+      : ready === false ? "Not ready yet: add the API key in Cloudflare as the secret ANTHROPIC_API_KEY. The button stays harmless until then." : "Can't reach Yuzu's server right now (offline?). The button works when you're online."}</p>
+  </div>;
+}
+
 function Slips() {
   const [sum, setSum] = useState(() => slipSummary(30));
   if (!sum.total) return <p className="small muted" style={{ margin: "4px 0 0" }}>Article and ending slips: none yet. When a typed answer has the wrong article or ending (dem for den), it's counted here, and Today offers a short drill of those cards.</p>;
@@ -54,6 +67,7 @@ export function LangSettings({ reverse }: { reverse: ReactNode }) {
         <div className="row small" style={{ margin: "8px 0", gap: 8, flexWrap: "wrap" }}><span className="grow">Dictation: Yuzu reads a line and you type what you heard</span>
           <div className="seg" role="radiogroup" aria-label="Dictation">{(["off", "some", "all"] as const).map((m) => <button key={m} role="radio" aria-checked={dict === m} className={dict === m ? "on" : ""} onClick={() => { setDictationMode(m); setDict(m); }} data-testid={"dict-" + m}>{m === "off" ? "Off" : m === "some" ? "Some" : "Every line"}</button>)}</div></div>
         <p className="small muted" style={{ margin: "-4px 0 8px" }}>Some: about one in five short lines on cards you already know, different ones each day. New cards are never dictation.</p>
+        <AiCheck />
         <Slips />
       </fieldset>
       <fieldset className="set-group"><legend>On the card</legend>
