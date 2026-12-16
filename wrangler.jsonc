@@ -4,7 +4,7 @@
 // The custom domain yuzu.citrusgrove.dev stays as it is set in the Cloudflare dashboard; it is not listed here on purpose.
 {
   "name": "citrus-yuzu",
-  "compatibility_date": "2026-12-01",
+  "compatibility_date": "2026-12-15",
   "assets": {
     "directory": "./docs"
   },
