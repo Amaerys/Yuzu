@@ -421,8 +421,8 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
         return;
       }
       if ((e.key === " " || e.key === "Enter") && t?.classList?.contains("mcq-opt")) return; // the highlighted option is pressed by the browser
-      if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (readOnce) answer(3); else if (!showAnswer) setShowAnswer(true); else answer(selfGrade || engRes ? earned : 3); }
-      if (showAnswer && ["1", "2", "3", "4"].includes(e.key)) answer(Number(e.key) as Rating);
+      if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (readOnce) answer(3); else if (!showAnswer) setShowAnswer(true); else if (!tooSoon()) answer(selfGrade || engRes ? earned : 3); }
+      if (showAnswer && ["1", "2", "3", "4"].includes(e.key) && !tooSoon()) answer(Number(e.key) as Rating);
       if (!showAnswer && mcq && /^[1-9]$/.test(e.key) && Number(e.key) <= mcq.length) { setPicked(Number(e.key) - 1); setShowAnswer(true); return; }
       if (e.key === "i") setInfo(true);
       if (e.key === "f" && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); toggleStar(); }
@@ -484,17 +484,12 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   /** The grade a played card earns: a scene's own grade (Easy to Again), otherwise Good or Again. */
   const earned: Rating = engRes ? engRes.grade : played ? 3 : 1;
   const selfGrade = gameCard && showAnswer && played !== null && (store.settings.autoGrade ?? true) && !gradeOpen;
-  // A right answer moves on by itself after a moment (touching the card stops that); a wrong one waits for "Next".
-  /** Cards with something to read after the pick never move on by themselves: a choice (every option right), a
-   *  reaction under the picked or right option, a story flag, a scene, or a back with a story or explanation on it. */
-  const readAfter = useMemo(() => {
-    if (!card || !note) return false;
-    if (engRes) return true;
-    if (note.fields.some((f) => f.includes("data-yuzu-set") || f.includes("data-yuzu-if"))) return true;
-    if (mcq) { if (mcq.length > 1 && mcq.every((o) => o.correct)) return true; if (mcq.some((o) => o.why && (o.correct || o === mcq[picked ?? -1]))) return true; }
-    return false;
-  }, [card?.id, note, mcq, picked, engRes]);
-  useEffect(() => { if (!selfGrade || played !== true || autoHold || hands || readAfter) return; const t = setTimeout(() => { void answer(earned); }, 1700); return () => clearTimeout(t); }, [selfGrade, played, autoHold, readAfter, card?.id]);
+  // 2.0.5: a played card (multiple choice, a story choice, order, match, a drill or a scene) never moves on by itself any
+  // more. It stays with the right answer, the reaction and the explanation showing until Next, Space, Enter or a grade.
+  // A key pressed in the moment the answer appears (a double press, a bouncing pad button) doesn't skip it either.
+  const revealedAt = useRef(0);
+  useEffect(() => { revealedAt.current = showAnswer ? Date.now() : 0; }, [showAnswer, card?.id]);
+  const tooSoon = () => (!!mcq || !!gameCard || !!engRes) && revealedAt.current > 0 && Date.now() - revealedAt.current < 600;
   // The deck's run of right answers (shown beside the deck name; kept per deck, synced)
   const statSkip = useRef(false); // the render right after a card change still carries the last card's result: not counted
   const statFor = useRef<string | null>(null); // a card counts once per showing (its options reshuffle when the grade is saved)
@@ -980,7 +975,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
         <button className="btn" onClick={() => setTagOpen(false)}>Done</button>
       </div>}
       {drawing && <Whiteboard key={card.id} target={bodyRef.current} onClose={() => setDrawing(false)} />}
-      <div ref={bodyRef} onPointerDownCapture={() => { if (selfGrade && played && !autoHold) setAutoHold(true); }} className={"study-body" + (flying ? " fly-off" : "")} data-hold-mode={holdMode} data-nid={card.nid} data-listen={hidden ? "" : undefined} {...holdPaper.bind} onContextMenu={(e) => { if ((e.nativeEvent as PointerEvent).pointerType === "touch") return; e.preventDefault(); setMenuAt(e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : null); setMenu(true); }} onClick={(e) => { if (holdPaper.wasHeld()) return; if (bubble) { setBubble(null); return; } if (!showAnswer) { setShowAnswer(true); return; } if (tapWords) tapWord(e); }} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}
+      <div ref={bodyRef} className={"study-body" + (flying ? " fly-off" : "")} data-hold-mode={holdMode} data-nid={card.nid} data-listen={hidden ? "" : undefined} {...holdPaper.bind} onContextMenu={(e) => { if ((e.nativeEvent as PointerEvent).pointerType === "touch") return; e.preventDefault(); setMenuAt(e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : null); setMenu(true); }} onClick={(e) => { if (holdPaper.wasHeld()) return; if (bubble) { setBubble(null); return; } if (!showAnswer) { setShowAnswer(true); return; } if (tapWords) tapWord(e); }} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}
         style={flying ? { transform: flyTo[flying] } : { transform: drag ? `translate(${drag.dx * 0.45}px, ${drag.dy * 0.35}px)` : undefined, transition: drag ? "none" : "transform .15s" }}>
         {drag && showAnswer && (() => { const g = dirOf(drag); const near = g ?? dirOf({ dx: drag.dx * 1.6, dy: drag.dy * 1.6 }); if (!near) return null; const [t, col] = SWIPE_LABEL[near]; return <div className="swipe-label" style={{ color: col, opacity: g ? 1 : 0.55, left: Math.max(8, Math.min(window.innerWidth - 110, drag.x - 50)), top: Math.max(60, drag.y - 120), position: "fixed" }}>{t}</div>; })()}
         {prevTexts.length > 0 && <div className="prev-line" data-testid="prev-line" title={prevTexts.length > 1 ? `The ${prevTexts.length} lines before this one` : "The line before this one"}><span className="pl-tag">before</span><span className="pl-text" lang={lang ?? undefined}>{prevTexts.map((t, i) => <span key={i} className="pl-one">{t}</span>)}</span></div>}
@@ -1043,7 +1038,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
         <div className="show-bar row">{hintText && !hint && <button className="btn" onClick={() => setHint(true)} title="First letters (h)">Hint</button>}<button className="btn primary grow" onClick={() => setShowAnswer(true)}>{(engine && engineGraded) || drillP ? "Skip to the answer" : "Show answer"}</button></div>
       ) : selfGrade ? (
         <div className="answer-bar self" data-testid="self-grade">
-          <button className={(played ? "good" : "again") + " suggest next-btn"} onClick={() => answer(earned)} data-hint={played ? (readAfter ? "Next|Graded Good. Take your time reading; it moves on when you press Next." : "Next|Right: graded Good. It moves on by itself; touch the card to stay.") : "Next|Wrong: graded Again. It comes back in a minute."}>{played && !autoHold && !readAfter && <i className="self-fuse" aria-hidden="true" />}<KeyBadge k="space" pad="A" />Next<small>{`${GRADE_NAME[earned]} · ${intervals?.[earned] ?? ""}`}</small></button>
+          <button className={(played ? "good" : "again") + " suggest next-btn"} onClick={() => answer(earned)} data-hint={played ? "Next|Graded Good. Take your time reading; it moves on only when you press Next (or Space)." : "Next|Wrong: graded Again. It comes back in a minute. It moves on only when you press Next (or Space)."}><KeyBadge k="space" pad="A" />Next<small>{`${GRADE_NAME[earned]} · ${intervals?.[earned] ?? ""}`}</small></button>
           <button className="other-grade" onClick={() => setGradeOpen(true)} aria-label="Choose another grade" title="Choose Again, Hard, Good or Easy yourself">Other</button>
         </div>
       ) : (
