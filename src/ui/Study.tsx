@@ -10,7 +10,7 @@ import { sanitizeFragment, sanitizeCss } from "../lib/sanitize";
 import { MCQ_ID, parseOptions, shuffled } from "../lib/mcq";
 import { ORDER_ID, MATCH_ID, isGameType, orderAnswers, orderDecoys, parsePairs, duelOrder, bumpStat } from "../lib/games";
 import { OrderGame, MatchGame, optionClass } from "./Games";
-import { expectedAnswer, clozeExpected, checkTyped, plainField, extraAccepted, VOCAB_NT } from "../lib/typed";
+import { expectedAnswer, clozeExpected, checkTyped, plainField, VOCAB_NT } from "../lib/typed";
 import { voiceSupported, canSpeak, speaking, speak, stopSpeaking, listen, stopListening, spokenText, backOnly, RATING_WORDS, LETTER_WORDS } from "../lib/voice";
 import { previewIntervals, humanInterval, retrievability, DAY } from "../scheduler/fsrs";
 import { IconClose, IconUndo, IconFlag, IconPause, IconInfo, IconMore, IconEdit, IconSound } from "./icons";
@@ -33,12 +33,15 @@ import { SKIN_CSS, isShortCard } from "./cardskin";
 import { artFor, deckTheme, THEME_COLORS, THEME_CSS } from "./subjectart";
 import { wireSounds, playSounds, stopSounds, cardSounds, whenSoundsDone } from "./sound";
 import { insertApart } from "../lib/drill";
-import { findPayloads, KNOWN, type Payload } from "../lib/engine/payload";
+import { findPayloads, KNOWN, DRILL_KINDS, type Payload } from "../lib/engine/payload";
+import { acceptFor } from "../lib/accept";
 import { applyFlags, flagsToSet, faceFor } from "../lib/engine/flags";
 import type { EngineResult } from "./Engines";
+import { timeToPaint } from "../lib/perfmon";
 import { History, type Step } from "./History";
 // Playable cards (scenes, pictures, benches, sounds, strips): their part of the app is fetched the first time one is shown.
 const EnginePanel = lazy(() => import("./Engines"));
+const DrillPanel = lazy(() => import("./Drills"));
 const ListenBar = lazy(() => import("./Engines").then((m) => ({ default: m.ListenBar })));
 const EcgCard = lazy(() => import("./Engines").then((m) => ({ default: m.EcgCard })));
 const ExplainBox = lazy(() => import("./Engines").then((m) => ({ default: m.ExplainBox })));
@@ -195,7 +198,7 @@ const STAMP_HINT: Record<string, string> = {
   suspended: "Paused: kept with its history but never shown until you unpause it.",
 };
 /** A screen wide enough for the list of past cards beside the study column. */
-const WIDE = "(min-width: 1300px)";
+const WIDE = "(min-width: 1200px)";
 function useWide(): boolean {
   return useSyncExternalStore((f) => { const m = typeof matchMedia === "function" ? matchMedia(WIDE) : null; m?.addEventListener?.("change", f); return () => m?.removeEventListener?.("change", f); }, () => typeof matchMedia === "function" && matchMedia(WIDE).matches, () => false);
 }
@@ -342,7 +345,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const wide = useWide();
   const [histPref, setHistPrefState] = useState(() => pref("yuzu-history", true));
   const setHistPref = (on: boolean) => { setHistPrefState(on); try { localStorage.setItem("yuzu-history", on ? "1" : "0"); } catch { /* not kept */ } };
-  const histOn = wide && histPref;
+  const histOn = wide && histPref; const [histSheet, setHistSheet] = useState(false);
   const [menu, setMenu] = useState(false); const [hands, setHands] = useState(false);
   const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null); useEffect(() => { if (!menu) setMenuAt(null); }, [menu]); // a right-click opens it at the pointer
   const [word, setWord] = useState<WordHit | null>(null);
@@ -415,7 +418,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
         return;
       }
       if ((e.key === " " || e.key === "Enter") && t?.classList?.contains("mcq-opt")) return; // the highlighted option is pressed by the browser
-      if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!showAnswer) setShowAnswer(true); else answer(selfGrade ? earned : 3); }
+      if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (readOnce) answer(3); else if (!showAnswer) setShowAnswer(true); else answer(selfGrade || engRes ? earned : 3); }
       if (showAnswer && ["1", "2", "3", "4"].includes(e.key)) answer(Number(e.key) as Rating);
       if (!showAnswer && mcq && /^[1-9]$/.test(e.key) && Number(e.key) <= mcq.length) { setPicked(Number(e.key) - 1); setShowAnswer(true); return; }
       if (e.key === "i") setInfo(true);
@@ -449,6 +452,9 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const payloads = useMemo<Payload[]>(() => (note && note.fields.some((f) => f.includes("data-yuzu")) ? findPayloads(note.fields).filter((p) => p.v <= KNOWN[p.kind]) : []), [card?.id, rev]);
   const pOf = (k: Payload["kind"]) => payloads.find((p) => p.kind === k);
   const engine = engOff ? undefined : payloads.find((p) => p.kind === "scene" || p.kind === "spot" || p.kind === "bench"); const listenP = pOf("listen"), ecgP = pOf("ecg"), explainP = pOf("explain");
+  // 2.0: a drill on the card (dictation, rewrite, find the mistake, table, order, sound pairs, write it, say it), and read-once pages
+  const drillP = engOff ? undefined : payloads.find((p) => DRILL_KINDS.includes(p.kind));
+  const readOnce = !!note?.read && !practice;
   /** A bench with no task and no question is a model to play with: it is not graded. */
   const engineGraded = !!engine && (engine.kind !== "bench" || !!(engine.data as any)?.gen || !!(engine.data as any)?.tasks || !!(engine.data as any)?.task);
   const rendered = useMemo(() => { if (!(card && note && nt)) return null; const r = renderCard({ note, notetype: nt, ord: card.ord, deck: card.source, resolveMedia: store.mediaUrl });
@@ -465,7 +471,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const order = useMemo(() => (card && note && nt && nt.id === ORDER_ID ? { answers: orderAnswers(note.fields[1] ?? ""), decoys: orderDecoys(note.fields[5] ?? "") } : null), [card?.id, rev]);
   const pairs = useMemo(() => (card && note && nt && nt.id === MATCH_ID ? parsePairs(note.fields[1] ?? "") : null), [card?.id, rev]);
   const frontText = useMemo(() => (engine && rendered ? rendered.front.replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").slice(0, 6000) : ""), [rendered, engine]);
-  const gameCard = (!!nt && isGameType(nt.id)) || engineGraded;
+  const gameCard = (!!nt && isGameType(nt.id)) || engineGraded || !!drillP;
   // "Explain it": what was typed is kept when the card is flipped (Settings → outbox sends it to Claude with the rest)
   useEffect(() => { if (showAnswer && explainP && note && explainDraft.current !== null && !practice) void store.setExplain(note.id, explainDraft.current); }, [showAnswer]);
   /** How the game card was played: true right, false wrong, null not played (flipped, or not a game card). */
@@ -488,6 +494,8 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const statSkip = useRef(false); // the render right after a card change still carries the last card's result: not counted
   const statFor = useRef<string | null>(null); // a card counts once per showing (its options reshuffle when the grade is saved)
   useEffect(() => { statSkip.current = true; statFor.current = null; }, [card?.id]);
+  const answeredAt = useRef<number | null>(null); // 2.0: card-to-card speed for Settings › Problems
+  useEffect(() => { const t = answeredAt.current; answeredAt.current = null; if (t !== null && card) timeToPaint("card", t); }, [card?.id]);
   useEffect(() => { if (statSkip.current) { statSkip.current = false; return; } if (!card || played === null || practice || statFor.current === card.id) return; statFor.current = card.id; const k = card.source; void store.saveSettings({ gameStats: { ...(store.settings.gameStats ?? {}), [k]: bumpStat(store.settings.gameStats?.[k] ?? undefined, played) } }); }, [played, card?.id]);
   const stat = card && gameCard ? store.settings.gameStats?.[card.source] : null;
   // Hands-free: read the question, give a moment to think, read the answer, then listen for again / hard / good / easy (or a letter for multiple choice).
@@ -520,8 +528,10 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   // Type the answer: a deck option (Library → hold a deck → Deck options), on word cards and gap cards. Without the
   // option, the older device setting still covers decks under "Languages".
   const typeOpt = card ? store.optsFor(card.source).opts.typeAnswer : undefined;
-  const typingBase = !!card && !!nt && (typeOpt ?? (store.settings.typeAnswers && card.source.startsWith("Languages") && nt.kind === "standard")) && (nt.kind === "standard" || nt.kind === "cloze") && !/^yuzu-(mcq|io)/.test(nt.id);
-  const expectedBase = useMemo(() => { if (!(typingBase && nt && note)) return null; const e = nt.kind === "cloze" ? clozeExpected(note, card!.ord) : expectedAnswer(nt, note, card!.ord); const more = e ? extraAccepted(note.fields) : []; return e && more.length ? { ...e, accept: [...e.accept, ...more] } : e; }, [card?.id, typingBase]);
+  const typingBase = !!card && !!nt && !drillP && !readOnce && (typeOpt ?? (store.settings.typeAnswers && card.source.startsWith("Languages") && nt.kind === "standard")) && (nt.kind === "standard" || nt.kind === "cloze") && !/^yuzu-(mcq|io)/.test(nt.id);
+  const expectedBase = useMemo(() => { if (!(typingBase && nt && note)) return null; const e = nt.kind === "cloze" ? clozeExpected(note, card!.ord) : expectedAnswer(nt, note, card!.ord); const more = e ? acceptFor(note, nt, card!.ord) : []; return e && more.length ? { ...e, accept: [...e.accept, ...more] } : e; }, [card?.id, typingBase]);
+  /** Other right answers for this card (2.0), shown under the answer so the variant is learned too. */
+  const alsoRight = useMemo(() => (note && nt && card ? acceptFor(note, nt, card.ord) : []), [card?.id, rev]);
   const hintText = useMemo(() => (card ? hintFor(note ?? undefined, card.ord) : null), [card?.id]);
 
   async function saveHook() { if (!card) return; await store.setHook(card.nid, hookText); setHookOpen(false); flash(hookText.trim() ? "Hook saved" : "Hook removed"); }
@@ -539,7 +549,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   useEffect(() => { if (tapWords) store.warmLexicon(); }, [tapWords]); // the first tap shouldn't wait for the dictionary
   /** Read the line in the deck's language; again within a few seconds (or while it is still being read): slower. */
   // Listening cards (deck option): the front stays hidden, the whole line is read aloud, and the text comes with a tap or the flip.
-  const listenMode = !!card && !!dOpts.listen && canRead && !!lineToSay && !(nt && nt.id === MCQ_ID);
+  const listenMode = !!card && !!dOpts.listen && canRead && !!lineToSay && !(nt && nt.id === MCQ_ID) && !drillP && !readOnce;
   const [textShown, setTextShown] = useState(false); useEffect(() => setTextShown(false), [card?.id]);
   useEffect(() => {
     if (!listenMode || showAnswer || hands) return; const t = setTimeout(() => { lastRead.current = Date.now(); stopSounds(); void speak(lineToSay, lang!, dOpts.readPace === "slow"); }, 300);
@@ -548,7 +558,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   // Dictation (1.16): some review cards of a language deck are read aloud with the text hidden, and you type what you hear.
   // Picked by the card and the day, so the same card stays a dictation if you undo it or come back to it.
   const dictation = useMemo(() => {
-    if (!card || card.state !== "review" || practice || !lang || !canSpeak() || !lineToSay || lineToSay.length > 140 || listenMode) return false;
+    if (!card || card.state !== "review" || practice || !lang || !canSpeak() || !lineToSay || lineToSay.length > 140 || listenMode || drillP || readOnce) return false;
     if (!nt || nt.id === MCQ_ID || /^yuzu-io/.test(nt.id) || note?.fields.some((f) => f.includes("data-yuzu-set") || f.includes("data-yuzu-if"))) return false;
     const mode = dictationMode(); if (mode === "off") return false; if (mode === "all") return true;
     let h = 0; for (const ch of card.id + store.isoToday()) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h) % 5 === 0;
@@ -608,6 +618,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   /** What was picked on this card, for the list of past cards. */
   const pickOf = (): Partial<Step> => { const o = mcq && picked !== null ? mcq[picked] : null; return o ? { pick: o.text.slice(0, 200), why: o.why?.slice(0, 600) || undefined, choice: choice || undefined } : {}; };
   async function answer(g: Rating) {
+    answeredAt.current = performance.now();
     if (!card || busy.current) return;
     if (practice) { // nothing is saved: Again puts the card back 4 cards on, so the run ends when each was known once
       const view = snap(); push({ kind: "grade", cardId: card.id, view }); sfx.answer(g);
@@ -850,7 +861,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
           </div>
         </div>
         {rewardEl}
-        {toast && <div className="toast">{toast}</div>}
+        {toast && <div className="toast" role="status">{toast}</div>}
       </div>
     );
   }
@@ -858,6 +869,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   return (
     <div className={"study" + (tint ? " realm" : "") + (histOn ? " with-hist" : "")} data-input={inputMode} style={tint ? ({ "--realm-bg": tint.bg, "--realm-fg": tint.fg, "--realm-accent": tint.accent } as React.CSSProperties) : undefined}>
       {histOn && <History steps={results} dark={dark} onHide={() => setHistPref(false)} />}
+      {histSheet && !wide && <Sheet title={`This session · ${results.length} card${results.length === 1 ? "" : "s"}`} onClose={() => setHistSheet(false)} testId="history-sheet-wrap"><History steps={results} dark={dark} onHide={() => setHistSheet(false)} inSheet /></Sheet>}
       {wide && !histOn && <button className="hist-show" onClick={() => setHistPref(true)} title="Show the cards of this session">Past cards</button>}
       <h1 className="sr-only">Studying {title ?? card.source.split("::").slice(-2).join(" › ")}, {total - idx} left</h1>
       <div className="sr-only" aria-live="polite" data-testid="study-live">{showAnswer ? (played !== null ? (engRes ? `Finished. ${GRADE_NAME[earned]} is suggested. ` : played ? "Correct. Good is suggested. " : "Not quite. Again is suggested. ") : "") + "Answer shown" : ""}</div>
@@ -911,6 +923,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
           items[next].focus();
         }}>
           <button role="menuitem" onClick={() => { setMenu(false); setInfo(true); }}><IconInfo /> Card info and edit</button>
+          {!wide && results.length > 0 && <button role="menuitem" onClick={() => { setMenu(false); setHistSheet(true); }} data-testid="menu-history"><IconInfo /> Cards this session ({results.length})</button>}
           {voiceSupported() && <button role="menuitem" onClick={() => { setMenu(false); setHands((h) => !h); flash(hands ? "Hands-free off" : "Hands-free on — say again, hard, good or easy"); }}>{hands ? "Stop hands-free" : "Hands-free (read aloud, answer by voice)"}</button>}
           <button role="menuitem" onClick={() => { setMenu(false); setDrawing((d) => !d); }}><IconEdit /> {drawing ? "Stop drawing" : "Draw on the card"}</button>
           <button role="menuitem" onClick={() => { setMenu(false); setShowAnswer(true); setHookOpen(true); }}><IconEdit /> {hookText ? "Edit my hook" : "Add my hook"}</button>
@@ -939,11 +952,12 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
           <button className="btn" onClick={() => setTextShown(true)}>Show the text</button>
           <div className="small muted">Understand it by ear first. Tap the card to flip.</div></>}
         </div>}
-        {rendered && <Paper card={card} html={showAnswer ? ((mcq || order || pairs) && rendered.mcqBack !== undefined ? rendered.mcqBack : rendered.back) : rendered.front} side={showAnswer ? "back" : "front"} css={rendered.css} dark={dark}>
+        {rendered && <Paper card={card} html={showAnswer || readOnce ? ((mcq || order || pairs) && rendered.mcqBack !== undefined ? rendered.mcqBack : rendered.back) : rendered.front} side={showAnswer || readOnce ? "back" : "front"} css={rendered.css} dark={dark}>
           <Suspense fallback={null}>
             {listenP && <ListenBar payload={listenP} />}
             {ecgP && <EcgCard payload={ecgP} back={showAnswer} />}
             {engine && <EnginePanel payload={engine} seed={card.id + ":" + card.reps} done={showAnswer} clock={dOpts.clock === true} mature={card.state === "review" && card.stability >= 21} frontText={frontText} onDone={(r) => { setEngRes(r); setShowAnswer(true); }} onNone={() => setEngOff(true)} />}
+            {drillP && <DrillPanel payload={drillP} seed={card.id + ":" + card.reps} done={showAnswer} mature={card.state === "review" && card.stability >= 21} lang={lang} onDone={(r) => { setEngRes(r); setShowAnswer(true); }} onNone={() => setEngOff(true)} onSend={(t) => { if (note && !practice) void store.setExplain(note.id, t); }} />}
             {explainP && note && <ExplainBox value={store.explainFor(note.id)} back={showAnswer} onChange={(t) => { explainDraft.current = t; }} />}
           </Suspense>
           {order && <OrderGame answers={order.answers} decoys={order.decoys} seed={card.id + ":" + card.reps} done={showAnswer} onDone={(ok) => { setGameRes(ok); setShowAnswer(true); }} />}
@@ -973,14 +987,17 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
             </div>
           )}
           {showAnswer && lang && lineToSay && dOpts.sayIt !== false && canRecord() && <SayIt key={card.id} model={async () => { const own = cardSounds(document.querySelector(".study .paper .card-host")?.shadowRoot); if (own.length) { playSounds(own); await new Promise((r) => setTimeout(r, 200)); await whenSoundsDone(15000); } else await speak(lineToSay, lang); }} />}
+          {showAnswer && alsoRight.length > 0 && <p className="also-right small" data-testid="also-right" lang={lang ?? undefined}>Also right: {alsoRight.join(" · ")}</p>}
           {typing && showAnswer && typed && <div className="typed-res" style={{ marginTop: 10 }}><span className={"chip " + (typedOk ? "ok" : verdict && !verdict.ok && verdict.near ? "near" : "no")}>{typedOk ? "✓ " : verdict && !verdict.ok && verdict.near ? "≈ " : "✗ "}{typed}{!typedOk && answerText ? ` → ${answerText}` : ""}</span>{verdict && !verdict.ok && verdict.near && <span className="small muted typed-near">{verdict.near}</span>}</div>}
         </Paper>}
       </div>
       {inputMode === "keys" ? <div className="swipe-tip key-tip">{showAnswer ? `Keys: 1 Again · 2 Hard · 3 Good · 4 Easy · Space = Good${canRead ? " · L read aloud" : ""} · Ctrl+Z undo` : `Space: show the answer${mcq ? ` · 1–${mcq.length} pick an option` : ""}${hintText ? " · H hint" : ""} · M menu`}</div>
         : inputMode === "pad" ? <div className="swipe-tip key-tip">{showAnswer ? "D-pad: ← Again · ↓ Hard · → Good · ↑ Easy · A = Good · X undo" : "A: show the answer · Y card info · Menu: more"}</div>
         : store.settings.swipe && swipes < 5 && <div className="swipe-tip">{showAnswer ? "Swipe: ← Again · ↓ Hard · → Good · ↑ Easy" : "Tap or swipe the card to see the answer · hold it for more"}</div>}
-      {!showAnswer ? (
-        <div className="show-bar row">{hintText && !hint && <button className="btn" onClick={() => setHint(true)} title="First letters (h)">Hint</button>}<button className="btn primary grow" onClick={() => setShowAnswer(true)}>{engine && engineGraded ? "Skip to the answer" : "Show answer"}</button></div>
+      {readOnce ? (
+        <div className="show-bar row" data-testid="read-once"><button className="btn primary grow" onClick={() => answer(3)}>{lang?.startsWith("de") ? "Weiter" : "Continue"}</button></div>
+      ) : !showAnswer ? (
+        <div className="show-bar row">{hintText && !hint && <button className="btn" onClick={() => setHint(true)} title="First letters (h)">Hint</button>}<button className="btn primary grow" onClick={() => setShowAnswer(true)}>{(engine && engineGraded) || drillP ? "Skip to the answer" : "Show answer"}</button></div>
       ) : selfGrade ? (
         <div className="answer-bar self" data-testid="self-grade">
           <button className={(played ? "good" : "again") + " suggest next-btn"} onClick={() => answer(earned)} data-hint={played ? (readAfter ? "Next|Graded Good. Take your time reading; it moves on when you press Next." : "Next|Right: graded Good. It moves on by itself; touch the card to stay.") : "Next|Wrong: graded Again. It comes back in a minute."}>{played && !autoHold && !readAfter && <i className="self-fuse" aria-hidden="true" />}<KeyBadge k="space" pad="A" />Next<small>{`${GRADE_NAME[earned]} · ${intervals?.[earned] ?? ""}`}</small></button>
@@ -988,10 +1005,10 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
         </div>
       ) : (
         <div className="answer-bar">
-          <button className={"again" + (played === false ? " suggest" : "")} {...holdAgain.bind} data-hint={`Again|Forgot it. Back in ${intervals?.[1] ?? "a minute"}. Swipe ←. Hold: Again and mark it "needs improving". Key 1.`} onClick={() => { if (holdAgain.wasHeld()) return; answer(1); }}><KeyBadge k="1" pad="←" />Again<small>{intervals?.[1]}</small></button>
-          <button className="hard" data-hint={`Hard|Recalled with real effort. Next in ${intervals?.[2] ?? "…"}. Swipe ↓. Key 2.`} onClick={() => answer(2)}><KeyBadge k="2" pad="↓" />Hard<small>{intervals?.[2]}</small></button>
-          <button className={"good" + (played === true ? " suggest" : "")} {...holdGood.bind} data-hint={`Good|Recalled. Next in ${intervals?.[3] ?? "…"}. Swipe →. Hold: Good, and this note's other cards wait for another day. Key 3 or space.`} onClick={() => { if (holdGood.wasHeld()) return; answer(3); }}><KeyBadge k="3" pad="→" />Good<small>{intervals?.[3]}</small></button>
-          <button className="easy" data-hint={`Easy|Instant and certain. Next in ${intervals?.[4] ?? "…"}. Swipe ↑. Key 4.`} onClick={() => answer(4)}><KeyBadge k="4" pad="↑" />Easy<small>{intervals?.[4]}</small></button>
+          <button className={"again" + ((engRes ? earned === 1 : played === false) ? " suggest" : "")} {...holdAgain.bind} data-hint={`Again|Forgot it. Back in ${intervals?.[1] ?? "a minute"}. Swipe ←. Hold: Again and mark it "needs improving". Key 1.`} onClick={() => { if (holdAgain.wasHeld()) return; answer(1); }}><KeyBadge k="1" pad="←" />Again<small>{intervals?.[1]}</small></button>
+          <button className={"hard" + (engRes && earned === 2 ? " suggest" : "")} data-hint={`Hard|Recalled with real effort. Next in ${intervals?.[2] ?? "…"}. Swipe ↓. Key 2.`} onClick={() => answer(2)}><KeyBadge k="2" pad="↓" />Hard<small>{intervals?.[2]}</small></button>
+          <button className={"good" + ((engRes ? earned === 3 : played === true) ? " suggest" : "")} {...holdGood.bind} data-hint={`Good|Recalled. Next in ${intervals?.[3] ?? "…"}. Swipe →. Hold: Good, and this note's other cards wait for another day. Key 3 or space.`} onClick={() => { if (holdGood.wasHeld()) return; answer(3); }}><KeyBadge k="3" pad="→" />Good<small>{intervals?.[3]}</small></button>
+          <button className={"easy" + (engRes && earned === 4 ? " suggest" : "")} data-hint={`Easy|Instant and certain. Next in ${intervals?.[4] ?? "…"}. Swipe ↑. Key 4.`} onClick={() => answer(4)}><KeyBadge k="4" pad="↑" />Easy<small>{intervals?.[4]}</small></button>
         </div>
       )}
       {improveFor && <ImproveSheet nids={[improveFor]} onClose={() => setImproveFor(null)} />}
@@ -1008,7 +1025,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
           <p className="small muted" style={{ marginBottom: 0 }}>Mix-ups are collected under Settings → Cards to improve; send them to Claude from there and you get contrast cards back.</p>
         </Sheet>
       )}
-      {toast && <div className="toast">{toast}</div>}
+      {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   );
 }

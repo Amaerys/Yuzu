@@ -15,14 +15,7 @@ import { toListen, render as renderSound, RATE } from "../lib/engine/synth";
 export interface EngineResult { grade: Rating; right: boolean; log: string; /** scene steps that were missed, ready as small cards of their own */ steps?: { id: string; front: string; back: string }[] }
 interface PanelProps { payload: Payload; /** changes with every review, so rolls and rounds differ each time */ seed: string; done: boolean; /** the deck's clock is on */ clock?: boolean; /** the card is well known: ask the harder way */ mature?: boolean; /** the card front's own words: what it already says is not said again by the panel */ frontText?: string; onDone: (r: EngineResult) => void; /** the data could not be played: show the card as an ordinary one */ onNone?: () => void }
 
-/** Keys for a panel: taken before the study screen sees them (so 1–9 pick here and Space does not flip the card mid-scene). */
-function useKeys(active: boolean, handler: (e: KeyboardEvent) => boolean) {
-  const ref = useRef(handler); ref.current = handler;
-  useEffect(() => { if (!active) return; const h = (e: KeyboardEvent) => { if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector(".sheet-backdrop, [role=dialog]")) return; const t = e.target as HTMLElement | null; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && (t as HTMLInputElement).type !== "range" && e.key !== "Enter") return; if (ref.current(e)) { e.preventDefault(); e.stopImmediatePropagation(); } };
-    window.addEventListener("keydown", h, true); return () => window.removeEventListener("keydown", h, true); }, [active]);
-}
-/** Touches and clicks inside a panel stay inside it (no card flip, no swipe grade, no hold menu while dragging a slider). */
-const keepInside = { onClick: (e: React.SyntheticEvent) => e.stopPropagation(), onTouchStart: (e: React.SyntheticEvent) => e.stopPropagation(), onTouchMove: (e: React.SyntheticEvent) => e.stopPropagation(), onTouchEnd: (e: React.SyntheticEvent) => e.stopPropagation(), onPointerDown: (e: React.SyntheticEvent) => e.stopPropagation(), onContextMenu: (e: React.SyntheticEvent) => e.stopPropagation() };
+import { useKeys, keepInside } from "./panelkit";
 
 export default function EnginePanel(p: PanelProps) {
   const made = useMemo(() => { const k = p.payload.kind; return k === "scene" ? { scene: toScene(p.payload.data) } : k === "spot" ? { spot: toSpot(p.payload.data) } : k === "bench" ? { bench: toBench(p.payload.data) } : {}; }, [p.payload]);

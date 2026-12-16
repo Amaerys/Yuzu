@@ -44,6 +44,10 @@ input, select, textarea { font: inherit; accent-color: var(--accent); }
 a { color: var(--orange-2); }
 :focus-visible { outline: 2px solid var(--yuzu); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+/* 2.0: "Animations" off in Settings does the same, whatever the system says */
+:root[data-effects="off"] *, :root[data-effects="off"] *::before, :root[data-effects="off"] *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+/* 2.0: the system asks for more contrast: quiet text gets brighter, lines get stronger */
+@media (prefers-contrast: more) { .muted, .small.muted { color: color-mix(in srgb, var(--muted) 45%, var(--text)) !important; opacity: 1 !important; } :root { --line-soft: var(--line); } }
 
 /* Pixel type */
 .px, h1, h2, .big, .stat b, .tab, .stamp, .answer-bar button, .boss-score, .seg button, details.section > summary, .px-num { font-family: var(--px); font-weight: 400; -webkit-font-smoothing: none; font-smooth: never; letter-spacing: 0; }
@@ -58,6 +62,7 @@ a { color: var(--orange-2); }
 
 #root { min-height: 100dvh; display: flex; flex-direction: column; }
 .app { flex: 1; display: flex; flex-direction: column; padding-bottom: calc(76px + var(--safe-b)); }
+.app-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .screen { flex: 1; padding: calc(14px + var(--safe-t)) 16px 16px; max-width: 760px; width: 100%; margin: 0 auto; }
 h1 { font-size: 30px; line-height: 30px; margin: 8px 0 16px; color: var(--text); }
 h2 { font-size: 20px; line-height: 20px; margin: 28px 0 12px; color: var(--yuzu); }
@@ -409,6 +414,9 @@ details.how code { font-size: 12px; background: var(--ink-2); padding: 0 4px; }
 :root[data-size="small"] :is(.screen, .study-body, .sheet, .study-meta) { zoom: 0.9; }
 :root[data-size="large"] :is(.screen, .study-body, .sheet, .study-meta) { zoom: 1.15; }
 :root[data-size="large"] .answer-bar button small { font-size: 13px; }
+/* 2.0: the largest size, for a screen across the room (Steam Deck docked) or tired eyes */
+:root[data-size="xl"] :is(.screen, .study-body, .sheet, .study-meta) { zoom: 1.3; }
+:root[data-size="xl"] .answer-bar button small { font-size: 14px; }
 /* "Dark cards" stays a dark card in the light interface (the card's own text colours are for a dark card) */
 :root[data-ui="paper"] .paper.slate { background: #1B1E2D; color: #ECEEF7; border-color: #383E57; }
 :root[data-ui="paper"] .slate :is(.mcq-opt:not(.right):not(.wrong), .typeans) { background: #262A3D; border-color: #383E57; color: #ECEEF7; }
@@ -1007,6 +1015,105 @@ body:has(.sheet-backdrop) .kit-snack { bottom: auto; top: calc(12px + var(--safe
 .loop-answer { margin-top: 8px; }
 .loop-answer.settled { opacity: .75; }
 
+/* ---- zz-drills.css */
+/* Drills (2.0): dictation, rewrite, find the mistake, tables, order, sound pairs, write it, say it. On the card's paper, in its colours. */
+.game.drill { max-width: 68ch; margin: 12px auto 0; text-align: left; }
+.dr-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--paper-edge); }
+.dr-kind { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
+.dr-task { font-size: 16.5px; line-height: 1.35; }
+.dr-line { margin: 4px 0 10px; line-height: 1.5; font-size: 17px; }
+.dr-line.big { font-size: 19px; font-weight: 600; }
+.dr-say { margin-left: 6px; font-size: 14px; vertical-align: 2px; background: none; border: 0; cursor: pointer; padding: 2px 4px; border-radius: 6px; }
+.dr-say:focus-visible { outline: 3px solid var(--yuzu, #E8620C); outline-offset: 2px; }
+.dr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; }
+.dr-play { min-width: 112px; }
+.dr-in { margin-top: 10px; }
+.dr-keys { margin: 8px 0 0; }
+@media (pointer: coarse) { .dr-keys { display: none; } }
+.dr-hint { margin: 6px 0; padding: 6px 10px; border-left: 4px solid var(--yuzu, #E8620C); background: rgba(127,127,127,.12); border-radius: 6px; }
+.dr-why { margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; border: 2px solid var(--paper-edge); line-height: 1.45; }
+.dr-en { margin: 8px 0 0; font-style: italic; opacity: .85; }
+.dr-answers { margin-top: 8px; }
+.dr-score { margin: 10px 0 0; font-size: 14.5px; }
+.dr-score.g4 b, .dr-score.g3 b { color: #4f8a2b; } .dr-score.g2 b { color: #b7791f; } .dr-score.g1 b { color: #c2412d; }
+/* a sentence marked word by word */
+.dr-marked { line-height: 2.1; font-size: 17.5px; margin: 4px 0; }
+.dr-w { display: inline; }
+.dr-w.focus { text-decoration: underline dotted; text-underline-offset: 4px; }
+.dr-w ins, .dr-tok ins, .dr-grid ins, .dr-seq-right ins { text-decoration: none; background: rgba(79,138,43,.22); border-radius: 4px; padding: 0 3px; }
+.dr-w del, .dr-tok del, .dr-grid del, .dr-decoy del { text-decoration: line-through 2px; text-decoration-color: #c2412d; opacity: .75; margin-right: 3px; }
+.dr-w.miss ins { outline: 2px dashed #4f8a2b; outline-offset: -1px; }
+.dr-w.extra del { background: rgba(194,65,45,.15); border-radius: 4px; padding: 0 3px; }
+.dr-w.bad small { display: inline-block; margin-left: 3px; font-size: 11px; opacity: .7; vertical-align: 1px; }
+.dr-w.case ins, .dr-w.umlaut ins, .dr-w.typo ins { background: rgba(217,164,65,.3); }
+/* find the mistake */
+.dr-hunt { line-height: 2.3; font-size: 18px; margin: 4px 0; }
+.dr-tok { font: inherit; color: inherit; background: none; border: 0; border-bottom: 2px dotted rgba(127,127,127,.6); padding: 0 2px; margin: 0; cursor: pointer; border-radius: 3px; min-height: 32px; }
+.dr-tok:hover:not(:disabled) { background: rgba(127,127,127,.15); }
+.dr-tok:focus-visible { outline: 3px solid var(--yuzu, #E8620C); outline-offset: 1px; }
+.dr-tok:disabled { cursor: default; border-bottom-color: transparent; }
+.dr-tok.err { background: rgba(194,65,45,.16); border-bottom: 2px solid #c2412d; }
+.dr-tok.nope { box-shadow: inset 0 -3px 0 rgba(127,127,127,.5); opacity: .6; }
+.dr-fixes { display: grid; gap: 8px; margin-top: 8px; }
+.dr-fix { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; }
+/* tables */
+.dr-grid-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px; padding: 0 4px; }
+.dr-grid { border-collapse: separate; border-spacing: 0; min-width: 100%; font-size: 15.5px; }
+.dr-grid th, .dr-grid td { padding: 6px 8px; border-bottom: 1px solid rgba(127,127,127,.35); text-align: left; vertical-align: middle; }
+.dr-grid thead th { font-size: 12.5px; text-transform: uppercase; letter-spacing: .05em; opacity: .8; border-bottom: 2px solid var(--paper-edge); }
+.dr-grid tbody th { font-weight: 700; white-space: nowrap; }
+.dr-grid td.given { opacity: .85; }
+.dr-grid td.ok { background: rgba(79,138,43,.16); }
+.dr-grid td.no { background: rgba(194,65,45,.12); }
+.dr-cell { width: 100%; min-width: 7ch; font: inherit; color: var(--paper-ink); background: var(--paper-2); border: 2px solid var(--paper-edge); border-radius: 6px; padding: 6px 8px; min-height: 36px; }
+.dr-cell:focus { outline: 3px solid var(--yuzu, #E8620C); outline-offset: 1px; }
+/* order */
+.dr-seq-picked { list-style: none; counter-reset: seq; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.dr-seq-picked li { counter-increment: seq; display: flex; align-items: stretch; gap: 8px; }
+.dr-seq-picked li::before { content: counter(seq); flex: none; width: 26px; display: grid; place-items: center; font-weight: 800; opacity: .7; }
+.dr-slot { min-height: 40px; border: 2px dashed rgba(127,127,127,.5); border-radius: 10px; }
+.dr-slot::before { display: none !important; }
+.dr-pool { display: grid; gap: 6px; }
+.dr-piece { flex: 1; display: flex; gap: 8px; align-items: center; width: 100%; text-align: left; font: inherit; color: var(--paper-ink); background: var(--paper-2); border: 2px solid var(--paper-edge); border-radius: 10px; padding: 8px 10px; min-height: 44px; cursor: pointer; line-height: 1.35; }
+.dr-piece.on { box-shadow: inset 4px 0 0 var(--yuzu, #E8620C); }
+.dr-piece:disabled { opacity: .35; cursor: default; }
+.dr-piece:focus-visible { outline: 3px solid var(--yuzu, #E8620C); outline-offset: 2px; }
+.dr-seq-right { margin: 0; padding-left: 1.6em; display: grid; gap: 6px; line-height: 1.4; }
+.dr-seq-right li.ok::marker { color: #4f8a2b; font-weight: 800; }
+.dr-seq-right li.moved { text-decoration: underline wavy rgba(217,164,65,.9); text-underline-offset: 4px; }
+.dr-seq-right li.missing { opacity: .7; }
+.dr-decoy { margin: 6px 0 0; }
+/* sound pairs */
+.dr-pair-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 12px; }
+.dr-pair { min-height: 52px; font-size: 18px; display: flex; gap: 8px; align-items: center; justify-content: center; }
+.dr-pair.ok { border-color: #4f8a2b; box-shadow: inset 0 0 0 2px #4f8a2b; }
+.dr-pair.no { border-color: #c2412d; box-shadow: inset 0 0 0 2px #c2412d; }
+.dr-pairs-res { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.dr-pairs-res li.ok b { color: #4f8a2b; } .dr-pairs-res li.no b { color: #c2412d; }
+/* write it yourself */
+.dr-text { width: 100%; min-height: 110px; resize: vertical; line-height: 1.45; }
+.dr-mine, .dr-model { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; border: 2px solid rgba(127,127,127,.4); }
+.dr-model { border-color: #4f8a2b; }
+.dr-mine p, .dr-model p { margin: 4px 0 0; white-space: pre-line; line-height: 1.45; }
+.dr-checks { border: 0; padding: 0; margin: 10px 0; display: grid; gap: 6px; }
+.dr-check { display: flex; gap: 8px; align-items: center; min-height: 36px; }
+.dr-check input { width: 20px; height: 20px; accent-color: var(--yuzu, #E8620C); }
+/* other right answers under a typed answer */
+.also-right { margin: 10px 0 0; padding: 6px 10px; border-radius: 8px; background: rgba(79,138,43,.14); }
+@media (prefers-reduced-motion: reduce) { .dr-piece, .dr-pair, .dr-tok { transition: none; } }
+/* story codex (2.0) */
+.codex { margin: 0 0 14px; }
+.codex h3 { display: flex; gap: 10px; align-items: baseline; }
+.codex h4 { margin: 10px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; opacity: .8; }
+.codex-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.codex-e { border: 2px solid var(--line, rgba(127,127,127,.4)); border-radius: 10px; }
+.codex-e.locked { opacity: .5; border-style: dashed; }
+.codex-t { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: 8px 10px; min-height: 44px; cursor: pointer; }
+.codex-e.locked .codex-t { cursor: default; }
+.codex-t img { width: 36px; height: 36px; object-fit: cover; border-radius: 8px; }
+.codex-b { padding: 0 12px 10px; line-height: 1.5; }
+.codex-b > div + div { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line, rgba(127,127,127,.4)); }
+
 /* ---- zz-engines.css */
 /* Playable cards (1.15): scenes, pictures, benches, listening, rhythm strips. They sit on the card's paper and use its colours. */
 .game.scene, .game.bench, .game.spot, .game.listen, .game.explain { max-width: 68ch; text-align: left; margin-left: auto; margin-right: auto; }
@@ -1119,29 +1226,36 @@ body:has(.sheet-backdrop) .kit-snack { bottom: auto; top: calc(12px + var(--safe
 
 /* ---- zz-history.css */
 /* 1.16: the cards of this session beside the study column, on wide screens */
-.hist, .hist-show { display: none; }
-@media (min-width: 1300px) {
-  .study.with-hist { padding-left: 340px; }
-  .hist { display: flex; flex-direction: column; position: absolute; left: 0; top: 0; bottom: 0; width: 340px; padding: calc(12px + var(--safe-t)) 12px 12px 16px; border-right: 2px solid var(--line-soft); background: var(--ink); overflow: auto; z-index: 2; box-sizing: border-box; }
-  .hist-head { display: flex; align-items: baseline; gap: 8px; padding: 4px 0 10px; position: sticky; top: calc(-12px - var(--safe-t)); background: var(--ink); z-index: 1; }
-  .hist-head .icon-btn { font-size: 18px; line-height: 18px; }
-  .hist-empty { margin: 4px 0; }
-  .hist-path { list-style: none; margin: 0; padding: 0; position: relative; }
-  .hist-path::before { content: ""; position: absolute; left: 9px; top: 10px; bottom: 10px; width: 2px; background: var(--line); }
-  .hist-step { position: relative; }
-  .hist-row { display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left; background: none; border: 0; color: var(--text); padding: 6px 4px 6px 0; cursor: pointer; font: inherit; font-size: 14px; line-height: 1.35; }
-  .hist-row:hover .hist-text, .hist-step.open .hist-text { color: var(--accent); }
-  .hist-dot { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--ink); background: var(--muted); position: relative; z-index: 1; margin-top: 1px; font-style: normal; font-size: 12px; line-height: 16px; text-align: center; color: var(--ink); }
-  .hist-step.g1 .hist-dot { background: var(--again); } .hist-step.g2 .hist-dot { background: var(--hard); }
-  .hist-step.g3 .hist-dot { background: var(--good); } .hist-step.g4 .hist-dot { background: var(--easy); }
-  .hist-step.fork .hist-dot { background: var(--accent); }
-  .hist-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  .hist-pick { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
-  .hist-g { flex: none; color: var(--muted); }
-  .hist-card { margin: 2px 0 10px 30px; padding: 10px 12px; background: var(--paper); color: var(--paper-ink); border: 2px solid var(--paper-edge); font-size: 14px; max-height: 60vh; overflow: auto; }
-  .hist-card .mcq-why { margin: 8px 0 0; }
+/* 2.0: from 1200 px (the Steam Deck is 1280) beside the card; narrower screens open it as a sheet from the card menu. */
+.hist-show { display: none; }
+.hist-head { display: flex; align-items: baseline; gap: 8px; padding: 4px 0 10px; position: sticky; top: calc(-12px - var(--safe-t)); background: var(--ink); z-index: 1; }
+.hist-head .icon-btn { font-size: 18px; line-height: 18px; }
+.hist-empty { margin: 4px 0; }
+.hist-path { list-style: none; margin: 0; padding: 0; position: relative; }
+.hist-path::before { content: ""; position: absolute; left: 9px; top: 10px; bottom: 10px; width: 2px; background: var(--line); }
+.hist-step { position: relative; }
+.hist-row { display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left; background: none; border: 0; color: var(--text); padding: 6px 4px 6px 0; cursor: pointer; font: inherit; font-size: 14px; line-height: 1.35; }
+.hist-row:hover .hist-text, .hist-step.open .hist-text { color: var(--accent); }
+.hist-dot { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--ink); background: var(--muted); position: relative; z-index: 1; margin-top: 1px; font-style: normal; font-size: 12px; line-height: 16px; text-align: center; color: var(--ink); }
+.hist-step.g1 .hist-dot { background: var(--again); } .hist-step.g2 .hist-dot { background: var(--hard); }
+.hist-step.g3 .hist-dot { background: var(--good); } .hist-step.g4 .hist-dot { background: var(--easy); }
+.hist-step.fork .hist-dot { background: var(--accent); }
+.hist-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.hist-pick { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.hist-g { flex: none; color: var(--muted); }
+.hist-card { margin: 2px 0 10px 30px; padding: 10px 12px; background: var(--paper); color: var(--paper-ink); border: 2px solid var(--paper-edge); font-size: 14px; max-height: 60vh; overflow: auto; }
+.hist-card .mcq-why { margin: 8px 0 0; }
+.hist.in-sheet { display: block; }
+.hist.in-sheet .hist-head { display: none; }
+.hist.in-sheet .hist-card { max-height: none; }
+@media (max-width: 1199px) { .study > .hist { display: none; } }
+@media (min-width: 1200px) {
+  .study { --hist-w: 300px; }
+  .study.with-hist { padding-left: var(--hist-w); }
+  .study > .hist { display: flex; flex-direction: column; position: absolute; left: 0; top: 0; bottom: 0; width: var(--hist-w); padding: calc(12px + var(--safe-t)) 12px 12px 16px; border-right: 2px solid var(--line-soft); background: var(--ink); overflow: auto; z-index: 2; box-sizing: border-box; }
   .hist-show { display: block; position: absolute; left: 12px; top: calc(14px + var(--safe-t)); z-index: 2; background: var(--ink-2); color: var(--text); border: 2px solid var(--line); padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
 }
+@media (min-width: 1500px) { .study { --hist-w: 360px; } }
 :root:is([data-ui="clean"], [data-ui="paper"]) .hist-card, :root:is([data-ui="clean"], [data-ui="paper"]) .hist-show { border-radius: 10px; }
 .wb-forms { margin-top: 4px; font-style: italic; opacity: .85; } /* verb forms in the word bubble (1.16) */
 

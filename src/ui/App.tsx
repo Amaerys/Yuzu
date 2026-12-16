@@ -195,6 +195,7 @@ function AppInner() {
 
   return (
     <div className="app">
+      <main id="main" className="app-main">
       <Suspense fallback={<Wait />}>{inbox ? <Inbox onClose={() => setInbox(false)} /> : <>
       {tab === "today" && <Today onStudy={startStudy} onInbox={() => setInbox(true)} onSearch={(q) => browse("decks", "", q)} onBoss={startBoss} onFilter={(f) => browse("decks", "", undefined, f)} onTab={setTab} />}
       {tab === "library" && <Library onStudy={startStudy} onBoss={startBoss} initial={libraryTarget} />}
@@ -204,10 +205,11 @@ function AppInner() {
       {news && !keysOpen && <WhatsNew onClose={() => setNews(false)} />}
       {tab === "settings" && <Settings onInbox={() => setInbox(true)} />}
       </>}</Suspense>
-      {store.saveError && <div className="toast row" style={{ borderColor: "var(--again)" }}>Changes are not being saved ({store.saveError}). <button className="btn" style={{ minHeight: 32, padding: "4px 12px" }} onClick={downloadBackup}>Back up now</button></div>}
-      {update && <div className="toast row">New version ready <button className="btn primary" style={{ minHeight: 32, padding: "4px 12px" }} onClick={update}>Update</button></div>}
+      </main>
+      {store.saveError && <div className="toast row" role="alert" style={{ borderColor: "var(--again)" }}>Changes are not being saved ({store.saveError}). <button className="btn" style={{ minHeight: 32, padding: "4px 12px" }} onClick={downloadBackup}>Back up now</button></div>}
+      {update && <div className="toast row" role="status">New version ready <button className="btn primary" style={{ minHeight: 32, padding: "4px 12px" }} onClick={update}>Update</button></div>}
       <TabSwipe enabled={!study && !inbox && (() => { try { return localStorage.getItem("yuzu-tabswipe") !== "0"; } catch { return true; } })()} onSwipe={(d) => { const order: Tab[] = ["today", "library", "read", "progress", "settings"]; const i = order.indexOf(tab) + d; if (i < 0 || i >= order.length || document.querySelector(".sheet-backdrop, [role=dialog]")) return; setTab(order[i]); }} />
-      <nav className="tabs">
+      <nav className="tabs" aria-label="Sections">
         {([["today", "Today", <IconToday />], ["library", "Library", <IconLibrary />], ["read", "Read", <IconRead />], ["progress", "Progress", <IconProgress />], ["settings", "Settings", <IconSettings />]] as const).map(([k, label, icon]) => (
           <button key={k} className={"tab" + (tab === k ? " active" : "")} aria-current={tab === k ? "page" : undefined} data-hint={TAB_HINTS[k]} onClick={() => { if (tab !== k) window.scrollTo(0, 0); setTab(k); setInbox(false); }}>{icon}{label}</button>
         ))}

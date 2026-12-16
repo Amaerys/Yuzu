@@ -1,0 +1,254 @@
+// Drills on a card (2.0): dictation, rewriting, finding the mistake, filling a table, putting pieces in order, telling
+// close sounds apart, writing it yourself and saying it aloud. Loaded on first use, so a deck without drills never
+// downloads this part. The rules and the checks are in lib/engine/drills.ts; this is how they look and feel.
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { Payload } from "../lib/engine/payload";
+import type { EngineResult } from "./Engines";
+import { toDrill, gradeFrom, bestDiff, tokens, huntTargets, fixOk, gridAsk, gridExpected, sequenceMisses, pairRounds, MARK_WORD, type Dictate, type Transform, type Hunt, type Grid, type Sequence, type Pairs, type Produce, type Say, type WordDiff } from "../lib/engine/drills";
+import { checkTyped } from "../lib/typed";
+import { speak, canSpeak } from "../lib/voice";
+import { shuffled } from "../lib/mcq";
+import { store } from "../lib/store";
+import { playSounds, stopSounds } from "./sound";
+import { useKeys, keepInside } from "./panelkit";
+
+export interface DrillProps { payload: Payload; seed: string; done: boolean; mature?: boolean; /** the deck's language, when the card names none */ lang?: string | null; onDone: (r: EngineResult) => void; onNone?: () => void; /** a written answer the card wants sent to Claude (like explain-it) */ onSend?: (text: string) => void }
+const fine = () => typeof matchMedia === "function" && matchMedia("(pointer: fine)").matches;
+const WORD: Record<number, string> = { 1: "Again", 2: "Hard", 3: "Good", 4: "Easy" };
+
+export default function DrillPanel(p: DrillProps) {
+  const drill = useMemo(() => toDrill(p.payload.kind, p.payload.data), [p.payload]);
+  useEffect(() => { if (!drill) p.onNone?.(); }, [drill]);
+  if (!drill) return null;
+  const lang = (drill.d as { lang?: string }).lang ?? p.lang ?? undefined;
+  const common = { ...p, lang };
+  switch (drill.kind) {
+    case "dictate": return <DictateDrill {...common} d={drill.d} key={p.seed} />;
+    case "transform": return <TransformDrill {...common} d={drill.d} key={p.seed} />;
+    case "hunt": return <HuntDrill {...common} d={drill.d} key={p.seed} />;
+    case "grid": return <GridDrill {...common} d={drill.d} key={p.seed} />;
+    case "sequence": return <SequenceDrill {...common} d={drill.d} key={p.seed} />;
+    case "pairs": return <PairsDrill {...common} d={drill.d} key={p.seed} />;
+    case "produce": return <ProduceDrill {...common} d={drill.d} key={p.seed} />;
+    case "say": return <SayDrill {...common} d={drill.d} key={p.seed} />;
+  }
+}
+type Inner<T> = Omit<DrillProps, "lang"> & { d: T; lang?: string };
+
+// ------------------------------------------------------------------ shared parts
+function Head({ kind, task }: { kind: string; task?: string }) {
+  return <div className="dr-head"><span className="dr-kind">{kind}</span>{task && <b className="dr-task">{task}</b>}</div>;
+}
+/** A line in the card's language with its own small speaker (the same as the card's sentence speakers). */
+function Line({ text, lang, big }: { text: string; lang?: string; big?: boolean }) {
+  return <p className={"dr-line" + (big ? " big" : "")} lang={lang}>{text}{lang && canSpeak() && <button type="button" className="yz-say dr-say" aria-label="Read this aloud" title="Read aloud" onClick={() => void speak(text, lang)}>🔊</button>}</p>;
+}
+/** The wanted sentence with each word marked: right, left out, one too many, or off (and how). */
+function Marked({ diff, lang }: { diff: WordDiff; lang?: string }) {
+  return <p className="dr-marked" lang={lang} aria-label="Your answer, word by word">{diff.parts.map((x, i) => {
+    if (x.mark === "ok") return <span key={i} className={"dr-w ok" + (x.focus ? " focus" : "")}>{x.want} </span>;
+    if (x.mark === "missing") return <span key={i} className="dr-w miss" title="left out"><ins>{x.want}</ins> </span>;
+    if (x.mark === "extra") return <span key={i} className="dr-w extra" title="not in the sentence"><del>{x.got}</del> </span>;
+    return <span key={i} className={"dr-w bad " + x.mark} title={MARK_WORD[x.mark]}><del>{x.got}</del><ins>{x.want}</ins><small>{MARK_WORD[x.mark]}</small> </span>;
+  })}</p>;
+}
+function Score({ grade, note }: { grade: number; note?: string }) {
+  return <p className={"dr-score g" + grade} role="status">{grade === 4 ? "No mistakes." : grade === 3 ? "One slip." : grade === 2 ? "A few slips." : "Worth another go soon."} <b>{WORD[grade]}</b> is suggested.{note ? " " + note : ""}</p>;
+}
+/** One typed line: Enter checks it. */
+function TypeLine({ value, onChange, onEnter, placeholder, lang, label, disabled }: { value: string; onChange: (v: string) => void; onEnter: () => void; placeholder: string; lang?: string; label: string; disabled?: boolean }) {
+  return <input className="typeans dr-in" value={value} lang={lang} aria-label={label} placeholder={placeholder} disabled={disabled} autoFocus={fine()} autoCapitalize="off" autoCorrect="off" spellCheck={false}
+    onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); onEnter(); } }} />;
+}
+
+// ------------------------------------------------------------------ dictate
+function DictateDrill({ d, lang, done, onDone }: Inner<Dictate>) {
+  const [typed, setTyped] = useState(""); const [plays, setPlays] = useState(0); const [res, setRes] = useState<(WordDiff & { answer: string }) | null>(null); const [gave, setGave] = useState(false);
+  const file = d.sound ? store.mediaUrl(d.sound.replace(/^\[sound:|\]$/g, "")) : null;
+  const play = (slow = false) => { setPlays((n) => n + 1); if (file) { playSounds([file]); return; } if (lang) void speak(d.text, lang, slow, d.speed); };
+  // (the new card can arrive while the last one still shows its answer: wait for the front)
+  useEffect(() => { if (done || plays) return; const t = setTimeout(() => play(), 350); return () => { clearTimeout(t); stopSounds(); }; }, [done]);
+  const check = () => { if (!typed.trim() || res) return; const r = bestDiff(typed, [d.text, ...d.accept], d.focus); setRes(r); const g = gradeFrom(r.misses, r.total); onDone({ grade: g, right: r.misses === 0, log: "dictation: " + typed.slice(0, 200) }); };
+  const giveUp = () => { setGave(true); onDone({ grade: 1, right: false, log: "dictation: gave up" }); };
+  useKeys(!done, (e) => { if (e.key === "r" || e.key === "R") { play(e.key === "R"); return true; } return false; });
+  if (done) return <div className="game drill" {...keepInside} data-testid="drill-dictate">
+    <Head kind="Dictation" />
+    {res ? <><Marked diff={res} lang={lang} /><Score grade={gradeFrom(res.misses, res.total)} note={plays > 2 ? `Played ${plays} times.` : undefined} /></> : <Line text={d.text} lang={lang} big />}
+    {gave && <p className="small muted">You flipped it without typing.</p>}
+    {d.en && <p className="dr-en">{d.en}</p>}
+  </div>;
+  return <div className="game drill" {...keepInside} data-testid="drill-dictate">
+    <Head kind="Dictation" task="Type what you hear" />
+    <div className="dr-row"><button type="button" className="btn primary dr-play" onClick={() => play()} aria-label="Play the sentence"><span aria-hidden="true">▶</span> Play</button><button type="button" className="btn" onClick={() => play(true)}>Slower</button><span className="small muted" aria-live="polite">{plays ? `Played ${plays}×` : ""}</span></div>
+    <TypeLine value={typed} onChange={setTyped} onEnter={check} placeholder="Type the sentence, then Enter" lang={lang} label="What you heard" />
+    <div className="dr-row"><button type="button" className="btn primary grow" disabled={!typed.trim()} onClick={check}>Check</button><button type="button" className="btn" onClick={giveUp}>I can't</button></div>
+    <p className="small muted dr-keys">R plays it again · Shift+R slower</p>
+  </div>;
+}
+
+// ------------------------------------------------------------------ transform
+function TransformDrill({ d, lang, done, onDone }: Inner<Transform>) {
+  const [typed, setTyped] = useState(""); const [hint, setHint] = useState(false); const [res, setRes] = useState<(WordDiff & { answer: string }) | null>(null);
+  const check = () => { if (!typed.trim() || res) return; const r = bestDiff(typed, d.answers); setRes(r); onDone({ grade: hint ? Math.min(3, gradeFrom(r.misses, r.total)) as 1 | 2 | 3 : gradeFrom(r.misses, r.total), right: r.misses === 0, log: "rewrote: " + typed.slice(0, 200) }); };
+  return <div className="game drill" {...keepInside} data-testid="drill-transform">
+    <Head kind="Rewrite" task={d.task} />
+    <Line text={d.src} lang={lang} big />
+    {!done && <>
+      {d.hint && (hint ? <p className="dr-hint">{d.hint}</p> : <button type="button" className="link-btn small" onClick={() => setHint(true)}>Hint</button>)}
+      <TypeLine value={typed} onChange={setTyped} onEnter={check} placeholder="Write it here, then Enter" lang={lang} label="Your rewrite" />
+      <div className="dr-row"><button type="button" className="btn primary grow" disabled={!typed.trim()} onClick={check}>Check</button><button type="button" className="btn" onClick={() => onDone({ grade: 1, right: false, log: "rewrite: gave up" })}>Show me</button></div>
+    </>}
+    {done && <>{res && <><Marked diff={res} lang={lang} /><Score grade={gradeFrom(res.misses, res.total)} /></>}
+      <div className="dr-answers">{d.answers.map((a, i) => <Line key={i} text={a} lang={lang} />)}</div>
+      {d.why && <p className="dr-why">{d.why}</p>}</>}
+  </div>;
+}
+
+// ------------------------------------------------------------------ hunt
+function HuntDrill({ d, lang, done, onDone }: Inner<Hunt>) {
+  const toks = useMemo(() => tokens(d.text), [d.text]); const targets = useMemo(() => huntTargets(d), [d]);
+  const [found, setFound] = useState<number[]>([]); const [wrongTaps, setWrongTaps] = useState<number[]>([]); const [phase, setPhase] = useState<"find" | "fix" | "end">("find");
+  const [fixes, setFixes] = useState<string[]>(() => d.errors.map(() => "")); const [fixRes, setFixRes] = useState<boolean[] | null>(null); const [missedFind, setMissedFind] = useState(0);
+  const end = (misses: number, log: string) => { setPhase("end"); const parts = Math.max(1, d.errors.length * 2); onDone({ grade: gradeFrom(misses, parts), right: misses === 0, log }); };
+  const tap = (i: number) => { if (phase !== "find" || found.includes(i) || wrongTaps.includes(i)) return;
+    if (targets.includes(i)) { const f = [...found, i]; setFound(f); if (f.length === targets.length) setPhase("fix"); } else setWrongTaps([...wrongTaps, i]); };
+  const allRight = () => { if (!d.errors.length) end(wrongTaps.length, "hunt: all correct"); else { setMissedFind(targets.length - found.length); setFound(targets); setPhase("fix"); } };
+  const checkFixes = () => { const r = d.errors.map((e, k) => fixOk(fixes[k], e.fix)); setFixRes(r); end(wrongTaps.length + missedFind + r.filter((x) => !x).length, "hunt: " + fixes.join(" | ").slice(0, 200)); };
+  useKeys(!done && phase === "find", (e) => { if (e.key === "Enter" && !d.errors.length) { allRight(); return true; } return false; });
+  const show = done || phase === "end";
+  return <div className="game drill" {...keepInside} data-testid="drill-hunt">
+    <Head kind="Find the mistake" task={show ? undefined : phase === "find" ? "Tap each wrong word" : "Now fix them"} />
+    <p className="dr-hunt" lang={lang}>{toks.map((t, i) => !t.word ? <span key={i}>{t.text}</span> : (() => { const k = targets.indexOf(i); const isErr = k >= 0;
+      const cls = "dr-tok" + (found.includes(i) || (show && isErr) ? " err" : "") + (wrongTaps.includes(i) ? " nope" : "");
+      if (show && isErr) return <span key={i} className={cls}><del>{t.text}</del> <ins>{d.errors[k].fix[0] ?? ""}</ins></span>;
+      return <button key={i} type="button" className={cls} disabled={phase !== "find" || done} aria-pressed={found.includes(i)} onClick={() => tap(i)}>{t.text}</button>; })())}</p>
+    {!show && phase === "find" && <div className="dr-row"><button type="button" className="btn grow" onClick={allRight}>{d.errors.length ? (found.length ? "No more mistakes" : "It's all correct") : "It's all correct"}</button><span className="small muted">{found.length ? `${found.length} found` : ""}{wrongTaps.length ? ` · ${wrongTaps.length} right word${wrongTaps.length > 1 ? "s" : ""} tapped` : ""}</span></div>}
+    {!show && phase === "fix" && <div className="dr-fixes">{d.errors.map((e, k) => <label key={k} className="dr-fix"><span><del>{e.at.split("#")[0]}</del> →</span>
+      <input className="typeans" value={fixes[k]} lang={lang} autoFocus={k === 0 && fine()} autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-label={`Fix for ${e.at.split("#")[0]}`} onChange={(ev) => setFixes(fixes.map((x, j) => (j === k ? ev.target.value : x)))} onKeyDown={(ev) => { if (ev.key === "Enter") { ev.preventDefault(); ev.stopPropagation(); if (k === d.errors.length - 1) checkFixes(); else (ev.currentTarget.closest(".dr-fixes")?.querySelectorAll("input")[k + 1] as HTMLInputElement | undefined)?.focus(); } }} /></label>)}
+      <button type="button" className="btn primary block" onClick={checkFixes}>Check the fixes</button></div>}
+    {show && <>{phase === "end" && <Score grade={gradeFrom(wrongTaps.length + missedFind + (fixRes?.filter((x) => !x).length ?? 0), Math.max(1, d.errors.length * 2))} />}
+      {!d.errors.length && <p className="dr-why">There was no mistake in it.</p>}
+      {d.errors.map((e, k) => <p key={k} className="dr-why"><b>{e.at.split("#")[0]} → {e.fix.join(" / ")}</b>{fixRes && !fixRes[k] && fixes[k] ? <span className="small"> (you wrote “{fixes[k]}”)</span> : null}{e.why ? ". " + e.why : ""}</p>)}
+      {d.en && <p className="dr-en">{d.en}</p>}</>}
+  </div>;
+}
+
+// ------------------------------------------------------------------ grid
+function GridDrill({ d, lang, done, seed, mature, onDone }: Inner<Grid>) {
+  const ask = useMemo(() => gridAsk(d, seed, mature), [d, seed, mature]); const [vals, setVals] = useState<Record<string, string>>({}); const [res, setRes] = useState<Record<string, boolean> | null>(null);
+  const ref = useRef<HTMLTableElement>(null);
+  const check = () => { if (res) return; const r: Record<string, boolean> = {}; for (const k of ask) r[k] = !!vals[k]?.trim() && checkTyped(vals[k], gridExpected(d, k)).ok; setRes(r);
+    const miss = ask.filter((k) => !r[k]).length; onDone({ grade: gradeFrom(miss, ask.length), right: miss === 0, log: `grid: ${ask.length - miss} of ${ask.length}` }); };
+  const next = (k: string) => { const i = ask.indexOf(k); const inputs = ref.current?.querySelectorAll<HTMLInputElement>("input"); if (i === ask.length - 1) check(); else inputs?.[i + 1]?.focus(); };
+  const show = done || !!res;
+  return <div className="game drill" {...keepInside} data-testid="drill-grid">
+    <Head kind="Fill the table" task={d.title} />
+    <div className="dr-grid-wrap"><table className="dr-grid" ref={ref} lang={lang}>
+      <thead><tr><th scope="col"><span className="sr-only">Row</span></th>{d.cols.map((c, j) => <th key={j} scope="col">{c}</th>)}</tr></thead>
+      <tbody>{d.rows.map((r, i) => <tr key={i}><th scope="row">{r}</th>{d.cols.map((_, j) => { const k = i + "," + j; const asked = ask.includes(k); const want = d.cells[i][j];
+        if (!asked) return <td key={j} className="given">{want}</td>;
+        if (show) { const ok = res?.[k]; return <td key={j} className={"asked " + (ok ? "ok" : "no")}>{ok ? (vals[k] || want) : <>{vals[k] ? <del>{vals[k]}</del> : null}<ins>{want}</ins></>}</td>; }
+        return <td key={j} className="asked"><input className="dr-cell" value={vals[k] ?? ""} aria-label={`${r}, ${d.cols[j]}`} autoCapitalize="off" autoCorrect="off" spellCheck={false} autoFocus={k === ask[0] && fine()}
+          onChange={(e) => setVals({ ...vals, [k]: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); next(k); } }} /></td>; })}</tr>)}</tbody>
+    </table></div>
+    {!show && <div className="dr-row"><button type="button" className="btn primary grow" onClick={check}>Check</button><button type="button" className="btn" onClick={() => onDone({ grade: 1, right: false, log: "grid: gave up" })}>Show me</button></div>}
+    {!show && <p className="small muted dr-keys">Tab or Enter moves to the next box</p>}
+    {res && <Score grade={gradeFrom(ask.filter((k) => !res[k]).length, ask.length)} note={`${ask.filter((k) => res[k]).length} of ${ask.length} boxes right.`} />}
+    {show && d.why && <p className="dr-why">{d.why}</p>}
+  </div>;
+}
+
+// ------------------------------------------------------------------ sequence
+function SequenceDrill({ d, lang, done, seed, onDone }: Inner<Sequence>) {
+  const pool = useMemo(() => shuffled([...d.items, ...d.decoys], seed + ":seq"), [d, seed]); const [picked, setPicked] = useState<string[]>([]); const [miss, setMiss] = useState<number | null>(null);
+  const add = (x: string) => { if (miss !== null || picked.includes(x)) return; setPicked([...picked, x]); };
+  const check = () => { if (picked.length < d.items.length || miss !== null) return; const m = sequenceMisses(picked, d); setMiss(m); onDone({ grade: gradeFrom(m, d.items.length), right: m === 0, log: "order: " + picked.map((p) => pool.indexOf(p) + 1).join(",") }); };
+  useKeys(!done && miss === null, (e) => { const n = Number(e.key); if (n >= 1 && n <= pool.length) { add(pool[n - 1]); return true; } if (e.key === "Backspace") { setPicked(picked.slice(0, -1)); return true; } if (e.key === "Enter" && picked.length >= d.items.length) { check(); return true; } return false; });
+  const show = done || miss !== null;
+  return <div className="game drill" {...keepInside} data-testid="drill-sequence">
+    <Head kind="Put in order" task={d.task ?? "Tap the pieces in the right order"} />
+    {!show && <>
+      <ol className="dr-seq-picked" aria-label="Your order">{picked.map((x, i) => <li key={x}><button type="button" className="dr-piece on" onClick={() => setPicked(picked.filter((y) => y !== x))} aria-label={`${i + 1}: ${x}. Tap to take it out`} lang={lang}>{x}</button></li>)}
+        {picked.length < d.items.length && <li className="dr-slot" aria-hidden="true">{picked.length + 1}</li>}</ol>
+      <div className="dr-pool">{pool.map((x, i) => <button key={x} type="button" className="dr-piece" disabled={picked.includes(x)} onClick={() => add(x)} lang={lang}><span className="mcq-key">{i + 1}</span>{x}</button>)}</div>
+      {d.decoys.length > 0 && <p className="small muted">Some pieces don't belong. Leave them out.</p>}
+      <div className="dr-row"><button type="button" className="btn primary grow" disabled={picked.length < d.items.length} onClick={check}>Check</button>{picked.length > 0 && <button type="button" className="btn" onClick={() => setPicked([])}>Start over</button>}</div>
+      <p className="small muted dr-keys">Number keys pick · Backspace takes the last one back · Enter checks</p>
+    </>}
+    {show && <>
+      <ol className="dr-seq-right" lang={lang}>{d.items.map((x, i) => { const at = picked.indexOf(x); return <li key={x} className={at === i ? "ok" : at >= 0 ? "moved" : "missing"}>{x}{at >= 0 && at !== i ? <small> (you put it {at + 1}.)</small> : at < 0 && miss !== null ? <small> (left out)</small> : null}</li>; })}</ol>
+      {picked.filter((x) => d.decoys.includes(x)).map((x) => <p key={x} className="small dr-decoy"><del>{x}</del> doesn't belong here.</p>)}
+      {miss !== null && <Score grade={gradeFrom(miss, d.items.length)} />}
+      {d.why && <p className="dr-why">{d.why}</p>}
+    </>}
+  </div>;
+}
+
+// ------------------------------------------------------------------ pairs
+function PairsDrill({ d, lang, done, seed, onDone }: Inner<Pairs>) {
+  const rounds = useMemo(() => pairRounds(d, seed), [d, seed]); const [at, setAt] = useState(0); const [picks, setPicks] = useState<string[]>([]); const [flash, setFlash] = useState<string | null>(null);
+  const cur = rounds[at]; const say = (slow = false) => { if (cur && lang) void speak(cur.word, lang, slow); };
+  useEffect(() => { if (done || !cur) return; const t = setTimeout(() => say(), 300); return () => clearTimeout(t); }, [at, done]);
+  const pick = (w: string) => { if (flash || !cur) return; const ps = [...picks, w]; setPicks(ps); setFlash(w);
+    setTimeout(() => { setFlash(null); if (at + 1 >= rounds.length) { const miss = rounds.filter((r, i) => ps[i] !== r.word).length; setAt(at + 1); onDone({ grade: gradeFrom(miss, rounds.length), right: miss === 0, log: "pairs: " + ps.join(",") }); } else setAt(at + 1); }, 650); };
+  useKeys(!done && !!cur, (e) => { const n = Number(e.key); if (cur && n >= 1 && n <= cur.set.length) { pick(cur.set[n - 1]); return true; } if (e.key === "r" || e.key === "R") { say(e.key === "R"); return true; } return false; });
+  if (done || !cur) { const miss = rounds.filter((r, i) => picks[i] !== r.word).length; return <div className="game drill" {...keepInside} data-testid="drill-pairs">
+    <Head kind="Which did you hear?" />
+    <ul className="dr-pairs-res" lang={lang}>{rounds.map((r, i) => <li key={i} className={picks[i] === r.word ? "ok" : "no"}><button type="button" className="yz-say dr-say" aria-label={`Hear ${r.word}`} onClick={() => lang && void speak(r.word, lang)}>🔊</button><b>{r.word}</b>{picks[i] && picks[i] !== r.word ? <span className="small"> · you heard {picks[i]}</span> : null}</li>)}</ul>
+    {picks.length === rounds.length && <Score grade={gradeFrom(miss, rounds.length)} />}
+  </div>; }
+  return <div className="game drill" {...keepInside} data-testid="drill-pairs">
+    <Head kind="Which did you hear?" task={`${at + 1} of ${rounds.length}`} />
+    <div className="dr-row"><button type="button" className="btn dr-play" onClick={() => say()} aria-label="Play the word again"><span aria-hidden="true">▶</span> Again</button><button type="button" className="btn" onClick={() => say(true)}>Slower</button></div>
+    <div className="dr-pair-opts" lang={lang}>{cur.set.map((w, i) => <button key={w} type="button" className={"btn dr-pair" + (flash === w ? (w === cur.word ? " ok" : " no") : flash && w === cur.word ? " ok" : "")} onClick={() => pick(w)}><span className="mcq-key">{i + 1}</span>{w}</button>)}</div>
+    <p className="small muted dr-keys">Number keys pick · R plays it again</p>
+  </div>;
+}
+
+// ------------------------------------------------------------------ produce
+function ProduceDrill({ d, lang, done, onDone, onSend }: Inner<Produce>) {
+  const [text, setText] = useState(""); const [phase, setPhase] = useState<"write" | "check" | "end">("write"); const [ticks, setTicks] = useState<boolean[]>(() => d.check.map(() => false));
+  const finish = (grade: 1 | 2 | 3 | 4) => { setPhase("end"); if (d.send && text.trim()) onSend?.(text.trim()); onDone({ grade: text.trim() ? grade : 1, right: grade >= 3, log: "wrote: " + text.slice(0, 200) }); };
+  const fromTicks = () => { const miss = ticks.filter((x) => !x).length; finish(gradeFrom(miss, Math.max(1, d.check.length))); };
+  return <div className="game drill" {...keepInside} data-testid="drill-produce">
+    <Head kind="Your turn" task={d.task} />
+    {phase === "write" && !done && <>
+      <textarea className="typeans dr-text" rows={4} value={text} lang={lang} placeholder="Write it here" aria-label="Your answer" autoFocus={fine()} onChange={(e) => setText(e.target.value)} />
+      <div className="dr-row"><button type="button" className="btn primary grow" onClick={() => setPhase("check")}>{text.trim() ? "Compare with the model" : "Show me the model"}</button></div>
+    </>}
+    {(phase !== "write" || done) && <>
+      {text.trim() && <div className="dr-mine"><span className="small muted">Yours</span><p lang={lang}>{text}</p></div>}
+      {d.model && <div className="dr-model"><span className="small muted">Model</span><p lang={lang}>{d.model}</p></div>}
+      {d.check.length > 0 && <fieldset className="dr-checks" disabled={phase === "end" || done}><legend className="small">Tick what yours has</legend>{d.check.map((c, i) => <label key={i} className="dr-check"><input type="checkbox" checked={ticks[i]} onChange={(e) => setTicks(ticks.map((x, j) => (j === i ? e.target.checked : x)))} /> {c}</label>)}</fieldset>}
+      {phase === "check" && !done && (d.check.length ? <button type="button" className="btn primary block" onClick={fromTicks}>Done</button>
+        : <div className="dr-row"><button type="button" className="btn grow" onClick={() => finish(1)}>Not close yet</button><button type="button" className="btn primary grow" onClick={() => finish(3)}>Close to the model</button></div>)}
+      {phase === "end" && d.send && text.trim() && <p className="small muted">Your answer goes to Claude with your next send, like an explain-it card.</p>}
+    </>}
+  </div>;
+}
+
+// ------------------------------------------------------------------ say
+const recognizer = (): any => (typeof window !== "undefined" ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition : null);
+function hear(lang: string, ms = 9000): Promise<string | null> {
+  return new Promise((resolve) => { const R = recognizer(); if (!R) return resolve(null); let done = false; const r = new R(); const end = (t: string | null) => { if (done) return; done = true; clearTimeout(timer); try { r.abort?.(); } catch { /* fine */ } resolve(t); };
+    r.lang = lang; r.interimResults = false; r.maxAlternatives = 3; r.onresult = (e: any) => { const alts = [...e.results[0]].map((a: any) => String(a.transcript)); end(alts[0] ?? null); }; r.onerror = () => end(null); r.onend = () => end(null);
+    const timer = setTimeout(() => end(null), ms); try { r.start(); } catch { end(null); } });
+}
+function SayDrill({ d, lang, done, onDone }: Inner<Say>) {
+  const [state, setState] = useState<"idle" | "listening" | "heard" | "failed">("idle"); const [heard, setHeard] = useState<(WordDiff & { answer: string; said: string }) | null>(null);
+  const canHear = !!recognizer() && !!lang;
+  const go = async () => { setState("listening"); const t = await hear(lang!); if (!t) { setState("failed"); return; } const r = bestDiff(t, [d.text, ...d.accept]); setHeard({ ...r, said: t }); setState("heard");
+    onDone({ grade: gradeFrom(r.misses, r.total), right: r.misses === 0, log: "said: " + t.slice(0, 200) }); };
+  const self = (ok: boolean) => onDone({ grade: ok ? 3 : 1, right: ok, log: ok ? "said it (own judgement)" : "not yet (own judgement)" });
+  return <div className="game drill" {...keepInside} data-testid="drill-say">
+    <Head kind="Say it" task={done ? undefined : "Read it aloud"} />
+    <Line text={d.text} lang={lang} big />
+    {d.en && <p className="dr-en">{d.en}</p>}
+    {!done && <>
+      {canHear && state !== "failed" ? <div className="dr-row"><button type="button" className="btn primary grow" disabled={state === "listening"} onClick={go}>{state === "listening" ? "Listening…" : "🎙 Speak"}</button></div>
+        : <><p className="small muted">{state === "failed" ? "I couldn't hear that clearly. Say it, then judge it yourself." : "Say it aloud, play the model, then judge it yourself."}</p>
+          <div className="dr-row"><button type="button" className="btn grow" onClick={() => self(false)}>Not yet</button><button type="button" className="btn primary grow" onClick={() => self(true)}>I said it well</button></div></>}
+    </>}
+    {heard && <><p className="small muted">I heard: “{heard.said}”</p><Marked diff={heard} lang={lang} /><Score grade={gradeFrom(heard.misses, heard.total)} /></>}
+  </div>;
+}

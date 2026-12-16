@@ -25,7 +25,7 @@ function title(id: string): string {
   return t.length > 90 ? t.slice(0, 88) + "…" : t || "(picture card)";
 }
 
-export function History({ steps, dark, onHide }: { steps: Step[]; dark: boolean; onHide: () => void }) {
+export function History({ steps, dark, onHide, inSheet }: { steps: Step[]; dark: boolean; onHide: () => void; /** 2.0: shown in a sheet on narrower screens */ inSheet?: boolean }) {
   const [open, setOpen] = useState<number | null>(null);
   const from = Math.max(0, steps.length - SHOWN);
   const shown = steps.slice(from);
@@ -36,7 +36,7 @@ export function History({ steps, dark, onHide }: { steps: Step[]; dark: boolean;
   useEffect(() => { if (open !== null && open >= steps.length) setOpen(null); }, [steps.length]); // an undo took it back
   const opened = useMemo(() => (open === null || !steps[open] ? null : render(steps[open].id)), [open, steps]);
   return (
-    <aside className="hist" aria-label="Cards this session" data-testid="history">
+    <aside className={"hist" + (inSheet ? " in-sheet" : "")} aria-label="Cards this session" data-testid={inSheet ? "history-sheet" : "history"}>
       <div className="hist-head"><b>This session</b><span className="small muted">{steps.length} card{steps.length === 1 ? "" : "s"}</span><div className="grow" /><button className="icon-btn small" onClick={onHide} aria-label="Hide the list of past cards" title="Hide">×</button></div>
       {!steps.length && <p className="small muted hist-empty">The cards you answer show up here, in order. Click one to read it again.</p>}
       <ol className="hist-path" start={from + 1}>

@@ -26,6 +26,10 @@ import { mergeSettings, stampChanges, sanitizeSettings, shareable, withoutDevice
 import { buildSearchDoc, housekeepingText, parseQuery, scoreDoc } from "./search";
 declare const __VERSION__: string;
 import { stampSchedule } from "./sync";
+import { readThrough, cleanRead } from "./readonce";
+import { cleanAccept } from "./accept";
+import { markTime } from "./perfmon";
+import { cleanCodex } from "./codex";
 import { splitParts, deckFileName } from "./deckexport";
 import { addError, buildPacket, loopWeek, packetFingerprint, parseReview, reviewRank, actionLabel, type LoopAction, type LoopError, type LoopReview } from "./claudeloop";
 import { GitHubSync, SyncError, COMPACT_EVERY, MEDIA_BATCH_BYTES, type MediaIndex, type MediaWant, type MasteredEntry, type ImproveMark, wantPath, mergeCards, mergeNotes, mergeReviews, mergeTombstones, stampCard, stampNote, type NoteConflict, type ShardCache, type SyncConfig } from "./sync";
@@ -105,6 +109,8 @@ export interface Settings {
   storySaid?: Record<string, { t: string; ok: boolean; at: number } | null>;
   /** A story deck's save file (1.15): a few flags its cards set and read, per deck root, so an early choice can change a later card. Synced flag by flag. */
   deckSave?: Record<string, Record<string, string> | null>;
+  /** A story codex per deck root (2.0, lib/codex.ts), written by curation files; null removes one. */
+  codex?: Record<string, import("./codex").CodexEntry[] | null>;
   /** "Explain it" answers (1.15), by note id: what was typed, kept for the weekly review with Claude. Synced note by note. */
   explains?: Record<string, { t: string; at: number } | null>;
   /** Game cards (pick-one, build the sentence, match pairs) grade themselves: right = Good, wrong = Again. Default on. */
@@ -1030,7 +1036,8 @@ export class Store {
   }
 
   async load() {
-    try { await this.loadInner(); }
+    const t0 = typeof performance !== "undefined" ? performance.now() : 0;
+    try { await this.loadInner(); if (t0) markTime("load", performance.now() - t0); }
     catch (e: any) { this.loadError = e?.message ?? String(e); console.error("load failed", e); this.bump(); throw e; }
   }
   /** 0…1 while the collection is read at start-up (the loading screen shows it). */
@@ -1368,7 +1375,7 @@ export class Store {
         for (const k of ["tint", "reward"] as const) if (o[k] !== undefined && JSON.stringify(mine[k]) !== JSON.stringify(o[k])) { mine[k] = o[k]; ch = true; }
         for (const k of ["story", "lang", "ordered", "prevLine"] as const) if (o[k] !== undefined && have[k] === undefined) { mine[k] = o[k]; ch = true; }
         // the look, a daily cap, an unlock rule, the clock and the ladder belong to the very deck they are written on (a cap inside a capped deck still counts), so they are taken where that deck itself has none
-        for (const k of ["look", "newPerDay", "unlockAfter", "clock", "ladder", "side"] as const) if (o[k] !== undefined && mine[k] === undefined) { mine[k] = o[k]; ch = true; }
+        for (const k of ["look", "newPerDay", "newPerChapter", "unlockAfter", "clock", "ladder", "side"] as const) if (o[k] !== undefined && mine[k] === undefined) { mine[k] = o[k]; ch = true; }
         if (ch) { map[path] = mine as DeckOpts; diff = true; deckSet++; } }
       if (diff) await this.saveSettings({ deckOpts: map });
     }
@@ -1407,6 +1414,24 @@ export class Store {
     // 8. waits whose note came with a pack of this file (before 1.16 they only held on a second import)
     if (laterWaits.length) { const out: Note[] = []; for (const [id, want] of laterWaits) { const n = this.notes.get(id); if (!n || (n.after ?? undefined) === want) continue; const m = { ...n, modified: stamp() }; if (want) m.after = want; else delete m.after; this.notes.set(id, m); out.push(m); }
       if (out.length) { await db.putMany("notes", out); gated += out.length; this.bump(); } }
+    // 2.0 (after the packs, so either side may name a card of a pack in this file as "pack:<pack id>#<card id>"):
+    //   "accept": { note id: { c1: [...], word: [...], meaning: [...], answer: [...] } }  other right answers (null removes them)
+    //   "read":   { note id: "once" | "recap:30" | null }  read-once pages
+    //   "move":   { note id: "deck path" }  one note (all its cards, with their progress) to another deck
+    //   "codex":  { root, entries: [...] } or a list of those  a story's codex (lib/codex.ts)
+    let accepted = 0, paged = 0, codexed = 0; const extraNotes: Note[] = []; const cx = c as any; const t2 = stamp();
+    const setNote = (id: string, f: (n: Note) => boolean) => { const n = this.notes.get(packRef(id.trim())); if (!n) return false; const m = { ...n }; if (!f(m)) return false; m.modified = t2; this.notes.set(m.id, m); extraNotes.push(m); return true; };
+    if (cx.accept && typeof cx.accept === "object" && !Array.isArray(cx.accept)) for (const [id, v] of Object.entries(cx.accept as Record<string, unknown>).slice(0, 100_000)) if (setNote(id, (n) => { const a = v === null ? undefined : cleanAccept(v); if (JSON.stringify(n.accept ?? null) === JSON.stringify(a ?? null)) return false; if (a) n.accept = a; else delete n.accept; return true; })) accepted++;
+    if (cx.read && typeof cx.read === "object" && !Array.isArray(cx.read)) for (const [id, v] of Object.entries(cx.read as Record<string, unknown>).slice(0, 100_000)) if (setNote(id, (n) => { const r = v === null ? undefined : cleanRead(v); if ((n.read ?? "") === (r ?? "")) return false; if (r) n.read = r; else delete n.read; return true; })) paged++;
+    if (extraNotes.length) { await db.putMany("notes", extraNotes); this.bump(); this.touch(); }
+    if (cx.move && typeof cx.move === "object" && !Array.isArray(cx.move)) { const out: Card[] = []; const byN = new Map<string, Card[]>(); for (const card of this.cards.values()) (byN.get(card.nid) ?? byN.set(card.nid, []).get(card.nid)!).push(card);
+      for (const [id, to0] of Object.entries(cx.move as Record<string, unknown>).slice(0, 100_000)) { const to = typeof to0 === "string" ? normCategory(to0) : ""; if (!to) continue; for (const card of byN.get(packRef(id.trim())) ?? []) if (card.source !== to) { const m = { ...card, source: to, mod: t2 }; this.cards.set(m.id, m); out.push(m); } }
+      if (out.length) { await db.putMany("cards", out); moved += out.length; this.bump(); this.touch(); } }
+    if (cx.codex && typeof cx.codex === "object") { const list = (Array.isArray(cx.codex) ? cx.codex : [cx.codex]) as Record<string, unknown>[]; const map = { ...(this.settings.codex ?? {}) }; let ch = false;
+      for (const x of list.slice(0, 50)) { const root = typeof x?.root === "string" ? normCategory(x.root) : ""; if (!root) continue; if (x.entries === null) { if (map[root]) { map[root] = null; ch = true; } continue; }
+        const entries = cleanCodex((x.entries as unknown[] | undefined)?.map((e: any) => (e && typeof e === "object" ? { ...e, unlock: typeof e.unlock === "string" ? e.unlock.replace(/^note:(pack:.+)$/, (_m: string, r: string) => "note:" + packRef(r)) : e.unlock, update: Array.isArray(e.update) ? e.update.map((u: any) => (u && typeof u.unlock === "string" ? { ...u, unlock: u.unlock.replace(/^note:(pack:.+)$/, (_m: string, r: string) => "note:" + packRef(r)) } : u)) : e.update } : e)));
+        if (entries.length && JSON.stringify(map[root]) !== JSON.stringify(entries)) { map[root] = entries; ch = true; codexed += entries.length; } }
+      if (ch) await this.saveSettings({ codex: map }); }
     // 7. inherit: a note hands its study progress to another note (a downloaded word → the same word in the owner's deck).
     // Directions are matched by what the question shows: the "from" card whose question template shows its `word` field
     // feeds the word → meaning card (first card) of "to", the other one feeds the second. Only real progress moves, and
@@ -1437,7 +1462,7 @@ export class Store {
     let renamed = 0;
     if ((c as any).rename && typeof (c as any).rename === "object" && !Array.isArray((c as any).rename)) for (const [from, to] of Object.entries((c as any).rename as Record<string, unknown>).slice(0, 200)) { const t = typeof to === "string" ? normCategory(to) : ""; if (from && t && from !== t && this.renameClash(from, t).moving > 0) { await this.renamePath(from, t); renamed++; } }
     if (renamed) this.lastRename = null; // one file's renames are not one Undo
-    const k = countOf; const did = [renamed ? `${k(renamed, "deck")} renamed` : "", merged ? `${k(merged, "duplicate group")} merged (${k(dropped, "note")} removed)` : dropped ? `${k(dropped, "note")} removed` : "", moved ? `${k(moved, "card")} moved to new categories` : "", untagged ? `${k(untagged, "review flag")} cleared` : "", gated ? `${k(gated, "card")} set to wait for another card` : "", deckSet ? `${k(deckSet, "deck")} got story settings` : "", inherited ? `study progress carried over to ${k(inherited, "card")}` : "", tagged ? `${k(tagged, "tag")} added` : "", reviewGroups.length ? `${k(reviewGroups.length, "similar pair")} tagged needs-review::similar` : "", edited ? `${k(edited, "card")} improved` : "", suspended ? `${k(suspended, "card")} suspended` : ""].filter(Boolean);
+    const k = countOf; const did = [renamed ? `${k(renamed, "deck")} renamed` : "", accepted ? `${k(accepted, "note")} given other right answers` : "", paged ? `${k(paged, "page")} set to be read once` : "", codexed ? `${k(codexed, "codex entry", "codex entries")} written` : "", merged ? `${k(merged, "duplicate group")} merged (${k(dropped, "note")} removed)` : dropped ? `${k(dropped, "note")} removed` : "", moved ? `${k(moved, "card")} moved to new categories` : "", untagged ? `${k(untagged, "review flag")} cleared` : "", gated ? `${k(gated, "card")} set to wait for another card` : "", deckSet ? `${k(deckSet, "deck")} got story settings` : "", inherited ? `study progress carried over to ${k(inherited, "card")}` : "", tagged ? `${k(tagged, "tag")} added` : "", reviewGroups.length ? `${k(reviewGroups.length, "similar pair")} tagged needs-review::similar` : "", edited ? `${k(edited, "card")} improved` : "", suspended ? `${k(suspended, "card")} suspended` : ""].filter(Boolean);
     return `${did.length ? did.join(", ").replace(/^./, (x) => x.toUpperCase()) + "." : "Nothing to change."}${packMsgs.length ? " " + packMsgs.join(" ") : ""}`;
   }
 
@@ -2619,10 +2644,10 @@ export class Store {
       const live = firstN ? lists.slice(0, firstN).find((l) => !l.dead && l.left() > 0) : undefined;
       const l = live ?? lists[i % lists.length]; if (l.dead || !l.left()) continue;
       const c = l.take();
-      const capped = caps && caps.size ? this.capPaths(c.source).find((p) => (caps.get(p) ?? 1) <= 0) : undefined;
+      const capped = caps ? this.capPaths(c.source).find((p) => Store.capStart(caps, p) <= 0) : undefined;
       if (capped !== undefined) { if (l.key === capped || l.key.startsWith(capped + "::")) l.dead = true; continue; } // this deck's day is full (the whole list, when the cap covers it)
       if (bury) { if (seenNotes.has(c.nid)) continue; seenNotes.add(c.nid); }
-      if (caps) for (const p of this.capPaths(c.source)) caps.set(p, (caps.get(p) ?? 0) - 1);
+      if (caps) for (const p of this.capPaths(c.source)) caps.set(p, Store.capStart(caps, p) - 1);
       fresh.push(c);
     }
     // A story opens the session (1.15): today's new story lines come before anything else, so the day starts with the story and
@@ -2661,8 +2686,14 @@ export class Store {
   private capCache: { map: DeckOptsMap | null; by: Map<string, string[]> } = { map: null, by: new Map() };
   private capPathsOf(map: DeckOptsMap, source: string): string[] {
     const o = this.optsFor(source); const side = o.opts.side === true ? o.at.side : undefined; // a side deck's cards count only against its own caps
-    return ancestors(source).filter((p) => typeof map[p]?.newPerDay === "number" && (!side || p === side || p.startsWith(side + "::")));
+    const out = ancestors(source).filter((p) => typeof map[p]?.newPerDay === "number" && (!side || p === side || p.startsWith(side + "::")));
+    // 2.0: a root's cap per chapter ("§N§chapter path"): each chapter under it gets its own N a day, unless it has a cap of its own
+    for (const p of ancestors(source)) { const per = map[p]?.newPerChapter; if (typeof per !== "number" || !source.startsWith(p + "::")) continue; const chapter = p + "::" + source.slice(p.length + 2).split("::")[0];
+      if (typeof map[chapter]?.newPerDay !== "number" && (!side || chapter === side || chapter.startsWith(side + "::") || side.startsWith(chapter + "::"))) out.push(`§${per}§${chapter}`); }
+    return out;
   }
+  /** What a cap starts the day at: its own number, or the root's per-chapter number for a chapter cap. */
+  static capStart(caps: Map<string, number>, p: string): number { const v = caps.get(p); if (v !== undefined) return v; return p.startsWith("§") ? Number(p.slice(1, p.indexOf("§", 1))) : 0; }
   /** Each capped deck's new cards left today (cap minus new cards from it seen today). */
   capsLeft(now = Date.now()): Map<string, number> {
     const map = this.settings.deckOpts ?? {}; const out = new Map<string, number>();
@@ -2672,7 +2703,7 @@ export class Store {
     for (let i = this.reviews.length - 1; i >= 0 && this.reviews[i].ts >= start; i--) {
       const r = this.reviews[i]; if (r.state !== "new" || seen.has(r.cid)) continue; seen.add(r.cid);
       const c = this.cards.get(r.cid); if (!c) continue;
-      for (const p of this.capPaths(c.source)) out.set(p, (out.get(p) ?? 0) - 1);
+      for (const p of this.capPaths(c.source)) out.set(p, Store.capStart(out, p) - 1);
     }
     return out;
   }
@@ -2889,7 +2920,9 @@ export class Store {
     if (!card) return;
     const { card: next0, review } = rate(card, g, now, this.settings.scheduler, durationMs);
     if (extra?.a) review.a = String(extra.a).slice(0, 600);
-    const next = this.balance(next0, review, now);
+    const next1 = this.balance(next0, review, now);
+    // a read-once page (2.0) leaves the reviews after its reading (or comes back once for its recap)
+    const pageOf = this.notes.get(card.nid)?.read; const next = pageOf ? stampSchedule(card, readThrough(next1, pageOf, now), now) : next1;
     const matured = card.state === "review" && (card.due - card.lastReview) / DAY < 21 && next.state === "review" && (next.due - now) / DAY >= 21;
     this.lastMatured = matured ? cardId : null;
     this.cards.set(cardId, next);

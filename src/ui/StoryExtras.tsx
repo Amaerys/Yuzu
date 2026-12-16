@@ -9,6 +9,8 @@ import { normWord } from "../lib/lexicon";
 import { whoIsWho, type Who } from "../lib/whoswho";
 import { stories } from "../lib/story";
 import { SayIt, canRecord } from "./SayIt";
+import { codexView, type CodexEntry } from "../lib/codex";
+import { sanitizeHtml } from "../lib/sanitize";
 
 interface Seen { nid: string; deck: string; de: string; en: string; html: string }
 const strip = (html: string) => html.replace(/\[(tts|sound):[^\]]*\]/g, "").replace(/<(small|span|div|br)[^>]*>/gi, " ").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
@@ -39,7 +41,7 @@ export function StoryExtras({ root, deck, mode, onClose }: { root: string; deck?
           <button className="btn" autoFocus onClick={onClose}>Close</button>
         </div>
         <span className="door-k">{title}</span>
-        {!lines.length ? <p className="small muted">Nothing seen yet. Study a few story lines first; both pages fill in as you read.</p>
+        {!lines.length && !(tab === "who" && store.settings.codex?.[root]?.length) ? <p className="small muted">Nothing seen yet. Study a few story lines first; both pages fill in as you read.</p>
           : tab === "listen" ? <Listen root={root} lines={lines} start={deck} /> : <WhoPage root={root} lines={lines} />}
       </div>
     </div>
@@ -111,6 +113,7 @@ function WhoPage({ root, lines }: { root: string; lines: Seen[] }) {
     </li>);
   return (
     <div className="who" data-testid="whos-who">
+      <Codex root={root} />
       <p className="small muted">From the {lines.length.toLocaleString()} lines you've seen{s ? ` of ${s.total.toLocaleString()}` : ""}. Nothing from further on.</p>
       {(["person", "place", "thing"] as const).map((k) => { const ws = marked.filter((w) => w.kind === k); return ws.length ? <section key={k}><h3>{kindName[k]}</h3><ol className="who-list">{ws.map(row)}</ol></section> : null; })}
       {found.length > 0 && <section><h3>Names that come up</h3><p className="small muted">Found by Yuzu: capitalised words that keep coming back and aren't on your vocab cards. A few may be ordinary words; tap Not a name to drop one.</p><ol className="who-list">{found.slice(0, 60).map(row)}</ol></section>}
@@ -118,5 +121,25 @@ function WhoPage({ root, lines }: { root: string; lines: Seen[] }) {
       {flags.length > 0 && <section><h3>What the story remembers</h3><ul className="who-list">{flags.map(([k, v]) => <li key={k} className="who-row"><span>{k.replace(/[_-]+/g, " ")}</span><span className="small muted">{v === "1" ? "yes" : v.replace(/[_-]+/g, " ")}</span></li>)}</ul></section>}
       {hidden.length > 0 && <button className="link-btn small" onClick={() => { setHidden([]); try { localStorage.removeItem(hideKey); } catch { /* fine */ } }}>Show the {hidden.length} hidden</button>}
     </div>
+  );
+}
+
+/** The story's codex (2.0), when its deck file has one: entries open as you read; the rest show as "???". */
+function Codex({ root }: { root: string }) {
+  const entries = store.settings.codex?.[root] as CodexEntry[] | null | undefined;
+  const view = useMemo(() => { if (!entries?.length) return []; const seen = (nid: string) => store.cardsOfNote(nid).some((c) => c.reps > 0 || c.state !== "new"); return codexView(entries, seen, store.settings.deckSave?.[root] ?? {}); }, [entries, root]);
+  const [open, setOpen] = useState<string | null>(null);
+  if (!view.length) return null;
+  const names: Record<string, string> = { person: "People", place: "Places", thing: "Things", thread: "Open threads", concept: "Ideas", other: "More" };
+  const img = (x?: string) => (!x ? null : /^https:\/\//.test(x) ? x : store.mediaUrl(x));
+  const opened = view.filter((e) => e.open).length;
+  return (
+    <section className="codex" data-testid="codex">
+      <h3>Codex <span className="small muted">{opened} of {view.length} found</span></h3>
+      {(["person", "place", "thing", "thread", "concept", "other"] as const).map((k) => { const es = view.filter((e) => e.kind === k); return es.length ? <div key={k} className="codex-kind"><h4>{names[k]}</h4><ul className="codex-list">{es.map((e) => e.open
+        ? <li key={e.id} className={"codex-e" + (open === e.id ? " on" : "")}><button className="codex-t" aria-expanded={open === e.id} onClick={() => setOpen(open === e.id ? null : e.id)}>{img(e.img) && <img src={img(e.img)!} alt="" loading="lazy" />}<b>{e.title}</b>{e.bodies.length > 1 && <span className="chip small">{e.bodies.length - 1} new</span>}</button>
+          {open === e.id && <div className="codex-b">{e.bodies.map((b, i) => <div key={i} dangerouslySetInnerHTML={{ __html: sanitizeHtml(b) }} />)}</div>}</li>
+        : <li key={e.id} className="codex-e locked" aria-label="Not found yet"><span className="codex-t"><b>???</b></span></li>)}</ul></div> : null; })}
+    </section>
   );
 }

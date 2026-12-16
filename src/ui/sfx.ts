@@ -39,7 +39,7 @@ export function applyTheme(id: string) {
   meta?.setAttribute("content", document.documentElement.dataset.ui === "paper" ? "#F3F4F9" : t.sw[0]);
 }
 /** The interface (Arcade: 8-bit; Clean: dark, soft corners, system type; Paper: light) and text size, per device. */
-export type UiMode = "arcade" | "clean" | "paper"; export type TextSize = "small" | "normal" | "large";
+export type UiMode = "arcade" | "clean" | "paper"; export type TextSize = "small" | "normal" | "large" | "xl";
 export function uiMode(): UiMode { return (document.documentElement.dataset.ui as UiMode) || "arcade"; }
 export function textSize(): TextSize { return (document.documentElement.dataset.size as TextSize) || "normal"; }
 export function setUi(m: UiMode) { document.documentElement.dataset.ui = m; try { localStorage.setItem("yuzu-ui", m); } catch { /* fine */ } applyTheme(document.documentElement.dataset.theme || "yuzu"); }

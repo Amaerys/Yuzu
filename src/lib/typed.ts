@@ -67,7 +67,7 @@ const fold = (x: string) => normAnswer(x).replace(/ä/g, "a").replace(/ö/g, "o"
 const stripArticle = (x: string) => { const w = normAnswer(x).split(" "); return w.length > 1 && ARTICLES.includes(w[0]) ? w.slice(1).join(" ") : w.join(" "); };
 
 /** Edit distance with swapped neighbours counting as one edit (optimal string alignment); 9 when clearly apart. */
-function lev(a: string, b: string): number {
+export function lev(a: string, b: string): number {
   if (Math.abs(a.length - b.length) > 2) return 9;
   const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)));
   for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {

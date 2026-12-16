@@ -1,5 +1,6 @@
 // A plain-text problem report (2.0): what Claude needs to find a bug, without card text, names, tokens or addresses.
 import { readErrors } from "./errlog";
+import { speedLine } from "./perfmon";
 import { store } from "./store";
 declare const __VERSION__: string;
 
@@ -12,6 +13,7 @@ export async function problemReport(extra = ""): Promise<string> {
   try { L.push(`Sync: ${store.syncBackend()}${store.syncConfigured() ? "" : " (not set up)"}`); } catch { /* fine */ }
   try { const v = (k: string) => localStorage.getItem(k) ?? "default"; L.push(`Language: German voice ${v("yuzu-voice-de")}, speed ${v("yuzu-voice-speed")}, dictation ${v("yuzu-dictation")}, speakers ${v("yuzu-saybtn")}, colours ${v("yuzu-gender")}`); } catch { /* fine */ }
   try { L.push(`Speech: ${typeof speechSynthesis === "undefined" ? "none" : speechSynthesis.getVoices().length + " voices"}`); } catch { /* fine */ }
+  try { const sp = speedLine(); if (sp) L.push(`Speed: ${sp}`); } catch { /* fine */ }
   try { if (store.loadNotes.length) L.push(`On load: ${store.loadNotes.join("; ")}`); } catch { /* fine */ }
   if (extra) L.push(`What happened: ${extra}`);
   const errs = readErrors(); L.push("", errs.length ? `Last ${errs.length} problems (newest first):` : "No problems logged.");

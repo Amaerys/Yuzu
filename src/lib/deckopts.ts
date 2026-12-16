@@ -9,6 +9,8 @@ export interface DeckOpts {
   ordered?: boolean;
   /** At most this many new cards a day from this deck (inside the overall new-card limit). */
   newPerDay?: number;
+  /** 2.0: on a story or course root, a cap on new cards a day for each of its chapters (a chapter with its own cap keeps it). */
+  newPerChapter?: number;
   /** "own": the deck's own look (its CSS and fonts, no Yuzu reading style); "yuzu": the Yuzu style even when this device
    *  shows decks' own looks. Unset: what this device's Look setting says. */
   look?: "own" | "yuzu";
@@ -77,6 +79,7 @@ export function cleanDeckOpts(v: unknown): DeckOptsMap {
     const x = o as Record<string, unknown>; const d: DeckOpts = {};
     if (typeof x.ordered === "boolean") d.ordered = x.ordered;
     if (typeof x.newPerDay === "number" && Number.isFinite(x.newPerDay)) d.newPerDay = Math.max(0, Math.min(9999, Math.round(x.newPerDay)));
+    if (typeof x.newPerChapter === "number" && Number.isFinite(x.newPerChapter)) d.newPerChapter = Math.max(0, Math.min(9999, Math.round(x.newPerChapter)));
     if (x.look === "own" || x.look === "yuzu") d.look = x.look;
     if (typeof x.prevLine === "boolean") d.prevLine = x.prevLine;
     if (typeof x.lang === "string" && (x.lang === "off" || /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(x.lang))) d.lang = x.lang;

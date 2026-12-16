@@ -1,3 +1,4 @@
+import { cleanCodex } from "./codex";
 // Settings sync, field by field. Each synced setting carries its own change time in `stamps` (like Orange's valueAt), so a
 // change on one device survives an unrelated change on another. Device-only settings (look, sound, this device's habits,
 // where it syncs) never travel. Settings written by older Yuzu versions carry only one `updatedAt` for the whole object:
@@ -10,7 +11,7 @@ export const DEVICE_ONLY = ["sync", "deviceName", "nightCards", "swipe", "typeAn
 const DEVICE = new Set<string>(DEVICE_ONLY);
 const META = new Set(["updatedAt", "stamps"]);
 /** Objects whose fields are stamped one by one (the rota read on one device, Drive-is-master toggled on another). */
-const NESTED = new Set(["google", "deckOpts", "deckStyles", "loopDone", "reader", "storySaid", "readerMarks", "readerWords", "deckSave", "explains"]);
+const NESTED = new Set(["google", "deckOpts", "deckStyles", "loopDone", "reader", "storySaid", "readerMarks", "readerWords", "deckSave", "explains", "codex"]);
 /** The fallback stamp for fields never stamped individually (settings saved before per-field stamps). */
 const BASE = "*";
 
@@ -112,6 +113,8 @@ export function sanitizeSettings<T extends Obj>(s: T, d: Obj): T {
   // 1.15: story save files (deck root → a few short flags) and explain-it answers (note id → text), kept within bounds
   if (o.deckSave !== undefined) { const out: Obj = {}; if (o.deckSave && typeof o.deckSave === "object" && !Array.isArray(o.deckSave)) for (const [root, v] of Object.entries(o.deckSave as Obj).slice(0, 500)) { if (v === null) { out[root] = null; continue; } if (!v || typeof v !== "object" || Array.isArray(v) || root.length > 400) continue; const f: Obj = {}; for (const [k, x] of Object.entries(v as Obj).slice(0, 200)) if (/^[\w.-]{1,40}$/.test(k) && (typeof x === "string" || typeof x === "number")) f[k] = String(x).slice(0, 80); out[root] = f; } o.deckSave = out; }
   if (o.explains !== undefined) { const out: Obj = {}; if (o.explains && typeof o.explains === "object" && !Array.isArray(o.explains)) for (const [nid, v] of Object.entries(o.explains as Obj).slice(0, 5000)) { if (v === null) { out[nid] = null; continue; } const t = (v as Obj)?.t; if (typeof t === "string" && t.trim()) out[nid] = { t: t.slice(0, 4000), at: Number((v as Obj).at) || 0 }; } o.explains = out; }
+  // 2.0: story codexes (deck root → entries), kept within bounds
+  if (o.codex !== undefined) { const out: Obj = {}; if (o.codex && typeof o.codex === "object" && !Array.isArray(o.codex)) for (const [root, v] of Object.entries(o.codex as Obj).slice(0, 50)) { if (!root || root.length > 400) continue; out[root] = v === null ? null : cleanCodex(v); } o.codex = out; }
   // 1.13: where each book was left (one stamped entry per book), and what was answered at a story's choice cards.
   for (const k of ["reader", "storySaid", "readerMarks", "readerWords"]) { const v = o[k]; const out: Record<string, unknown> = {}; if (v && typeof v === "object" && !Array.isArray(v)) for (const [id, e] of Object.entries(v as Record<string, unknown>)) if (id.length <= 200 && (e === null || (e && typeof e === "object" && !Array.isArray(e) && JSON.stringify(e).length <= 1400))) out[id] = e; o[k] = out; }
   const m = obj(o.mastery, d.mastery); o.mastery = { developing: num(m.developing, 1, 36500, d.mastery.developing, false), mastered: num(m.mastered, 1, 36500, d.mastery.mastered, false), durable: num(m.durable, 1, 36500, d.mastery.durable, false) };

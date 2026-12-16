@@ -43,6 +43,10 @@ export interface Note {
   meta?: { src?: string; checked?: string; region?: string };
   /** Set on a note tagged needs-review::similar when it was added: the existing note it resembles. */
   similarTo?: string;
+  /** Other right answers for its typed cards (2.0, lib/accept.ts): { c1: ["gerne"], word: [...], meaning: [...] }. */
+  accept?: Record<string, string[]>;
+  /** A page to read, not a fact to test (2.0): "once" leaves the reviews after one read; "recap:30" comes back once, 30 days later. */
+  read?: string;
 }
 
 /** [time of the change (ms), short hash of the value it set]. */

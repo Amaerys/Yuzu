@@ -19,10 +19,10 @@ export function backOnly(back: string): string { const m = /<hr[^>]*id=["']?answ
 let current: SpeechSynthesisUtterance | null = null;
 export function speaking(): boolean { try { return typeof speechSynthesis !== "undefined" && !!current && (speechSynthesis.speaking || speechSynthesis.pending); } catch { return false; } }
 /** Say `text` in `lang` (the device's voice for it); `slow` reads it at a learner's pace. */
-export function speak(text: string, lang = "en-US", slow = false): Promise<void> {
+export function speak(text: string, lang = "en-US", slow = false, /** a card's own pace on top of the chosen speed (dictation cards ask for 0.85) */ pace?: number): Promise<void> {
   return new Promise((resolve) => {
     if (!text || typeof speechSynthesis === "undefined") return resolve();
-    try { speechSynthesis.cancel(); const u = dress(new SpeechSynthesisUtterance(text), lang, slow); // the voice picked for that language (German read with the English voice is wrong practice)
+    try { speechSynthesis.cancel(); const u = dress(new SpeechSynthesisUtterance(text), lang, slow); if (pace && Number.isFinite(pace)) u.rate = Math.max(0.3, Math.min(2, u.rate * Math.max(0.5, Math.min(1.5, pace)))); // the voice picked for that language (German read with the English voice is wrong practice)
       let done = false; let watch: ReturnType<typeof setInterval> | undefined; const finish = () => { if (done) return; done = true; clearInterval(watch); if (current === u) current = null; resolve(); };
       current = u; u.onend = finish; u.onerror = finish; speechSynthesis.speak(u);
       // Some voices (online ones in Edge or Chrome on Linux) can skip the end event: stop waiting once the voice has gone
