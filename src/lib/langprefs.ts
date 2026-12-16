@@ -26,3 +26,7 @@ export function colourGenders(root: Node, genderOf: (word: string) => "m" | "f" 
   }
   return n;
 }
+
+/** A speaker beside each sentence in the card's language (1.16.1). On unless switched off in Settings → Language and voice. */
+export const sayButtons = () => get("yuzu-saybtn") !== "off";
+export const setSayButtons = (on: boolean) => put("yuzu-saybtn", on ? "on" : "off");

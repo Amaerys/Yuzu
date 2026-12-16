@@ -18,7 +18,8 @@ import { systemColor, stamp, tilt } from "./theme";
 import { useBack } from "./useBack";
 import { ImproveSheet } from "./Improve";
 import { useHold, Slider, buzz, confirmSheet, Sheet, pref } from "./kit";
-import { dictationMode, genderColours, colourGenders } from "../lib/langprefs";
+import { dictationMode, genderColours, colourGenders, sayButtons } from "../lib/langprefs";
+import { addSayButtons } from "../lib/saybuttons";
 import { normWord } from "../lib/lexicon";
 import { findSlips, recordSlips } from "../lib/endings";
 import { verbForms } from "../lib/forms";
@@ -44,7 +45,7 @@ const ExplainBox = lazy(() => import("./Engines").then((m) => ({ default: m.Expl
 const GRADE_NAME: Record<number, string> = { 1: "Again", 2: "Hard", 3: "Good", 4: "Easy" };
 
 export const BASE_CSS = `
-.yz-g-m{color:#3d8be0}.yz-g-f{color:#e0484f}.yz-g-n{color:#2f9e62}.yz-g{font-weight:600}
+.yz-say{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin:-4px 0 -4px 2px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;opacity:.4;cursor:pointer;vertical-align:middle;font:inherit;-webkit-tap-highlight-color:transparent}.yz-say:hover,.yz-say:focus-visible{opacity:.9}.yz-say.on{opacity:1;color:#e8620c}.yz-line.yz-reading{background:rgba(232,98,12,.2);border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .15s}@media print{.yz-say{display:none}}.yz-g-m{color:#3d8be0}.yz-g-f{color:#e0484f}.yz-g-n{color:#2f9e62}.yz-g{font-weight:600}
 :host { display:block; contain: layout paint; }
 details.yz-hint { display:inline-block; vertical-align:top; margin:4px 6px 4px 0; }
 details.yz-hint[open] { display:block; }
@@ -70,6 +71,16 @@ hr#answer { border: 0; border-top: 2px dashed rgba(0,0,0,.18); margin: 16px -4px
 .night_mode .card, .card.night_mode { color: #f2f2f0; background: transparent; }
 `;
 
+/** One sentence read aloud from its speaker: the line lights up while it's read; a second tap soon after reads it slower. */
+let sayNow: { b: HTMLElement; at: number } | null = null;
+function sayOne(root: ShadowRoot, b: HTMLElement, lang: string) {
+  const text = b.dataset.say ?? ""; if (!text) return;
+  const slow = sayNow?.b === b && Date.now() - sayNow.at < 5000; const me = { b, at: Date.now() }; sayNow = me;
+  stopSounds(); for (const el of root.querySelectorAll(".yz-reading, .yz-say.on")) el.classList.remove("yz-reading", "on");
+  const line = b.previousElementSibling?.classList.contains("yz-line") ? b.previousElementSibling : null;
+  line?.classList.add("yz-reading"); b.classList.add("on");
+  void speak(text, lang, slow).then(() => { if (sayNow === me) { line?.classList.remove("yz-reading"); b.classList.remove("on"); sayNow = null; } else if (sayNow?.b !== b) { line?.classList.remove("yz-reading"); b.classList.remove("on"); } });
+}
 export function CardView({ html, css, dark, side = "front", autoplay = false, quiet = false, deck, theme }: { html: string; css: string; dark: boolean; side?: "front" | "back"; autoplay?: boolean; /** a second piece of the same card (MCQ explanation): wires its buttons but never starts or stops sounds */ quiet?: boolean; /** the card's deck: its look (Deck options) decides the style */ deck?: string; /** a deck design's type and colours (German, Mephisto: ui/subjectart.ts) on top of the Yuzu style */ theme?: string | null }) {
   const ref = useRef<HTMLDivElement>(null);
   // The deck's look: its own (the note type's CSS plus the deck's shared CSS and fonts) or the Yuzu reading style on top.
@@ -86,11 +97,17 @@ export function CardView({ html, css, dark, side = "front", autoplay = false, qu
     const sheets = root.querySelectorAll("style"); sheets[0].textContent = BASE_CSS; sheets[1].textContent = sanitizeCss(deckCss ? css + "\n" + deckCss : css); if (skin) sheets[2].textContent = SKIN_CSS; if (themed) sheets[3].textContent = themed; host.dataset.theme = themed ? theme! : "";
     const frag = sanitizeFragment(html); if (deck !== undefined && html.includes("data-yuzu-if")) applyFlags(frag, store.deckFlags(deck)); // a story deck's save file decides which parts show
     if (deck !== undefined && genderColours() && (store.langFor(deck) ?? "").startsWith("de")) { const gm = store.genders(); if (gm?.size) colourGenders(frag, (w) => gm.get(normWord(w))); } // der / die / das in colour (1.16)
+    const sayLang = deck !== undefined && sayButtons() && canSpeak() ? store.langFor(deck) : null;
+    if (sayLang) addSayButtons(frag, sayLang); // a speaker beside each sentence (1.16.1)
     root.querySelector(".card")!.append(frag);
     host.scrollTop = 0;
     const own = wireSounds(root, side);
-    if (quiet) return;
+    const onSay = (e: Event) => { const b = (e.target as Element | null)?.closest?.(".yz-say") as HTMLElement | null; if (!b || !sayLang) return; e.stopPropagation(); e.preventDefault(); if (e.type === "click") sayOne(root, b, sayLang); };
+    if (sayLang) for (const t of ["click", "pointerdown", "pointerup", "mousedown", "touchstart"]) root.addEventListener(t, onSay);
+    const off = () => { if (sayLang) for (const t of ["click", "pointerdown", "pointerup", "mousedown", "touchstart"]) root.removeEventListener(t, onSay); };
+    if (quiet) return off;
     if (autoplay && own.length) playSounds(own); else stopSounds();
+    return off;
   }, [html, css, dark, look.own, deckCss, theme]);
   useEffect(() => () => { if (!quiet) stopSounds(); }, []);
   return <div ref={ref} className={"card-host" + (dark ? " dark" : "") + (quiet ? " card-tail" : "")} />;

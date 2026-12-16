@@ -42,3 +42,11 @@ test("who's who: marked names first, then names that keep coming back, never art
   assert.ok(!names.includes("Stadt"));
   assert.equal(who.find((w) => w.name === "Mephisto")!.first.line, "Mephisto hebt die Laterne.");
 });
+
+test("sentence speakers: German lines only, one per sentence, gaps read as a pause", async () => {
+  const { looksLike } = await import("../src/lib/saybuttons.ts");
+  assert.ok(looksLike("Ich nehme Ihnen jetzt Blut ab.", "de-DE"));
+  assert.ok(looksLike("der Hund", "de-DE"));
+  assert.ok(!looksLike("I am going to take some blood from you now.", "de-DE"));
+  assert.ok(!looksLike("to take (blood, a sample); to lose weight", "de-DE"));
+});

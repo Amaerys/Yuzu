@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { store } from "../lib/store";
 import { canSpeak, speak, stopSpeaking } from "../lib/voice";
 import { onVoices, pickVoice, pickedVoice, robotic, setVoiceSpeed, voiceSpeed, voicesFor } from "../lib/voices";
-import { dictationMode, genderColours, setDictationMode, setGenderColours, type DictationMode } from "../lib/langprefs";
+import { dictationMode, genderColours, sayButtons, setDictationMode, setGenderColours, setSayButtons, type DictationMode } from "../lib/langprefs";
 import { clearSlips, slipSummary } from "../lib/endings";
 
 const SAMPLE: Record<string, string> = { de: "Guten Abend. Mephisto trägt die Laterne langsam durch die dunkle Gasse.", en: "Good evening. The lantern burns low in the narrow street.", fr: "Bonsoir. La lanterne brûle dans la rue étroite.", es: "Buenas noches. La linterna arde en la calle estrecha." };
@@ -45,7 +45,7 @@ function Slips() {
 }
 
 export function LangSettings({ reverse }: { reverse: ReactNode }) {
-  const s = store.settings; const [dict, setDict] = useState<DictationMode>(dictationMode); const [gender, setGender] = useState(genderColours);
+  const s = store.settings; const [dict, setDict] = useState<DictationMode>(dictationMode); const [gender, setGender] = useState(genderColours); const [say, setSay] = useState(sayButtons);
   return (
     <div className="card-box">
       <fieldset className="set-group"><legend>Voice</legend><VoiceSettings /></fieldset>
@@ -57,6 +57,7 @@ export function LangSettings({ reverse }: { reverse: ReactNode }) {
         <Slips />
       </fieldset>
       <fieldset className="set-group"><legend>On the card</legend>
+        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={say} onChange={(e) => { setSayButtons(e.target.checked); setSay(e.target.checked); }} data-testid="opt-saybtn" /> A small speaker beside each sentence: tap to hear it, tap again soon after to hear it slower</label>
         <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={gender} onChange={(e) => { setGenderColours(e.target.checked); setGender(e.target.checked); }} data-testid="opt-gender" /> der/die/das colours: German nouns your vocab cards teach show <span className="yz-g yz-g-m">blue</span>, <span className="yz-g yz-g-f">red</span> or <span className="yz-g yz-g-n">green</span></label>
         <p className="small muted" style={{ margin: "-4px 0 8px" }}>Tap or hold a verb for the forms your cards teach. Tap a word for its meaning is set per deck in Deck options.</p>
       </fieldset>
