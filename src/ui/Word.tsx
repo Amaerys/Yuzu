@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { store } from "../lib/store";
 import { ActionSheet, snackbar } from "./kit";
+import { verbForms } from "../lib/forms";
 
 export interface WordHit { word: string; sentence: string; range: Range }
 
@@ -40,16 +41,19 @@ export function WordSheet({ hit, deckPath, noteId, onClose, onSearch, onMenu }: 
   const german = /^Language|German|Deutsch/i.test(deckPath) || looksGerman(hit.sentence);
   // What your own vocab cards say it means (any language deck; German-looking text elsewhere too)
   const mean = useMemo(() => (german || store.langFor(deckPath) ? store.meaningOf(w, deckPath, noteId)[0] : undefined), [w, deckPath, noteId]);
+  // a verb: the forms your cards teach, and the full table on Wiktionary (1.16)
+  const vf = useMemo(() => (german ? verbForms(mean, w, () => store.notes.values(), (id) => store.notes.get(id)) : null), [w, mean, german]);
   const quote = hit.sentence !== w ? `“${hit.sentence.length > 140 ? hit.sentence.slice(0, 140) + "…" : hit.sentence}”` : "";
   const open = (url: string) => { window.open(url, "_blank", "noopener"); };
   const select = () => {
     try { const sel = window.getSelection(); sel?.removeAllRanges(); sel?.addRange(hit.range); snackbar("Selected — the phone's own menu can take it from here"); } catch { snackbar("Couldn't select it here"); }
   };
   return (
-    <ActionSheet title={mean ? `${mean.word} — ${mean.meaning}` : w} sub={[mean ? `from your card in ${mean.deck.split("::").slice(-2).join(" › ")}` : "", quote].filter(Boolean).join(" · ") || undefined} onClose={onClose} items={[
+    <ActionSheet title={mean ? `${mean.word} — ${mean.meaning}` : w} sub={[mean ? `from your card in ${mean.deck.split("::").slice(-2).join(" › ")}` : "", vf?.forms.length ? `Forms: ${vf.forms.join(" · ")}` : "", quote].filter(Boolean).join(" · ") || undefined} onClose={onClose} items={[
       { label: n ? `In ${n.toLocaleString()} other card${n === 1 ? "" : "s"}` : "Not in any other card", hint: n ? "Library" : undefined, disabled: !n || !onSearch, onClick: () => onSearch?.(w) },
       german ? { label: "Translate", hint: "Google Translate", onClick: () => open(`https://translate.google.com/?sl=de&tl=en&text=${encodeURIComponent(w)}&op=translate`) }
              : { label: "Define", hint: "Google", onClick: () => open(`https://www.google.com/search?q=define+${encodeURIComponent(w)}`) },
+      vf && { label: `All forms of ${vf.inf}`, hint: "Wiktionary table", onClick: () => open(`https://de.wiktionary.org/wiki/Flexion:${encodeURIComponent(vf.inf)}`) },
       { label: "Wiktionary", onClick: () => open(`https://${german ? "de" : "en"}.wiktionary.org/wiki/${encodeURIComponent(w)}`) },
       { label: "Copy", onClick: async () => { try { await navigator.clipboard.writeText(w); snackbar("Copied"); } catch { select(); } } },
       typeof navigator.share === "function" && { label: "Share", hint: "any translator app", onClick: () => navigator.share({ text: w }).catch(() => {}) },

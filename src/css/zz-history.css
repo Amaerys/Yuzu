@@ -23,3 +23,4 @@
   .hist-show { display: block; position: absolute; left: 12px; top: calc(14px + var(--safe-t)); z-index: 2; background: var(--ink-2); color: var(--text); border: 2px solid var(--line); padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
 }
 :root:is([data-ui="clean"], [data-ui="paper"]) .hist-card, :root:is([data-ui="clean"], [data-ui="paper"]) .hist-show { border-radius: 10px; }
+.wb-forms { margin-top: 4px; font-style: italic; opacity: .85; } /* verb forms in the word bubble (1.16) */

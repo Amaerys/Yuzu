@@ -21,6 +21,7 @@ import { useHold, Slider, buzz, confirmSheet, Sheet, pref } from "./kit";
 import { dictationMode, genderColours, colourGenders } from "../lib/langprefs";
 import { normWord } from "../lib/lexicon";
 import { findSlips, recordSlips } from "../lib/endings";
+import { verbForms } from "../lib/forms";
 import { Wheel } from "./Wheel";
 import { isStoryPath, tintOf } from "../lib/story";
 import { WordSheet, wordAt, type WordHit } from "./Word";
@@ -329,7 +330,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const [word, setWord] = useState<WordHit | null>(null);
   const [drawing, setDrawing] = useState(false); const bodyRef = useRef<HTMLDivElement>(null); // Draw on the card
   // Tap a word on the back: its meaning from your own vocab cards, in a small bubble by the word.
-  const [bubble, setBubble] = useState<{ hit: WordHit; entries: Entry[]; x: number; y: number; up: boolean } | null>(null);
+  const [bubble, setBubble] = useState<{ hit: WordHit; entries: Entry[]; x: number; y: number; up: boolean; forms?: { inf: string; forms: string[] } | null } | null>(null);
   const holdMode = (() => { try { return localStorage.getItem("yuzu-hold") === "system" ? "system" : "yuzu"; } catch { return "yuzu"; } })();
   const total = queue.length;
   useBack(true, onExit);
@@ -575,9 +576,10 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
     const host = path.find((el) => el?.classList?.contains("card-host")); const root = host?.shadowRoot; if (!root || !card) return;
     const hit = wordAt(root, e.clientX, e.clientY); if (!hit) return;
     const entries = store.meaningOf(hit.word, card.source, card.nid);
+    const forms = (lang ?? "").startsWith("de") ? verbForms(entries[0], hit.word, () => store.notes.values(), (id) => store.notes.get(id)) : null;
     const r = hit.range.getBoundingClientRect(); const W = Math.min(300, innerWidth - 16);
     const up = r.bottom + 150 > innerHeight;
-    setBubble({ hit, entries, x: Math.max(8, Math.min(innerWidth - W - 8, r.left + r.width / 2 - W / 2)), y: up ? r.top - 8 : r.bottom + 8, up });
+    setBubble({ hit, entries, forms, x: Math.max(8, Math.min(innerWidth - W - 8, r.left + r.width / 2 - W / 2)), y: up ? r.top - 8 : r.bottom + 8, up });
   }
   const busy = useRef(false);
   /** What was picked on this card, for the list of past cards. */
@@ -851,10 +853,12 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
           {top ? <>
             <div className="wb-word">{top.word}</div>
             <div className="wb-meaning">{top.meaning}</div>
+            {!!bubble.forms?.forms.length && <div className="wb-forms small" data-testid="wb-forms">{bubble.forms.forms.join(" · ")}</div>}
             <div className="wb-from small muted">{top.deck.split("::").slice(-2).join(" › ")}{bubble.entries.length > 1 ? ` · ${bubble.entries.length - 1} more in your cards` : ""}</div>
           </> : <div className="wb-none">“{bubble.hit.word}” isn't in your vocab cards</div>}
           <div className="wb-acts">
             <button className="btn" onClick={() => { window.open(`https://translate.google.com/?sl=${sl}&tl=en&text=${encodeURIComponent(bubble.hit.word)}&op=translate`, "_blank", "noopener"); setBubble(null); }}>Translate</button>
+            {bubble.forms && <button className="btn" onClick={() => { window.open(`https://de.wiktionary.org/wiki/Flexion:${encodeURIComponent(bubble.forms!.inf)}`, "_blank", "noopener"); setBubble(null); }}>All forms</button>}
             <button className="btn" onClick={() => { setWord(bubble.hit); setBubble(null); }}>More…</button>
           </div>
         </div>); })()}
