@@ -1,0 +1,25 @@
+/* 1.16: the cards of this session beside the study column, on wide screens */
+.hist, .hist-show { display: none; }
+@media (min-width: 1300px) {
+  .study.with-hist { padding-left: 340px; }
+  .hist { display: flex; flex-direction: column; position: absolute; left: 0; top: 0; bottom: 0; width: 340px; padding: calc(12px + var(--safe-t)) 12px 12px 16px; border-right: 2px solid var(--line-soft); background: var(--ink); overflow: auto; z-index: 2; box-sizing: border-box; }
+  .hist-head { display: flex; align-items: baseline; gap: 8px; padding: 4px 0 10px; position: sticky; top: calc(-12px - var(--safe-t)); background: var(--ink); z-index: 1; }
+  .hist-head .icon-btn { font-size: 18px; line-height: 18px; }
+  .hist-empty { margin: 4px 0; }
+  .hist-path { list-style: none; margin: 0; padding: 0; position: relative; }
+  .hist-path::before { content: ""; position: absolute; left: 9px; top: 10px; bottom: 10px; width: 2px; background: var(--line); }
+  .hist-step { position: relative; }
+  .hist-row { display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left; background: none; border: 0; color: var(--text); padding: 6px 4px 6px 0; cursor: pointer; font: inherit; font-size: 14px; line-height: 1.35; }
+  .hist-row:hover .hist-text, .hist-step.open .hist-text { color: var(--accent); }
+  .hist-dot { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--ink); background: var(--muted); position: relative; z-index: 1; margin-top: 1px; font-style: normal; font-size: 12px; line-height: 16px; text-align: center; color: var(--ink); }
+  .hist-step.g1 .hist-dot { background: var(--again); } .hist-step.g2 .hist-dot { background: var(--hard); }
+  .hist-step.g3 .hist-dot { background: var(--good); } .hist-step.g4 .hist-dot { background: var(--easy); }
+  .hist-step.fork .hist-dot { background: var(--accent); }
+  .hist-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .hist-pick { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .hist-g { flex: none; color: var(--muted); }
+  .hist-card { margin: 2px 0 10px 30px; padding: 10px 12px; background: var(--paper); color: var(--paper-ink); border: 2px solid var(--paper-edge); font-size: 14px; max-height: 60vh; overflow: auto; }
+  .hist-card .mcq-why { margin: 8px 0 0; }
+  .hist-show { display: block; position: absolute; left: 12px; top: calc(14px + var(--safe-t)); z-index: 2; background: var(--ink-2); color: var(--text); border: 2px solid var(--line); padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+}
+:root:is([data-ui="clean"], [data-ui="paper"]) .hist-card, :root:is([data-ui="clean"], [data-ui="paper"]) .hist-show { border-radius: 10px; }

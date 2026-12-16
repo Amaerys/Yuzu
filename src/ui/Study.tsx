@@ -31,6 +31,7 @@ import { insertApart } from "../lib/drill";
 import { findPayloads, KNOWN, type Payload } from "../lib/engine/payload";
 import { applyFlags, flagsToSet, faceFor } from "../lib/engine/flags";
 import type { EngineResult } from "./Engines";
+import { History, type Step } from "./History";
 // Playable cards (scenes, pictures, benches, sounds, strips): their part of the app is fetched the first time one is shown.
 const EnginePanel = lazy(() => import("./Engines"));
 const ListenBar = lazy(() => import("./Engines").then((m) => ({ default: m.ListenBar })));
@@ -169,6 +170,12 @@ const STAMP_HINT: Record<string, string> = {
   review: "Review: learned; it comes back when your recall is predicted to drop to your target.", relearning: "Relearning: you forgot it; a short step before its interval starts again.",
   suspended: "Paused: kept with its history but never shown until you unpause it.",
 };
+/** A screen wide enough for the list of past cards beside the study column. */
+const WIDE = "(min-width: 1300px)";
+function useWide(): boolean {
+  return useSyncExternalStore((f) => { const m = typeof matchMedia === "function" ? matchMedia(WIDE) : null; m?.addEventListener?.("change", f); return () => m?.removeEventListener?.("change", f); }, () => typeof matchMedia === "function" && matchMedia(WIDE).matches, () => false);
+}
+
 export function Paper({ card, html, css, dark, side, children }: { card: Card; html: string; css: string; dark: boolean; side?: "front" | "back"; children?: React.ReactNode }) {
   const note = store.noteFor(card);
   const system = note?.tags.find((t) => t.startsWith("auto::System::"))?.slice(14);
@@ -255,7 +262,7 @@ export function CardInfo({ card, onClose, onSaved, onTag }: { card: Card; onClos
 export type StudyScope = { path: string; view?: View; only?: "all" | "due" | "new"; preset?: Card[]; title?: string; resume?: SavedSession; /** a suggested session length (the plan screen starts there) */ minutes?: number; /** practice: answers change nothing (no rescheduling, no review log); Again brings the card back a few cards later */ practice?: boolean };
 
 /** A study session saved as it goes, so a refresh (or Android reloading the app in the background) picks it up again. */
-export interface SavedSession { scope: { path: string; view?: View; only?: "all" | "due" | "new"; title?: string }; ids: string[]; idx: number; plan: number | null; done: number; results: { id: string; g: Rating; ms: number; sure?: boolean }[]; startedAt: number; savedAt: number }
+export interface SavedSession { scope: { path: string; view?: View; only?: "all" | "due" | "new"; title?: string }; ids: string[]; idx: number; plan: number | null; done: number; results: Step[]; startedAt: number; savedAt: number }
 const SESSION_KEY = "yuzu-session";
 export function loadSession(): SavedSession | null {
   try { const s = JSON.parse(localStorage.getItem(SESSION_KEY) ?? "null") as SavedSession | null; return s && Date.now() - s.savedAt < 6 * 3600000 && s.idx < s.ids.length ? s : null; } catch { return null; }
@@ -268,7 +275,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const fullQueue = useMemo(() => resumed ?? preset ?? store.queue(path, Date.now(), view, only), [path, view, only]);
   const [plan, setPlan] = useState<number | null>(resume ? resume.plan : preset || fullQueue.length <= 15 || !store.settings.planScreen ? fullQueue.length : null);
   const startedAt = useRef(resume?.startedAt ?? Date.now());
-  const [results, setResults] = useState<{ id: string; g: Rating; ms: number; sure?: boolean }[]>(resume?.results ?? []);
+  const [results, setResults] = useState<Step[]>(resume?.results ?? []);
   const [queue, setQueue] = useState<Card[]>(fullQueue);
   const [idx, setIdx] = useState(resume ? Math.min(resume.idx, Math.max(0, fullQueue.length - (resume.ids.length - resume.idx))) : 0);
   const [showAnswer, setShowAnswer] = useState(false); const [picked, setPicked] = useState<number | null>(null);
@@ -308,6 +315,10 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const [planMin, setPlanMin] = useState(() => { if (minutes) return minutes; try { return Number(localStorage.getItem("yuzu-plan-min") ?? 25); } catch { return 25; } });
   const [hookText, setHookText] = useState("");
   const [leech, setLeech] = useState<{ cardId: string; lapses: number } | null>(null);
+  const wide = useWide();
+  const [histPref, setHistPrefState] = useState(() => pref("yuzu-history", true));
+  const setHistPref = (on: boolean) => { setHistPrefState(on); try { localStorage.setItem("yuzu-history", on ? "1" : "0"); } catch { /* not kept */ } };
+  const histOn = wide && histPref;
   const [menu, setMenu] = useState(false); const [hands, setHands] = useState(false);
   const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null); useEffect(() => { if (!menu) setMenuAt(null); }, [menu]); // a right-click opens it at the pointer
   const [word, setWord] = useState<WordHit | null>(null);
@@ -550,11 +561,13 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
     setBubble({ hit, entries, x: Math.max(8, Math.min(innerWidth - W - 8, r.left + r.width / 2 - W / 2)), y: up ? r.top - 8 : r.bottom + 8, up });
   }
   const busy = useRef(false);
+  /** What was picked on this card, for the list of past cards. */
+  const pickOf = (): Partial<Step> => { const o = mcq && picked !== null ? mcq[picked] : null; return o ? { pick: o.text.slice(0, 200), why: o.why?.slice(0, 600) || undefined, choice: choice || undefined } : {}; };
   async function answer(g: Rating) {
     if (!card || busy.current) return;
     if (practice) { // nothing is saved: Again puts the card back 4 cards on, so the run ends when each was known once
       const view = snap(); push({ kind: "grade", cardId: card.id, view }); sfx.answer(g);
-      setResults((r) => [...r, { id: card.id, g, ms: Date.now() - shownAt.current }]); setDoneCount((d) => d + 1);
+      setResults((r) => [...r, { id: card.id, g, ms: Date.now() - shownAt.current, ...pickOf() }]); setDoneCount((d) => d + 1);
       if (g === 1) setQueue((q) => { const at = Math.min(q.length, idx + 5); return [...q.slice(0, at), card, ...q.slice(at)]; });
       setIdx((i) => i + 1); buzz(g === 1 ? [30, 40, 30] : 12); return;
     }
@@ -575,7 +588,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
     if (note && note.fields.some((f) => f.includes("data-yuzu-set"))) { const fl = flagsToSet(note.fields, played); if (Object.keys(fl).length) void store.setDeckFlags(card.source, fl); }
     const undoAct: Act = { kind: "grade", cardId: card.id, view, save, picked: mcq && picked !== null ? picked : undefined }; push(undoAct);
     if (before < store.settings.dailyGoal && before + 1 >= store.settings.dailyGoal) { setTimeout(() => sfx.goal(), 180); flash("Daily goal reached ★"); setEvents((e) => ({ ...e, goal: true })); }
-    setResults((r) => [...r, { id: card.id, g, ms, sure }]);
+    setResults((r) => [...r, { id: card.id, g, ms, sure, ...pickOf() }]);
     if (store.lastMatured === card.id) { flash("Matured ★ — next review 3+ weeks away"); setTimeout(() => sfx.goal(), 120); setEvents((e) => ({ ...e, matured: e.matured + 1 })); }
     setDoneCount((d) => d + 1);
     if (store.lastAnswer?.leech && store.lastAnswer.cardId === card.id) {
@@ -796,7 +809,9 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   }
 
   return (
-    <div className={"study" + (tint ? " realm" : "")} data-input={inputMode} style={tint ? ({ "--realm-bg": tint.bg, "--realm-fg": tint.fg, "--realm-accent": tint.accent } as React.CSSProperties) : undefined}>
+    <div className={"study" + (tint ? " realm" : "") + (histOn ? " with-hist" : "")} data-input={inputMode} style={tint ? ({ "--realm-bg": tint.bg, "--realm-fg": tint.fg, "--realm-accent": tint.accent } as React.CSSProperties) : undefined}>
+      {histOn && <History steps={results} dark={dark} onHide={() => setHistPref(false)} />}
+      {wide && !histOn && <button className="hist-show" onClick={() => setHistPref(true)} title="Show the cards of this session">Past cards</button>}
       <h1 className="sr-only">Studying {title ?? card.source.split("::").slice(-2).join(" › ")}, {total - idx} left</h1>
       <div className="sr-only" aria-live="polite" data-testid="study-live">{showAnswer ? (played !== null ? (engRes ? `Finished. ${GRADE_NAME[earned]} is suggested. ` : played ? "Correct. Good is suggested. " : "Not quite. Again is suggested. ") : "") + "Answer shown" : ""}</div>
       <div className="study-top">
