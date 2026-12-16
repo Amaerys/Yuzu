@@ -3,7 +3,7 @@
 Spaced repetition for medicine. A progressive web app: install it on Android, iPhone, tablet or desktop from the browser.
 
 - `src/` — source (React + TypeScript, no framework beyond that)
-- `docs/` — built app, served by GitHub Pages
+- `docs/` — built app. Cloudflare (Worker citrus-yuzu, settings in `wrangler.jsonc`) puts it live at yuzu.citrusgrove.dev on every push to main.
 - `test/` — unit tests (`npm test`) and browser tests (`npm run e2e`)
 
 Build: `npm run build`. Imports Anki `.colpkg` / `.apkg` files (media-free) with full review history, scheduled with FSRS.
