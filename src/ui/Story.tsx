@@ -1,12 +1,14 @@
 // Today's three doors (cards, the story, reading), the short scene before a story session, and the story map.
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { pref, useMedia } from "./kit";
 import { store } from "../lib/store";
 import { currentStory, lastRead, readingMinutesToday, readingStats, stories, type StoryNow } from "../lib/story";
+const StoryExtras = lazy(() => import("./StoryExtras").then((m) => ({ default: m.StoryExtras })));
+type Extra = { root: string; deck?: string; mode: "listen" | "who" } | null;
 
 export function Doors({ ready, mins, onCards, onStory, onRead }: { ready: number; mins: number; onCards: () => void; onStory: (root: string) => void; onRead: (id?: string) => void }) {
   const story = currentStory(); const read = lastRead(); const readMin = readingMinutesToday();
-  const [gate, setGate] = useState<StoryNow | null>(null); const [map, setMap] = useState(false);
+  const [gate, setGate] = useState<StoryNow | null>(null); const [map, setMap] = useState(false); const [extra, setExtra] = useState<Extra>(null);
   return (
     <div className="doors" data-testid="doors">
       <button className="door" onClick={onCards} disabled={!ready} data-hint="Study cards|Everything that is ready today, mixed.">
@@ -18,14 +20,15 @@ export function Doors({ ready, mins, onCards, onStory, onRead }: { ready: number
       <button className="door" onClick={() => onRead(read?.id)} data-hint="Continue reading|Your books and texts. Opens where you stopped.">
         <span className="door-k">Read</span><b>{read ? read.title : "Open the shelf"}</b><span className="small muted">{read ? `${read.pct}% read` : "books, PDFs, stories"}{readMin ? ` · ${readMin} min today` : ""}</span>
       </button>
-      {gate && <StoryGate story={gate} onClose={() => setGate(null)} onBegin={() => { const r = gate.root; setGate(null); onStory(r); }} onMap={() => { setGate(null); setMap(true); }} />}
-      {map && <StoryMap onClose={() => setMap(false)} onStudy={(root) => { setMap(false); onStory(root); }} />}
+      {gate && <StoryGate story={gate} onClose={() => setGate(null)} onBegin={() => { const r = gate.root; setGate(null); onStory(r); }} onMap={() => { setGate(null); setMap(true); }} onExtra={(mode) => { const g = gate; setGate(null); setExtra({ root: g.root, deck: g.current?.deck, mode }); }} />}
+      {map && <StoryMap onClose={() => setMap(false)} onStudy={(root) => { setMap(false); onStory(root); }} onExtra={(root, mode) => { setMap(false); setExtra({ root, mode }); }} />}
+      {extra && <Suspense fallback={null}><StoryExtras {...extra} onClose={() => setExtra(null)} /></Suspense>}
     </div>
   );
 }
 
 /** Before a story session: the chapter, and the last lines you studied as a short scene (the recap is made from the cards). */
-function StoryGate({ story, onClose, onBegin, onMap }: { story: StoryNow; onClose: () => void; onBegin: () => void; onMap: () => void }) {
+function StoryGate({ story, onClose, onBegin, onMap, onExtra }: { story: StoryNow; onClose: () => void; onBegin: () => void; onMap: () => void; onExtra: (mode: "listen" | "who") => void }) {
   const ch = story.current; const first = !!ch && ch.seen === 0;
   return (
     <div className="story-gate" role="dialog" aria-label="Continue the story" onKeyDown={(e) => { if (e.key === "Escape") onClose(); if (e.key === "Enter") onBegin(); }}>
@@ -35,12 +38,13 @@ function StoryGate({ story, onClose, onBegin, onMap }: { story: StoryNow; onClos
         <p className="small muted">{first ? "A new chapter begins." : `Line ${story.line} of ${story.total}`} · {ch ? `${ch.seen} of ${ch.lines} lines in this chapter` : ""}</p>
         {story.last.length > 0 && <div className="story-recap"><span className="door-k">Zuletzt</span>{story.last.map((l, i) => <p key={i}>{l.de}{l.en && <small>{l.en}</small>}</p>)}</div>}
         <div className="row"><button className="btn primary grow" autoFocus onClick={onBegin}>{first ? "Begin the chapter" : "Go on"}</button><button className="btn" onClick={onMap}>Map</button><button className="btn" onClick={onClose}>Not now</button></div>
+        {story.seen > 0 && <div className="story-extra-links small"><button className="link-btn" onClick={() => onExtra("listen")}>Listen to the chapter</button><button className="link-btn" onClick={() => onExtra("who")}>Who's who</button></div>}
       </div>
     </div>
   );
 }
 
-export function StoryMap({ onClose, onStudy }: { onClose: () => void; onStudy: (root: string) => void }) {
+export function StoryMap({ onClose, onStudy, onExtra }: { onClose: () => void; onStudy: (root: string) => void; onExtra?: (root: string, mode: "listen" | "who") => void }) {
   const all = stories();
   // What was said at each chapter's choice cards, the first time (kept with the settings, so every device shows it).
   const said = new Map<string, { t: string; ok: boolean }[]>();
@@ -60,6 +64,7 @@ export function StoryMap({ onClose, onStudy }: { onClose: () => void; onStudy: (
                 {c.open && (said.get(c.deck) ?? []).slice(0, 3).map((v, i) => <div key={i} className="story-said" data-testid="story-said">You said: “{v.t}” {v.ok ? "✓" : "✗"}</div>)}
               </li>); })}</ol>
             {s.line !== null && <button className="btn primary block" onClick={() => onStudy(s.root)}>Go on: {s.current?.title ?? s.title}</button>}
+            {onExtra && s.seen > 0 && <div className="story-extra-links small"><button className="link-btn" onClick={() => onExtra(s.root, "listen")}>Listen</button><button className="link-btn" onClick={() => onExtra(s.root, "who")}>Who's who</button></div>}
           </div>); })}
       </div>
     </div>
