@@ -1,4 +1,4 @@
-# Every push to main that changes the built site (docs/) is put live on Cloudflare Pages (yuzu.citrusgrove.dev).
+# Every push to main that changes the built site (docs/) or this file is put live on Cloudflare Pages (yuzu.citrusgrove.dev).
 # It deploys into the existing Pages project, so the address and the installed apps stay as they are.
 # Needs two repository secrets: CLOUDFLARE_API_TOKEN (permission: Account › Cloudflare Pages › Edit) and CLOUDFLARE_ACCOUNT_ID.
 # If the Pages project is not called "citrus-yuzu", set a repository variable CF_PAGES_PROJECT to its name.
