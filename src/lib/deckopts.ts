@@ -54,9 +54,12 @@ export interface DeckOpts {
   clock?: boolean;
   /** "Harder as you learn" (1.15): once a pick-one card is well known its options stay hidden until you have said the answer. */
   ladder?: boolean;
+  /** Side cards inside a story (recaps, listening tests, chronicles; 1.16): their new cards keep their own daily cap and come
+   *  among the reviews, so they never take the story's daily lines or open the session. */
+  side?: boolean;
 }
 export type DeckOptsMap = Record<string, DeckOpts | null>;
-export const OPT_KEYS = ["ordered", "newPerDay", "look", "prevLine", "lang", "readAloud", "tapWord", "orderBy", "prevLines", "readPace", "lineNo", "art", "orderField", "priority", "sayIt", "typeAnswer", "listen", "story", "tint", "reward", "unlockAfter", "clock", "ladder"] as const;
+export const OPT_KEYS = ["ordered", "newPerDay", "look", "prevLine", "lang", "readAloud", "tapWord", "orderBy", "prevLines", "readPace", "lineNo", "art", "orderField", "priority", "sayIt", "typeAnswer", "listen", "story", "tint", "reward", "unlockAfter", "clock", "ladder", "side"] as const;
 export type OptKey = (typeof OPT_KEYS)[number];
 
 /** A deck's look, shared by all its cards instead of repeated in every card (and so in every file): CSS, and fonts kept as media. */
@@ -96,6 +99,7 @@ export function cleanDeckOpts(v: unknown): DeckOptsMap {
     if (typeof x.unlockAfter === "string" && x.unlockAfter.trim() && x.unlockAfter.length <= 400) d.unlockAfter = x.unlockAfter.trim();
     if (typeof x.clock === "boolean") d.clock = x.clock;
     if (typeof x.ladder === "boolean") d.ladder = x.ladder;
+    if (typeof x.side === "boolean") d.side = x.side;
     out[path] = d;
   }
   return out;

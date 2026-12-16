@@ -1351,9 +1351,13 @@ export class Store {
     for (const [tag, ids] of tagMap) for (const id of ids) { const n = this.notes.get(id); if (n && !n.tags.includes(tag)) { touchNote(id, (x) => x.tags.push(tag)); tagged++; } }
     // "untag": { tag: [note ids] } takes a tag off again (e.g. needs-review::similar on lines a story repeats on purpose)
     if (c.untag && typeof c.untag === "object") for (const [tag, ids] of Object.entries(c.untag as Record<string, unknown>)) for (const id of strList(ids)) { const n = this.notes.get(id); if (n && n.tags.includes(tag)) { touchNote(id, (x) => { x.tags = x.tags.filter((t) => t !== tag); if (tag === "needs-review::similar") delete x.similarTo; }); untagged++; } }
-    // "after": { note id: note id | null } — a note's new cards wait until the other note has been started (null lifts it)
+    // "after": { note id: note id | null } — a note's new cards wait until the other note has been started (null lifts it).
+    // Either side may be a card of a pack in this same file, "pack:<pack id>#<card id>"; those are set once the packs are in (step 8).
     let gated = 0;
-    if ((c as any).after && typeof (c as any).after === "object") for (const [id, to] of Object.entries((c as any).after as Record<string, unknown>)) { const n = this.notes.get(id); const want = typeof to === "string" && to.trim() && to !== id ? to.trim() : undefined; if (n && (n.after ?? undefined) !== want) { touchNote(id, (x) => { if (want) x.after = want; else delete x.after; }); gated++; } }
+    const packRef = (x: string) => (x.startsWith("pack:") ? Store.packNoteId(x.slice(5).split("#")[0], x.slice(5).split("#").slice(1).join("#")) : x);
+    const waits: [string, string | undefined][] = (c as any).after && typeof (c as any).after === "object" ? Object.entries((c as any).after as Record<string, unknown>).map(([id, to]) => { const k = packRef(id.trim()); const w = typeof to === "string" && to.trim() ? packRef(to.trim()) : undefined; return [k, w && w !== k ? w : undefined]; }) : [];
+    const laterWaits: typeof waits = [];
+    for (const [id, want] of waits) { const n = this.notes.get(id); if (!n) { laterWaits.push([id, want]); continue; } if ((n.after ?? undefined) !== want) { touchNote(id, (x) => { if (want) x.after = want; else delete x.after; }); gated++; } }
     for (const g of reviewGroups) for (const id of g) { const n = this.notes.get(id); if (n && !n.tags.includes("needs-review::similar")) touchNote(id, (x) => x.tags.push("needs-review::similar")); }
     // "deckopts": { deck path: { story, tint, reward, lang, ordered, prevLine } } — what a deck file may say about a deck. The
     // story's own content (colours, reward lines) is updated; the other options are taken only where nothing is set yet.
@@ -1364,7 +1368,7 @@ export class Store {
         for (const k of ["tint", "reward"] as const) if (o[k] !== undefined && JSON.stringify(mine[k]) !== JSON.stringify(o[k])) { mine[k] = o[k]; ch = true; }
         for (const k of ["story", "lang", "ordered", "prevLine"] as const) if (o[k] !== undefined && have[k] === undefined) { mine[k] = o[k]; ch = true; }
         // the look, a daily cap, an unlock rule, the clock and the ladder belong to the very deck they are written on (a cap inside a capped deck still counts), so they are taken where that deck itself has none
-        for (const k of ["look", "newPerDay", "unlockAfter", "clock", "ladder"] as const) if (o[k] !== undefined && mine[k] === undefined) { mine[k] = o[k]; ch = true; }
+        for (const k of ["look", "newPerDay", "unlockAfter", "clock", "ladder", "side"] as const) if (o[k] !== undefined && mine[k] === undefined) { mine[k] = o[k]; ch = true; }
         if (ch) { map[path] = mine as DeckOpts; diff = true; deckSet++; } }
       if (diff) await this.saveSettings({ deckOpts: map });
     }
@@ -1400,6 +1404,9 @@ export class Store {
     // 6. card packs carried in the same file (new cards, placed by their own category)
     const packMsgs: string[] = [];
     for (const [i, p] of packs.entries()) { onProgress?.(`Adding cards (${i + 1}/${packs.length})`, 0.9 + (0.1 * i) / packs.length); packMsgs.push(`${str((p as any)?.name) || "Pack"}: ${await this.importPack(p).catch((e: any) => e?.message ?? String(e))}.`); }
+    // 8. waits whose note came with a pack of this file (before 1.16 they only held on a second import)
+    if (laterWaits.length) { const out: Note[] = []; for (const [id, want] of laterWaits) { const n = this.notes.get(id); if (!n || (n.after ?? undefined) === want) continue; const m = { ...n, modified: stamp() }; if (want) m.after = want; else delete m.after; this.notes.set(id, m); out.push(m); }
+      if (out.length) { await db.putMany("notes", out); gated += out.length; this.bump(); } }
     // 7. inherit: a note hands its study progress to another note (a downloaded word → the same word in the owner's deck).
     // Directions are matched by what the question shows: the "from" card whose question template shows its `word` field
     // feeds the word → meaning card (first card) of "to", the other one feeds the second. Only real progress moves, and
@@ -1426,7 +1433,11 @@ export class Store {
       }
       if (out.length) { await db.putMany("cards", out); this.bump(); this.touch(); }
     }
-    const k = countOf; const did = [merged ? `${k(merged, "duplicate group")} merged (${k(dropped, "note")} removed)` : dropped ? `${k(dropped, "note")} removed` : "", moved ? `${k(moved, "card")} moved to new categories` : "", untagged ? `${k(untagged, "review flag")} cleared` : "", gated ? `${k(gated, "card")} set to wait for another card` : "", deckSet ? `${k(deckSet, "deck")} got story settings` : "", inherited ? `study progress carried over to ${k(inherited, "card")}` : "", tagged ? `${k(tagged, "tag")} added` : "", reviewGroups.length ? `${k(reviewGroups.length, "similar pair")} tagged needs-review::similar` : "", edited ? `${k(edited, "card")} improved` : "", suspended ? `${k(suspended, "card")} suspended` : ""].filter(Boolean);
+    // 9. "rename": { old deck path: new path } — a deck and everything under it, with its options and look (1.16)
+    let renamed = 0;
+    if ((c as any).rename && typeof (c as any).rename === "object" && !Array.isArray((c as any).rename)) for (const [from, to] of Object.entries((c as any).rename as Record<string, unknown>).slice(0, 200)) { const t = typeof to === "string" ? normCategory(to) : ""; if (from && t && from !== t && this.renameClash(from, t).moving > 0) { await this.renamePath(from, t); renamed++; } }
+    if (renamed) this.lastRename = null; // one file's renames are not one Undo
+    const k = countOf; const did = [renamed ? `${k(renamed, "deck")} renamed` : "", merged ? `${k(merged, "duplicate group")} merged (${k(dropped, "note")} removed)` : dropped ? `${k(dropped, "note")} removed` : "", moved ? `${k(moved, "card")} moved to new categories` : "", untagged ? `${k(untagged, "review flag")} cleared` : "", gated ? `${k(gated, "card")} set to wait for another card` : "", deckSet ? `${k(deckSet, "deck")} got story settings` : "", inherited ? `study progress carried over to ${k(inherited, "card")}` : "", tagged ? `${k(tagged, "tag")} added` : "", reviewGroups.length ? `${k(reviewGroups.length, "similar pair")} tagged needs-review::similar` : "", edited ? `${k(edited, "card")} improved` : "", suspended ? `${k(suspended, "card")} suspended` : ""].filter(Boolean);
     return `${did.length ? did.join(", ").replace(/^./, (x) => x.toUpperCase()) + "." : "Nothing to change."}${packMsgs.length ? " " + packMsgs.join(" ") : ""}`;
   }
 
@@ -2561,7 +2572,7 @@ export class Store {
     const caps = budget > 0 ? this.capsLeft(now) : null; const dmap = this.settings.deckOpts ?? {};
     for (const c of path || view === "smart" ? this.cardsIn(path, view) : this.cards.values()) {
       if (c.suspended) continue;
-      if (c.state === "new") { if (budget > 0 && !this.lockedDeck(c.source) && !this.waitsFor(c)) { const o = this.optsFor(c.source); const sr = storyRootOf(dmap, c.source); const k = sr ? "§§" + sr : o.opts.ordered ? "§" + o.at.ordered : this.catOf(c.source); (byCat.get(k) ?? byCat.set(k, []).get(k)!).push(c); } }
+      if (c.state === "new") { if (budget > 0 && !this.lockedDeck(c.source) && !this.waitsFor(c)) { const o = this.optsFor(c.source); const side = o.opts.side === true ? o.at.side : undefined; const sr = side ? null : storyRootOf(dmap, c.source); const k = side ? "§~" + side : sr ? "§§" + sr : o.opts.ordered ? "§" + o.at.ordered : this.catOf(c.source); (byCat.get(k) ?? byCat.set(k, []).get(k)!).push(c); } }
       else if (only === "new" || c.due > now) continue;
       else if (c.state === "review") review.push(c);
       else learning.push(c);
@@ -2576,10 +2587,10 @@ export class Store {
     review = interleaveBySystem(review, (c) => this.notes.get(c.nid)?.tags.find((t) => t.startsWith("auto::System::")) ?? this.catOf(c.source));
     // New cards: oldest first within each category, categories taken in turns so one deck can't hog the daily budget.
     // Only the first few of each category are ever taken, so they are picked in order rather than sorting 100k new cards.
-    const lists = [...byCat].map(([k, l]) => { const story = k.startsWith("§§"); const root = story ? k.slice(2) : k.startsWith("§") ? k.slice(1) : null;
+    const lists = [...byCat].map(([k, l]) => { const side = k.startsWith("§~"); const story = side || k.startsWith("§§"); const root = story ? k.slice(2) : k.startsWith("§") ? k.slice(1) : null;
       let cmp = (a: Card, b: Card) => a.due - b.due || a.created - b.created;
       if (root !== null) { const nc = this.noteOrder(root); const sub = story || this.optsFor(root).opts.orderBy === "subdeck"; cmp = (a, b) => (sub ? comparePaths(a.source, b.source) : 0) || nc(this.notes.get(a.nid), this.notes.get(b.nid)) || a.ord - b.ord || a.created - b.created; }
-      return Object.assign(Store.orderedTaker(l, cmp), { key: root ?? k, dead: false, first: this.optsFor(root ?? k).opts.priority ?? storyKind(this.settings.deckOpts ?? {}, root ?? k) === "story" }); });   // a story leads the day's new cards unless its deck says otherwise
+      return Object.assign(Store.orderedTaker(l, cmp), { key: root ?? k, side, dead: false, first: !side && (this.optsFor(root ?? k).opts.priority ?? storyKind(this.settings.deckOpts ?? {}, root ?? k) === "story") }); });   // a story leads the day's new cards unless its deck says otherwise
     lists.sort((a, b) => Number(b.first) - Number(a.first)); // priority decks first (their turn comes before the others' in every round)
     // Bury siblings: one card per note a day (notes seen today and learning cards count). Reviews are filtered; new cards are
     // picked around it, so a buried sibling's place goes to the next new card and the day's new-card count stays full.
@@ -2606,7 +2617,7 @@ export class Store {
     // A story opens the session (1.15): today's new story lines come before anything else, so the day starts with the story and
     // not with whichever word happens to be due. Settings → "Stories open the session" turns it off.
     let lead: Card[] = [];
-    if (this.settings.storyFirst !== false && fresh.length) { const isStory = (c: Card) => { const r = storyRootOf(dmap, c.source); return !!r && storyKind(dmap, r) === "story"; }; lead = fresh.filter(isStory); if (lead.length) fresh = fresh.filter((c) => !isStory(c)); }
+    if (this.settings.storyFirst !== false && fresh.length) { const isStory = (c: Card) => { if (this.optsFor(c.source).opts.side === true) return false; const r = storyRootOf(dmap, c.source); return !!r && storyKind(dmap, r) === "story"; }; lead = fresh.filter(isStory); if (lead.length) fresh = fresh.filter((c) => !isStory(c)); }
     // Interleave new cards among reviews so a session isn't all-new at the end.
     const out: Card[] = [...lead, ...learning];
     const step = fresh.length ? Math.max(1, Math.floor((review.length + fresh.length) / fresh.length)) : Infinity;
@@ -2632,7 +2643,10 @@ export class Store {
     let r = this.optCache.by.get(source); if (!r) { r = resolveOpts(map, source); this.optCache.by.set(source, r); } return r;
   }
   /** The decks above (and at) a path that cap their new cards a day. */
-  capPaths(source: string): string[] { const map = this.settings.deckOpts ?? {}; return ancestors(source).filter((p) => typeof map[p]?.newPerDay === "number"); }
+  capPaths(source: string): string[] {
+    const map = this.settings.deckOpts ?? {}; const o = this.optsFor(source); const side = o.opts.side === true ? o.at.side : undefined; // a side deck's cards count only against its own caps
+    return ancestors(source).filter((p) => typeof map[p]?.newPerDay === "number" && (!side || p === side || p.startsWith(side + "::")));
+  }
   /** Each capped deck's new cards left today (cap minus new cards from it seen today). */
   capsLeft(now = Date.now()): Map<string, number> {
     const map = this.settings.deckOpts ?? {}; const out = new Map<string, number>();

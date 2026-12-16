@@ -71,7 +71,7 @@ export const PACK_VOCAB: Notetype = {
 // Revisions: give a card a stable "id" (unique within the pack) and re-importing a later version updates
 // that note in place, keeping its review history. "replaces" names an existing note id to update instead
 // (used to revise cards imported before they had ids).
-export interface PackCard { id?: string; /** this card's new cards wait until that card of the pack (by id) or note (by note id) has been started */ after?: string; /** other cards of this pack (by id) or notes (by note id) this card rests on: a missed case step brings them forward */ links?: string[]; /** where the fact comes from and when it was last checked: { src: "ERC 2025", checked: "2026-12", region: "UK" } */ meta?: { src?: string; checked?: string; region?: string }; seq?: number; replaces?: string; source?: string; type?: "cloze" | "basic" | "mcq" | "occlusion" | "vocab" | "order" | "match"; /** order: the right sentence (or several accepted ones) */ sentence?: string | string[]; /** order: extra tiles that do not belong */ decoys?: string[]; /** match: [["left","right"], …] */ pairs?: unknown; masks?: Mask[]; word?: string; meaning?: string; article?: string; plural?: string; example?: string; audio?: string; lang?: string; question?: string; options?: unknown; answer?: number | string; explanation?: string; text?: string; extra?: string; front?: string; back?: string; image?: string; tags?: string[]; category?: string }
+export interface PackCard { id?: string; /** comes right after this line of a story (a note id, or a card id of this pack): a scene mid-chapter */ place?: string; /** this card's new cards wait until that card of the pack (by id) or note (by note id) has been started */ after?: string; /** other cards of this pack (by id) or notes (by note id) this card rests on: a missed case step brings them forward */ links?: string[]; /** where the fact comes from and when it was last checked: { src: "ERC 2025", checked: "2026-12", region: "UK" } */ meta?: { src?: string; checked?: string; region?: string }; seq?: number; replaces?: string; source?: string; type?: "cloze" | "basic" | "mcq" | "occlusion" | "vocab" | "order" | "match"; /** order: the right sentence (or several accepted ones) */ sentence?: string | string[]; /** order: extra tiles that do not belong */ decoys?: string[]; /** match: [["left","right"], …] */ pairs?: unknown; masks?: Mask[]; word?: string; meaning?: string; article?: string; plural?: string; example?: string; audio?: string; lang?: string; question?: string; options?: unknown; answer?: number | string; explanation?: string; text?: string; extra?: string; front?: string; back?: string; image?: string; tags?: string[]; category?: string }
 export interface Pack { yuzu_pack: 1; id?: string; name?: string; source?: string; category?: string; tags?: string[]; cards: PackCard[];
   ordered?: boolean; seqStart?: number; prevLine?: boolean; lang?: string; style?: { css?: string; fonts?: Record<string, string> } }
 /** What a pack says about its deck as a whole: its look, and options it suggests (applied only where the deck has none). */
@@ -187,7 +187,7 @@ export function parsePack(json: unknown, existing: Iterable<Note>, now = Date.no
   const packIds = new Set<string>(); for (const c of p.cards) { const x = c && typeof c === "object" ? str((c as PackCard).id).trim() : ""; if (x) packIds.add("p" + hash(packKey + "#" + x)); }
   const ordered = p.ordered === true; const seqStart = typeof p.seqStart === "number" && Number.isFinite(p.seqStart) ? p.seqStart : null;
   const seqOf = (c: PackCard, i: number): number | undefined => (typeof c.seq === "number" && Number.isFinite(c.seq) ? c.seq : seqStart !== null ? seqStart + i : ordered ? i + 1 : undefined);
-  const reordered: string[] = [];
+  const reordered: string[] = []; const placedAfter = new Map<string, number>(); const madeNotes = new Map<string, Note>();
   p.cards.forEach((raw, i) => {
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) { invalid.push({ index: i, reason: "notCard" }); return; }
     const c = raw as PackCard;
@@ -232,7 +232,12 @@ export function parsePack(json: unknown, existing: Iterable<Note>, now = Date.no
       target = replaces;
     }
     const prev = target ? byId.get(target) : undefined;
-    const cat = normCategory(c.category, base); const seq = seqOf(c, i);
+    const cat = normCategory(c.category, base);
+    // "place": "<note id or card id of this pack>" puts the card right after that line of a story (1.16): a scene in the middle
+    // of a chapter instead of at its end. It takes the line's number (a little more), or its place in time when lines have none.
+    const placeRaw = str(c.place).trim(); const at = placeRaw ? byId.get(byId.has(placeRaw) ? placeRaw : "p" + hash(packKey + "#" + placeRaw)) ?? madeNotes.get("p" + hash(packKey + "#" + placeRaw)) : undefined;
+    const k = at ? (placedAfter.get(at.id) ?? 0) + 1 : 0; if (at) placedAfter.set(at.id, k);
+    const seq = at ? (at.seq !== undefined ? at.seq + k / 64 : undefined) : seqOf(c, i); const createdAt = at && at.seq === undefined ? at.created + k : undefined;
     const links = Array.isArray(c.links) ? [...new Set(c.links.map((x) => str(x).trim()).filter(Boolean).slice(0, 12).map((x) => (byId.has(x) ? x : "p" + hash(packKey + "#" + x))))] : [];
     const mraw = c.meta && typeof c.meta === "object" && !Array.isArray(c.meta) ? (c.meta as Record<string, unknown>) : null; const meta: NonNullable<Note["meta"]> = {};
     if (mraw) { if (str(mraw.src).trim()) meta.src = str(mraw.src).trim().slice(0, 200); if (/^\d{4}-\d{2}(-\d{2})?$/.test(str(mraw.checked).trim())) meta.checked = str(mraw.checked).trim(); if (str(mraw.region).trim()) meta.region = str(mraw.region).trim().slice(0, 40); }
@@ -273,7 +278,7 @@ export function parsePack(json: unknown, existing: Iterable<Note>, now = Date.no
       if (j >= 0.6 || (containment >= 0.8 && Math.min(sh.size, other.size) >= 4)) { isSimilar = true; similarTo = id; break; }
     }
     const tags = [...new Set([...packTags, ...strTags(c.tags), ...(isSimilar ? ["needs-review::similar"] : [])])];
-    const note: Note = { id, ntid: nt.id, guid: id, fields, tags, created: now + i, modified: now + i, ...withSeq, ...(similarTo && similarTo !== id ? { similarTo } : {}) };
+    const note: Note = { id, ntid: nt.id, guid: id, fields, tags, created: createdAt ?? now + i, modified: now + i, ...withSeq, ...(similarTo && similarTo !== id ? { similarTo } : {}) }; madeNotes.set(id, note);
     notes.push(note); if (!exact.has(norm)) exact.set(norm, id); madeHere.add(id); warn();
     texts.set(id, sh); for (const x of sh) (index.get(x) ?? index.set(x, new Set()).get(x)!).add(id);
     if (isSimilar) similar++;

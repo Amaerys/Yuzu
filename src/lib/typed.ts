@@ -41,11 +41,25 @@ export function clozeExpected(note: Note, ord: number): Expected | null {
   return { shown: got.join(" … "), accept: [...new Set([full, ...(got.length === 1 ? splitAlternatives(got[0]) : [])])] };
 }
 
-/** "painkiller; analgesic", "Herz / Kardia", "heart (organ)" → each alternative (and without the bracket), plus the whole text. */
+/** "painkiller; analgesic", "Herz / Kardia", "heart (organ)", "gern | gerne" → each alternative (and without the bracket),
+ *  plus the whole text. A bracket inside a word is an optional ending: "gern(e)" accepts "gern" and "gerne". */
 export function splitAlternatives(raw: string): string[] {
-  const parts = raw.split(/[;,/]|\s[-–]\s/).map((x) => x.trim()).filter(Boolean);
+  const parts = raw.split(/[;,/|]|\s[-–]\s/).map((x) => x.trim()).filter(Boolean);
   const bare = parts.map((x) => x.replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim()).filter(Boolean);
-  return [...new Set([raw, ...parts, ...bare])];
+  const full = parts.filter((x) => /\p{L}\((\p{L}{1,3})\)/u.test(x)).map((x) => x.replace(/(\p{L})\((\p{L}{1,3})\)/gu, "$1$2"));
+  return [...new Set([raw, ...parts, ...bare, ...full])];
+}
+
+/** Words German writes either way (an optional final -e): typed one way, the other is right too. */
+const EITHER: Record<string, string> = { gern: "gerne", gerne: "gern", heut: "heute", heute: "heut" };
+/** The same answer with each either-way word swapped, so "gern" and "gerne" count alike. */
+function eitherForms(x: string): string[] { const w = x.split(" "); const out = new Set([x]); w.forEach((v, i) => { const o = EITHER[v]; if (o) for (const y of [...out]) { const ww = y.split(" "); ww[i] = o; out.add(ww.join(" ")); } }); return [...out]; }
+
+/** Answers a card's author added by hand: <span hidden data-yuzu-accept="gerne; sehr gern"></span> anywhere on the note. */
+export function extraAccepted(fields: string[]): string[] {
+  const out: string[] = []; for (const f of fields) { if (!f || !f.includes("data-yuzu-accept")) continue;
+    for (const m of f.matchAll(/\sdata-yuzu-accept=(?:"([^"]*)"|'([^']*)')/gi)) out.push(...(m[1] ?? m[2] ?? "").split(/[;|]/).map((x) => plainField(x)).filter(Boolean)); }
+  return out.slice(0, 20);
 }
 
 export const normAnswer = (x: string) => latinDigits(x).toLowerCase().normalize("NFC").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
@@ -68,7 +82,7 @@ export type TypedVerdict = { ok: true } | { ok: false; near?: string };
 /** Right, a near miss (says what was off), or wrong. */
 export function checkTyped(typed: string, exp: Expected): TypedVerdict {
   const t = normAnswer(typed); if (!t) return { ok: false };
-  const acc = exp.accept.map(normAnswer).filter(Boolean);
+  const acc = [...new Set(exp.accept.map(normAnswer).filter(Boolean).flatMap(eitherForms))];
   if (acc.includes(t)) return { ok: true };
   // ae / oe / ue / ss typed for ä / ö / ü / ß (no German keyboard) count as right
   const spelled = (a: string) => new RegExp("^" + a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ä/g, "(ä|ae)").replace(/ö/g, "(ö|oe)").replace(/ü/g, "(ü|ue)").replace(/ß/g, "(ß|ss)") + "$", "u");

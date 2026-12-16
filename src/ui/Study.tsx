@@ -10,7 +10,7 @@ import { sanitizeFragment, sanitizeCss } from "../lib/sanitize";
 import { MCQ_ID, parseOptions, shuffled } from "../lib/mcq";
 import { ORDER_ID, MATCH_ID, isGameType, orderAnswers, orderDecoys, parsePairs, duelOrder, bumpStat } from "../lib/games";
 import { OrderGame, MatchGame, optionClass } from "./Games";
-import { expectedAnswer, clozeExpected, checkTyped, plainField, VOCAB_NT } from "../lib/typed";
+import { expectedAnswer, clozeExpected, checkTyped, plainField, extraAccepted, VOCAB_NT } from "../lib/typed";
 import { voiceSupported, canSpeak, speaking, speak, stopSpeaking, listen, stopListening, spokenText, backOnly, RATING_WORDS, LETTER_WORDS } from "../lib/voice";
 import { previewIntervals, humanInterval, retrievability, DAY } from "../scheduler/fsrs";
 import { IconClose, IconUndo, IconFlag, IconPause, IconInfo, IconMore, IconEdit, IconSound } from "./icons";
@@ -492,7 +492,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   // option, the older device setting still covers decks under "Languages".
   const typeOpt = card ? store.optsFor(card.source).opts.typeAnswer : undefined;
   const typing = !!card && !!nt && (typeOpt ?? (store.settings.typeAnswers && card.source.startsWith("Languages") && nt.kind === "standard")) && (nt.kind === "standard" || nt.kind === "cloze") && !/^yuzu-(mcq|io)/.test(nt.id);
-  const expected = useMemo(() => (typing && nt && note ? (nt.kind === "cloze" ? clozeExpected(note, card!.ord) : expectedAnswer(nt, note, card!.ord)) : null), [card?.id, typing]);
+  const expected = useMemo(() => { if (!(typing && nt && note)) return null; const e = nt.kind === "cloze" ? clozeExpected(note, card!.ord) : expectedAnswer(nt, note, card!.ord); const more = e ? extraAccepted(note.fields) : []; return e && more.length ? { ...e, accept: [...e.accept, ...more] } : e; }, [card?.id, typing]);
   const answerText = expected?.shown ?? "";
   const hintText = useMemo(() => (card ? hintFor(note ?? undefined, card.ord) : null), [card?.id]);
   const verdict = typed && expected ? checkTyped(typed, expected) : null; const typedOk = verdict?.ok ?? null;
@@ -585,7 +585,9 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
     try { await store.answer(card.id, g, ms, undefined, said ? { a: said } : undefined); } finally { busy.current = false; }
     if (engRes?.steps?.length) { const n = await store.sceneMisses(card.id, engRes.steps).catch(() => 0); if (n) flash(`${n} missed step${n > 1 ? "s" : ""} will come back as ${n > 1 ? "cards of their own" : "a card of its own"}`); }
     const save = store.settings.deckSave; // the story's save file before this answer: undo puts it back
-    if (note && note.fields.some((f) => f.includes("data-yuzu-set"))) { const fl = flagsToSet(note.fields, played); if (Object.keys(fl).length) void store.setDeckFlags(card.source, fl); }
+    if (note && note.fields.some((f) => f.includes("data-yuzu-set"))) { // the options' own flags count only for the option picked
+      const fl = { ...flagsToSet(mcq ? note.fields.map((f, i) => (i === 1 ? "" : f)) : note.fields, played), ...(mcq && picked !== null ? mcq[picked]?.set ?? {} : {}) };
+      if (Object.keys(fl).length) void store.setDeckFlags(card.source, fl); }
     const undoAct: Act = { kind: "grade", cardId: card.id, view, save, picked: mcq && picked !== null ? picked : undefined }; push(undoAct);
     if (before < store.settings.dailyGoal && before + 1 >= store.settings.dailyGoal) { setTimeout(() => sfx.goal(), 180); flash("Daily goal reached ★"); setEvents((e) => ({ ...e, goal: true })); }
     setResults((r) => [...r, { id: card.id, g, ms, sure, ...pickOf() }]);
