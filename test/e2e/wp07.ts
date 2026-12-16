@@ -101,7 +101,7 @@ try {
   {
     const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } }); const P = await open(ctx, "E"); await P.evaluate((x) => (window as any).yuzu.importPack(x), pack("u5", 3));
     const nid = await P.evaluate(async () => { const y = (window as any).yuzu; const n = [...y.notes.keys()][0]; await y.markImprove([n], ["unclear"], "say why"); return n; });
-    await P.click("nav.tabs >> text=Settings"); await P.click("#s-improve > summary"); await P.click("#s-improve >> button:has-text('Unmark')"); await P.waitForTimeout(200);
+    await P.click("nav.tabs >> text=Settings"); await P.click("#s-claude > summary"); await P.click("#s-improve >> button:has-text('Unmark')"); await P.waitForTimeout(200);
     const gone = await P.evaluate((n) => (window as any).yuzu.improveFor(n), nid);
     await P.click(".kit-snack >> button:has-text('Undo')"); await P.waitForTimeout(250);
     const back = await P.evaluate((n) => (window as any).yuzu.improveFor(n), nid);

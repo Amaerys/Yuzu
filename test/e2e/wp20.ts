@@ -62,10 +62,10 @@ try {
   ok("…every chip has its group on the page, and chips are 44 px", jr.dead.length === 0 && jr.h >= 44, JSON.stringify({ dead: jr.dead, h: jr.h }));
 
   // ---- 05-3 reverse cards: Languages only, message right, Undo
-  await page.locator("#s-lang input[type=checkbox]").first().scrollIntoViewIfNeeded();
-  await page.locator("#s-lang input[type=checkbox]").first().click(); await page.waitForTimeout(600);
+  await page.locator("#s-lang fieldset:last-of-type input[type=checkbox]").first().scrollIntoViewIfNeeded();
+  await page.locator("#s-lang fieldset:last-of-type input[type=checkbox]").first().click(); await page.waitForTimeout(600);
   const rev = await page.evaluate(() => { const y = (window as any).yuzu; const r = [...y.cards.values()].filter((c: any) => c.ord > 0); return { de: r.filter((c: any) => c.source.startsWith("Languages") && !c.suspended).length, med: r.filter((c: any) => !c.source.startsWith("Languages")).length }; });
-  const revMsg = await page.locator("#s-lang p.small.muted").last().innerText();
+  const revMsg = await page.locator("#s-lang fieldset:last-of-type p.small.muted").last().innerText();
   ok("reverse switch adds reverse cards to the German cards only (none to Medicine)", rev.de === 2 && rev.med === 0, JSON.stringify(rev));
   ok("…and the message says added", /2 reverse cards added/.test(revMsg), revMsg);
   await page.click(".kit-snack >> text=Undo"); await page.waitForTimeout(500);

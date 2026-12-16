@@ -121,7 +121,7 @@ try {
   else ok("deck menu has Send to Claude…", false, "menu item not found");
   await P.keyboard.press("Escape").catch(() => {}); await P.click("nav.tabs >> text=Today");
   // Settings section
-  await P.click("nav.tabs >> text=Settings"); await P.evaluate(() => { const d = document.getElementById("s-loop") as HTMLDetailsElement; if (d) d.open = true; });
+  await P.click("nav.tabs >> text=Settings"); await P.evaluate(() => { const d = document.getElementById("s-claude") as HTMLDetailsElement; if (d) d.open = true; });
   ok("Settings lists the review", /70\/100/.test(await P.locator("#s-loop").innerText()));
   await P.uncheck("[data-testid=loop-on]"); const off = await P.evaluate(() => (window as any).yuzu.loopTick(true));
   ok("off: nothing is sent", /off/.test(off), off);

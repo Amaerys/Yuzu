@@ -46,7 +46,7 @@ try {
     ok(`${tag} Settings has two side-by-side columns (Look | Import first)`, cols.n === 2 && cols.lefts[1] > cols.lefts[0] + 300 && cols.first[0] === "s-look" && cols.first[1] === "s-import", JSON.stringify(cols));
     const order = await P.evaluate(() => { const ids = [...document.querySelectorAll("details.section[id]")].map((d) => d.id); return ids; });
     const chips = await P.evaluate(() => [...document.querySelectorAll(".jump-row .chip")].map((b) => b.textContent));
-    const want = ["s-look", "s-study", "s-exam", "s-remind", "s-import", "s-inbox", "s-improve", "s-media", "s-google", "s-sync", "s-data", "s-diag"];
+    const want = ["s-look", "s-study", "s-lang", "s-exam", "s-remind", "s-import", "s-claude", "s-media", "s-google", "s-sync", "s-data", "s-diag"];
     ok(`${tag} the page order of the groups matches the jump row`, JSON.stringify(order.filter((x) => want.includes(x))) === JSON.stringify(want) && chips[0] === "Look" && chips.indexOf("Import") === (chips.includes("Languages") ? chips.indexOf("Languages") : chips.indexOf("Reminders")) + 1, order.join(","));
     const gTop = () => P.evaluate(() => Math.round(document.getElementById("s-google")!.getBoundingClientRect().top + scrollY));
     const g0 = await gTop(); await P.click("#s-study > summary"); await P.waitForTimeout(150); const g1 = await gTop(); await P.click("#s-study > summary");

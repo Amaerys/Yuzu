@@ -1,5 +1,6 @@
 import { lastSignInEvent, setSignInMode, signInMode, type SignInMode } from "../lib/google";
 import { LoopSettings } from "./LoopReview";
+import { LangSettings } from "./LangSettings";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { IconBrush, IconCap, IconCards, IconCloud, IconHelp } from "./icons";
 import { fmtDate, fmtDateTime, fmtTime } from "../lib/dates";
@@ -178,10 +179,18 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
     };
     el.addEventListener("toggle", save, true); return () => el.removeEventListener("toggle", save, true);
   }, []);
+  // The GitHub sync fields: on their own, or folded under Google Drive as the fallback
+  const githubForm = (<>
+        {store.syncOwnerMoved && <p className="small" style={{ marginTop: 0, color: "var(--orange)" }}>The repositories moved to the <b>Yuzu-cards</b> organisation on 02/11/2026: the owner here was updated. Your old token belongs to the old owner, so make a new fine-grained token with resource owner Yuzu-cards and paste it below.</p>}
+        <p className="small muted" style={{ marginTop: 0 }}>Uses a <b>private</b> GitHub repository, like Orange. Create one named <b>yuzu-data</b>, then a fine-grained token limited to it with <b>Contents: read and write</b>. The token stays on this device.</p>
+        <div className="field"><label>GitHub username</label><input defaultValue={sy.owner} autoCapitalize="none" onBlur={(e) => setSync({ owner: e.target.value.trim() })} placeholder="Yuzu-cards" /></div>
+        <div className="field"><label>Repository</label><input defaultValue={sy.repo} autoCapitalize="none" onBlur={(e) => setSync({ repo: e.target.value.trim() })} /></div>
+        <div className="field"><label>Token</label><div className="row"><input className="grow" type={showToken ? "text" : "password"} defaultValue={sy.token} autoCapitalize="none" onBlur={(e) => setSync({ token: e.target.value.trim() })} placeholder="github_pat_…" /><button className="btn" onClick={() => setShowToken(!showToken)}>{showToken ? "Hide" : "Show"}</button></div></div>
+  </>);
   return (
     <div className="screen" ref={root}>
       <h1>Settings</h1>
-      <JumpRow hide={reversible.length ? [] : ["s-lang"]} />
+      <JumpRow />
       <div className="settings-cols">
       <div className="settings-col">
       <AdvancedToggle />
@@ -206,15 +215,23 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
           <div className="seg card-seg" role="radiogroup" aria-label="Today screen">{(["calm", "full"] as const).map((v) => <button key={v} role="radio" aria-checked={(s.todayLayout ?? "calm") === v} className={(s.todayLayout ?? "calm") === v ? "on" : ""} onClick={() => store.saveSettings({ todayLayout: v })} data-testid={"today-" + v}>{v === "calm" ? "Calm" : "Everything"}</button>)}</div>
           <p className="small muted" style={{ margin: "6px 0 0" }}>Calm shows what's next with one button, at most three suggestions, and folds the rest (search, the week ahead, categories, more ways to study) under More. Everything shows it all at once. This device only.</p>
         </fieldset>
-        <fieldset className="set-group"><legend>Sound and feel</legend>
+        <fieldset className="set-group"><legend>Study screen</legend>
+        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={s.nightCards} onChange={(e) => store.saveSettings({ nightCards: e.target.checked })} /> Slate cards: dark card paper, easier at night</label>
+        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" defaultChecked={pref("yuzu-storyscreens", true) && pref("yuzu-realmlook", true)} onChange={(e) => { setPref("yuzu-storyscreens", e.target.checked); setPref("yuzu-realmlook", e.target.checked); }} data-testid="opt-storyscreens" /> Story look: a title screen when a chapter opens, a reward when it ends, and each story part's own colours</label>
+        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" defaultChecked={pref("yuzu-board", true)} onChange={(e) => setPref("yuzu-board", e.target.checked)} data-testid="opt-board" /> Side board on Today on a very wide screen (the week ahead, stories, reading)</label>
+        </fieldset>
+        <fieldset className="set-group"><legend>Sound, touch and gestures</legend>
           <label className="row small" style={{ margin: "12px 0 0" }}><input type="checkbox" checked={s.sfx} onChange={(e) => { store.saveSettings({ sfx: e.target.checked }); if (e.target.checked) setTimeout(() => sfx.answer(3), 50); }} /> Sound effects (short 8-bit blips on answers, goal and boss fights)</label>
           <DeviceToggles />
+        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={s.swipe} onChange={(e) => store.saveSettings({ swipe: e.target.checked })} /> Swipe to rate (← Again · ↓ Hard · → Good · ↑ Easy)</label>
+        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" defaultChecked={pref("yuzu-tabswipe", true) && pref("yuzu-rowswipe", true)} onChange={(e) => { const on = e.target.checked; try { localStorage.setItem("yuzu-tabswipe", on ? "1" : "0"); } catch { /* fine */ } setPref("yuzu-rowswipe", on); window.dispatchEvent(new Event("yuzu-tabswipe")); }} data-testid="opt-tabswipe" /> Swipe sideways: between tabs, and on Library rows (a card: flag or pause; a deck: study or pin)</label>
+        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" defaultChecked={(() => { try { return localStorage.getItem("yuzu-wheel") === "1"; } catch { return false; } })()} onChange={(e) => { try { localStorage.setItem("yuzu-wheel", e.target.checked ? "1" : "0"); } catch { /* fine */ } }} data-testid="opt-wheel" /> Quick action wheel: holding a card with a finger opens six actions around it (off: the card menu)</label>
         </fieldset>
         </div>
       </details>
       </Chapter>
       <Chapter id="study" title="Studying" sub="what you learn, and when" icon={<IconCap size={18} />}>
-      <details className="section" id="s-study"><summary>Daily study <span className="small muted">{s.newPerDay} new a day · goal {s.dailyGoal} · {Math.round(s.scheduler.desiredRetention * 100)}% recall · day starts {String(s.rollover).padStart(2, "0")}:00</span><span className="where sync mix" title="Kept the same on all your devices, except Slate cards, Swipe to rate and Type the answer, which stay on this device">syncs · 3 this device</span></summary>
+      <details className="section" id="s-study"><summary>Daily study <span className="small muted">{s.newPerDay} new a day · goal {s.dailyGoal} · {Math.round(s.scheduler.desiredRetention * 100)}% recall · day starts {String(s.rollover).padStart(2, "0")}:00</span><span className="where sync" title="Kept the same on all your devices">syncs</span></summary>
       <div className="card-box">
         <fieldset className="set-group"><legend>How much each day</legend>
         <Slider label="New cards per day" value={s.newPerDay} min={0} max={100} step={1} onCommit={(v) => store.saveSettings({ newPerDay: v })} sub="Each new card brings about 10 reviews over its first year." />
@@ -246,18 +263,9 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
             {[0, 1, 2].map((h) => <option key={h} value={h}>{h}</option>)}
           </select></div>
         </fieldset>
-        <fieldset className="set-group"><legend>During a session</legend>
-        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={s.nightCards} onChange={(e) => store.saveSettings({ nightCards: e.target.checked })} /> Slate cards (dark card paper, easier at night)</label>
-        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={s.swipe} onChange={(e) => store.saveSettings({ swipe: e.target.checked })} /> Swipe to rate (← Again · ↓ Hard · → Good · ↑ Easy)</label>
-        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" defaultChecked={(() => { try { return localStorage.getItem("yuzu-tabswipe") !== "0"; } catch { return true; } })()} onChange={(e) => { try { localStorage.setItem("yuzu-tabswipe", e.target.checked ? "1" : "0"); } catch { /* fine */ } window.dispatchEvent(new Event("yuzu-tabswipe")); }} data-testid="opt-tabswipe" /> Swipe sideways to change tabs (rows in the Library swipe on their own: flag, pause, study, pin)</label>
-        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" defaultChecked={(() => { try { return localStorage.getItem("yuzu-wheel") === "1"; } catch { return false; } })()} onChange={(e) => { try { localStorage.setItem("yuzu-wheel", e.target.checked ? "1" : "0"); } catch { /* fine */ } }} data-testid="opt-wheel" /> Quick action wheel: holding a card with a finger opens six actions around it (off: the card menu)</label>
-        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" defaultChecked={pref("yuzu-rowswipe", true)} onChange={(e) => setPref("yuzu-rowswipe", e.target.checked)} data-testid="opt-rowswipe" /> Swipe rows in the Library (a card: flag or pause; a deck: study or pin)</label>
+        <fieldset className="set-group"><legend>Session</legend>
         <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={store.settings.storyFirst !== false} onChange={(e) => store.saveSettings({ storyFirst: e.target.checked })} data-testid="opt-storyfirst" /> Stories open the session: today's new story lines come first, before the cards that are due</label>
-        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" defaultChecked={pref("yuzu-storyscreens", true)} onChange={(e) => setPref("yuzu-storyscreens", e.target.checked)} data-testid="opt-storyscreens" /> Story screens: a title when a chapter opens and a reward when it is finished</label>
-        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" defaultChecked={pref("yuzu-realmlook", true)} onChange={(e) => setPref("yuzu-realmlook", e.target.checked)} data-testid="opt-realmlook" /> Realm colours: the study screen takes a story part's own colours</label>
-        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" defaultChecked={pref("yuzu-board", true)} onChange={(e) => setPref("yuzu-board", e.target.checked)} data-testid="opt-board" /> Side board on Today on a very wide screen (the week ahead, stories, reading)</label>
         <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={s.autoGrade ?? true} onChange={(e) => store.saveSettings({ autoGrade: e.target.checked })} /> Game cards grade themselves (right = Good, wrong = Again)</label>
-        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={s.typeAnswers} onChange={(e) => store.saveSettings({ typeAnswers: e.target.checked })} /> Type the answer on language cards</label>
         <div className="row small" style={{ margin: "8px 0", gap: 8, flexWrap: "wrap" }}><span className="grow">A break reminder during a session</span>
           <div className="seg" role="radiogroup" aria-label="Break reminder">{[0, 20, 30, 45].map((m) => <button key={m} role="radio" aria-checked={(s.timebox ?? 0) === m} className={(s.timebox ?? 0) === m ? "on" : ""} onClick={() => store.saveSettings({ timebox: m })} data-testid={"timebox-" + m}>{m ? `${m} min` : "Off"}</button>)}</div></div>
         <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={s.planScreen} onChange={(e) => store.saveSettings({ planScreen: e.target.checked })} /> Ask how long before a session (off: start straight away)</label>
@@ -279,17 +287,17 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
       </div>
 
       </details>
-      <ExamSettings />
-      <ReminderSettings />
-      {reversible.length > 0 && <details className="section" id="s-lang"><summary>Language cards <span className="small muted">reverse and typed cards</span><span className="where sync" title="Kept the same on all your devices">syncs</span></summary>
-        <div className="card-box">
+      <details className="section" id="s-lang"><summary>Language and voice <span className="small muted">voice, typing and dictation, der/die/das colours{reversible.length ? ", reverse cards" : ""}</span><span className="where sync mix" title="Reverse cards and typed answers sync; the voice, dictation and colours stay on this device">syncs · voice this device</span></summary>
+        <LangSettings reverse={reversible.length > 0 && <fieldset className="set-group"><legend>Reverse cards</legend>
           <p className="small muted" style={{ marginTop: 0 }}>Reverse cards ask the other direction (German → English as well as English → German), only for cards in your Languages decks — medical cards of the same note type are left alone. Turning one off pauses its reverse cards; history is kept.</p>
           {reversible.map(({ nt, notes, on }) => (
             <label key={nt.id} className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={revOn.get(nt.id) ?? false} onChange={async (e) => { const on = e.target.checked; setRevMsg("Working…"); const n = (await store.setReverse(nt.id, on)) ?? 0; const said = (k: boolean, x: number) => `${x.toLocaleString()} reverse card${x === 1 ? "" : "s"} ${k ? "added" : "paused"} (Languages decks only).`; setRevMsg(said(on, n)); if (n) snackbar(said(on, n), async () => { const m = (await store.setReverse(nt.id, !on)) ?? 0; setRevMsg(said(!on, m)); }); }} /> {nt.name} <span className="muted">· {notes.toLocaleString()} notes</span></label>
           ))}
           {revMsg && <p className="small muted" style={{ marginBottom: 0 }}>{revMsg}</p>}
-        </div>
-      </details>}
+        </fieldset>} />
+      </details>
+      <ExamSettings />
+      <ReminderSettings />
       </Chapter>
       </div><div className="settings-col">
       <Chapter id="cards" title="Cards & files" sub="bringing cards and pictures in" icon={<IconCards size={18} />}>
@@ -305,18 +313,19 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
       </div>
 
       </details>
-      <details className="section" id="s-inbox"><summary>Inbox <span className="small muted">{store.inbox.length ? `${store.inbox.length} pack${store.inbox.length === 1 ? "" : "s"} waiting` : "packs from Claude · empty"}</span><span className="where sync" title="Kept the same on all your devices">syncs</span></summary>
+      <details className="section" id="s-claude"><summary>Claude <span className="small muted">{[store.inbox.length ? `${store.inbox.length} pack${store.inbox.length === 1 ? "" : "s"} waiting` : "inbox empty", (() => { const n = store.improveList().length; return n ? `${n.toLocaleString()} to improve` : ""; })(), s.claudeLoop ? "weekly review on" : ""].filter(Boolean).join(" · ")}</span><span className="where sync" title="Kept the same on all your devices">syncs</span></summary>
       <div className="card-box">
+        <fieldset className="set-group" id="s-inbox"><legend>Inbox</legend>
         <p className="small muted" style={{ marginTop: 0 }}>Packs placed in the <b>inbox</b> folder {store.syncBackend() === "drive" ? <>on Drive (My Apps › Yuzu › collection › inbox)</> : <>of your sync repository</>} arrive here on the next sync and wait for your review. {store.inbox.length ? `${store.inbox.length} waiting.` : "Nothing waiting."}{store.packLog.length ? ` ${store.packLog.length} packs added so far (removable).` : ""}</p>
         <button className="btn block" onClick={onInbox}>Open inbox</button>
+        </fieldset>
+        <fieldset className="set-group" id="s-improve"><legend>Cards to improve</legend>
+        <ImproveSection />
+        </fieldset>
+        <fieldset className="set-group" id="s-loop"><legend>Weekly review</legend>
+        <LoopSettings />
+        </fieldset>
       </div>
-
-      </details>
-      <details className="section" id="s-improve"><summary>Cards to improve <span className="small muted">{(() => { const n = store.improveList().length; return n ? `${n.toLocaleString()} marked for Claude` : "none marked"; })()}</span><span className="where sync" title="Kept the same on all your devices">syncs</span></summary>
-      <ImproveSection />
-      </details>
-      <details className="section" id="s-loop"><summary>Weekly review from Claude <span className="small muted">{!s.claudeLoop ? "off" : store.loopReviews.length ? `last ${store.loopReviews[0].week.start.split("-").reverse().join("/")}` : "on, none yet"}</span><span className="where sync" title="Kept the same on all your devices">syncs</span></summary>
-      <LoopSettings />
       </details>
       <details className="section" id="s-media"><summary>Images and sounds <span className="small muted">files for your cards</span><span className="where dev mix" title="The files, playing sounds automatically and downloading shared images stay on this device; Hidden fields and Share images between devices are the same on all your devices">this device · 2 sync</span></summary>
       <div className="card-box">
@@ -393,17 +402,9 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
           ? <p className="small muted" style={{ marginTop: 0 }}>Cards sync through <b>Google Drive</b> (My Apps › Yuzu › collection), with your Google sign-in — no tokens to manage. Change it under Google above.</p>
           : null}
         {store.syncBackend() === "drive" ? <details className="how" style={{ margin: "0 0 8px" }}><summary className="small">GitHub (fallback)</summary>
-        {store.syncOwnerMoved && <p className="small" style={{ marginTop: 0, color: "var(--orange)" }}>The repositories moved to the <b>Yuzu-cards</b> organisation on 02/11/2026: the owner here was updated. Your old token belongs to the old owner, so make a new fine-grained token with resource owner Yuzu-cards and paste it below.</p>}
-        <p className="small muted" style={{ marginTop: 0 }}>Uses a <b>private</b> GitHub repository, like Orange. Create one named <b>yuzu-data</b>, then a fine-grained token limited to it with <b>Contents: read and write</b>. The token stays on this device.</p>
-        <div className="field"><label>GitHub username</label><input defaultValue={sy.owner} autoCapitalize="none" onBlur={(e) => setSync({ owner: e.target.value.trim() })} placeholder="Yuzu-cards" /></div>
-        <div className="field"><label>Repository</label><input defaultValue={sy.repo} autoCapitalize="none" onBlur={(e) => setSync({ repo: e.target.value.trim() })} /></div>
-        <div className="field"><label>Token</label><div className="row"><input className="grow" type={showToken ? "text" : "password"} defaultValue={sy.token} autoCapitalize="none" onBlur={(e) => setSync({ token: e.target.value.trim() })} placeholder="github_pat_…" /><button className="btn" onClick={() => setShowToken(!showToken)}>{showToken ? "Hide" : "Show"}</button></div></div>
+        {githubForm}
         </details> : <>
-        {store.syncOwnerMoved && <p className="small" style={{ marginTop: 0, color: "var(--orange)" }}>The repositories moved to the <b>Yuzu-cards</b> organisation on 02/11/2026: the owner here was updated. Your old token belongs to the old owner, so make a new fine-grained token with resource owner Yuzu-cards and paste it below.</p>}
-        <p className="small muted" style={{ marginTop: 0 }}>Uses a <b>private</b> GitHub repository, like Orange. Create one named <b>yuzu-data</b>, then a fine-grained token limited to it with <b>Contents: read and write</b>. The token stays on this device.</p>
-        <div className="field"><label>GitHub username</label><input defaultValue={sy.owner} autoCapitalize="none" onBlur={(e) => setSync({ owner: e.target.value.trim() })} placeholder="Yuzu-cards" /></div>
-        <div className="field"><label>Repository</label><input defaultValue={sy.repo} autoCapitalize="none" onBlur={(e) => setSync({ repo: e.target.value.trim() })} /></div>
-        <div className="field"><label>Token</label><div className="row"><input className="grow" type={showToken ? "text" : "password"} defaultValue={sy.token} autoCapitalize="none" onBlur={(e) => setSync({ token: e.target.value.trim() })} placeholder="github_pat_…" /><button className="btn" onClick={() => setShowToken(!showToken)}>{showToken ? "Hide" : "Show"}</button></div></div>
+        {githubForm}
         </>}
         <div className="field"><label>This device's name</label><input defaultValue={s.deviceName} onBlur={(e) => store.saveSettings({ deviceName: e.target.value })} placeholder="S25 Ultra" /></div>
         <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={sy.auto} onChange={(e) => setSync({ auto: e.target.checked })} /> Sync automatically after changes</label>
@@ -743,7 +744,7 @@ function ReminderSettings() {
 
 /** Jump row (Orange 8.11.0): one tap to a group; it opens the group and scrolls to it. */
 // In page order, chapter by chapter (Look · Studying · Cards & files · Google, sync & backups · Help); on a desktop the first two chapters are the left column.
-const GROUPS: [string, string][] = [["s-look", "Look"], ["s-study", "Studying"], ["s-exam", "Exams"], ["s-remind", "Reminders"], ["s-lang", "Languages"], ["s-import", "Import"], ["s-inbox", "Inbox"], ["s-improve", "Improve"], ["s-media", "Media"], ["s-google", "Google"], ["s-sync", "Sync"], ["s-data", "Backups"], ["s-diag", "Diagnostics"]];
+const GROUPS: [string, string][] = [["s-look", "Look"], ["s-study", "Studying"], ["s-lang", "Language and voice"], ["s-exam", "Exams"], ["s-remind", "Reminders"], ["s-import", "Import"], ["s-claude", "Claude"], ["s-media", "Media"], ["s-google", "Google"], ["s-sync", "Sync"], ["s-data", "Backups"], ["s-diag", "Diagnostics"]];
 function JumpRow({ hide = [] }: { hide?: string[] }) {
   const go = (id: string) => { const d = document.getElementById(id) as HTMLDetailsElement | null; if (!d) return; d.open = true; d.scrollIntoView({ block: "start", behavior: "smooth" }); };
   return <nav className="jump-row" aria-label="Settings groups">{GROUPS.filter(([id]) => !hide.includes(id)).map(([id, l]) => <button key={id} className="chip" data-to={id} onClick={() => go(id)}>{l}</button>)}<button className="chip" data-hint="Controls|Every keyboard key, mouse action and gamepad button (also ? or View on a pad)." onClick={() => window.dispatchEvent(new CustomEvent("yuzu-keys"))}>Controls ⌨</button></nav>;
@@ -818,11 +819,11 @@ function SignInWay() {
  * repeated on every group inside it, so Look, Studying, Google/sync, Cards and Help read as different places. */
 /** Fewer things on the Settings page: the rarely needed sections stay folded away until asked for (this device only).
  *  A hidden section that something opens (a link from a tip, a search) shows itself: only closed ones are hidden. */
-const ADV = ["s-lang", "s-loop", "s-media", "s-remind", "s-diag"];
+const ADV = ["s-media", "s-remind", "s-diag"];
 function AdvancedToggle() {
   const [on, setOn] = useState(() => { try { const v = localStorage.getItem("yuzu-adv"); return v ? v === "1" : !!navigator.webdriver; /* the test browser sees everything unless told otherwise */ } catch { return false; } });
   useEffect(() => { document.documentElement.dataset.adv = on ? "1" : "0"; for (const id of ADV) document.getElementById(id)?.classList.add("adv"); });
-  return <label className="row small adv-toggle" data-testid="adv-toggle"><input type="checkbox" checked={on} onChange={(e) => { setOn(e.target.checked); try { localStorage.setItem("yuzu-adv", e.target.checked ? "1" : "0"); } catch { /* fine */ } }} /> Show advanced settings <span className="muted">(language card types, weekly review, media files, reminders, diagnostics)</span></label>;
+  return <label className="row small adv-toggle" data-testid="adv-toggle"><input type="checkbox" checked={on} onChange={(e) => { setOn(e.target.checked); try { localStorage.setItem("yuzu-adv", e.target.checked ? "1" : "0"); } catch { /* fine */ } }} /> Show advanced settings <span className="muted">(media files, reminders, diagnostics)</span></label>;
 }
 function Chapter({ id, title, sub, icon, children }: { id: string; title: string; sub: string; icon: ReactNode; children: ReactNode }) {
   return <section className="set-chapter" data-ch={id} aria-labelledby={"ch-" + id}>

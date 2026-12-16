@@ -122,7 +122,7 @@ try {
   await A.screenshot({ path: `${scratch}/wp05/data.png` });
   // the Settings tags
   const tags = await A.evaluate(() => Object.fromEntries(["s-study", "s-media", "s-google"].map((id) => [id, document.querySelector(`#${id} > summary .where`)?.textContent ?? ""])));
-  ok("05-5: mixed groups say so", /syncs · 3 this device/.test(tags["s-study"]) && /this device · 2 sync/.test(tags["s-media"]) && /syncs · sign-in this device/.test(tags["s-google"]), JSON.stringify(tags));
+  ok("05-5: mixed groups say so", /^syncs$/.test(tags["s-study"]) && /this device · 2 sync/.test(tags["s-media"]) && /syncs · sign-in this device/.test(tags["s-google"]), JSON.stringify(tags));
   await A.locator("#s-study > summary").screenshot({ path: `${scratch}/wp05/tag-study.png` });
 } finally {
   console.log("errors:", errors.length ? errors : "none"); if (fails.length || errors.length) { console.log("FAILED:", fails); process.exitCode = 1; }
