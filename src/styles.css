@@ -21,7 +21,7 @@
 }
 :root[data-theme="gameboy"] {
   --ink: #0f380f; --ink-2: #1c4a1c; --ink-3: #2a5c26; --line: #4f7a2a; --line-soft: #346430;
-  --text: #cadc9f; --muted: #8bac0f; --paper: #cadc9f; --paper-2: #8bac0f; --paper-ink: #0f380f; --paper-edge: #0f380f; --slate: #1c4a1c;
+  --text: #cadc9f; --muted: #b4d062; --paper: #cadc9f; --paper-2: #8bac0f; --paper-ink: #0f380f; --paper-edge: #0f380f; --slate: #1c4a1c;
   --yuzu: #e0f0a0; --yuzu-dark: #8bac0f; --leaf: #b5d63a; --clay: #ff7a1a; --amber: #e0c040; --sky: #9bbc0f;
 }
 :root[data-theme="night"] {

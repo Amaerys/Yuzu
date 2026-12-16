@@ -1,5 +1,7 @@
 import { lastSignInEvent, setSignInMode, signInMode, type SignInMode } from "../lib/google";
 import { LoopSettings } from "./LoopReview";
+import { readErrors, clearErrors } from "../lib/errlog";
+import { copyReport } from "../lib/report";
 import { LangSettings } from "./LangSettings";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { IconBrush, IconCap, IconCards, IconCloud, IconHelp } from "./icons";
@@ -437,6 +439,7 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
           <button className="btn" style={{ marginLeft: 6 }} onClick={async () => { const b = await store.updateCopyBlob(); if (b) downloadBlob(b, `yuzu-before-${store.updateCopy!.to}.json`); else snackbar("That copy is no longer on this device"); }}>Save it as a file</button>
           <div className="muted" style={{ marginTop: 4 }}>To go back to it: Restore from a file, below.</div>
         </div>}
+        <SafetyRow />
         <SketchyRow />
         <div className="small muted">{store.notes.size.toLocaleString()} notes · {store.cards.size.toLocaleString()} cards · {store.reviews.length.toLocaleString()} reviews on this device. A quick backup holds only what cannot be rebuilt (reviews, scheduling, settings, your hooks; about 1 MB); the full one includes every card's text.</div>
         <div className="row" style={{ marginTop: 10 }}>
@@ -486,9 +489,22 @@ function Diagnostics() {
       <div>Storage: {info.quota ?? "…"} · persistent: {info.persisted ?? "…"} · offline cache: {info.sw ?? "…"}</div>
       {store.loadNotes.length > 0 && <div className="muted" style={{ marginTop: 6 }}>On load: {store.loadNotes.join("; ")}</div>}
       {info.lastError && <div className="muted" style={{ marginTop: 6 }}>Last error ({fmtDateTime(info.lastError.at)}, {info.lastError.where}): {info.lastError.message}</div>}
+      <ProblemLog />
       <button className="btn block" style={{ marginTop: 10 }} onClick={repairApp}>Repair app (reload the latest version, keep data)</button>
     </div>
   );
+}
+
+/** 2.0: the last problems on this device and one button that copies a report Claude can read (no card text in it). */
+function ProblemLog() {
+  const [errs, setErrs] = useState(readErrors); const [what, setWhat] = useState("");
+  return <div className="problem-log" style={{ marginTop: 10 }}>
+    <div className="row" style={{ gap: 8, alignItems: "center" }}><b className="grow">{errs.length ? `${errs.length} problem${errs.length === 1 ? "" : "s"} logged` : "No problems logged"}</b>{errs.length > 0 && <button className="chip" onClick={() => { clearErrors(); setErrs([]); }}>Clear</button>}</div>
+    {errs.length > 0 && <ul className="muted" style={{ maxHeight: 180, overflow: "auto", paddingLeft: 18, margin: "6px 0" }}>{errs.slice(0, 10).map((e) => <li key={e.at}>{fmtDateTime(e.at)} · {e.where}: {e.message}</li>)}</ul>}
+    <div className="field" style={{ marginTop: 6 }}><label htmlFor="diag-what">What were you doing? (optional)</label><input id="diag-what" value={what} onChange={(e) => setWhat(e.target.value)} placeholder="e.g. answered a choice card and it moved on by itself" /></div>
+    <button className="btn primary block" onClick={async () => { const r = await copyReport(what.trim()); snackbar(r === "copied" ? "Report copied: paste it to Claude" : "Report saved as a file: send it to Claude"); }}>Copy a report for Claude</button>
+    <p className="muted" style={{ margin: "4px 0 0" }}>It holds the version, browser, screen, storage, counts, settings and these problems. No card text.</p>
+  </div>;
 }
 
 /** The full list of files the cards use that this device doesn't have, by deck, with a CSV to check against Anki. */
@@ -751,6 +767,22 @@ function JumpRow({ hide = [] }: { hide?: string[] }) {
 }
 
 /** Sketchy fields and tags: removed on the user's call (12/11/2026); a copy stays on this device to put them back. */
+/** Two promises, shown plainly: the browser won't clear Yuzu, and Drive keeps a dated copy every day. */
+function SafetyRow() {
+  const [kept, setKept] = useState<boolean | null>(null); const [last, setLast] = useState<string | null>(null); const [tried, setTried] = useState(false);
+  useEffect(() => { (async () => { try { setKept((await navigator.storage?.persisted?.()) ?? null); } catch { setKept(null); } try { setLast((await getMeta<{ day: string } | null>("backupAt", null))?.day ?? null); } catch { /* fine */ } })(); }, []);
+  const drive = store.syncBackend() === "drive" && store.syncConfigured();
+  const protect = async () => { setTried(true); try { const ok = (await navigator.storage?.persist?.()) ?? false; setKept(ok); snackbar(ok ? "Protected: the browser won't clear your cards" : "The browser said not yet"); } catch { setKept(false); } };
+  return <div className="safety small" data-testid="safety" style={{ margin: "0 0 10px", display: "grid", gap: 6 }}>
+    {kept !== null && <div className="row" style={{ gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+      <span><b>{kept ? "Protected." : "Not protected yet."}</b> {kept ? "The browser won't clear Yuzu's cards to free space." : "If the device runs low on space, the browser may clear Yuzu's cards."}</span>
+      {!kept && <button className="btn" onClick={protect}>Protect my cards</button>}
+      {!kept && tried && <span className="muted" style={{ flexBasis: "100%" }}>Browsers say yes to apps you've installed. In Edge: the ⋯ menu › Apps › Install Yuzu, open it from there, then tap Protect my cards again.</span>}
+    </div>}
+    <div><b>Daily Drive backup: {drive ? "on." : "off."}</b> {drive ? (last ? `Last copy ${backupDay(last)}. ` : "The first copy is made after the next sync. ") + "The last 7 days and one a week for 4 weeks are kept in My Apps/Yuzu/backups." : "Connect Google under Google and choose Drive for sync, and Yuzu keeps a dated copy every day (the last 7 days, then weekly)."}</div>
+  </div>;
+}
+
 function SketchyRow() {
   const [kept, setKept] = useState<number | null>(null); const [busy, setBusy] = useState(false); store.getVersion();
   useEffect(() => { store.sketchyBackupSize().then(setKept).catch(() => setKept(0)); }, [store.getVersion()]);

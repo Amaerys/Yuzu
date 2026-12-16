@@ -24,3 +24,12 @@
 }
 :root:is([data-ui="clean"], [data-ui="paper"]) .hist-card, :root:is([data-ui="clean"], [data-ui="paper"]) .hist-show { border-radius: 10px; }
 .wb-forms { margin-top: 4px; font-style: italic; opacity: .85; } /* verb forms in the word bubble (1.16) */
+
+/* Long card lists: rows off screen skip layout and paint until scrolled near. */
+.lazy-row { content-visibility: auto; contain-intrinsic-size: auto 58px; }
+.list-more { padding: 12px 0; text-align: center; }
+.health-part { margin-top: 12px; }
+.health-part h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 17px; }
+.health-list { max-height: 260px; overflow: auto; margin: 6px 0 10px; padding-left: 18px; }
+.whats-new { padding-left: 18px; margin: 6px 0 14px; line-height: 1.45; }
+.whats-new li { margin: 6px 0; }

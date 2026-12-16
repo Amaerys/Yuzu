@@ -73,6 +73,7 @@ hr#answer { border: 0; border-top: 2px dashed rgba(0,0,0,.18); margin: 16px -4px
 
 /** One sentence read aloud from its speaker: the line lights up while it's read; a second tap soon after reads it slower. */
 let sayNow: { b: HTMLElement; at: number } | null = null;
+const sayKey: { b: HTMLElement | null } = { b: null }; // the sentence S and A last read
 function sayOne(root: ShadowRoot, b: HTMLElement, lang: string) {
   const text = b.dataset.say ?? ""; if (!text) return;
   const slow = sayNow?.b === b && Date.now() - sayNow.at < 5000; const me = { b, at: Date.now() }; sayNow = me;
@@ -385,7 +386,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
     setQueue((q) => { const seen = new Set(q.slice(idx).map((c) => c.id)); const add = back.filter((c) => !seen.has(c.id)); if (!add.length) return q; const at = Math.min(q.length, idx + 1); setGrew({ n: add.length, at: now }); if (preset) return insertApart(q, at, add, (c) => store.drillSystem(c)); return [...q.slice(0, at), ...add, ...q.slice(at)]; }); // a drill keeps systems apart
   }, [idx]);
 
-  useEffect(() => { shownAt.current = Date.now(); setBubble(null); lastRead.current = 0; setShowAnswer(false); setPicked(null); setGameRes(null); setEngRes(null); setEngOff(false); setOptsShown(false); explainDraft.current = null; setGradeOpen(false); setAutoHold(false); setInfo(false); setTyped(""); setHint(false); setHookOpen(false); setHookText(card ? store.hookFor(card.nid) : "");
+  useEffect(() => { shownAt.current = Date.now(); sayKey.b = null; setBubble(null); lastRead.current = 0; setShowAnswer(false); setPicked(null); setGameRes(null); setEngRes(null); setEngOff(false); setOptsShown(false); explainDraft.current = null; setGradeOpen(false); setAutoHold(false); setInfo(false); setTyped(""); setHint(false); setHookOpen(false); setHookText(card ? store.hookFor(card.nid) : "");
     const ro = reopen.current; reopen.current = null; if (card && ro?.id === card.id) { setPicked(ro.picked); setShowAnswer(true); setAutoHold(true); } }, [card?.id]);
 
   useEffect(() => {
@@ -424,6 +425,11 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
       if (e.key === "d") setDrawing((d) => !d);
       if (e.key === "r") playSounds(cardSounds(document.querySelector(".study .card-host")?.shadowRoot));
       if (e.key === "z" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); undo(); }
+      if ((e.key === "u" || e.key === "Backspace") && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); undo(); } // back to the last card
+      if ((e.key === "s" || e.key === "a") && !e.ctrlKey && !e.metaKey && !e.altKey && lang) { // the card's sentences, one at a time: S the next, A the same again (slower)
+        const btns = [...document.querySelectorAll<HTMLElement>(".study .card-host")].flatMap((h) => [...(h.shadowRoot?.querySelectorAll<HTMLElement>(".yz-say") ?? [])]);
+        if (btns.length) { e.preventDefault(); const at = sayKey.b ? btns.indexOf(sayKey.b) : -1; const b = e.key === "a" ? btns[Math.max(0, at)] : btns[(at + 1) % btns.length]; sayKey.b = b; sayOne(b.getRootNode() as ShadowRoot, b, lang); }
+      }
       // Escape is handled by useBack (topmost overlay only), so an info sheet on top closes first.
     };
     keyRef.current = onKey; // the listener below stays put and calls the newest handler (see escRef)

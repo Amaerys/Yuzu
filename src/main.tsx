@@ -1,3 +1,4 @@
+import { logError } from "./lib/errlog";
 import { setHiddenFields } from "./lib/render";
 import { createRoot } from "react-dom/client";
 import { App } from "./ui/App";
@@ -27,6 +28,7 @@ createRoot(document.getElementById("root")!).render(<App />);
 const remember = (where: string, e: unknown) => {
   const message = (e as any)?.message ?? String(e);
   import("./lib/db").then((db) => db.setMeta("lastError", { at: Date.now(), where, message }).catch(() => {})).catch(() => {});
+  logError(where, e);
   if (!/ResizeObserver loop|Script error\.?$/.test(message)) store.noteError(where, e).catch(() => {}); // counted for the weekly packet (Settings → Weekly review)
 };
 window.addEventListener("error", (e) => remember("error", e.error ?? e.message));

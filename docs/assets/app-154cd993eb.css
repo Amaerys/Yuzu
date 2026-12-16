@@ -21,7 +21,7 @@
 }
 :root[data-theme="gameboy"] {
   --ink: #0f380f; --ink-2: #1c4a1c; --ink-3: #2a5c26; --line: #4f7a2a; --line-soft: #346430;
-  --text: #cadc9f; --muted: #8bac0f; --paper: #cadc9f; --paper-2: #8bac0f; --paper-ink: #0f380f; --paper-edge: #0f380f; --slate: #1c4a1c;
+  --text: #cadc9f; --muted: #b4d062; --paper: #cadc9f; --paper-2: #8bac0f; --paper-ink: #0f380f; --paper-edge: #0f380f; --slate: #1c4a1c;
   --yuzu: #e0f0a0; --yuzu-dark: #8bac0f; --leaf: #b5d63a; --clay: #ff7a1a; --amber: #e0c040; --sky: #9bbc0f;
 }
 :root[data-theme="night"] {
@@ -1144,6 +1144,15 @@ body:has(.sheet-backdrop) .kit-snack { bottom: auto; top: calc(12px + var(--safe
 }
 :root:is([data-ui="clean"], [data-ui="paper"]) .hist-card, :root:is([data-ui="clean"], [data-ui="paper"]) .hist-show { border-radius: 10px; }
 .wb-forms { margin-top: 4px; font-style: italic; opacity: .85; } /* verb forms in the word bubble (1.16) */
+
+/* Long card lists: rows off screen skip layout and paint until scrolled near. */
+.lazy-row { content-visibility: auto; contain-intrinsic-size: auto 58px; }
+.list-more { padding: 12px 0; text-align: center; }
+.health-part { margin-top: 12px; }
+.health-part h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 17px; }
+.health-list { max-height: 260px; overflow: auto; margin: 6px 0 10px; padding-left: 18px; }
+.whats-new { padding-left: 18px; margin: 6px 0 14px; line-height: 1.45; }
+.whats-new li { margin: 6px 0; }
 
 /* ---- zz-ios.css */
 /* iPhone only (-webkit-touch-callout is iOS Safari): fields under 16px make Safari zoom the page on every tap. */

@@ -1,8 +1,9 @@
 // A small speaker beside each sentence in the card's language (1.16.1): tap it to hear that sentence alone, tap again to
-// hear it again. Translations (<small>, .en, lang="en") never get one; a cloze gap is read as a pause.
+// hear it again. Translations (<small>, .en, lang="en", data-yuzu-nosay) never get one; a cloze gap is read as a pause.
+// A deck can choose: data-yuzu-say on an element makes it one speaker (the attribute's text is read, else the element's).
 const BLOCK = /^(DIV|P|LI|UL|OL|TABLE|TR|TD|TH|TBODY|THEAD|TFOOT|H[1-6]|BLOCKQUOTE|DD|DT|DL|SECTION|ARTICLE|HEADER|FOOTER|FIGURE|FIGCAPTION|PRE|HR|BR|DETAILS|SUMMARY|CENTER|ASIDE|NAV|MAIN)$/;
 const NEVER = /^(SCRIPT|STYLE|BUTTON|AUDIO|VIDEO|IMG|SVG|CODE|INPUT|TEXTAREA|SELECT|TEMPLATE|RT|RP|NOSCRIPT|IFRAME|CANVAS|MATH)$/;
-const isTranslation = (el: Element) => el.tagName === "SMALL" || el.classList.contains("en") || el.classList.contains("yz-say") || el.classList.contains("eyebrow") || /^en/i.test(el.getAttribute("lang") ?? "") || el.getAttribute("aria-hidden") === "true";
+const isTranslation = (el: Element) => el.tagName === "SMALL" || el.classList.contains("en") || el.classList.contains("yz-say") || el.classList.contains("eyebrow") || /^en/i.test(el.getAttribute("lang") ?? "") || el.getAttribute("aria-hidden") === "true" || el.hasAttribute("data-yuzu-nosay");
 const skip = (el: Element) => NEVER.test(el.tagName) || isTranslation(el);
 
 const DE = new Set("der die das den dem des ein eine einen einem einer eines und ist sind nicht mit ich du er sie es wir ihr zu von auf für sich auch noch nur schon aber oder wie was wer wo wenn dass weil als bei nach aus um mein dein sein ihm ihn uns euch hat habe haben wird werden war waren kann muss soll will mir dir im am zum zur vom beim ins doch ja nein kein keine hier dort jetzt heute sehr gern gerne".split(" "));
@@ -65,6 +66,11 @@ export function addSayButtons(root: ParentNode, lang: string, doc: Document = do
     for (const c of [...el.childNodes]) {
       if (c.nodeType === 3) { if ((c.textContent ?? "").trim() || cur.length) cur.push(c); continue; }
       if (c.nodeType !== 1) continue; const e = c as Element;
+      if (e.hasAttribute("data-yuzu-say")) { // the deck's own choice (2.0): exactly this, read as written (or the attribute's text)
+        flush(cur, el as Node); cur = []; const say = (e.getAttribute("data-yuzu-say") || textOf(e)).replace(/\s+/g, " ").trim();
+        if (say) { e.classList.add("yz-line"); const b = doc.createElement("button"); b.type = "button"; b.className = "yz-say"; b.title = "Read this sentence"; b.setAttribute("aria-label", "Read: " + say.slice(0, 80)); b.dataset.say = say.slice(0, 600); b.innerHTML = ICON; e.after(b); n++; }
+        continue;
+      }
       if (skip(e)) { flush(cur, el as Node); cur = []; continue; }
       if (BLOCK.test(e.tagName) || hasBlock(e)) { flush(cur, el as Node); cur = []; if (!/^(BR|HR)$/.test(e.tagName)) walk(e); continue; }
       cur.push(e);

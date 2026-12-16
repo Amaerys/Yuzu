@@ -1,3 +1,6 @@
+import { logError } from "../lib/errlog";
+import { WhatsNew, whatsNewDue } from "./WhatsNew";
+import { copyReport } from "../lib/report";
 import { Component, Suspense, lazy, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { store, type View } from "../lib/store";
 import { Today } from "./Today";
@@ -48,7 +51,7 @@ async function downloadBackup() {
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null };
   static getDerivedStateFromError(error: Error) { return { error }; }
-  componentDidCatch(error: Error) { import("../lib/db").then((db) => db.setMeta("lastError", { at: Date.now(), where: "render", message: error.message, stack: error.stack }).catch(() => {})); }
+  componentDidCatch(error: Error) { logError("render", error); import("../lib/db").then((db) => db.setMeta("lastError", { at: Date.now(), where: "render", message: error.message, stack: error.stack }).catch(() => {})); }
   render() {
     if (!this.state.error) return this.props.children;
     return (
@@ -62,6 +65,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
             {store.loaded && <button className="btn grow" onClick={downloadBackup}>Download backup</button>}
           </div>
           <button className="btn block" style={{ marginTop: 10 }} onClick={repairApp}>Repair app (clear cached version and reload)</button>
+          <button className="btn block" style={{ marginTop: 10 }} onClick={async () => { const r = await copyReport("the screen showed Something went wrong"); alert(r === "copied" ? "Report copied. Paste it to Claude." : "Report saved as a file. Send it to Claude."); }}>Copy a report for Claude</button>
         </div>
       </div>
     );
@@ -107,6 +111,7 @@ function AppInner() {
 
   // Keyboard everywhere (study has its own keys), the gamepad, and the "?" list of both.
   const [keysOpen, setKeysOpen] = useState(false);
+  const [news, setNews] = useState(false); useEffect(() => { if (store.loaded && whatsNewDue(store.cards.size > 0)) setNews(true); }, [store.loaded]);
   const [, swipePref] = useState(0); useEffect(() => { const f = () => swipePref((n) => n + 1); window.addEventListener("yuzu-tabswipe", f); return () => window.removeEventListener("yuzu-tabswipe", f); }, []);
   useEffect(() => { startGamepad(); warmScreens(); }, []);
   useEffect(() => {
@@ -196,6 +201,7 @@ function AppInner() {
       {tab === "read" && <Suspense fallback={<div className="screen"><p className="small muted">Opening the reader…</p></div>}><Reader onStudy={(path) => startStudy(path)} /></Suspense>}
       {tab === "progress" && <Progress onBoss={startBoss} />}
       {keysOpen && <Suspense fallback={null}><ShortcutsSheet onClose={() => setKeysOpen(false)} /></Suspense>}
+      {news && !keysOpen && <WhatsNew onClose={() => setNews(false)} />}
       {tab === "settings" && <Settings onInbox={() => setInbox(true)} />}
       </>}</Suspense>
       {store.saveError && <div className="toast row" style={{ borderColor: "var(--again)" }}>Changes are not being saved ({store.saveError}). <button className="btn" style={{ minHeight: 32, padding: "4px 12px" }} onClick={downloadBackup}>Back up now</button></div>}

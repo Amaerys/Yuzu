@@ -50,3 +50,23 @@ test("sentence speakers: German lines only, one per sentence, gaps read as a pau
   assert.ok(!looksLike("I am going to take some blood from you now.", "de-DE"));
   assert.ok(!looksLike("to take (blood, a sample); to lose weight", "de-DE"));
 });
+
+test("health check: exact duplicates keep the strongest, blank fronts, gapless clozes and missing media", async () => {
+  const { checkHealth } = await import("../src/lib/health");
+  const nt = { std: { id: "s", kind: "standard" }, clz: { id: "c", kind: "cloze" } } as any;
+  const n = (id: string, ntid: string, fields: string[]) => ({ id, ntid, fields, tags: [] }) as any;
+  const notes = [n("a", "s", ["Haus", "house"]), n("b", "s", ["<b>Haus</b>", "house "]), n("c", "s", ["", "orphan back"]), n("d", "c", ["no gap here", ""]), n("e", "c", ["{{c1::ok}}", ""]), n("f", "s", ['<img src="pic.png">', "x"]), n("g", "s", ["[sound:a.mp3]", "y"])];
+  const cards: Record<string, any[]> = { a: [{ reps: 1 }], b: [{ reps: 9 }] };
+  const r = checkHealth(notes, (id) => cards[id] ?? [], (x: any) => (x.ntid === "c" ? nt.clz : nt.std), (name) => name === "a.mp3");
+  assert.deepEqual(r.dupes, [["b", "a"]]);
+  assert.deepEqual(r.empty.map((e) => e.nid), ["c", "d"]);
+  assert.deepEqual(r.media.map((m) => m.name), ["pic.png"]);
+});
+
+test("say buttons: the deck's own data-yuzu-say and data-yuzu-nosay win", async () => {
+  const { JSDOM } = await import("jsdom").catch(() => ({ JSDOM: null as any }));
+  if (!JSDOM) return; const { addSayButtons } = await import("../src/lib/saybuttons");
+  const d = new JSDOM(`<div id=r><p data-yuzu-say="Der Mantel ist schwarz.">THE COAT</p><p data-yuzu-nosay>Das wird nicht gelesen.</p><p>Die Nacht ist kalt.</p></div>`).window.document;
+  const n = addSayButtons(d.getElementById("r")!, "de-DE", d);
+  assert.equal(n, 2); assert.deepEqual([...d.querySelectorAll<HTMLElement>(".yz-say")].map((b) => b.dataset.say), ["Der Mantel ist schwarz.", "Die Nacht ist kalt."]);
+});

@@ -1,4 +1,5 @@
 import { latinDigits } from "../lib/num";
+const PAGE = 300;
 import { useMemo, useState } from "react";
 import { store, VIEWS, type TreeNode, type View, type SmartDeck } from "../lib/store";
 import { noteTitle, renderCard } from "../lib/render";
@@ -10,7 +11,8 @@ import { DeckOptions } from "./DeckOptions";
 import { MoveDeck } from "./MoveDeck";
 import { SendDeck } from "./SendDeck";
 import { ReadMake } from "./ReadMake";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, lazy, Suspense, type ReactNode } from "react";
+const HealthCheck = lazy(() => import("./Health").then((m) => ({ default: m.HealthCheck })));
 import { Duplicates } from "./Duplicates";
 import { OcclusionEditor } from "./Occlusion";
 import { CardEditor, NoteEditor } from "./CardEditor";
@@ -148,7 +150,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
   const [editSmart, setEditSmart] = useState<SmartDeck | null | "new">(null);
   const [moveTo, setMoveTo] = useState<string | null>(null);
   const [tagTo, setTagTo] = useState<string | null>(null);
-  const [tool, setTool] = useState<"dupes" | "occlusion" | "card" | "read" | null>(null);
+  const [tool, setTool] = useState<"dupes" | "occlusion" | "card" | "read" | "health" | null>(null); const [healthPath, setHealthPath] = useState("");
   const [rename, setRename] = useState<string | null>(null); const [renameFrom, setRenameFrom] = useState("");
   const openRename = (p: string) => { setRenameFrom(p); setRename(p.split("::").pop() ?? p); };
   const [moving, setMoving] = useState<string | null>(null); // the Move to… picker
@@ -218,7 +220,11 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
   const groupOf = (c: Card) => { const g = matches.all.filter((x) => x.nid === c.nid); return g.length ? g : [c]; };
   const matchedCards = () => scores ? matches.all.map((c) => ({ c, k: -scores.get(c.nid)! })).sort((a, b) => a.k - b.k).map((x) => x.c) : matches.all;
   const filterCounts = useMemo(() => memoOn(scopeCards, "filters", () => { const k = { flagged: 0, improve: 0, suspended: 0, leech: 0, overfilled: 0, check: 0 }; const checkN = new Set<string>(); const over = overSet(); const overN = new Set<string>(); const notes = { improve: new Set<string>(), leech: new Set<string>() }; for (const c of scopeCards) { if (c.flag) k.flagged++; if (c.suspended) k.suspended++; if (store.improveFor(c.nid)) notes.improve.add(c.nid); if (store.noteFor(c)?.tags.includes("leech")) notes.leech.add(c.nid); if (over.has(c.nid)) overN.add(c.nid); if (checkDue(store.noteFor(c)?.meta?.checked)) checkN.add(c.nid); } k.overfilled = overN.size; k.check = checkN.size; k.improve = notes.improve.size; k.leech = notes.leech.size; return k; }), [scopeCards]);
-  const list = useMemo(() => matches.rows.slice(0, 300).map((c) => { const n = store.noteFor(c)!; return { card: c, title: noteTitle(n, store.notetypeFor(n)), state: c.suspended ? "paused" : c.state }; }), [matches]);
+  // The card list grows as you scroll (300 at a time) so a 90k-card deck opens at once and every card is still reachable.
+  const [shown, setShown] = useState(PAGE); useEffect(() => setShown(PAGE), [matches]);
+  const more = useRef<HTMLDivElement>(null);
+  useEffect(() => { const el = more.current; if (!el || typeof IntersectionObserver === "undefined") return; const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) setShown((n) => Math.min(matches.rows.length, n + PAGE)); }, { rootMargin: "900px 0px" }); io.observe(el); return () => io.disconnect(); });
+  const list = useMemo(() => matches.rows.slice(0, shown).map((c) => { const n = store.noteFor(c)!; return { card: c, title: noteTitle(n, store.notetypeFor(n)), state: c.suspended ? "paused" : c.state }; }), [matches, shown]);
 
   // Hooks first, always in the same order (the empty-library screen below returns early).
   const go = (p: string) => { setPath(p); setShowCards(false); setSelecting(false); setSelected(new Set()); };
@@ -249,6 +255,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
       { label: "Move to…", hint: "pick where", onClick: () => setMoving(c.path) },
       { label: "Cut", hint: "then Paste here in another deck", onClick: () => { setCut(c.path); snackbar(`Cut “${c.name}” — open the deck it goes into and press Paste here`); } },
       { label: "Rename…", onClick: () => openRename(c.path) },
+      { label: "Check this deck", hint: "duplicates, blank cards, missing media", onClick: () => { setHealthPath(c.path); setTool("health"); } },
       { label: "Deck options…", hint: store.settings.deckOpts?.[c.path] ? "set" : undefined, onClick: () => setDeckOpts(c.path) },
       { label: "Send to Claude…", hint: "to improve or add diagrams", onClick: () => setSending(c.path) },
     ] : []),
@@ -273,6 +280,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
   const doBulk = async (action: Parameters<typeof store.bulk>[1]) => { await store.bulk([...selected], action); setSelected(new Set()); setSelecting(false); };
   const title = view === "smart" ? (smart?.name ?? "Smart decks") : node!.name;
   if (tool === "dupes") return <Duplicates onClose={() => setTool(null)} />;
+  if (tool === "health") return <Suspense fallback={<div className="screen"><p className="small muted">Opening…</p></div>}><HealthCheck path={healthPath} onClose={() => setTool(null)} /></Suspense>;
 
   return (
     <div className={"screen" + (wide && preview ? " lib-docked" : "")}>
@@ -318,6 +326,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
               <button className="chip" disabled={!counts.due && !counts.learning} onClick={() => onStudy(path, view, { only: "due" })} title="Study only what is due"><b className="c-due">{counts.due.toLocaleString()}</b> due{counts.learning ? ` · ${counts.learning} learning` : ""}</button>
               <button className="chip" disabled={!counts.fresh} onClick={() => onStudy(path, view, { only: "new" })} title="Learn new cards only"><b>{counts.fresh.toLocaleString()}</b> new</button>
               {smart && <button className="chip" style={{ marginLeft: "auto" }} onClick={() => setEditSmart(smart)}>Edit</button>}
+              {view === "decks" && <button className="chip" style={{ marginLeft: "auto" }} data-hint="Check this deck|Finds exact duplicates, blank cards and missing pictures or sounds. Nothing changes until you tap a fix." onClick={() => { setHealthPath(path); setTool("health"); }}>Check {path ? "deck" : "all decks"}</button>}
             </div>
             {view !== "smart" && path && (() => { const pool = bossPool(path, view).length; const b = store.settings.bosses[`${view}:${path}`]; return pool >= 10 ? (
               <div className="row small" style={{ marginTop: 10 }}>
@@ -364,13 +373,14 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
                 {selecting && <button className="chip" onClick={() => setSelected(new Set(matchedCards().map((c) => c.id)))}>All {matches.cards.toLocaleString()} card{matches.cards === 1 ? "" : "s"}</button>}
               </div>
               {list.map((r) => (
-                <HoldRow key={r.card.id} className="list-row" style={{ width: "100%", textAlign: "left" }} onHold={() => cardSheet(r.card, r.title)} swipe={selecting ? undefined : {
+                <HoldRow key={r.card.id} className="list-row lazy-row" style={{ width: "100%", textAlign: "left" }} onHold={() => cardSheet(r.card, r.title)} swipe={selecting ? undefined : {
                   right: { label: r.card.flag ? "Unflag" : "Flag", run: () => { const c = r.card, was = c.flag; store.setFlag(c.id, was ? 0 : 1); snackbar(was ? "Flag removed" : "Flagged", () => store.setFlag(c.id, was)); } },
                   left: { label: r.card.suspended ? "Unpause" : "Pause", tone: "warn", run: async () => { const c = r.card, was = c.suspended; await store.setSuspended(c.id, !was); snackbar(was ? "Unpaused" : "Paused", () => store.setSuspended(c.id, was)); } } }} onTap={() => { if (selecting) { const s = new Set(selected); const on = !s.has(r.card.id); for (const c of groupOf(r.card)) on ? s.add(c.id) : s.delete(c.id); setSelected(s); } else setPreview(r.card); }}>
                   {selecting && <input type="checkbox" readOnly checked={selected.has(r.card.id)} />}
                   <span className="t">{r.title}<div className="small muted" style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{r.card.source.split("::").slice(-2).join(" › ")}</div></span><span className={"chip " + (r.state === "new" ? "" : "orange")}>{r.state}</span>
                 </HoldRow>
               ))}
+              {shown < matches.rows.length && <div ref={more} className="small muted list-more"><button className="chip" onClick={() => setShown((n) => Math.min(matches.rows.length, n + PAGE * 4))}>Show more</button> {shown.toLocaleString()} of {matches.rows.length.toLocaleString()} shown, more load as you scroll</div>}
             </>
           )}
           </div></div>
