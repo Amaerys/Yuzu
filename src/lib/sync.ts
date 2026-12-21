@@ -259,7 +259,9 @@ export class GitHubSync {
       const hash = await sha256(make());
       cache.set(path, { fp, hash }); hashes[path] = hash;
     };
-    await emit("notetypes.json", "v" + snap.notetypes.length + ":" + snap.notetypes.map((n) => n.id).join(","), () => JSON.stringify(snap.notetypes));
+    // 2.1: the fingerprint follows the content, so an edited card template or style reaches the other devices (it used to follow only the list of ids).
+    const nts = JSON.stringify(snap.notetypes);
+    await emit("notetypes.json", "v2:" + nts.length + ":" + h32(nts), () => nts);
     await emit("settings.json", JSON.stringify(snap.settings), () => JSON.stringify(snap.settings));
     const media = snap.media ?? {};
     if (Object.keys(media).length) await emit("media.json", "m" + Object.keys(media).sort().join(","), () => JSON.stringify(media));

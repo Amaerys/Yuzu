@@ -1,5 +1,5 @@
 // In-memory collection + persistence + derived views (category tree, study queue, stats).
-import { holdReloads, whenIdle } from "./busywork";
+import { holdReloads, whenIdle, isBusy } from "./busywork";
 import type { Card, CardState, Note, Notetype, Rating, Review } from "./model";
 import * as db from "./db";
 import { rate, replay, retrievability, DEFAULT_CONFIG, type SchedulerConfig, DAY, toFsrs6, setActiveWeights } from "../scheduler/fsrs";
@@ -664,12 +664,15 @@ export class Store {
 
   // ---- sync ---------------------------------------------------------------
   hasUnsynced(): boolean { return this.dirty; }
+  /** 2.1: Google's hour-long pass ran out, so nothing syncs until a tap. The header says so instead of "synced". */
+  syncWaitsForTap(): boolean { return this.syncBackend() === "drive" && this.syncConfigured() && !!savedToken() && !tokenValid(); }
   syncBackend(): "drive" | "github" { return this.settings.sync.backend === "drive" ? "drive" : "github"; }
   syncConfigured(): boolean { const s = this.settings.sync; return this.syncBackend() === "drive" ? !!savedToken() : !!(s.owner && s.repo && s.token); }
   scheduleSync(delay = 8000) {
     if (!this.syncConfigured() || !this.settings.sync.auto) return;
     if (this.syncTimer) clearTimeout(this.syncTimer);
-    this.syncTimer = setTimeout(() => { this.syncTimer = null; this.sync("auto").catch(() => {}); }, delay);
+    // 2.1: an import in progress is left alone; the sync follows once it has finished, with the whole import in one go.
+    this.syncTimer = setTimeout(() => { this.syncTimer = null; if (isBusy()) { whenIdle(() => this.scheduleSync(4000)); return; } this.sync("auto").catch(() => {}); }, delay);
   }
   private setSync(state: SyncStatus["state"], message: string) { this.syncStatus = { state, message, at: Date.now() }; this.uiBump(); }
 
@@ -691,7 +694,7 @@ export class Store {
     if (this.syncStatus.state === "syncing") { this.syncAgain = true; return; }
     if (typeof navigator !== "undefined" && !navigator.onLine) { this.setSync("error", "Offline — will sync when back online"); return; }
     const drive = this.syncBackend() === "drive";
-    if (drive && !tokenValid()) { this.setSync(reason === "manual" ? "error" : "idle", this.dirty ? "Waiting for a tap: press Sync now (or pull down on Today) — changes are kept" : "Waiting for a tap: press Sync now (or pull down on Today)"); return; }
+    if (drive && !tokenValid()) { if (reason !== "manual" && savedToken()) this.needTap(); this.setSync(reason === "manual" ? "error" : "idle", this.dirty ? "Waiting for a tap: press Sync now (or pull down on Today) — changes are kept" : "Waiting for a tap: press Sync now (or pull down on Today)"); return; }
     if (drive && !Object.keys(this.gcache).length) this.gcache = await db.getMeta<Record<string, string>>("gcache", {});
     const cfg: SyncConfig = { owner: this.settings.sync.owner, repo: this.settings.sync.repo, token: this.settings.sync.token };
     const gh: GitHubSync | DriveSync = drive ? new DriveSync(this.gcache, this.settings.deviceName || "device", this.manifestMemo) : new GitHubSync(cfg);
@@ -1810,7 +1813,8 @@ export class Store {
     if (this.syncBackend() !== "drive" || !tokenValid()) return "Connect Google first";
     const last = await db.getMeta<{ day: string; rev: string | null } | null>("backupAt", null); const day = todayName();
     if (!force && last?.day === day) return "Today's backup exists";
-    if (!force && (this.dirty || this.syncStatus.state === "syncing")) return "Waiting for the sync";
+    // 2.1: a backup copies what is already on Drive, so unsynced answers no longer put it off (in a long session they did, all day).
+    if (!force && this.syncStatus.state === "syncing") { if (!this.backupTimer) this.backupTimer = setTimeout(() => { this.backupTimer = null; this.backupNow(false).catch(() => {}); }, 60000); return "Waiting for the sync"; }
     this.backups = { ...this.backups, busy: true, message: "Backing up…" }; this.uiBump();
     const sync = new DriveSync(this.gcache, this.settings.deviceName || "device", this.manifestMemo);
     try {

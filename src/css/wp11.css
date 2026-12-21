@@ -12,9 +12,9 @@ body { overflow-x: clip; }
 .brand > .yuzu-mark, .brand > .chip { flex-shrink: 0; }
 .brand > .grow { min-width: 0; }
 @media (max-width: 440px) {
-  .brand:has(> .back-citrus, > span.chip) > .grow { flex-basis: 100%; height: 0; }
-  .brand:has(> .back-citrus, > span.chip) { row-gap: 6px; }
-  .brand:has(> .back-citrus, > span.chip) > .grow + .chip { margin-left: auto; }
+  .brand:has(> .back-citrus, > .sync-chip) > .grow { flex-basis: 100%; height: 0; }
+  .brand:has(> .back-citrus, > .sync-chip) { row-gap: 6px; }
+  .brand:has(> .back-citrus, > .sync-chip) > .grow + .chip { margin-left: auto; }
 }
 
 /* 08-6: the Today hero reflows instead of pushing the Study button off the edge. On a narrow phone the ring is 120 px

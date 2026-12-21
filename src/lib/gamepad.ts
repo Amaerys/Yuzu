@@ -17,7 +17,12 @@ function key(k: string, mods: KeyboardEventInit = {}) {
   target.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...mods }));
   target.dispatchEvent(new KeyboardEvent("keyup", { key: k, bubbles: true, cancelable: true, ...mods })); // a press is a press: down and up
 }
-const studying = () => !!document.querySelector(".study");
+// 2.1: "studying" means a card is on screen. The end-of-session screen and the "how long?" screen are ordinary screens for the
+// pad (move between their buttons, A presses): before, nothing on them could be pressed with the pad at all.
+const studying = () => !!document.querySelector(".study .study-body[data-nid]");
+/** A play panel on the card that is still being played (tiles, pairs, a drill, a scene): the pad moves between its buttons. */
+const livePanel = () => document.querySelector<HTMLElement>(".study .paper .game:not(.done)");
+const panelButtons = (p: HTMLElement) => [...p.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled]), textarea:not([disabled])")].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
 const isText = (el: Element | null): el is HTMLInputElement | HTMLTextAreaElement =>
   !!el && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && /^(text|search|email|url|password|tel|number|)$/.test((el as HTMLInputElement).type)));
 /** The Deck has no keyboard until asked for: say how, once per device, the first time the pad lands in a text field. */
@@ -62,7 +67,7 @@ function move(dir: 1 | -1, list = focusables()) {
   i = i < 0 ? (dir > 0 ? 0 : list.length - 1) : (i + dir + list.length) % list.length; // wraps at either end
   const el = list[i]; lastFocusEl()?.classList.remove("pad-focus"); el.classList.add("pad-focus"); lastFocusRef = new WeakRef(el);
   try { (el as any).focus({ focusVisible: true, preventScroll: true }); } catch { el.focus(); }
-  el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  el.scrollIntoView({ block: "nearest", behavior: document.documentElement.dataset.effects === "off" ? "auto" : "smooth" }); // "Animations off" is honoured here too
   textTip(el);
 }
 function press(b: number) {
@@ -71,12 +76,22 @@ function press(b: number) {
   // Over study, a sheet, the card menu or the hook box being written takes the pad (it moves between their buttons).
   const overlay = !!document.querySelector(".sheet-backdrop, [role=dialog], .study [role=menu]") || (!!active && active.tagName === "TEXTAREA");
   if (studying() && !overlay) {
-    if (active?.tagName === "INPUT") active.blur(); // the typed-answer box: the pad answers the card, not the box
+    if (active?.tagName === "INPUT" && !active.closest(".game")) active.blur(); // the typed-answer box: the pad answers the card, not the box (a drill's own boxes keep the focus: the D-pad walks on from them)
     const opts = [...document.querySelectorAll<HTMLElement>(".study .mcq-opt:not([disabled])")];
     if (opts.length) { // multiple choice, front: move a highlight, A confirms; ← → do nothing (no instant wrong pick)
       if (b === UP || b === DOWN) { move(b === DOWN ? 1 : -1, opts); return; }
       if (b === LEFT || b === RIGHT) return;
       if (b === A && active && opts.includes(active)) { active.click(); return; }
+    }
+    // 2.1: a card that is played (build the sentence, match the pairs, put in order, a table, find the mistake…): the D-pad walks
+    // its buttons and boxes and A presses the one in focus. Before, the D-pad sent 1–4 (which only took the first four tiles)
+    // and A flipped the card unplayed. With nothing in the panel focused yet, A still shows the answer.
+    const panel = !opts.length ? livePanel() : null;
+    if (panel) {
+      const list = panelButtons(panel);
+      if (list.length && (b === UP || b === LEFT)) { move(-1, list); return; }
+      if (list.length && (b === DOWN || b === RIGHT)) { move(1, list); return; }
+      if (b === A && active && panel.contains(active) && active !== document.body) { active.click(); if (isText(active)) textTip(active); return; }
     }
     if (b === A) key(" "); else if (b === B) key("Escape"); else if (b === X) key("z", { ctrlKey: true }); else if (b === Y) key("i"); else if (b === MENU) key("m");
     else if (b === LEFT) key("1"); else if (b === DOWN) key("2"); else if (b === RIGHT) key("3"); else if (b === UP) key("4");
@@ -88,6 +103,7 @@ function press(b: number) {
   else if (b === UP || b === LEFT) move(-1); else if (b === DOWN || b === RIGHT) move(1);
   else if (b === A) { if (cur instanceof HTMLSelectElement) void openSelect(cur); else if (cur && cur !== document.body) { cur.click(); if (isText(cur)) { cur.focus(); textTip(cur); } } else move(1); }
   else if (b === B) key("Escape");
+  else if (b === X && document.querySelector(".study")) key("z", { ctrlKey: true }); // the end-of-session screen: X still takes back the last answer
   else if (b === Y) { const h = cur?.closest?.("[data-hold]"); if (h) { const r = h.getBoundingClientRect(); h.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: r.left + Math.min(40, r.width / 2), clientY: r.bottom - 4 })); } }
   else if (b === LB || b === RB) window.dispatchEvent(new CustomEvent("yuzu-tab", { detail: b === LB ? -1 : 1 }));
   else if (b === MENU) { if (studying()) key("m"); else window.dispatchEvent(new CustomEvent("yuzu-study")); } // over study: Menu closes the card menu again

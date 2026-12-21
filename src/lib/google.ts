@@ -175,14 +175,17 @@ export async function gfetch(url: string, init: RequestInit = {}, token = savedT
     catch (e: any) { if (attempt < tries - 1) { await wait(attempt); continue; } throw new GoogleError(`Google couldn't be reached — the connection dropped (${e?.message ?? "offline"}). Nothing is lost; Yuzu carries on from where it stopped.`, 0, false, true); }
     m = "";
     if (res.status === 403 || res.status === 429) { try { const j = await res.clone().json(); m = j?.error?.message ?? ""; m += " " + (j?.error?.errors?.map((x: any) => x.reason).join(" ") ?? ""); } catch { /* no body */ } }
-    const slowDown = res.status === 429 || (res.status === 403 && /rate ?limit|ratelimit|quota|userRateLimitExceeded|rateLimitExceeded/i.test(m));
+    // 2.1: a full Drive ("storageQuotaExceeded") is not a rate limit: no point waiting and trying again.
+    const full = res.status === 403 && /storageQuotaExceeded|storage quota|teamDriveFileLimitExceeded/i.test(m);
+    const slowDown = !full && (res.status === 429 || (res.status === 403 && /rate ?limit|ratelimit|userRateLimitExceeded|rateLimitExceeded|dailyLimitExceeded|quotaExceeded/i.test(m)));
     if ((slowDown || res.status >= 500) && attempt < 6) { await wait(attempt + 1); continue; }
     break;
   }
   if (res.ok || res.status === 404) return res;
   if (!m) { try { m = (await res.clone().json())?.error?.message ?? ""; } catch { /* no body */ } }
   if (res.status === 401 || (res.status === 403 && /insufficient|scope/i.test(m))) { expireToken(); throw new GoogleError("Google needs a tap to reconnect.", res.status, true); }
-  if (res.status === 403) throw /quota|rate/i.test(m) ? new GoogleError("Google asked Yuzu to slow down; it carries on in a minute.", 403, false, true) : new GoogleError(`Google refused (403): ${m.trim() || "no permission"}.`, 403);
+  if (res.status === 403 && /storageQuotaExceeded|storage quota|teamDriveFileLimitExceeded/i.test(m)) throw new GoogleError("Your Google Drive is full, so Yuzu can't save there. Free some space in Drive, then press Sync now. Your cards stay safe on this device.", 403);
+  if (res.status === 403) throw /rate ?limit|ratelimit|userRateLimitExceeded|rateLimitExceeded|dailyLimitExceeded|quotaExceeded/i.test(m) ? new GoogleError("Google asked Yuzu to slow down; it carries on in a minute.", 403, false, true) : new GoogleError(`Google refused (403): ${m.trim() || "no permission"}.`, 403);
   if (res.status === 429 || res.status >= 500) throw new GoogleError(`Google is busy (${res.status}); Yuzu carries on in a minute.`, res.status, false, true);
   if (res.status === 412 || res.status === 409) throw new GoogleError("Drive changed while syncing.", res.status);
   throw new GoogleError(`Google ${res.status}: ${m || res.statusText}`, res.status);
