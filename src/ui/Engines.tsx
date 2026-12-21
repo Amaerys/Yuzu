@@ -75,7 +75,7 @@ function SceneGame({ scene: written, seed, done, clock, frontText, onDone }: Pan
       <div className="sc-head"><b>{scene.title}</b><span className="small muted">step {Math.min(idx, total)}{total > 1 ? ` of ${play.results.length >= total ? total : "about " + total}` : ""}{st.title ? ` · ${st.title}` : ""}</span></div>
       {scene.stem && view === scene.start && !told && !told0.stem && <p className="sc-stem">{scene.stem}</p>}
       {!(view === scene.start && !told && told0.vitals && (told0.stem || told0.ask) && !scene.ecg) && <Monitor vitals={vit} bad={bad} ecg={scene.ecg} />}
-      {clock && !told && <div className="sc-clock" data-testid="scene-clock" aria-label={`${Math.ceil(left)} seconds left`}><i style={{ width: `${(left / allow) * 100}%` }} /></div>}
+      {clock && !told && <div className="sc-clock" data-testid="scene-clock" role="timer" aria-label={`${Math.ceil(left)} seconds left`}><i style={{ width: `${(left / allow) * 100}%` }} /></div>}
       {st.stem && !(view === scene.start && told0.ask && !told) && <p className="sc-ask">{st.stem}</p>}
       {st.kind === "recall" && !listed && !told ? <button className="btn primary block" data-testid="scene-list" onClick={() => setListed(true)}>I have said it: show the list</button> : (
         <div className={"sc-opts" + (st.kind !== "pick" ? " multi" : "")}>
@@ -182,7 +182,7 @@ function BenchGame({ bench: b, seed, done, onDone }: PanelProps & { bench: Bench
       {b.intro && <p className="small" style={{ margin: "0 0 8px" }}>{b.intro}</p>}
       {b.gen && rolled && <div className="bn-gen" data-testid="bench-gen">
         <p className="sc-ask">{fill(b.gen.ask, b, rolled)}</p>
-        {res === null && !done ? <div className="row"><input className="typeans grow" inputMode="decimal" data-testid="bench-input" placeholder={b.gen.unit ? `Your answer (${b.gen.unit})` : "Your answer"} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" /><button className="btn primary" data-testid="bench-check" disabled={!Number.isFinite(parseTyped(typed))} onClick={checkGen}>Check</button></div>
+        {res === null && !done ? <div className="row"><input className="typeans grow" inputMode="decimal" data-testid="bench-input" aria-label={b.gen.unit ? `Your answer in ${b.gen.unit}` : "Your answer"} placeholder={b.gen.unit ? `Your answer (${b.gen.unit})` : "Your answer"} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" /><button className="btn primary" data-testid="bench-check" disabled={!Number.isFinite(parseTyped(typed))} onClick={checkGen}>Check</button></div>
           : <p className={"sc-told " + (res === false ? "miss" : "hit")} data-testid="bench-answer"><b>{res === null ? "" : res ? "Right. " : `Not ${typed}. `}{fmt(truth, b.gen.dp ?? 1)}{b.gen.unit ? " " + b.gen.unit : ""}</b>{b.gen.worked && <><br /><span>{fill(b.gen.worked, b, rolled)}</span></>}</p>}
       </div>}
       {!asking && <>
@@ -207,7 +207,7 @@ export function EcgView({ rhythm, rate, label = true, seed }: { rhythm: string; 
     <path d={d} className="ecg-line" /></svg></div>;
 }
 /** A strip written on the card as { rhythm, rate } (data-yuzu="ecg"). `side` hides the name until the card is flipped. */
-export function EcgCard({ payload, back }: { payload: Payload; back: boolean }) { const d = payload.data as any; const r = typeof d?.rhythm === "string" ? d.rhythm : "sinus"; return <div><EcgView rhythm={r} rate={Number(d?.rate) > 0 && Number.isFinite(Number(d?.rate)) ? Number(d.rate) : undefined} />{back && d?.name !== false && <p className="small muted" style={{ margin: "4px 0 0" }}>{RHYTHMS[r] ?? r}</p>}</div>; }
+export function EcgCard({ payload, back }: { payload: Payload; back: boolean }) { const d = payload.data as any; const r = typeof d?.rhythm === "string" ? d.rhythm : "sinus"; return <div>{/* 2.2.1: the strip's spoken label is its name only on the back (a screen reader used to be told the answer on the front) */}<EcgView rhythm={r} label={back} rate={Number(d?.rate) > 0 && Number.isFinite(Number(d?.rate)) ? Number(d.rate) : undefined} />{back && d?.name !== false && <p className="small muted" style={{ margin: "4px 0 0" }}>{RHYTHMS[r] ?? r}</p>}</div>; }
 
 // ---------------------------------------------------------------- listening
 let ctx: AudioContext | null = null; let node: AudioBufferSourceNode | null = null; let onStop: (() => void) | null = null;
@@ -231,6 +231,6 @@ export function ExplainBox({ value, back, onChange }: { value: string; back: boo
   const [text, setText] = useState(value); useEffect(() => { setText(value); }, [value]);
   return <div className="game explain" data-testid="explain" {...keepInside}>
     {back ? (text.trim() ? <div className="ex-mine"><span className="small muted">what you wrote (kept for Claude's review)</span><p>{text}</p></div> : <p className="small muted">You flipped the card without writing.</p>)
-      : <textarea className="typeans" rows={4} data-testid="explain-input" placeholder="Explain it in your own words, then flip the card" value={text} onChange={(e) => { setText(e.target.value); onChange(e.target.value); }} />}
+      : <textarea className="typeans" rows={4} data-testid="explain-input" aria-label="Your explanation" placeholder="Explain it in your own words, then flip the card" value={text} onChange={(e) => { setText(e.target.value); onChange(e.target.value); }} />}
   </div>;
 }

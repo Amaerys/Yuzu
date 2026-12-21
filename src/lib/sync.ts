@@ -11,6 +11,7 @@
 // - Only shards whose fingerprint changed are re-serialized and hashed; unchanged shards reuse cached hashes.
 import type { Card, Note, Notetype, PartStamp, Review } from "./model";
 import { fmtDateTime } from "./dates";
+import { observe } from "./clock";
 
 export interface SyncConfig { owner: string; repo: string; token: string; branch?: string }
 export interface Manifest {
@@ -251,44 +252,57 @@ export class GitHubSync {
   /** Hash every shard of a snapshot. Unchanged shards (same fingerprint) reuse the cached hash and are not serialized;
    *  `make(path)` serializes one shard on demand (only the changed ones get uploaded). */
   static async shard(snap: SyncSnapshot, cache: ShardCache = new Map()): Promise<{ hashes: Record<string, string>; make: (path: string) => string }> {
-    const hashes: Record<string, string> = {}; const makers = new Map<string, () => string>();
+    const hashes: Record<string, string> = {}; const makers = new Map<string, () => string>(); const fresh = new Set<string>();
+    remembered.set(hashes, { cache, fresh });
     const emit = async (path: string, fp: string, make: () => string) => {
       makers.set(path, make);
       const c = cache.get(path);
       if (c && c.fp === fp) { hashes[path] = c.hash; return; }
       const hash = await sha256(make());
-      cache.set(path, { fp, hash }); hashes[path] = hash;
+      cache.set(path, { fp, hash }); hashes[path] = hash; fresh.add(path);
     };
     // 2.1: the fingerprint follows the content, so an edited card template or style reaches the other devices (it used to follow only the list of ids).
-    const nts = JSON.stringify(snap.notetypes);
-    await emit("notetypes.json", "v2:" + nts.length + ":" + h32(nts), () => nts);
-    await emit("settings.json", JSON.stringify(snap.settings), () => JSON.stringify(snap.settings));
+    // 2.2.1: in id order. The order a device's memory holds them in changes after a restart, so two devices with the same note
+    // types wrote different files and uploaded them in turn at every sync.
+    const nts = JSON.stringify([...snap.notetypes].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)));
+    await emit("notetypes.json", "v3:" + nts.length + ":" + h32(nts), () => nts);
+    // 2.2.1: these files are written with their keys in one order on every device. Each device used to write them in the order
+    // its own memory happened to hold (after a merge that differs between devices), so two devices with the very same settings and
+    // deletions produced different files, and every sync of either one uploaded its own version again, for ever.
+    const st = stable(snap.settings);
+    await emit("settings.json", st, () => st);
     const media = snap.media ?? {};
-    if (Object.keys(media).length) await emit("media.json", "m" + Object.keys(media).sort().join(","), () => JSON.stringify(media));
-    if (snap.mastery && (snap.mastery.log.length || Object.keys(snap.mastery.kept).length)) await emit("mastery.json", `m${snap.mastery.log.length}:${Object.keys(snap.mastery.kept).length}:${snap.mastery.log.reduce((a, b) => a + b.at, 0)}`, () => JSON.stringify(snap.mastery));
-    if (snap.improve && Object.keys(snap.improve).length) await emit("improve.json", `i${Object.keys(snap.improve).length}:${Object.values(snap.improve).reduce((a, b) => a + b.m, 0)}`, () => JSON.stringify(snap.improve));
-    if (snap.hooks && Object.keys(snap.hooks).length) await emit("hooks.json", "h" + Object.keys(snap.hooks).length + ":" + Object.values(snap.hooks).reduce((a, b) => a + b.m, 0), () => JSON.stringify(snap.hooks));
-    if (snap.mediaIndex && Object.keys(snap.mediaIndex).length) await emit("media/index.json", "i" + Object.keys(snap.mediaIndex).length + ":" + Object.values(snap.mediaIndex).reduce((a, b) => a + b.s, 0), () => JSON.stringify(snap.mediaIndex));
+    if (Object.keys(media).length) await emit("media.json", "m2:" + Object.keys(media).sort().join(","), () => stable(media));
+    if (snap.mastery && (snap.mastery.log.length || Object.keys(snap.mastery.kept).length)) await emit("mastery.json", `m2:${snap.mastery.log.length}:${Object.keys(snap.mastery.kept).length}:${snap.mastery.log.reduce((a, b) => a + b.at, 0)}:${Object.values(snap.mastery.kept).reduce((a, b) => a + b, 0)}`, () => stable({ ...snap.mastery, log: [...snap.mastery!.log].sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)) }));
+    if (snap.improve && Object.keys(snap.improve).length) await emit("improve.json", `i2:${Object.keys(snap.improve).length}:${Object.values(snap.improve).reduce((a, b) => a + b.m, 0)}`, () => stable(snap.improve));
+    if (snap.hooks && Object.keys(snap.hooks).length) await emit("hooks.json", "h2:" + Object.keys(snap.hooks).length + ":" + Object.values(snap.hooks).reduce((a, b) => a + b.m, 0), () => stable(snap.hooks));
+    if (snap.mediaIndex && Object.keys(snap.mediaIndex).length) await emit("media/index.json", "i2:" + Object.keys(snap.mediaIndex).length + ":" + Object.values(snap.mediaIndex).reduce((a, b) => a + b.s, 0), () => stable(snap.mediaIndex));
     for (const w of Object.values(snap.mediaWants ?? {})) await emit(wantPath(w.id ?? w.device), `w${w.at}:${w.total}:${w.missing.length}`, () => JSON.stringify(w));
     const tombs = snap.tombstones ?? {};
-    if (Object.keys(tombs).length) await emit("tombstones.json", "t" + Object.keys(tombs).length + ":" + Object.values(tombs).reduce((a, b) => a + b, 0), () => JSON.stringify(tombs));
+    if (Object.keys(tombs).length) await emit("tombstones.json", "t2:" + Object.keys(tombs).length + ":" + Object.values(tombs).reduce((a, b) => a + b, 0), () => stable(tombs));
     const notes: Note[][] = Array.from({ length: NOTE_SHARDS }, () => []);
     for (const n of snap.notes) notes[shardOf(n.id, NOTE_SHARDS)].push(n);
     for (let i = 0; i < NOTE_SHARDS; i++) {
       const list = notes[i]; if (!list.length) continue;
-      let sum = 0, ids = 0; for (const n of list) { sum += n.modified + (n.pm ? noteStampSum(n) : 0); ids = (ids + shardOf(n.id, 1 << 30)) >>> 0; }
-      await emit(`notes/${i}.json`, `${list.length}:${sum}:${ids}`, () => JSON.stringify(list.sort((a, b) => a.id < b.id ? -1 : 1)));
+      /* 2.2.1: `order` follows the order and the on/off of a note's tag times, which the sum cannot see (left out while it is 0) */
+      let sum = 0, ids = 0, order = 0; for (const n of list) { sum += n.modified + (n.pm ? noteStampSum(n) : 0); ids = (ids + shardOf(n.id, 1 << 30)) >>> 0; const tt = n.pm?.t; if (tt) { let x = ""; for (const k in tt) x += k + (tt[k] < 0 ? "-" : "+"); if (x.length > 0) order = (order + parseInt(h32(x), 36)) >>> 0; } }
+      await emit(`notes/${i}.json`, `${list.length}:${sum}:${ids}` + (order ? `:${order}` : ""), () => JSON.stringify(list.sort((a, b) => a.id < b.id ? -1 : 1)));
     }
     const cards: Card[][] = Array.from({ length: CARD_SHARDS }, () => []);
     for (const c of snap.cards) cards[shardOf(c.id, CARD_SHARDS)].push(c);
     for (let i = 0; i < CARD_SHARDS; i++) {
       const list = cards[i]; if (!list.length) continue;
-      let sum = 0, ids = 0; for (const c of list) { sum += (c.mod ?? c.lastReview) + c.due + c.reps + (c.suspended ? 1 : 0) + c.flag + (c.pm ? cardStampSum(c) : 0); ids = (ids + shardOf(c.id, 1 << 30)) >>> 0; }
-      await emit(`cards/${i}.json`, `${list.length}:${sum}:${ids}`, () => JSON.stringify(list.sort((a, b) => a.id < b.id ? -1 : 1)));
+      // 2.2.1: `parts` tells a pause/flag time from a scheduling time. The plain sum could not: a merge that moved the same time from
+      // one part of a card to another left the fingerprint as it was, the file kept its old hash here, and it was uploaded at every
+      // sync from then on. (Left out while it is 0, so files without such cards keep their fingerprint and are not hashed again.)
+      let sum = 0, ids = 0, parts = 0; for (const c of list) { sum += (c.mod ?? c.lastReview) + c.due + c.reps + (c.suspended ? 1 : 0) + c.flag + (c.pm ? cardStampSum(c) : 0); ids = (ids + shardOf(c.id, 1 << 30)) >>> 0; if (c.pm) parts = (parts + ((c.pm.u?.[0] ?? 0) % 65521) * 3 + ((c.pm.d?.[0] ?? 0) % 65521) * 5 + ((c.hand?.[0] ?? 0) % 65521) * 7) >>> 0; }
+      await emit(`cards/${i}.json`, `${list.length}:${sum}:${ids}` + (parts ? `:${parts}` : ""), () => JSON.stringify(list.sort((a, b) => a.id < b.id ? -1 : 1)));
     }
     const byMonth = new Map<string, Review[]>();
     for (const r of snap.reviews) { const k = new Date(r.ts).toISOString().slice(0, 7); (byMonth.get(k) ?? byMonth.set(k, []).get(k)!).push(r); }
-    for (const [k, list] of byMonth) await emit(`reviews/${k}.json`, `${list.length}:${list.reduce((a, r) => a + r.ts, 0)}`, () => JSON.stringify(list.sort((a, b) => a.ts - b.ts)));
+    // 2.2.1: answers given in the same millisecond (on two devices) are written in id order. They used to come out in the order
+    // each device had received them, so the two devices wrote different files for that month and uploaded them in turn for ever.
+    for (const [k, list] of byMonth) await emit(`reviews/${k}.json`, `r2:${list.length}:${list.reduce((a, r) => a + r.ts, 0)}`, () => JSON.stringify(list.sort((a, b) => a.ts - b.ts || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))));
     return { hashes, make: (path) => makers.get(path)!() };
   }
 
@@ -341,7 +355,7 @@ export class GitHubSync {
 
   /** Commit the given files (only those whose hash differs from the remote manifest). Returns the new manifest. */
   async push(hashes: Record<string, string>, make: (path: string) => string, remote: Manifest | null, device: string, progress?: Progress, counts?: Manifest["counts"], blobs: { path: string; bytes: Uint8Array }[] = []): Promise<{ manifest: Manifest; commit: string | null; pushed: number; bytes: number }> {
-    const toWrite = Object.keys(hashes).filter((p) => !remote || remote.files[p] !== hashes[p]);
+    const toWrite = await filesToWrite(hashes, make, remote);
     const stored: Record<string, string> = { ...(remote?.stored ?? {}) };
     for (const p of Object.keys(stored)) if (!(p in hashes)) delete stored[p];
     const realOf = (p: string) => stored[p] ?? p;
@@ -422,6 +436,32 @@ export class GitHubSync {
   async repoSizeMB(): Promise<number | null> { const r = await this.api(""); return r?.size != null ? r.size / 1024 : null; }
 }
 
+/** Where each set of hashes from shard() came from: the cache it used, and the files it hashed afresh. */
+const remembered = new WeakMap<Record<string, string>, { cache: ShardCache; fresh: Set<string> }>();
+/**
+ * 2.2.1: the files a push has to write. A file whose hash differs from the repository's and was taken from the cache is hashed
+ * again from what would be written. The cache goes by a short fingerprint, and a merge can change a record without moving it (a
+ * note that took over the other device's copy of the same edit); the file then kept its old hash on this device, never matched
+ * the repository's, and was uploaded at every sync, by each device in turn. A wrong hash is put right here (in `hashes`, which
+ * becomes the manifest, and in the cache), and a file that turns out to be what the repository already has is not written.
+ */
+export async function filesToWrite(hashes: Record<string, string>, make: (path: string) => string, remote: { files: Record<string, string> } | null): Promise<string[]> {
+  const out: string[] = []; const from = remembered.get(hashes);
+  for (const p of Object.keys(hashes)) {
+    if (remote && remote.files[p] === hashes[p]) continue;
+    if (from && !from.fresh.has(p)) {
+      const real = await sha256(make(p));
+      if (real !== hashes[p]) { hashes[p] = real; const c = from.cache.get(p); if (c) from.cache.set(p, { fp: c.fp, hash: real }); if (remote && remote.files[p] === real) continue; }
+      from.fresh.add(p);
+    }
+    out.push(p);
+  }
+  return out;
+}
+
+/** 2.2.1: JSON with every object's keys in alphabetical order, so the same data is the same text (and the same hash) on every device. */
+export function stable(v: unknown): string { return JSON.stringify(v, (_k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, (x as Record<string, unknown>)[k]])) : x)); }
+
 /** How many commits a repository accumulates before Yuzu folds its history into a single commit. */
 export const COMPACT_EVERY = 300;
 
@@ -431,6 +471,13 @@ export function mergeTombstones(local: Record<string, number>, remote: Record<st
 }
 /** FNV-1a in base 36: the short fingerprint a part stamp keeps of the value it stamped. */
 export function h32(s: string): string { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); }
+/**
+ * 2.2.1: the time for a change to a record last stamped at `was`: never at or before it. An import stamps its cards one millisecond
+ * apart, starting at the time of the import, so the last cards of a large file carry a time a minute or more ahead of the clock.
+ * A change made to such a note or card inside that minute got an earlier time than the copy it replaced, and at the next sync the
+ * unchanged copy on the other device won: the edit, the pause or the new date was gone. The clock is told too.
+ */
+function after(now: number, was: number): number { if (now > was || !Number.isFinite(was)) return now; observe(was); return was + 1; }
 const schedKey = (c: Card) => `${c.state}|${c.due}|${c.stability}|${c.difficulty}|${c.reps}|${c.lapses}|${c.lastReview}|${c.step}`;
 const userKey = (c: Card) => `${c.suspended ? 1 : 0}|${c.flag}`;
 export const cardMod = (c: Card) => c.mod ?? c.lastReview;
@@ -451,7 +498,8 @@ export function cardParts(c: Card): { s: number; u: number; d: number } {
 }
 /** `next` is `c` with a suspend/flag change ("u") and/or a deck change ("d") made at `now`: stamp those parts and keep the scheduling's own time,
  *  so a review of the same card on another device keeps this change, and this change keeps that review. */
-export function stampCard(c: Card, next: Card, now: number, parts: ("u" | "d")[]): Card {
+export function stampCard(c: Card, next: Card, now: number, parts: ("u" | "d")[], sameChange = false): Card {
+  now = sameChange && now === cardMod(c) ? now : after(now, cardMod(c));
   const p = cardParts(c); const pm: NonNullable<Card["pm"]> = { s: [p.s, h32(schedKey(next))] };
   if (parts.includes("u")) pm.u = [now, h32(userKey(next))]; else if (p.u) pm.u = [p.u, h32(userKey(next))];
   if (parts.includes("d")) pm.d = [now, h32(next.source)]; else if (p.d) pm.d = [p.d, h32(next.source)];
@@ -459,9 +507,23 @@ export function stampCard(c: Card, next: Card, now: number, parts: ("u" | "d")[]
 }
 /** `next` is `c` rescheduled by hand at `now` (Set due date, Reset): the scheduling part is stamped now, the others keep theirs. */
 export function stampSchedule(c: Card, next: Card, now: number): Card {
+  now = after(now, cardMod(c));
   const p = cardParts(c); const pm: NonNullable<Card["pm"]> = { s: [now, h32(schedKey(next))] };
   if (p.u) pm.u = [p.u, h32(userKey(next))]; if (p.d) pm.d = [p.d, h32(next.source)];
   return { ...next, mod: now, pm, hand: [now, h32(schedKey(next))] };
+}
+/** 2.2.1: `prev` is an earlier copy of the card `cur`, put back at `now` (an undo). Each part that differs from `cur` (scheduling,
+ *  pause/flag, deck) is stamped now, so the undo also wins on the other devices over the change it takes back; a part that is the
+ *  same keeps its time, so an answer given elsewhere meanwhile is not overruled by a part the undo did not touch. */
+export function putBackCard(cur: Card, prev: Card, now: number): Card {
+  const parts: ("u" | "d")[] = []; if (userKey(prev) !== userKey(cur)) parts.push("u"); if (prev.source !== cur.source) parts.push("d");
+  const sched = schedKey(prev) !== schedKey(cur);
+  if (!sched && !parts.length) return cur;
+  let out: Card = sched ? stampSchedule(cur, { ...prev }, now) : cur;
+  if (parts.length) out = stampCard(out, { ...prev }, sched ? out.mod : now, parts, sched);
+  /* (whether the date was set by hand is the earlier copy's own business) */
+  if (prev.hand) out.hand = prev.hand; else delete out.hand;
+  return out;
 }
 /** True while a card's date is one that was set by hand after its last review (Set due date, postpone, bring forward, a page
  *  parked after its reading) and nothing has rescheduled it since: a re-tune of the scheduler leaves such a date alone. */
@@ -470,14 +532,19 @@ export function handScheduled(c: Card): boolean { const s = c.hand; return !!s &
  *  so merge(a, b) and merge(b, a) agree and both devices end up with the same card. */
 export function mergeCard(l: Card, r: Card): Card {
   const ml = cardMod(l), mr = cardMod(r);
-  if (!l.pm && !r.pm) return mr > ml ? r : l;
+  // (2.2.1: two different copies with the same time go one fixed way round; each device used to keep its own)
+  if (!l.pm && !r.pm) return mr !== ml ? (mr > ml ? r : l) : JSON.stringify(l) === JSON.stringify(r) ? l : stable(r) > stable(l) ? r : l;
   if (ml === mr && JSON.stringify(l) === JSON.stringify(r)) return l; // same copy on both
   const pl = cardParts(l), pr = cardParts(r);
-  const leftWins = (a: number, b: number, ka: string, kb: string) => (a !== b ? a > b : ml !== mr ? ml > mr : ka >= kb);
+  // (2.2.1: a complete tie, same times and same values, goes by the copies' whole text, and a part that is the same on both sides
+  // counts as the scheduling winner's own: merge(a, b) and merge(b, a) then give the same card, down to how its times are written)
+  let jl: string | undefined, jr: string | undefined; const whole = () => (jl ??= stable(l)) >= (jr ??= stable(r));
+  const leftWins = (a: number, b: number, ka: string, kb: string) => (a !== b ? a > b : ml !== mr ? ml > mr : ka !== kb ? ka > kb : whole());
   const sL = leftWins(pl.s, pr.s, schedKey(l), schedKey(r)), uL = leftWins(pl.u, pr.u, userKey(l), userKey(r)), dL = leftWins(pl.d, pr.d, l.source, r.source);
-  const base = sL ? l : r, U = uL ? l : r, D = dL ? l : r;
+  const base = sL ? l : r, pb = sL ? pl : pr;
+  const U = (uL ? pl.u : pr.u) === pb.u && userKey(uL ? l : r) === userKey(base) ? base : uL ? l : r, D = (dL ? pl.d : pr.d) === pb.d && (dL ? l : r).source === base.source ? base : dL ? l : r;
   if (U === base && D === base) return base;
-  const m = Math.max(ml, mr), S = sL ? pl.s : pr.s, Ut = uL ? pl.u : pr.u, Dt = dL ? pl.d : pr.d;
+  const m = Math.max(ml, mr), S = sL ? pl.s : pr.s, Ut = U === l ? pl.u : pr.u, Dt = D === l ? pl.d : pr.d;
   const out: Card = { ...base, suspended: U.suspended, flag: U.flag, source: D.source, mod: m };
   const pm: NonNullable<Card["pm"]> = {};
   if (S !== m) pm.s = [S, h32(schedKey(out))];
@@ -494,6 +561,7 @@ const tagStamp = (n: Note, tag: string): number => { const st = n.pm?.t?.[tag]; 
 /** `next` is `prev` edited by the user at `now`: stamp the fields and tags that changed (the others keep their time), so another
  *  device's edit of a different field or tag is kept on sync instead of the whole note going to whichever edit was later. */
 export function stampNote(prev: Note, next: Note, now: number): Note {
+  now = after(now, prev.modified);
   const f: PartStamp[] = next.fields.map((v, i) => [i < prev.fields.length && v === prev.fields[i] ? fieldStamp(prev, i).t : now, h32(v)]);
   const t: Record<string, number> = {}; const was = new Set(prev.tags), is = new Set(next.tags);
   for (const k of Object.keys(prev.pm?.t ?? {})) { const e = tagStamp(prev, k); t[k] = is.has(k) ? e : -e; }
@@ -518,14 +586,17 @@ export function mergeNote(l: Note, r: Note, track?: { since: number; from: strin
     fields.push((left ? l : r).fields[i]); f.push([w.t, h32((left ? l : r).fields[i])]);
     if (track && lo.real && lo.t > track.since) track.out.push({ nid: l.id, field: i, kept: (left ? l : r).fields[i], lost: (left ? r : l).fields[i], lostOn: left ? track.from : "this device", keptOn: left ? "this device" : track.from, at: lo.t, seen: Date.now() });
   }
-  const t: Record<string, number> = {}; const tags: string[] = [];
+  const tv: Record<string, number> = {}; const tags: string[] = [];
   const all = new Set([...base.tags, ...other.tags, ...Object.keys(l.pm?.t ?? {}), ...Object.keys(r.pm?.t ?? {})]);
   for (const k of all) {
     const pl = l.tags.includes(k), pr = r.tags.includes(k), sl = tagStamp(l, k), sr = tagStamp(r, k);
     const on = pl === pr ? pl : sl !== sr ? (sl > sr ? pl : pr) : (lw ? pl : pr);
     if (on) tags.push(k);
-    if (l.pm?.t?.[k] !== undefined || r.pm?.t?.[k] !== undefined) { const st = Math.max(sl, sr); t[k] = on ? st : -st; }
+    if (l.pm?.t?.[k] !== undefined || r.pm?.t?.[k] !== undefined) { const st = Math.max(sl, sr); tv[k] = on ? st : -st; }
   }
+  // 2.2.1: the tag times are written in the winning copy's order, then the other copy's. They came out in "this device's, then the
+  // other device's" order, so two devices could hold the same note as different text; each then uploaded its file at every sync.
+  const t: Record<string, number> = {}; for (const k of [...Object.keys(base.pm?.t ?? {}), ...Object.keys(other.pm?.t ?? {})]) if (k in tv && !(k in t)) t[k] = tv[k];
   const out: Note = { ...base, fields, tags, modified: Math.max(l.modified, r.modified), pm: { f, t } };
   const ed = Math.max(l.edited ?? 0, r.edited ?? 0); if (ed) out.edited = ed;
   const j = JSON.stringify(out); return j === JSON.stringify(base) ? base : j === JSON.stringify(other) ? other : out;

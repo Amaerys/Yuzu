@@ -7,7 +7,7 @@
 // from uploading at once (written, then read back: ours or not).
 import { HUB_ROOT, DRIVE, GoogleError, ensureFolders, findFolders, listFiles, downloadBytes, putFile, deleteFile, copyFile, gjson, fileMeta, rangeSupported, type DriveFile } from "./google";
 import { mimeFor } from "../import/media";
-import { SyncError, gzip, gunzip, GZIP_ABOVE, sameDevice, pool, type Manifest, type SyncSnapshot, type Progress } from "./sync";
+import { SyncError, gzip, gunzip, GZIP_ABOVE, sameDevice, pool, filesToWrite, type Manifest, type SyncSnapshot, type Progress } from "./sync";
 
 export const PATHS = { media: [HUB_ROOT, "Yuzu", "media"], collection: [HUB_ROOT, "Yuzu", "collection"], inbox: [HUB_ROOT, "Yuzu", "collection", "inbox"], hub: [HUB_ROOT, "hub", "yuzu"], plan: [HUB_ROOT, "hub", "scheduler"], planCitrus: [HUB_ROOT, "hub", "citrus"], rotas: [HUB_ROOT, "Rotas"], rotasOrange: ["Citrus Maxima", "Rotas"], backups: [HUB_ROOT, "Yuzu", "backups"], outbox: [HUB_ROOT, "Yuzu", "collection", "outbox"], claude: [HUB_ROOT, "Yuzu", "claude"] };
 export interface DriveEntry { id: string; s: number; o?: number; m?: string } // o: offset inside a bundle (absent for a loose file), m: type
@@ -262,7 +262,7 @@ export class DriveSync {
   /** Upload the shards whose hash differs from the remote manifest, delete the ones gone, then the manifest. */
   async push(hashes: Record<string, string>, make: (path: string) => string, remote: Manifest | null, device: string, progress?: Progress, counts?: Manifest["counts"]): Promise<{ manifest: Manifest; commit: string | null; pushed: number; bytes: number }> {
     const listing = this.listing ?? (await this.list());
-    const toWrite = Object.keys(hashes).filter((p) => !remote || remote.files[p] !== hashes[p]);
+    const toWrite = await filesToWrite(hashes, make, remote); /* 2.2.1: a stale hash from the cache is put right before anything is written */
     const stored: Record<string, string> = { ...(remote?.stored ?? {}) }; for (const p of Object.keys(stored)) if (!(p in hashes)) delete stored[p];
     const toDelete = remote ? Object.keys(remote.files).filter((p) => !(p in hashes)).map((p) => remote.stored?.[p] ?? p) : [];
     const rev = `${Date.now().toString(36)}.${Math.random().toString(36).slice(2, 8)}`;

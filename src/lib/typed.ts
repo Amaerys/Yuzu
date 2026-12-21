@@ -21,7 +21,9 @@ export function expectedAnswer(nt: Notetype, note: Note, ord: number): Expected 
     if (ord === 0) { const m = f("Meaning"); return m ? { shown: m, accept: splitAlternatives(m) } : null; }
     const word = f("Word"), article = f("Article"); if (!word) return null;
     const full = [article, word].filter(Boolean).join(" ");
-    return { shown: full, accept: [full, word], article: article || undefined, word };
+    // 2.2.1: an article written with a note ("die (Pl.)") is the article without it: "die Kenntnisse" used to be marked "wrong article — it's die (Pl.)"
+    const art = article.replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim(); const bare = art && art !== article ? [art, word].join(" ") : "";
+    return { shown: full, accept: bare ? [full, bare, word] : [full, word], article: art || undefined, word };
   }
   const t = nt.templates[Math.min(ord, nt.templates.length - 1)]; if (!t) return null;
   const used = (fmt: string) => [...fmt.matchAll(/\{\{([^#/^}][^}]*)\}\}/g)].map((m) => m[1].split(":").pop()!.trim());

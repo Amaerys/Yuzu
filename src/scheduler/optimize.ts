@@ -3,7 +3,7 @@
 // ≥ 1 day after the previous one) against what actually happened (Again = forgot), by gradient
 // descent with numerical gradients. Small and dependency-free; a few seconds for ~10k reviews.
 import type { Review } from "../lib/model";
-import { DEFAULT_W, DAY, retrievability, updateMemory, toFsrs6 } from "./fsrs";
+import { DEFAULT_W, DAY, S_MIN, S_MAX, retrievability, updateMemory, toFsrs6 } from "./fsrs";
 
 // Parameter bounds: FSRS-6 (ts-fsrs FSRS6ParameterBounds, short-term on, w17/w18 ceiling 2).
 const LO = [0.001, 0.001, 0.001, 0.001, 1, 0.001, 0.001, 0.001, 0, 0, 0.001, 0.001, 0.001, 0.001, 0, 0, 1, 0, 0, 0.01, 0.1];
@@ -51,6 +51,51 @@ export function logLoss(w: number[], samples: Sample[]): { loss: number; n: numb
   return { loss: n ? loss / n : 0, n };
 }
 
+// 2.2.1: the fit runs logLoss about 2,400 times. The histories are laid out flat once (ratings and gaps in two typed arrays), and
+// the pass below adds up the same numbers in the same order as logLoss does, without making an object for every review and
+// without working the weights' constants out again for each one. A history counts up to its last scored review (one made a day
+// or more after an earlier one); what comes after it, and a history with no scored review at all, adds nothing to the sum.
+export interface FlatSamples { count: number; from: Int32Array; rating: Uint8Array; elapsed: Float64Array; /** false: a rating that is not 1 to 4 is in the log, and logLoss itself is used */ plain: boolean }
+export function flattenSamples(samples: Sample[]): FlatSamples {
+  const keep: number[] = []; let total = 0;
+  for (const s of samples) { let last = -1; for (let i = 1; i < s.seq.length; i++) if (s.seq[i].elapsedDays >= 1) last = i; keep.push(last + 1); total += last + 1; }
+  const from: number[] = [0]; const rating = new Uint8Array(total); const elapsed = new Float64Array(total); let at = 0; let plain = true;
+  samples.forEach((s, k) => { const n = keep[k]; if (!n) return; for (let i = 0; i < n; i++) { const g = s.seq[i].rating; if (g !== 1 && g !== 2 && g !== 3 && g !== 4) plain = false; rating[at] = g; elapsed[at] = s.seq[i].elapsedDays; at++; } from.push(at); });
+  return { count: from.length - 1, from: Int32Array.from(from), rating, elapsed, plain };
+}
+/** The loss of histories [a, b) added to `acc`: logLoss's sum, term for term (see fsrs.ts updateMemory for the formulas). */
+export function lossPart(w: number[], F: FlatSamples, a: number, b: number, acc: { loss: number; n: number }): void {
+  const decay = -(w[20] ?? 0.5); const factor = Math.pow(0.9, 1 / decay) - 1;
+  const S0 = [0, 0, 0, 0, 0], D0 = [0, 0, 0, 0, 0], DELTA = [0, 0, 0, 0, 0], SHORT = [0, 0, 0, 0, 0];
+  for (let g = 1; g <= 4; g++) {
+    S0[g] = Math.min(S_MAX, Math.max(S_MIN, w[g - 1])); D0[g] = Math.min(10, Math.max(1, w[4] - Math.exp((g - 1) * w[5]) + 1));
+    DELTA[g] = -w[6] * (g - 3); SHORT[g] = Math.exp(w[17] * (g - 3 + w[18]));
+  }
+  const easyPull = w[7] * (w[4] - Math.exp((4 - 1) * w[5]) + 1), keep = 1 - w[7]; // mean reversion toward D0(Easy)
+  const e8 = Math.exp(w[8]), n9 = -w[9], w10 = w[10], w11 = w[11], n12 = -w[12], w13 = w[13], w14 = w[14], w15 = w[15], w16 = w[16], n19 = -(w[19] ?? 0), lapseFloor = Math.exp(w[17] * w[18]);
+  const from = F.from, rating = F.rating, elapsed = F.elapsed; let loss = acc.loss, n = acc.n;
+  for (let s = a; s < b; s++) {
+    const start = from[s], end = from[s + 1]; let S = 0, D = 0;
+    for (let i = start; i < end; i++) {
+      const g = rating[i], e = elapsed[i]; const seen = i > start; const scored = seen && e >= 1; let r = 0;
+      if (scored) {
+        r = S <= 0 ? 0 : Math.pow(1 + factor * Math.max(0, e) / S, decay);
+        const p = Math.min(0.9999, Math.max(0.0001, r));
+        loss += -(g > 1 ? Math.log(p) : Math.log(1 - p)); n++;
+      }
+      if (i === end - 1) break; // the last scored review: nothing after it reads the memory
+      if (!seen || S <= 0) { S = S0[g]; D = D0[g]; continue; }
+      const dPrime = D + (DELTA[g] * (10 - D)) / 9; const nextD = Math.min(10, Math.max(1, easyPull + keep * dPrime));
+      if (e < 1) { const sinc = Math.pow(S, n19) * SHORT[g]; S = Math.min(S_MAX, Math.max(S_MIN, S * (g >= 2 ? Math.max(sinc, 1) : sinc))); D = nextD; continue; }
+      if (!scored) r = Math.pow(1 + factor * Math.max(0, e) / S, decay); // (only a gap that is not a number gets here)
+      if (g === 1) { const sf = Math.min(S_MAX, Math.max(S_MIN, w11 * Math.pow(D, n12) * (Math.pow(S + 1, w13) - 1) * Math.exp((1 - r) * w14))); S = Math.min(sf, Math.max(S_MIN, S / lapseFloor)); }
+      else S = Math.min(S_MAX, Math.max(S_MIN, S * (1 + e8 * (11 - D) * Math.pow(S, n9) * (Math.exp((1 - r) * w10) - 1) * (g === 2 ? w15 : 1) * (g === 4 ? w16 : 1))));
+      D = nextD;
+    }
+  }
+  acc.loss = loss; acc.n = n;
+}
+
 export interface FitResult { w: number[]; before: number; after: number; n: number; iterations: number }
 
 /** Fit weights starting from `start` (default FSRS-6). Needs enough data; returns the start weights otherwise. */
@@ -64,19 +109,29 @@ export async function fit(reviews: Review[], start0: number[] = DEFAULT_W, opts:
   const iterations = opts.iterations ?? 120, minSamples = opts.minSamples ?? 400;
   if (base.n < minSamples) return { w: start, before: base.loss, after: base.loss, n: base.n, iterations: 0 };
   let w = start.slice(); let best = base.loss; let bestW = w.slice();
+  // 2.2.1: with `yieldEvery` the work comes in slices of about 12 ms with a pause after each (it paused after every pass however
+  // short, some 2,300 times, and a pass over long histories could not pause at all); the numbers are the same.
+  const F = flattenSamples(samples); const clock = () => (typeof performance !== "undefined" ? performance.now() : Date.now()); let sliceFrom = clock();
+  const breathe = async () => { if (opts.yieldEvery && clock() - sliceFrom >= 12) { await new Promise((r) => setTimeout(r, 0)); sliceFrom = clock(); } };
+  const lossOf = async (ws: number[]): Promise<number> => {
+    const acc = { loss: 0, n: 0 };
+    if (!F.plain) { const l = logLoss(ws, samples).loss; await breathe(); return l; }
+    if (!opts.yieldEvery) lossPart(ws, F, 0, F.count, acc);
+    else for (let a = 0; a < F.count; a += 256) { lossPart(ws, F, a, Math.min(F.count, a + 256), acc); await breathe(); }
+    return acc.n ? acc.loss / acc.n : 0;
+  };
   // Adam on the day-scale parameters (FIT), numerical gradients.
   const m = new Array(21).fill(0), v = new Array(21).fill(0); const b1 = 0.9, b2 = 0.999, eps = 1e-8;
   let lr = 0.05;
   for (let it = 1; it <= iterations; it++) {
-    const f0 = logLoss(w, samples).loss;
+    const f0 = await lossOf(w);
     const g = new Array(21).fill(0);
     for (const k of FIT) {
       const h = Math.max(1e-3, Math.abs(w[k]) * 1e-2);
       const wp = w.slice(); wp[k] = Math.min(HI[k], w[k] + h);
       if (wp[k] === w[k]) { wp[k] = Math.max(LO[k], w[k] - h); }
-      const fp = logLoss(wp, samples).loss;
+      const fp = await lossOf(wp);
       g[k] = wp[k] !== w[k] ? (fp - f0) / (wp[k] - w[k]) : 0;
-      if (opts.yieldEvery) await new Promise((r) => setTimeout(r, 0)); // one short pass at a time: the UI never waits long
     }
     for (const k of FIT) {
       m[k] = b1 * m[k] + (1 - b1) * g[k]; v[k] = b2 * v[k] + (1 - b2) * g[k] * g[k];
@@ -85,10 +140,10 @@ export async function fit(reviews: Review[], start0: number[] = DEFAULT_W, opts:
       const scale = Math.max(0.05, Math.abs(w[k]));
       w[k] = Math.min(HI[k], Math.max(LO[k], w[k] - lr * scale * mh / (Math.sqrt(vh) + eps)));
     }
-    const f1 = logLoss(w, samples).loss;
+    const f1 = await lossOf(w);
     if (f1 < best) { best = f1; bestW = w.slice(); } else lr *= 0.9;
     opts.onProgress?.(it, f1);
-    if (opts.yieldEvery && it % opts.yieldEvery === 0) await new Promise((r) => setTimeout(r, 0)); // keep the UI responsive
+    await breathe(); // keep the UI responsive
   }
   return { w: bestW, before: base.loss, after: best, n: base.n, iterations };
 }

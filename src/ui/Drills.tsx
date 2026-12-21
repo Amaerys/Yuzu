@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Payload } from "../lib/engine/payload";
 import type { EngineResult } from "./Engines";
-import { toDrill, gradeFrom, bestDiff, spokenDiff, tokens, huntTargets, fixOk, gridAsk, gridExpected, sequenceMisses, pairRounds, MARK_WORD, type Dictate, type Transform, type Hunt, type Grid, type Sequence, type Pairs, type Produce, type Say, type WordDiff } from "../lib/engine/drills";
+import { toDrill, gradeFrom, bestDiff, rewriteDiff, rewriteGrade, spokenDiff, tokens, huntTargets, fixOk, gridAsk, gridExpected, sequenceMisses, pairRounds, MARK_WORD, type Dictate, type Transform, type Hunt, type Grid, type Sequence, type Pairs, type Produce, type Say, type WordDiff } from "../lib/engine/drills";
 import { checkTyped } from "../lib/typed";
 import { speak, canSpeak } from "../lib/voice";
 import { shuffled } from "../lib/mcq";
@@ -58,7 +58,7 @@ function Score({ grade, note }: { grade: number; note?: string }) {
 /** One typed line: Enter checks it. */
 function TypeLine({ value, onChange, onEnter, placeholder, lang, label, disabled }: { value: string; onChange: (v: string) => void; onEnter: () => void; placeholder: string; lang?: string; label: string; disabled?: boolean }) {
   return <input className="typeans dr-in" value={value} lang={lang} aria-label={label} placeholder={placeholder} disabled={disabled} autoFocus={fine()} autoCapitalize="off" autoCorrect="off" spellCheck={false}
-    onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); onEnter(); } }} />;
+    onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); if (!e.repeat) onEnter(); } }} />;
 }
 
 // ------------------------------------------------------------------ dictate
@@ -80,16 +80,18 @@ function DictateDrill({ d, lang, done, onDone }: Inner<Dictate>) {
   return <div className="game drill" {...keepInside} data-testid="drill-dictate">
     <Head kind="Dictation" task="Type what you hear" />
     <div className="dr-row"><button type="button" className="btn primary dr-play" onClick={() => play()} aria-label="Play the sentence"><span aria-hidden="true">▶</span> Play</button><button type="button" className="btn" onClick={() => play(true)}>Slower</button><span className="small muted" aria-live="polite">{plays ? `Played ${plays}×` : ""}</span></div>
-    <TypeLine value={typed} onChange={setTyped} onEnter={check} placeholder="Type the sentence, then Enter" lang={lang} label="What you heard" />
+    {/* 2.2.1: Enter in the empty box plays it again (R types an r while the cursor is in the box, which is where it starts) */}
+    <TypeLine value={typed} onChange={setTyped} onEnter={() => (typed.trim() ? check() : play())} placeholder="Type the sentence, then Enter" lang={lang} label="What you heard" />
     <div className="dr-row"><button type="button" className="btn primary grow" disabled={!typed.trim()} onClick={check}>Check</button><button type="button" className="btn" onClick={giveUp}>I can't</button></div>
-    <p className="small muted dr-keys">R plays it again · Shift+R slower</p>
+    <p className="small muted dr-keys">Enter in the empty box plays it again · outside the box: R, Shift+R slower</p>
   </div>;
 }
 
 // ------------------------------------------------------------------ transform
 function TransformDrill({ d, lang, done, onDone }: Inner<Transform>) {
-  const [typed, setTyped] = useState(""); const [hint, setHint] = useState(false); const [res, setRes] = useState<(WordDiff & { answer: string }) | null>(null);
-  const check = () => { if (!typed.trim() || res) return; const r = bestDiff(typed, d.answers); setRes(r); onDone({ grade: hint ? Math.min(3, gradeFrom(r.misses, r.total)) as 1 | 2 | 3 : gradeFrom(r.misses, r.total), right: r.misses === 0, log: "rewrote: " + typed.slice(0, 200) }); };
+  const [typed, setTyped] = useState(""); const [hint, setHint] = useState(false); const [res, setRes] = useState<ReturnType<typeof rewriteDiff> | null>(null);
+  // 2.2.1: a commas / capitals / spelling task is checked on just that, and the sentence typed back unchanged is never right (lib/engine/drills.ts rewriteDiff)
+  const check = () => { if (!typed.trim() || res) return; const r = rewriteDiff(typed, d.src, d.answers); setRes(r); const g = rewriteGrade(r); onDone({ grade: hint ? Math.min(3, g) as 1 | 2 | 3 : g, right: r.misses === 0, log: "rewrote: " + typed.slice(0, 200) }); };
   return <div className="game drill" {...keepInside} data-testid="drill-transform">
     <Head kind="Rewrite" task={d.task} />
     <Line text={d.src} lang={lang} big />
@@ -98,7 +100,7 @@ function TransformDrill({ d, lang, done, onDone }: Inner<Transform>) {
       <TypeLine value={typed} onChange={setTyped} onEnter={check} placeholder="Write it here, then Enter" lang={lang} label="Your rewrite" />
       <div className="dr-row"><button type="button" className="btn primary grow" disabled={!typed.trim()} onClick={check}>Check</button><button type="button" className="btn" onClick={() => onDone({ grade: 1, right: false, log: "rewrite: gave up" })}>Show me</button></div>
     </>}
-    {done && <>{res && <><Marked diff={res} lang={lang} /><Score grade={gradeFrom(res.misses, res.total)} /></>}
+    {done && <>{res && <><Marked diff={res} lang={lang} /><Score grade={rewriteGrade(res)} note={res.same ? "That is the sentence as it was given." : res.strict && res.strict.misses > 0 ? "Compare yours with the sentence below, mark for mark." : undefined} /></>}
       <div className="dr-answers">{d.answers.map((a, i) => <Line key={i} text={a} lang={lang} />)}</div>
       {d.why && <p className="dr-why">{d.why}</p>}</>}
   </div>;
@@ -113,7 +115,7 @@ function HuntDrill({ d, lang, done, onDone }: Inner<Hunt>) {
   const tap = (i: number) => { if (phase !== "find" || found.includes(i) || wrongTaps.includes(i)) return;
     if (targets.includes(i)) { const f = [...found, i]; setFound(f); if (f.length === targets.length) setPhase("fix"); } else setWrongTaps([...wrongTaps, i]); };
   const allRight = () => { if (!d.errors.length) end(wrongTaps.length, "hunt: all correct"); else { setMissedFind(targets.length - found.length); setFound(targets); setPhase("fix"); } };
-  const checkFixes = () => { const r = d.errors.map((e, k) => fixOk(fixes[k], e.fix)); setFixRes(r); end(wrongTaps.length + missedFind + r.filter((x) => !x).length, "hunt: " + fixes.join(" | ").slice(0, 200)); };
+  const checkFixes = () => { const r = d.errors.map((e, k) => fixOk(fixes[k], e.fix, e.at)); setFixRes(r); end(wrongTaps.length + missedFind + r.filter((x) => !x).length, "hunt: " + fixes.join(" | ").slice(0, 200)); };
   useKeys(!done && phase === "find", (e) => { if (e.key === "Enter" && !d.errors.length) { allRight(); return true; } return false; });
   const show = done || phase === "end";
   return <div className="game drill" {...keepInside} data-testid="drill-hunt">

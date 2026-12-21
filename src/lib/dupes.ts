@@ -1,6 +1,7 @@
 // Duplicate review: pairs of similar notes and the merge operation.
 import type { Card, Note } from "./model";
 import { normalizeText } from "../import/pack";
+import { stampCard, stampNote, stampSchedule } from "./sync";
 
 export const SIMILAR_TAG = "needs-review::similar";
 
@@ -43,12 +44,20 @@ export function strength(cards: Card[]): number { return Math.max(0, ...cards.ma
 /** Merge `drop` into `keep`: union of tags (minus the review tag), stronger scheduling per card ord. Returns the updated keep note and cards. */
 export function mergeInto(keep: Note, keepCards: Card[], drop: Note, dropCards: Card[], now: number): { note: Note; cards: Card[] } {
   const tags = [...new Set([...keep.tags, ...drop.tags])].filter((t) => t !== SIMILAR_TAG);
+  // 2.2.1: each kept card is stamped only for what the merge changed on it. Every kept card used to get the merge's time as a
+  // whole, so a kept card the merge left exactly as it was still counted as "rescheduled now", and an answer given to it on
+  // another device shortly before lost its scheduling to that untouched copy at the next sync.
   const cards = keepCards.map((kc) => {
     const dc = dropCards.find((c) => c.ord === kc.ord) ?? dropCards[0];
     // 2.1: the kept card stays paused only when both copies were (it used to inherit a pause from the copy being dropped).
-    if (!dc || strength([dc]) <= strength([kc])) return { ...kc, suspended: kc.suspended && (dc ? dc.suspended : true), mod: now };
-    const { id, nid, ord, source, ...sched } = dc; void id; void nid; void ord; void source;
-    return { ...kc, ...sched, suspended: kc.suspended && dc.suspended, mod: now };
+    if (!dc || strength([dc]) <= strength([kc])) { const suspended = kc.suspended && (dc ? dc.suspended : true); return suspended === kc.suspended ? kc : stampCard(kc, { ...kc, suspended }, now, ["u"]); }
+    const { id, nid, ord, source, pm, hand, mod, ...sched } = dc; void id; void nid; void ord; void source; void pm; void mod;
+    const next: Card = { ...kc, ...sched, suspended: kc.suspended && dc.suspended };
+    const sc = stampSchedule(kc, next, now); const out = stampCard(sc, next, sc.mod, next.suspended !== kc.suspended || next.flag !== kc.flag ? ["u"] : [], true);
+    /* (the date comes from the copy's reviews, not from a hand: a re-tune may move it, unless the copy's own date was set by hand) */
+    if (hand) out.hand = hand; else delete out.hand;
+    return out;
   });
-  return { note: { ...keep, tags, modified: now }, cards };
+  // (tags the merge adds are stamped like tags added by hand, so they survive an edit of the same note on another device)
+  return { note: stampNote(keep, { ...keep, tags }, now), cards };
 }

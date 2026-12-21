@@ -29,11 +29,11 @@ export function OrderGame({ answers, decoys, seed, done, onDone }: { answers: st
   const left = tiles.filter((x) => !row.includes(x.i));
   return (
     <div className={"game order-game" + (done ? " done" : "")} data-testid="order-game" onClick={(e) => e.stopPropagation()}>
-      <div className={"og-row" + (res === true ? " right" : res === false ? " wrong" : "")} data-testid="order-row" aria-label="Your sentence">
+      <div className={"og-row" + (res === true ? " right" : res === false ? " wrong" : "")} data-testid="order-row" role="group" aria-label="Your sentence">
         {row.length === 0 && <span className="og-empty small muted">Tap the words in the right order</span>}
         {row.map((i, k) => <button key={i} className="tile on" disabled={done} onClick={() => setRow((r) => r.filter((x) => x !== i))} aria-label={`Take back ${built[k]}`}>{built[k]}</button>)}
       </div>
-      {!done && <div className="og-bank" data-testid="order-bank">{left.map((x, k) => <button key={x.i} className="tile" onClick={() => setRow((r) => [...r, x.i])}>{k < 9 && <span className="tile-key">{k + 1}</span>}{x.t}</button>)}</div>}
+      {!done && <div className="og-bank" data-testid="order-bank" role="group" aria-label="Words to choose from">{left.map((x, k) => <button key={x.i} className="tile" onClick={() => setRow((r) => [...r, x.i])}>{k < 9 && <span className="tile-key" aria-hidden="true">{k + 1}</span>}{x.t}</button>)}</div>}
       {!done && <button className="btn primary block og-check" disabled={row.length < Math.min(2, need)} onClick={check}>Check</button>}
       {done && res === null && <p className="small muted">You flipped the card without building the sentence.</p>}
       {done && <p className="og-answer" data-testid="order-answer"><b className="mcq-mark">{res ? "✓" : res === false ? "✗" : ""}</b> {answers[0]}</p>}
@@ -57,8 +57,8 @@ export function MatchGame({ pairs, seed, done, onDone }: { pairs: Pair[]; seed: 
   return (
     <div className={"game match-game" + (done ? " done" : "")} data-testid="match-game" onClick={(e) => e.stopPropagation()}>
       {!done ? <div className="mg-cols">
-        <div className="mg-col">{L.map((x) => <button key={x.i} className={cls("l", x.i)} disabled={ok.includes(x.i)} onClick={() => pick("l", x.i)} data-pair={x.i}>{x.t}</button>)}</div>
-        <div className="mg-col">{R.map((x) => <button key={x.i} className={cls("r", x.i)} disabled={ok.includes(x.i)} onClick={() => pick("r", x.i)} data-pair={x.i}>{x.t}</button>)}</div>
+        <div className="mg-col" role="group" aria-label="Left side">{L.map((x) => <button key={x.i} className={cls("l", x.i)} disabled={ok.includes(x.i)} onClick={() => pick("l", x.i)} data-pair={x.i}>{x.t}</button>)}</div>
+        <div className="mg-col" role="group" aria-label="Right side">{R.map((x) => <button key={x.i} className={cls("r", x.i)} disabled={ok.includes(x.i)} onClick={() => pick("r", x.i)} data-pair={x.i}>{x.t}</button>)}</div>
       </div> : <div className="mg-list" data-testid="match-answer">{pairs.map((p, i) => <div key={i} className="mg-pair"><span>{p.left}</span><span className="mg-eq">=</span><span>{p.right}</span></div>)}</div>}
       {!done && <p className="small muted mg-tip">{miss ? `${miss} miss${miss > 1 ? "es" : ""}` : "Tap one on each side"}</p>}
       {done && <p className="small muted">{ok.length < pairs.length ? "You flipped the card before matching them all." : miss ? `${miss} miss${miss > 1 ? "es" : ""} on the way.` : "All matched, no misses."}</p>}

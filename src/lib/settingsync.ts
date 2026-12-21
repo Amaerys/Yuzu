@@ -12,6 +12,8 @@ const DEVICE = new Set<string>(DEVICE_ONLY);
 const META = new Set(["updatedAt", "stamps"]);
 /** Objects whose fields are stamped one by one (the rota read on one device, Drive-is-master toggled on another). */
 const NESTED = new Set(["google", "deckOpts", "deckStyles", "loopDone", "reader", "storySaid", "readerMarks", "readerWords", "deckSave", "explains", "codex"]);
+/** 2.2.1: the stamped maps that an undo puts back as they were (null means "removed" in them, and their cleaners keep it). */
+const NULLABLE = ["deckOpts", "deckStyles", "deckSave"];
 /** The fallback stamp for fields never stamped individually (settings saved before per-field stamps). */
 const BASE = "*";
 /** Stamp-only key: when a story's save file (deckSave.<root>) last lost a flag. It is not a setting; it travels with the stamps. */
@@ -39,6 +41,8 @@ export function syncedKeys(s: Obj): string[] {
 }
 const get = (s: Obj, key: string) => { const i = key.indexOf("."); return i < 0 ? s?.[key] : s?.[key.slice(0, i)]?.[key.slice(i + 1)]; };
 function put(s: Obj, key: string, v: unknown) { const i = key.indexOf("."); if (i < 0) { s[key] = v; return; } const top = key.slice(0, i); s[top] = { ...(s[top] ?? {}), [key.slice(i + 1)]: v }; }
+/** A value as text with its keys in one order, for the fixed way round when two changes carry the same time. */
+const flat = (v: unknown): string => JSON.stringify(v, (_k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((key) => [key, (x as Obj)[key]])) : x)) ?? "";
 const clone = <T,>(v: T): T => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
 /** This device's stamps, starting from the whole-object time when the settings predate per-field stamps. */
 function ownStamps(s: Obj): Stamps { return s?.stamps ? { ...s.stamps } : { [BASE]: Number(s?.updatedAt) || 0 }; }
@@ -49,6 +53,15 @@ function ownStamps(s: Obj): Stamps { return s?.stamps ? { ...s.stamps } : { [BAS
  */
 export function stampChanges<T extends Obj>(prev: T, next: T, t: number, only?: string[]): T {
   const stamps = ownStamps(prev); let changed = false; const look = only ? new Set(only) : null;
+  // 2.2.1: an entry left out of the deck options, deck looks or story save files is written as null, the way the app's own
+  // removals write it. Putting an earlier map back (undoing a story's very first choice, undoing "No limits") leaves out what was
+  // added since, and a missing entry says nothing to the other devices: what was taken back here stayed in place on them for good.
+  for (const top of NULLABLE) {
+    if ((look && !look.has(top)) || !prev?.[top] || typeof prev[top] !== "object" || Array.isArray(prev[top])) continue;
+    const now = next?.[top] && typeof next[top] === "object" && !Array.isArray(next[top]) ? (next[top] as Obj) : {}; let filled: Obj | null = null;
+    for (const key of Object.keys(prev[top])) if (prev[top][key] !== undefined && !(key in now)) (filled ??= { ...now })[key] = null;
+    if (filled) next = { ...next, [top]: filled } as T;
+  }
   for (const k of syncedKeys(next)) { if (look && !look.has(k.split(".")[0])) continue; if (!same(get(prev, k), get(next, k))) { stamps[k] = t; changed = true; } }
   // 2.1: a story's save file that lost a flag (a restart, undoing a choice) remembers when. Two devices join their flags only
   // while they agree on that moment (see mergeSettings); otherwise a flag taken away would come back from the other device.
@@ -63,7 +76,7 @@ export function stampChanges<T extends Obj>(prev: T, next: T, t: number, only?: 
 
 /**
  * Merge another device's settings into this device's, field by field: the later change of each field wins, device-only
- * fields stay as they are here. Returns the merged settings and the synced keys whose value came from `remote`.
+ * fields stay as they are here. Returns the merged settings and the synced keys whose value (or, 2.2.1, whose later change time) came from `remote`.
  */
 export function mergeSettings<T extends Obj>(local: T, remote: Obj | null | undefined): { settings: T; changed: string[] } {
   if (!remote || typeof remote !== "object") return { settings: local, changed: [] };
@@ -78,20 +91,32 @@ export function mergeSettings<T extends Obj>(local: T, remote: Obj | null | unde
       const cut = CUT + k.slice(9); const rc = Number(remote?.stamps?.[cut]) || 0, lc = Number(local?.stamps?.[cut]) || 0;
       if (rc !== lc) {
         // One side restarted the story or took a choice back since the other knew: that side's save file stands whole.
-        if (rc > lc) { if (!same(r0, l0)) { put(out, k, clone(r0)); changed.push(k); } stamps[k] = Math.max(rs, ls); stamps[cut] = rc; }
+        // (2.2.1: both sides end with the same time for it, whichever one pulls; the side that kept its own file used to keep its own time too)
+        const m = Math.max(rs, ls);
+        if (rc > lc) { if (!same(r0, l0)) put(out, k, clone(r0)); stamps[cut] = rc; }
+        if (rc > lc || m !== ls) changed.push(k);
+        stamps[k] = m;
         continue;
       }
       if (r0 && l0 && typeof r0 === "object" && typeof l0 === "object" && !Array.isArray(r0) && !Array.isArray(l0)) {
-        const j: Obj = rs > ls ? { ...l0, ...r0 } : { ...r0, ...l0 }; const joined: Obj = {}; for (const f of Object.keys(j).sort()) joined[f] = j[f]; // one order on every device
-        if (!same(joined, l0)) { put(out, k, joined); changed.push(k); }
+        /* (2.2.1: two changes stamped the same millisecond go one fixed way round, so both devices pick the same flags) */
+        const rOver = rs !== ls ? rs > ls : flat(r0) > flat(l0);
+        const j: Obj = rOver ? { ...l0, ...r0 } : { ...r0, ...l0 }; const joined: Obj = {}; for (const f of Object.keys(j).sort()) joined[f] = j[f]; // one order on every device
+        const moved = !same(joined, l0); if (moved) put(out, k, joined);
         if (rs > ls) stamps[k] = rs;
+        if (moved || rs > ls) changed.push(k);
         continue;
       }
     }
-    if (rs <= ls) continue;
     const rv = get(remote, k);
-    if (!same(rv, get(local, k))) { put(out, k, clone(rv)); changed.push(k); }
-    stamps[k] = rs;
+    // 2.2.1: the same time on both sides with different values (two devices that changed one setting in the same millisecond,
+    // or that both started from one backup): one fixed side wins, so both devices end with the same value. Each kept its own.
+    if (rs < ls || (rs === ls && (same(rv, get(local, k)) || flat(rv) <= flat(get(local, k))))) continue;
+    if (!same(rv, get(local, k))) put(out, k, clone(rv));
+    // 2.2.1: a key whose value is the same but whose time is later there is reported too, so the caller keeps the later time.
+    // The store only saved a merge that changed a value; two devices then kept different times for the same setting, their
+    // settings files never matched, and each sync of either one uploaded its own again.
+    changed.push(k); stamps[k] = rs;
   }
   // An older Yuzu stamped the whole object: every unstamped field here now holds its value as of that time (taken above or newer here).
   const rl = legacy(remote); if (rl) stamps[BASE] = Math.max(stamps[BASE] ?? 0, rl);

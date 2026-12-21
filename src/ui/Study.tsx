@@ -191,7 +191,7 @@ function vocabSpeech(note: { fields: string[] } | undefined, nt: { id: string; f
   const german = (ord === 0) !== back; // word → meaning: German on the front; meaning → word: German on the back
   if (!german) return { text: f("Meaning"), lang: "en-US", played: false };
   const part = back ? html.slice(Math.max(0, html.search(/<hr[^>]*id=["']?answer/i))) : html;
-  return { text: [f("Article"), f("Word")].filter(Boolean).join(" "), lang: f("Lang") || "de-DE", played: !!store.settings.autoplay && /class="yz-sound[ "][^>]*data-src/.test(part) };
+  return { text: [f("Article").replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim(), f("Word")].filter(Boolean).join(" "), lang: f("Lang") || "de-DE", played: !!store.settings.autoplay && /class="yz-sound[ "][^>]*data-src/.test(part) };
 }
 
 const STAMP_HINT: Record<string, string> = {
@@ -479,7 +479,9 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
       // 2.1: Space or Enter on a button that holds the keyboard focus presses that button (it used to grade the card Good instead),
       // and inside a play panel (tiles, a drill, the tag box) the key belongs to what is focused there.
       if ((e.key === " " || e.key === "Enter") && t && t !== document.body && e.isTrusted && document.documentElement.dataset.nav === "keys" && t.matches?.("button, a, summary")) return;
-      if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (readOnce) answer(3); else if (!showAnswer) setShowAnswer(true); else if (!tooSoon()) answer(selfGrade || engRes ? earned : skipped ? 1 : 3); }
+      if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (readOnce) answer(3); else if (!showAnswer) setShowAnswer(true); else if (!tooSoon()) answer(spaceGrade); }
+      // 2.2.1: a two-way choice shows ← and → on its sides: the arrow keys pick them (they did nothing; only a swipe did)
+      if (!showAnswer && !readOnce && mcq && mcq.length === 2 && !ladderHide && (e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) { e.preventDefault(); setPicked(e.key === "ArrowLeft" ? 0 : 1); setShowAnswer(true); return; }
       if (showAnswer && ["1", "2", "3", "4"].includes(e.key) && !tooSoon()) answer(Number(e.key) as Rating);
       if (!showAnswer && mcq && /^[1-9]$/.test(e.key) && Number(e.key) <= mcq.length) { setPicked(Number(e.key) - 1); setShowAnswer(true); return; }
       if (e.key === "i") setInfo(true);
@@ -553,6 +555,10 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const selfGrade = gameCard && showAnswer && played !== null && (store.settings.autoGrade ?? true) && !gradeOpen;
   /** A drill or a graded scene opened with "Skip to the answer": Space then means Again, as the deck format says (it used to save Good). */
   const skipped = showAnswer && !engRes && (!!drillP || engineGraded);
+  /** 2.2.1: the grade Space, Enter and the pad's A save on the answer side (one place: the key and the tip that names it can't drift apart). */
+  const spaceGrade: Rating = selfGrade || engRes ? earned : skipped ? 1 : 3;
+  /** 2.2.1: a card that opens with the cursor in a text box (a typed drill, a typed answer): there a letter key is a letter, so the key tip says Enter and Tab instead of shortcuts that would only type. */
+  const boxKind = showAnswer || readOnce ? null : drillP && ["dictate", "transform", "grid", "produce"].includes(drillP.kind) ? drillP.kind : null;
   // 2.0.5: a played card (multiple choice, a story choice, order, match, a drill or a scene) never moves on by itself any
   // more. It stays with the right answer, the reaction and the explanation showing until Next, Space, Enter or a grade.
   // A key pressed in the moment the answer appears (a double press, a bouncing pad button) doesn't skip it either.
@@ -637,6 +643,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
     let h = 0; for (const ch of card.id + store.isoToday()) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h) % 5 === 0;
   }, [card?.id, lineToSay, listenMode]);
   const typing = typingBase || dictation;
+  const tipBox = boxKind ?? (typing && !showAnswer && !readOnce ? "typed" : null);
   const expected = dictation ? { shown: lineToSay, accept: [lineToSay] } : expectedBase;
   const answerText = expected?.shown ?? "";
   const verdict = typed && expected ? checkTyped(typed, expected) : null; const typedOk = verdict?.ok ?? null;
@@ -1155,7 +1162,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
           {mcq && mcq.length > 0 && ladderHide && <div className="mcq" onClick={(e) => e.stopPropagation()}><button className="btn block" data-testid="ladder-show" onClick={() => setOptsShown(true)}>Say the answer first, then show the options</button></div>}
           {mcq && mcq.length > 0 && !ladderHide && <div className={"mcq" + (duel ? " duel" : "")} onClick={(e) => e.stopPropagation()}>
             {mcq.map((o, i) => { const done = showAnswer; const cls = "mcq-opt" + optionClass(o.text) + (done ? (choice ? (picked === i ? " right chosen" : " idle") : o.correct ? " right" : picked === i ? " wrong" : " idle") : ""); return <div key={i}>
-              <button className={cls} disabled={done} onClick={() => { setPicked(i); setShowAnswer(true); }}><span className="mcq-key">{duel ? (i === 0 ? "←" : "→") : String.fromCharCode(65 + i)}</span><span>{o.text}</span>{done && o.correct && (!choice || picked === i) && <b className="mcq-mark">✓</b>}{done && !o.correct && picked === i && <b className="mcq-mark">✗</b>}</button>
+              <button className={cls} disabled={done} onClick={() => { setPicked(i); setShowAnswer(true); }}><span className="mcq-key">{duel ? (i === 0 ? "←" : "→") : inputMode === "keys" && i < 9 ? i + 1 : String.fromCharCode(65 + i)}</span><span>{o.text}</span>{done && o.correct && (!choice || picked === i) && <b className="mcq-mark">✓</b>}{done && !o.correct && picked === i && <b className="mcq-mark">✗</b>}</button>
               {done && o.why && (choice ? picked === i || picked === null : o.correct || picked === i) && <p className="mcq-why small">{o.why}</p>}
             </div>; })}
             {showAnswer && picked === null && <p className="small muted">You flipped the card without choosing.</p>}
@@ -1164,13 +1171,13 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
               : <p className="small muted" style={{ margin: "8px 0 0" }}>{selfGrade ? (mcqRight ? "Correct." : "Not this one.") : mcqRight ? "Correct — Good is suggested." : "Not this one — Again is suggested."}</p>)}
           </div>}
           {(mcq || order || pairs) && showAnswer && rendered.mcqTail && <CardView html={rendered.mcqTail} css={rendered.css} dark={dark} side="back" quiet deck={card.source} />}
-          {typing && !showAnswer && <div style={{ marginTop: 12 }} onClick={(e) => e.stopPropagation()}><input className="typeans" autoFocus={typeof matchMedia === "function" && matchMedia("(pointer: fine)").matches} placeholder={dictation ? "Type what you hear, then Enter" : "Type the answer, then Enter"} value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="none" autoCorrect="off" /></div>}
+          {typing && !showAnswer && <div style={{ marginTop: 12 }} onClick={(e) => e.stopPropagation()}><input className="typeans" aria-label={dictation ? "What you heard" : "Your answer"} autoFocus={typeof matchMedia === "function" && matchMedia("(pointer: fine)").matches} placeholder={dictation ? "Type what you hear, then Enter" : "Type the answer, then Enter"} value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="none" autoCorrect="off" /></div>}
           {!showAnswer && hint && hintText && <div className="hint-line" onClick={(e) => e.stopPropagation()}>{hintText}</div>}
           {showAnswer && (hookOpen || hookText) && (
             <div className="hook" onClick={(e) => e.stopPropagation()}>
               {hookOpen ? (
                 <>
-                  <textarea className="typeans" rows={2} placeholder="My hook — an image, a link, a mnemonic that makes this stick" value={hookText} onChange={(e) => setHookText(e.target.value)} autoFocus />
+                  <textarea className="typeans" rows={2} aria-label="My hook" placeholder="My hook — an image, a link, a mnemonic that makes this stick" value={hookText} onChange={(e) => setHookText(e.target.value)} autoFocus />
                   <div className="row" style={{ marginTop: 6 }}><button className="btn grow" onClick={cancelHook}>Cancel</button><button className="btn primary grow" onClick={saveHook}>Save</button></div>
                 </>
               ) : <button className="hook-text" onClick={() => setHookOpen(true)}><span className="small muted">my hook</span>{hookText}</button>}
@@ -1186,8 +1193,15 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
           </div>}
         </Paper>}
       </div>
-      {inputMode === "keys" ? <div className="swipe-tip key-tip">{showAnswer ? `Keys: 1 Again · 2 Hard · 3 Good · 4 Easy · Space = Good${canRead ? " · L read aloud" : ""} · F star · T tag · Ctrl+Z undo` : `Space: show the answer${mcq ? ` · 1–${mcq.length} pick an option` : ""}${hintText ? " · H hint" : ""} · F star · T tag · 0 later · M menu`}</div>
-        : inputMode === "pad" ? <div className="swipe-tip key-tip">{showAnswer ? "D-pad: ← Again · ↓ Hard · → Good · ↑ Easy · A = Good · X undo" : "A: show the answer · Y card info · RB later · Menu: more"}</div>
+      {/* 2.2.1: the tip names what the keys do on this card: Space on a read-once page goes on, on a played card it saves the grade shown (Again
+          after a wrong answer or a skipped drill, not always Good), tiles and two-way choices have their own keys, L only when there is a line */}
+      {inputMode === "keys" ? <div className="swipe-tip key-tip">{readOnce ? "Space: continue · F star · T tag · 0 later · M menu · Ctrl+Z undo"
+          : showAnswer ? `Keys: 1 Again · 2 Hard · 3 Good · 4 Easy · Space = ${GRADE_NAME[spaceGrade]}${canRead && lineToSay ? " · L read aloud" : ""} · F star · T tag · Ctrl+Z undo`
+          : tipBox ? `${tipBox === "produce" ? "" : "Enter: check your answer · "}Tab: leave the box, then 0 later · M menu · F star · T tag`
+          : engine?.kind === "scene" ? "1–9 pick · Space or Enter: check, then go on · 0 later · M menu · F star · T tag" /* (in a scene Space belongs to the scene: it never skips) */
+          : engine?.kind === "bench" && engineGraded ? "Enter: check your answer · 0 later · M menu · F star · T tag"
+          : `Space: ${(engine && engineGraded) || drillP ? "skip to the answer" : "show the answer"}${mcq && !ladderHide ? (duel ? " · ← → or 1–2 pick a side" : ` · 1–${Math.min(9, mcq.length)} pick an option`) : ""}${order ? " · 1–9 take a word · Enter checks" : ""}${hintText ? " · H hint" : ""} · F star · T tag · 0 later · M menu`}</div>
+        : inputMode === "pad" ? <div className="swipe-tip key-tip">{readOnce ? "A: continue · Y card info · RB later · X undo · Menu: more" : showAnswer ? `D-pad: ← Again · ↓ Hard · → Good · ↑ Easy · A = ${GRADE_NAME[spaceGrade]} · X undo` : "A: show the answer · Y card info · RB later · Menu: more"}</div>
         : store.settings.swipe && swipes < 5 && <div className="swipe-tip">{showAnswer ? "Swipe: ← Again · ↓ Hard · → Good · ↑ Easy" : "Tap or swipe the card to see the answer · hold it for more"}</div>}
       {readOnce ? (
         <div className="show-bar row" data-testid="read-once"><button className="btn primary grow" onClick={() => answer(3)}>{lang?.startsWith("de") ? "Weiter" : "Continue"}</button></div>

@@ -93,7 +93,8 @@ export interface WordDiff { parts: DiffPart[]; misses: number; /** words of the 
 const COST: Record<WordMark, number> = { ok: 0, case: 0.3, umlaut: 0.4, typo: 0.6, wrong: 1.2, missing: 1, extra: 1 };
 /** Lines the typed words up with the wanted ones (a word left out, a word too many, a word misspelt) and marks each. */
 export function wordDiff(typed: string, target: string, focus: string[] = []): WordDiff {
-  const a = words(typed), b = words(target); const n = a.length, m = b.length; const isFocus = new Set(focus.map((f) => normAnswer(f)));
+  // 2.2.1: a focus entry of several words ("seit wann") marks each of its words (as one string it matched no word and counted for nothing)
+  const a = words(typed), b = words(target); const n = a.length, m = b.length; const isFocus = new Set(focus.flatMap((f) => [f, ...words(f)]).map((f) => normAnswer(f)));
   const d: number[][] = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0)); const how: string[][] = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(""));
   for (let i = 1; i <= n; i++) { d[i][0] = i; how[i][0] = "x"; } for (let j = 1; j <= m; j++) { d[0][j] = j; how[0][j] = "m"; }
   for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) {
@@ -117,6 +118,48 @@ export function bestDiff(typed: string, answers: string[], focus: string[] = [])
   for (const ans of answers) { const w = wordDiff(typed, ans, focus); if (!best || w.misses < best.misses) best = { ...w, answer: ans }; }
   return best ?? { parts: [], misses: 1, total: 1, answer: "" };
 }
+// 2.2.1: a rewrite whose whole point is something the word-by-word check forgives: the commas ("Setzen Sie die Kommas"), capital
+// letters, ß and umlauts, a number written out. There the sentence typed back unchanged used to be marked right.
+const noEnd = (t: string[]) => { const x = [...t]; while (x.length && /^[.!?…]+$/.test(x[x.length - 1])) x.pop(); return x; };
+const exactWords = (text: string) => words(text).map((w) => w.replace(/[’ʼ´`]/g, "'"));
+const marks = (text: string) => noEnd(tokens(text).filter((t) => !t.word && t.text.trim()).map((t) => t.text.replace(/[“”„«»]/g, '"').replace(/[‚‘’]/g, "'").replace(/[–—]/g, "-")));
+function edits(a: string[], b: string[], eq: (x: string, y: string) => boolean = (x, y) => x === y): number {
+  const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)));
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (eq(a[i - 1], b[j - 1]) ? 0 : 1));
+  return d[a.length][b.length];
+}
+/** What a rewrite asks for that the word check lets through, or null when the words themselves change (the usual rewrite). */
+export function strictAsk(src: string, answers: string[]): { words: boolean; marks: boolean } | null {
+  if (!answers.length || !src.trim()) return null; const b = bestDiff(src, answers); if (b.parts.some((p) => p.mark !== "ok" && p.mark !== "case")) return null;
+  const w = edits(exactWords(src), exactWords(b.answer)) > 0, m = edits(marks(src), marks(b.answer)) > 0; return w || m ? { words: w, marks: m } : null;
+}
+export type RewriteDiff = WordDiff & { answer: string; /** a commas / capitals / spelling task: slips on what was asked, out of how many changes it wanted */ strict?: { misses: number; asked: number }; /** the sentence came back as it was given */ same?: boolean };
+/** A rewrite's result. The usual rewrite is marked word by word (bestDiff); for a commas / capitals / spelling task what was asked
+ *  for is also compared exactly. The sentence typed back unchanged is never right. */
+export function rewriteDiff(typed: string, src: string, answers: string[]): RewriteDiff {
+  const r: RewriteDiff = bestDiff(typed, answers); const ask = strictAsk(src, answers);
+  // (capitals count for "unchanged" only where they are what the task is about)
+  const flat = (x: string) => noEnd(tokens(x).filter((t) => t.text.trim()).map((t) => (ask?.words ? t.text : t.text.toLowerCase()))).join(" ");
+  if (flat(typed) === flat(src) && !answers.some((a) => flat(a) === flat(src))) return { ...r, misses: Math.max(r.misses, 1), same: true };
+  if (!ask) return r;
+  if (r.misses === 0 && wordDiff(src, r.answer).parts.some((p) => p.mark !== "ok" && p.mark !== "case")) return r; // (a right answer that does change the words)
+  // (what the task did not ask for is left to the word-by-word check: ae / ss for a word the source already spelt right, and a small first letter where the source's first word already had its capital)
+  const sw = exactWords(src), had = new Set(sw.map((w) => w.toLowerCase())); const eqW = (t: string, w: string) => t === w || (t === asc(w) && had.has(w.toLowerCase()));
+  const tw = (ans: string) => { const t = exactWords(typed), a0 = exactWords(ans)[0]; if (t.length && a0 !== undefined && sw[0] === a0 && t[0] !== a0 && t[0].toLowerCase() === a0.toLowerCase()) t[0] = a0; return t; };
+  let best: { misses: number; asked: number; answer: string } | null = null;
+  for (const ans of answers) { if (wordDiff(src, ans).parts.some((p) => p.mark !== "ok" && p.mark !== "case")) continue;
+    const misses = (ask.words ? edits(tw(ans), exactWords(ans), eqW) : 0) + (ask.marks ? edits(marks(typed), marks(ans)) : 0);
+    const asked = Math.max(1, (ask.words ? edits(exactWords(src), exactWords(ans)) : 0) + (ask.marks ? edits(marks(src), marks(ans)) : 0));
+    if (!best || misses < best.misses) best = { misses, asked, answer: ans }; }
+  if (!best) return r; const d = wordDiff(typed, best.answer);
+  return { ...d, answer: best.answer, misses: Math.max(d.misses, best.misses), strict: { misses: best.misses, asked: best.asked } };
+}
+/** The grade a rewrite earns: Again when it came back unchanged; on a commas / capitals / spelling task the lower of the word grade
+ *  and the grade for what was asked. */
+export function rewriteGrade(r: RewriteDiff): Rating {
+  if (r.same) return 1; const w = gradeFrom(r.parts.reduce((n, p) => n + MISS[p.mark], 0), r.total);
+  return r.strict ? (Math.min(w, gradeFrom(r.strict.misses, r.strict.asked)) as Rating) : gradeFrom(r.misses, r.total);
+}
 /** Short words for what a mark means, for the line under a marked word. */
 export const MARK_WORD: Record<WordMark, string> = { ok: "", case: "capital letter", umlaut: "umlaut or accent", typo: "one letter off", wrong: "different word", missing: "left out", extra: "not in the sentence" };
 
@@ -128,7 +171,14 @@ export function huntTargets(h: Hunt): number[] {
     for (let i = 0; i < toks.length; i++) if (toks[i].word && toks[i].text === w && ++seen === nth) return i; return -1; });
 }
 /** A typed fix against the card's fixes (the same checker as typed answers: ae for ä, one letter off). */
-export function fixOk(typed: string, fixes: string[]): boolean { return !!fixes.length && checkTyped(typed, { shown: fixes[0], accept: fixes }).ok; }
+export function fixOk(typed: string, fixes: string[], at?: string): boolean {
+  if (!fixes.length || !checkTyped(typed, { shown: fixes[0], accept: fixes }).ok) return false;
+  // 2.2.1: when the mistake is one the typed-answer check forgives (a capital letter: sie → Sie; ss for ß; ae for ä), the fix has to be
+  // typed as written. The wrong word typed again used to pass as its own fix.
+  if (at === undefined) return true; const exact = (x: string) => x.normalize("NFC").replace(/[’ʼ´`]/g, "'").replace(/\s+/g, " ").replace(/^[\s.,;:!?"„“”]+|[\s.,;:!?"„“”]+$/g, ""); const t = exact(typed), wrong = exact(at.split("#")[0]);
+  if (t === wrong) return false;
+  return checkTyped(wrong, { shown: fixes[0], accept: fixes }).ok ? fixes.some((f) => exact(f) === t || (asc(exact(f)) === t && wrong.toLowerCase() === exact(f).toLowerCase())) : true;
+}
 
 // ------------------------------------------------------------------ grid
 /** A small seeded random so a review's blanks stay the same while it is open, and differ the next time. */
