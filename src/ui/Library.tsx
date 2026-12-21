@@ -243,10 +243,37 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
   const go = (p: string) => { setPath(p); setShowCards(false); setSelecting(false); setSelected(new Set()); };
   useBack(!!path, () => go(path.split("::").slice(0, -1).join("::")));
   const [deleted, setDeleted] = useState<{ n: number; token: unknown } | null>(null);
+  // 2.2: the bulk bar's changes can be taken back: "Undo" on the message, or Ctrl+Z while the message (or the Deleted bar) shows.
+  const undoOffer = useRef<{ run: () => Promise<boolean>; until: number } | null>(null); const offered = useRef<unknown>(store.lastBulkEdit);
+  /* The offer is for the change just made (the store's `lastBulkEdit` at this moment) and for nothing else: once another change has taken its place, this Undo does nothing. */
+  const offerUndo = (text: string, run: () => unknown) => {
+    const token = store.lastBulkEdit; if (!token || token === offered.current) { snackbar(text); return; } /* (nothing new was changed: no Undo that would reach an older change) */
+    offered.current = token;
+    const mine = async (): Promise<boolean> => { if (store.lastBulkEdit !== token) return false; await run(); return true; };
+    undoOffer.current = { run: mine, until: Date.now() + 6000 };
+    snackbar(text, async () => { if (undoOffer.current?.run === mine) undoOffer.current = null; if (!(await mine())) snackbar("That change can no longer be undone from here"); });
+  };
+  const deletedNow = useRef(deleted); deletedNow.current = deleted;
+  /* a tool or an editor is open in place of the list (set further down, once those states exist) */
+  const coveredNow = useRef(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "z") return;
+      const el = e.target as HTMLElement | null; if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable)) return; /* typing: the field's own undo */
+      /* not while something covers the list: a tool (Duplicates, Deck health, the editors), a card being edited, or any sheet or dialog */
+      if (coveredNow.current || document.querySelector('[role="dialog"]')) return;
+      const o = undoOffer.current, d = deletedNow.current;
+      if (o && Date.now() < o.until) { e.preventDefault(); undoOffer.current = null; o.run().then((did) => { if (did) snackbar("Undone"); }).catch(() => {}); return; }
+      /* the Deleted bar's Undo: only while that bar is on the screen (or everything was deleted, which leaves the empty Library in its place) */
+      if (d && d.n > 0 && store.lastDeleted === d.token && (document.querySelector('[data-testid="deleted-bar"]') || store.cards.size === 0)) { e.preventDefault(); store.undoDelete().then(() => { setDeleted(null); snackbar(`Brought back ${d.n.toLocaleString()} note${d.n === 1 ? "" : "s"}`); }).catch(() => {}); }
+    };
+    window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const [improveFor, setImproveFor] = useState<string[] | null>(null);
   const [sheet, setSheet] = useState<{ title: string; sub?: string; items: SheetItem[] } | null>(null);
   const [editCard, setEditCard] = useState<Card | null>(null);
   const [infoCard, setInfoCard] = useState<Card | null>(null);
+  coveredNow.current = !!(tool || editCard || infoCard || editSmart || blitz);
   /** A tag chip (preview, editor, card info): show the cards with that tag here in the Library. */
   const openTag = (t: string) => {
     const [v, p] = (t.startsWith("auto::System::") ? ["systems", t.slice(14)] : t.startsWith("auto::Specialty::") ? ["specialties", t.slice(17)] : t.startsWith("auto::Exam::") ? ["exams", t.slice(12)] : ["tags", t]) as [View, string];
@@ -290,7 +317,12 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
   if (store.cards.size === 0) {
     return (<div className="screen"><div className="row"><h1 className="grow" style={{ margin: 0 }}>Library</h1><button className="chip" onClick={() => setTool("card")}>＋ Card</button><button className="chip" onClick={() => setTool("occlusion")}>＋ Image</button><button className="chip" onClick={() => setTool("read")}>＋ Text</button></div><div className="empty">No cards yet. Import your Anki collection from Settings.</div>{tool === "occlusion" && <OcclusionEditor onClose={() => setTool(null)} />}{tool === "card" && <CardEditor full onClose={() => setTool(null)} />}{tool === "read" && <ReadMake onClose={() => setTool(null)} />}</div>);
   }
-  const doBulk = async (action: Parameters<typeof store.bulk>[1]) => { await store.bulk([...selected], action); setSelected(new Set()); setSelecting(false); };
+  const doBulk = async (action: Parameters<typeof store.bulk>[1]) => {
+    const n = await store.bulk([...selected], action); setSelected(new Set()); setSelecting(false); if (!n) return;
+    const cards = `${n.toLocaleString()} card${n === 1 ? "" : "s"}`;
+    const said = action.source ? `Moved ${cards} to ${action.source.replace(/::/g, " › ")}` : action.addTag ? `Tagged ${cards} “${action.addTag}”` : action.suspended !== undefined ? `${action.suspended ? "Paused" : "Unpaused"} ${cards}` : action.flag !== undefined ? (action.flag ? `Flagged ${cards}` : `Took the flag off ${cards}`) : `Changed ${cards}`;
+    offerUndo(said, async () => { await store.undoBulkEdit(); });
+  };
   const title = view === "smart" ? (smart?.name ?? "Smart decks") : node!.name;
   if (tool === "dupes") return <Duplicates onClose={() => setTool(null)} />;
   if (tool === "health") return <Suspense fallback={<div className="screen"><p className="small muted">Opening…</p></div>}><HealthCheck path={healthPath} onClose={() => setTool(null)} /></Suspense>;
@@ -414,14 +446,14 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
             { label: "Set specialty…", onClick: () => setClassify("Specialty") },
             { label: "Find and replace…", hint: "in their text", onClick: () => setFr({ find: "", repl: "", field: "", regex: false, cs: false }) },
             { label: "Set due date…", hint: "when they come back", onClick: () => setDueSheet({ from: "1", to: "" }) },
-            { label: "Reset to new…", hint: "start them over", onClick: async () => { const ids = [...selected]; const seen = ids.filter((id) => { const c = store.cards.get(id); return c && c.state !== "new"; }).length; if (!seen) { snackbar("They're all new already"); return; } if (!(await confirmSheet({ title: `Reset ${seen.toLocaleString()} card${seen === 1 ? "" : "s"} to new?`, sub: "They start over as new cards. Their review history stays (Progress counts it). You can undo right after.", yes: "Reset" }))) return; const n = await store.resetCards(ids); snackbar(`${n.toLocaleString()} card${n === 1 ? "" : "s"} reset to new`, async () => { await store.undoBulkEdit(); }); } },
+            { label: "Reset to new…", hint: "start them over", onClick: async () => { const ids = [...selected]; const seen = ids.filter((id) => { const c = store.cards.get(id); return c && c.state !== "new"; }).length; if (!seen) { snackbar("They're all new already"); return; } if (!(await confirmSheet({ title: `Reset ${seen.toLocaleString()} card${seen === 1 ? "" : "s"} to new?`, sub: "They start over as new cards. Their review history stays (Progress counts it). You can undo right after.", yes: "Reset" }))) return; const n = await store.resetCards(ids); offerUndo(`${n.toLocaleString()} card${n === 1 ? "" : "s"} reset to new`, async () => { await store.undoBulkEdit(); }); } },
             { label: "Needs improving…", onClick: () => setImproveFor([...new Set([...selected].map((id) => store.cards.get(id)?.nid).filter(Boolean) as string[])]) },
             { label: "Delete…", danger: true, onClick: async () => { const nids = [...new Set([...selected].map((id) => store.cards.get(id)?.nid).filter(Boolean) as string[])]; if (!(await confirmSheet({ title: `Delete ${nids.length.toLocaleString()} note${nids.length === 1 ? "" : "s"} and all their cards?`, sub: "Review history goes too. You can undo right after.", yes: "Delete" }))) return; const n = await store.deleteNotes(nids); setSelected(new Set()); setSelecting(false); setDeleted({ n, token: store.lastDeleted }); } },
           ] })}>More…</button>
         </div>
       )}
       {deleted && deleted.n > 0 && store.lastDeleted === deleted.token && (
-        <div className="bulk-bar"><span className="small grow">Deleted {deleted.n.toLocaleString()} note{deleted.n === 1 ? "" : "s"}</span><button className="btn" onClick={async () => { await store.undoDelete(); setDeleted(null); }}>Undo</button><button className="btn" onClick={() => setDeleted(null)}>OK</button></div>
+        <div className="bulk-bar" data-testid="deleted-bar"><span className="small grow">Deleted {deleted.n.toLocaleString()} note{deleted.n === 1 ? "" : "s"}</span><button className="btn" onClick={async () => { await store.undoDelete(); setDeleted(null); }}>Undo</button><button className="btn" onClick={() => setDeleted(null)}>OK</button></div>
       )}
       {tagTo !== null && (
         <Sheet title={`Tag ${selected.size} cards`} onClose={() => setTagTo(null)}>
@@ -447,14 +479,14 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
           <label className="row small" style={{ margin: "6px 0" }}><input type="checkbox" checked={fr.cs} onChange={(e) => setFr({ ...fr, cs: e.target.checked })} /> Match capitals</label>
           <label className="row small" style={{ margin: "6px 0" }}><input type="checkbox" checked={fr.regex} onChange={(e) => setFr({ ...fr, regex: e.target.checked })} /> Pattern (regular expression; $1 in the replacement)</label>
           <p className="small muted" data-testid="fr-count">{bad ? "That pattern isn't valid." : !fr.find ? "Only the text changes: pictures, sounds, formatting and gap markers are never touched." : m.places ? `${m.places.toLocaleString()} place${m.places === 1 ? "" : "s"} in ${m.notes.toLocaleString()} note${m.notes === 1 ? "" : "s"}.` : "Not found in these notes."}</p>
-          <button className="btn primary block" disabled={bad || !m.places} onClick={async () => { const n = await store.findReplace(nids, fr.find, fr.repl, o); setFr(null); snackbar(`Replaced in ${n.toLocaleString()} note${n === 1 ? "" : "s"}`, async () => { await store.undoBulkEdit(); }); }}>Replace {m.places ? `${m.places.toLocaleString()}` : ""}</button>
+          <button className="btn primary block" disabled={bad || !m.places} onClick={async () => { const n = await store.findReplace(nids, fr.find, fr.repl, o); setFr(null); offerUndo(`Replaced in ${n.toLocaleString()} note${n === 1 ? "" : "s"}`, async () => { await store.undoBulkEdit(); }); }}>Replace {m.places ? `${m.places.toLocaleString()}` : ""}</button>
         </Sheet>; })()}
       {dueSheet && (() => { const ids = [...selected]; const fresh = ids.filter((id) => store.cards.get(id)?.state === "new").length; const a = Math.round(Number(dueSheet.from)), b = dueSheet.to.trim() ? Math.round(Number(dueSheet.to)) : a; const ok = Number.isFinite(a) && Number.isFinite(b) && a >= 0 && b >= 0 && a <= 36500 && b <= 36500 && dueSheet.from.trim() !== "";
         return <Sheet title={`When should ${ids.length - fresh === 1 ? "it" : "they"} come back?`} onClose={() => setDueSheet(null)}>
           <div className="row" style={{ gap: 8, flexWrap: "wrap", margin: "4px 0 10px" }}>{([["Today", "0", ""], ["Tomorrow", "1", ""], ["In 3–7 days", "3", "7"], ["In a month", "30", ""]] as const).map(([l, f, t]) => <button key={l} className={"chip" + (dueSheet.from === f && dueSheet.to === t ? " orange" : "")} onClick={() => setDueSheet({ from: f, to: t })}>{l}</button>)}</div>
           <div className="row" style={{ gap: 8 }}><div className="field grow"><label>In (days)</label><input type="number" min={0} inputMode="numeric" value={dueSheet.from} onChange={(e) => setDueSheet({ ...dueSheet, from: e.target.value })} data-testid="due-from" /></div><div className="field grow"><label>to (optional, spreads them)</label><input type="number" min={0} inputMode="numeric" value={dueSheet.to} onChange={(e) => setDueSheet({ ...dueSheet, to: e.target.value })} /></div></div>
           <p className="small muted">{fresh ? `${fresh.toLocaleString()} new card${fresh === 1 ? " stays" : "s stay"} new (study them, or Reset decides). ` : ""}Their memory isn't changed — only the day they come back.</p>
-          <button className="btn primary block" disabled={!ok || ids.length === fresh} onClick={async () => { const r = await store.setDueDays(ids, a, b); setDueSheet(null); snackbar(`${r.changed.toLocaleString()} card${r.changed === 1 ? "" : "s"} now due ${a === b ? (a === 0 ? "today" : a === 1 ? "tomorrow" : `in ${a} days`) : `in ${Math.min(a, b)}–${Math.max(a, b)} days`}`, async () => { await store.undoBulkEdit(); }); }} data-testid="due-apply">Set</button>
+          <button className="btn primary block" disabled={!ok || ids.length === fresh} onClick={async () => { const r = await store.setDueDays(ids, a, b); setDueSheet(null); offerUndo(`${r.changed.toLocaleString()} card${r.changed === 1 ? "" : "s"} now due ${a === b ? (a === 0 ? "today" : a === 1 ? "tomorrow" : `in ${a} days`) : `in ${Math.min(a, b)}–${Math.max(a, b)} days`}`, async () => { await store.undoBulkEdit(); }); }} data-testid="due-apply">Set</button>
         </Sheet>; })()}
       {sending && <SendDeck path={sending} onClose={() => setSending(null)} />}
       {deckOpts !== null && <DeckOptions path={deckOpts} onClose={() => setDeckOpts(null)} />}

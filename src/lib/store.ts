@@ -1,7 +1,7 @@
 // In-memory collection + persistence + derived views (category tree, study queue, stats).
 import { holdReloads, whenIdle, isBusy } from "./busywork";
 import type { Card, CardState, Note, Notetype, Rating, Review } from "./model";
-import * as db from "./db";
+import * as rawDb from "./db";
 import { rate, replay, retrievability, DEFAULT_CONFIG, type SchedulerConfig, DAY, toFsrs6, setActiveWeights } from "../scheduler/fsrs";
 import { fit as fitWeights, calibration as calib } from "../scheduler/optimize";
 import type { ImportResult } from "../import/anki";
@@ -18,15 +18,15 @@ import { spokenText, backOnly } from "./voice";
 import { SIMILAR_TAG, mergeInto, similarPairs, strength } from "./dupes";
 import { importMedia, mediaRefs, IMG, AUDIO, YUZU_MEDIA_MARK, shrinkImage, mimeFor, forgiving, type MediaEnv, type FolderHandles } from "../import/media";
 import { writeZip, streamZip, ZipParts } from "./zipwrite";
-import { savedToken, tokenValid, signIn, signOut, inTap, prepareSignIn, onLateToken, signInMode, whoAmI, downloadBytes, changesSince, startToken, DEFAULT_CLIENT_ID, GoogleError, folderAppeared } from "./google";
+import { savedToken, tokenValid, signIn, signOut, inTap, prepareSignIn, onLateToken, signInMode, whoAmI, downloadBytes, changesSince, startToken, DEFAULT_CLIENT_ID, GoogleError, folderAppeared, renewSilently, onRenewed, keepsSignedIn, onSignInFailed } from "./google";
 import { DriveMedia, DriveSync, writePacket, readReviews, writeStatus, readStatus, statusFingerprint, readPlan, newRotaFiles, trashStale, applyMediaChanges, type HubMetric, type HubProgress, type HubProposal, type HubAction, listBackups, pruneBackups, readBackup, todayName, type BackupInfo, PATHS, BUNDLE_BYTES, BUNDLE_FILES, LOOSE_ABOVE, type DriveIndex, type HubStatus, type CitrusPlan } from "./drive";
 import { rotaFromXlsx, shiftInfo } from "./rota.js";
 import { buildLexicon, addToLexicon, lookup, type Lexicon, type Entry } from "./lexicon";
 import { resolveOpts, resolveStyle, compareLines, comparePaths, deckLang, renameKeys, ancestors, type DeckOpts, type DeckOptsMap, type DeckStylesMap, type Resolved , storyKind, storyRootOf , cleanDeckOpts } from "./deckopts";
-import { mergeSettings, stampChanges, sanitizeSettings, shareable, withoutDeviceFields } from "./settingsync";
+import { mergeSettings, stampChanges, sanitizeSettings, shareable, withoutDeviceFields, syncedKeys } from "./settingsync";
 import { buildSearchDoc, housekeepingText, parseQuery, scoreDoc } from "./search";
 declare const __VERSION__: string;
-import { stampSchedule, handScheduled } from "./sync";
+import { stampSchedule, handScheduled, h32 } from "./sync";
 import { readThrough, cleanRead } from "./readonce";
 import { cleanAccept } from "./accept";
 import { markTime } from "./perfmon";
@@ -35,6 +35,26 @@ import { splitParts, deckFileName } from "./deckexport";
 import { addError, buildPacket, loopWeek, packetFingerprint, parseReview, reviewRank, actionLabel, type LoopAction, type LoopError, type LoopReview } from "./claudeloop";
 import { GitHubSync, SyncError, COMPACT_EVERY, MEDIA_BATCH_BYTES, type MediaIndex, type MediaWant, type MasteredEntry, type ImproveMark, wantPath, mergeCards, mergeNotes, mergeReviews, mergeTombstones, stampCard, stampNote, type NoteConflict, type ShardCache, type SyncConfig } from "./sync";
 import { clozeNumbers, hasCloze, mapClozes } from "./cloze";
+
+// 2.2: every write of the store goes through `db` below. While an import is being recorded for "Undo import", a listener
+// hears which notes and cards are written and by whom: the import itself (through the store's own handle, `dbh`) or
+// something else that lands meanwhile (a review, an edit). With no listener this is the database module itself.
+type DbTap = (store: string, values: unknown[] | null, keys: unknown[] | null) => void;
+let otherTap: DbTap | null = null;
+function tappedDb(tap: () => DbTap | null): typeof rawDb {
+  // (an empty target: the module's own object can be frozen by the bundler, and a proxy may not answer differently for it)
+  return new Proxy({} as typeof rawDb, { get(_t, k) {
+    const f = (rawDb as any)[k]; const say = tap(); if (!say || typeof f !== "function") return f;
+    if (k === "putOne") return (s: string, v: unknown) => { say(s, [v], null); return f(s, v); };
+    if (k === "putMany") return (s: string, vals: unknown[], ...r: unknown[]) => { say(s, vals, null); return f(s, vals, ...r); };
+    if (k === "putAtomic") return (w: Record<string, unknown[] | undefined>) => { for (const s of Object.keys(w ?? {})) { const vals = w[s]; if (vals) say(s, vals, null); } return f(w); };
+    if (k === "putAnswer") return (card: unknown, ...r: unknown[]) => { say("cards", [card], null); return f(card, ...r); };
+    if (k === "deleteMany") return (s: string, keys: unknown[]) => { say(s, null, keys); return f(s, keys); };
+    if (k === "setMeta") return (key: string, value: unknown) => { say("meta:" + key, [value], null); return f(key, value); };
+    return f;
+  } });
+}
+const db = tappedDb(() => otherTap);
 
 export interface Settings {
   newPerDay: number;
@@ -251,6 +271,46 @@ export async function jsonBlob(obj: Record<string, unknown>, onProgress?: (frac:
   return new Blob(parts, { type: "application/json" });
 }
 
+// 2.2: import preview and undo (see "look before an import" in the Store)
+/** What an import would do (or did), told in plain lines. `exact`: worked out against the collection; otherwise counted from the file. */
+export interface ImportPreview { name: string; exact: boolean; lines: string[]; warn: string[]; counts: Record<string, number> }
+/** The import that "Undo import" would take back. `kept`: "disk" survives a reload, "memory" lasts until Yuzu is closed. */
+export interface ImportUndoInfo { at: number; doneAt: number; name: string; lines: string[]; kept: "disk" | "memory"; chunks: number }
+/** One changed note or card: `b` the values its changed parts had before, `x` the parts it did not have, `h` a hash of each part after. */
+interface ImportPart { id: string; b: Record<string, unknown>; x: string[]; h: Record<string, string> }
+interface ImportDiff { addedNotes: string[]; addedCards: string[]; removedNotes: Note[]; removedCards: Card[]; notes: ImportPart[]; cards: ImportPart[]; settings: { k: string; b: unknown; h: string }[];
+  /** What each added note and card looked like as the import left it (a hash; same order as addedNotes / addedCards), and the "needs improving" marks the import cleared. */
+  noteSigs?: string[]; cardSigs?: string[]; improve?: { id: string; b: ImproveMark | null; h: string }[] }
+/** A recorded import while it runs: what the import itself wrote (`notes`, `cards`: each id's value before its first write and after its last), and
+ *  what landed from elsewhere meanwhile (`baseN`, `baseC`: the latest such value of an id the import had not written yet; null = deleted). */
+interface ImportRec { notes: Map<string, { b: Note | undefined; w: Note | null }>; cards: Map<string, { b: Card | undefined; w: Card | null }>; baseN: Map<string, Note | null>; baseC: Map<string, Card | null>;
+  improve: Map<string, ImproveMark | null>; improveNow: Record<string, ImproveMark>; own: DbTap; other: DbTap }
+interface ImportRecord extends ImportDiff { v: 1; at: number; doneAt: number; name: string; lines: string[] }
+interface ImportSnap { notes: Map<string, Note>; cards: Map<string, Card>; settings: Settings; at: number }
+const UNDO_KEY = "importUndo";
+/** A deletion made by "Undo import" is marked beside its tombstone ("u:n:<id>", "u:c:<id>", the same time): it travels with the
+ *  tombstones to every device, and importing the file again brings such a note back (it is not "deleted by you"). */
+const UNDONE = "u:";
+/** A note or card as one hash, leaving out what sync alone rewrites: has anything about it changed since? */
+const sigOf = (o: object | null | undefined, skip: Set<string>): string => { if (!o) return ""; const c: Record<string, unknown> = {}; for (const k of Object.keys(o).sort()) if (!skip.has(k) && (o as any)[k] !== undefined) c[k] = (o as any)[k]; return h32(JSON.stringify(c)); };
+const NOTE_SKIP = new Set(["modified", "pm"]), CARD_SKIP = new Set(["mod", "pm"]);
+const SCHED_KEYS = ["state", "due", "stability", "difficulty", "reps", "lapses", "lastReview", "step"];
+const settingAt = (st: unknown, k: string): unknown => { const i = k.indexOf("."); return i < 0 ? (st as any)?.[k] : (st as any)?.[k.slice(0, i)]?.[k.slice(i + 1)]; };
+const clean = <T extends object>(o: T): T => { for (const k of Object.keys(o)) if ((o as any)[k] === undefined) delete (o as any)[k]; return o; };
+const CHUNKED = ["addedNotes", "addedCards", "removedNotes", "removedCards", "notes", "cards", "noteSigs", "cardSigs"] as const;
+/** The record in pieces of about 1.5 MB of text each, so no single database row gets huge. */
+function chunkRecord(r: ImportRecord): Partial<ImportDiff>[] {
+  const out: Partial<ImportDiff>[] = []; let cur: Partial<ImportDiff> = {}; let size = 0;
+  const weigh = (v: unknown): number => { if (typeof v === "string") return v.length + 8; if (Array.isArray(v)) { let n = 8; for (const x of v) n += weigh(x); return n; } if (v && typeof v === "object") { let n = 16; for (const [k, x] of Object.entries(v)) n += k.length + weigh(x); return n; } return 8; };
+  const put = (key: keyof ImportDiff, item: unknown) => { const w = weigh(item); if (size && size + w > 1_500_000) { out.push(cur); cur = {}; size = 0; } ((cur[key] ??= [] as any) as unknown[]).push(item); size += w; };
+  for (const key of CHUNKED) for (const item of (r[key] ?? []) as unknown[]) put(key, item);
+  if (size) out.push(cur);
+  return out;
+}
+/** The database with every write dropped (reads pass through): what the preview's throw-away store writes to. */
+const DRY_WRITES = new Set(["putOne", "putMany", "putAtomic", "putAnswer", "deleteMany", "clearStore", "clearAll", "setMeta", "foldJournals", "foldSoon"]);
+const DRY_DB = new Proxy({} as typeof rawDb, { get: (_t, k) => (typeof k === "string" && DRY_WRITES.has(k) ? async () => {} : (rawDb as any)[k]) });
+
 export class Store {
   notetypes = new RevMap<string, Notetype>();
   /** Bumped when notes or cards are added, removed, edited (notes: fields or tags) or moved (cards: deck, note) — not on
@@ -267,6 +327,9 @@ export class Store {
   get cards(): Map<string, Card> { return this._cards; }
   set cards(m: Map<string, Card>) { this._cards = this.watchMap(m, (a, b) => a.source === b.source && a.nid === b.nid); }
   tombstones: Record<string, number> = {};
+  /** 2.2: where this store writes. The real database, except in the throw-away copy that previews an import (previewImports):
+   *  there every write is dropped, so a dry run can never reach the disk. Only the import path goes through it. */
+  protected dbh: typeof db = db; protected dry = false;
   reviews: Review[] = [];
   media = new Map<string, Blob>();
   private mediaUrls = new Map<string, string>();
@@ -341,7 +404,10 @@ export class Store {
    * Refresh, Connect. Returns whether a valid token is there afterwards.
    */
   async renewOnTap(): Promise<boolean> {
-    if (tokenValid()) return true; if (!savedToken()?.email || !inTap()) return false;
+    if (tokenValid()) return true;
+    // 2.2: staying signed in renews without Google's window. Awaited only when it can work, so the tap's permission to open a window is not used up otherwise.
+    if (keepsSignedIn() && (await renewSilently())) return true;
+    if (!savedToken()?.email || !inTap()) return false;
     // signing in through the page leaves Yuzu: only Settings → Google → Reconnect does that, never a sync or a pull-down
     if (signInMode() === "page") { this.setGoogle("error", "Google's hour is up: press Reconnect and sync at the top of Settings"); return false; }
     try { await signIn(this.clientId(), { renew: true }); this.setGoogle("ok", `Connected as ${this.googleEmail() || "you"}`); return true; }
@@ -354,6 +420,9 @@ export class Store {
     // (awaiting Google's script inside the tap made the browser block the window: the Steam Deck, 18/11/2026)
     prepareSignIn(this.clientId()).catch(() => {});
     onLateToken(() => { this.afterSignIn().catch(() => {}); });
+    // 2.2: staying signed in. A sign-in renewed in the background clears the "needs a tap" state and lets a waiting sync run.
+    onRenewed((_t, byCaller) => { this.setGoogle("ok", `Connected as ${this.googleEmail() || "you"}`); if (!byCaller) this.scheduleSync(500); });
+    onSignInFailed((m) => { this.setGoogle("error", m); });
     const back = this.signInReturn; this.signInReturn = null;
     if (back?.ok) { this.afterSignIn().catch((e) => this.setGoogle("error", e?.message ?? String(e))); return; }
     if (back && !back.ok) { this.setGoogle("error", back.message ?? "Google sign-in didn't finish. Tap Connect again."); if (!savedToken()) return; }
@@ -667,7 +736,7 @@ export class Store {
   // ---- sync ---------------------------------------------------------------
   hasUnsynced(): boolean { return this.dirty; }
   /** 2.1: Google's hour-long pass ran out, so nothing syncs until a tap. The header says so instead of "synced". */
-  syncWaitsForTap(): boolean { return this.syncBackend() === "drive" && this.syncConfigured() && !!savedToken() && !tokenValid(); }
+  syncWaitsForTap(): boolean { return this.syncBackend() === "drive" && this.syncConfigured() && !!savedToken() && !tokenValid() && !keepsSignedIn(); }
   syncBackend(): "drive" | "github" { return this.settings.sync.backend === "drive" ? "drive" : "github"; }
   syncConfigured(): boolean { const s = this.settings.sync; return this.syncBackend() === "drive" ? !!savedToken() : !!(s.owner && s.repo && s.token); }
   scheduleSync(delay = 8000) {
@@ -679,8 +748,29 @@ export class Store {
   private setSync(state: SyncStatus["state"], message: string) { this.syncStatus = { state, message, at: Date.now() }; this.uiBump(); }
 
   private pausedUntil = 0; private manifestMemo: { rev?: string; m?: any } = {};
+  /** Deletions another device made, applied to memory: a note (with its cards) or a card goes when it was not changed after the deletion.
+   *  2.2: one that an "Undo import" removed there stays here when its cards were studied here meanwhile (the other device could not
+   *  know): it gets a fresh stamp, so it wins over that deletion everywhere. Returns what to delete and what to save. */
+  private takePulledDeletions(got: Record<string, number>): { dn: string[]; dc: string[]; keptN: Note[]; keptC: Card[] } {
+    const dn: string[] = [], dc: string[] = [], keptN: Note[] = [], keptC: Card[] = []; let byNote: Map<string, Card[]> | null = null;
+    const studied = (c: Card) => c.state !== "new" || c.reps > 0; const undone = (k: string, t: number) => (got[UNDONE + k] ?? -1) >= t;
+    for (const [k, t] of Object.entries(got)) {
+      if (k.startsWith("n:")) {
+        const id = k.slice(2); const n = this.notes.get(id); if (!n || n.modified > t) continue; byNote ??= this.cardsByNote(); const cs = byNote.get(id) ?? [];
+        if (undone(k, t) && cs.some(studied)) { const at = Math.max(stamp(), t + 1); const m = { ...n, modified: at }; this.notes.set(id, m); keptN.push(m); continue; /* (its cards carry no deletion of their own: they follow the note) */ }
+        this.notes.delete(id); dn.push(id); for (const c of cs) { this.cards.delete(c.id); dc.push(c.id); }
+      } else if (k.startsWith("c:")) {
+        const id = k.slice(2); const c = this.cards.get(id); if (!c || (c.mod ?? c.lastReview) > t) continue;
+        if (undone(k, t) && studied(c)) { const x = { ...c, mod: Math.max(stamp(), t + 1) }; this.cards.set(id, x); keptC.push(x); continue; }
+        this.cards.delete(id); dc.push(id);
+      }
+    }
+    return { dn, dc, keptN, keptC };
+  }
   /** One sync at a time even with several tabs open (Web Locks), then the real work. */
   async sync(reason = "manual"): Promise<void> {
+    // 2.2: while an import is being recorded for "Undo import" no sync runs (what it pulls is not the import's work); it follows right after
+    if (this.recDepth) { this.syncAfterRec = true; if (reason === "manual") this.setSync(this.syncStatus.state === "off" ? "off" : "idle", "Sync follows as soon as the import has finished"); return; }
     if (reason !== "manual" && Date.now() < this.pausedUntil) return; // waiting out a rate limit
     // A tap (Sync now, pull to sync, the coach) is the only moment a lapsed Google sign-in can renew on a phone.
     if (reason === "manual" && savedToken() && !tokenValid()) { if (await this.renewOnTap()) this.googleRefresh("tap").catch(() => {}); }
@@ -696,7 +786,7 @@ export class Store {
     if (this.syncStatus.state === "syncing") { this.syncAgain = true; return; }
     if (typeof navigator !== "undefined" && !navigator.onLine) { this.setSync("error", "Offline — will sync when back online"); return; }
     const drive = this.syncBackend() === "drive";
-    if (drive && !tokenValid()) { if (reason !== "manual" && savedToken()) this.needTap(); this.setSync(reason === "manual" ? "error" : "idle", this.dirty ? "Waiting for a tap: press Sync now (or pull down on Today) — changes are kept" : "Waiting for a tap: press Sync now (or pull down on Today)"); return; }
+    if (drive && !tokenValid() && !(await renewSilently())) { if (reason !== "manual" && savedToken()) this.needTap(); this.setSync(reason === "manual" ? "error" : "idle", this.dirty ? "Waiting for a tap: press Sync now (or pull down on Today) — changes are kept" : "Waiting for a tap: press Sync now (or pull down on Today)"); return; }
     if (drive && !Object.keys(this.gcache).length) this.gcache = await db.getMeta<Record<string, string>>("gcache", {});
     const cfg: SyncConfig = { owner: this.settings.sync.owner, repo: this.settings.sync.repo, token: this.settings.sync.token };
     const gh: GitHubSync | DriveSync = drive ? new DriveSync(this.gcache, this.settings.deviceName || "device", this.manifestMemo) : new GitHubSync(cfg);
@@ -749,11 +839,9 @@ export class Store {
           if (got.tombstones) {
             pulledGone = got.tombstones;
             this.tombstones = mergeTombstones(this.tombstones, got.tombstones); await db.setMeta("tombstones", this.tombstones);
-            const dn: string[] = [], dc: string[] = []; let byNote: Map<string, Card[]> | null = null;
-            for (const [k, t] of Object.entries(got.tombstones)) {
-              if (k.startsWith("n:")) { const id = k.slice(2); const n = this.notes.get(id); if (n && n.modified <= t) { byNote ??= this.cardsByNote(); this.notes.delete(id); dn.push(id); for (const c of byNote.get(id) ?? []) { this.cards.delete(c.id); dc.push(c.id); } } }
-              else if (k.startsWith("c:")) { const id = k.slice(2); const c = this.cards.get(id); if (c && (c.mod ?? c.lastReview) <= t) { this.cards.delete(id); dc.push(id); } }
-            }
+            const { dn, dc, keptN, keptC } = this.takePulledDeletions(got.tombstones);
+            // 2.2: what an "Undo import" elsewhere may not take from this device (cards studied here) goes back as a change
+            if (keptN.length || keptC.length) { await db.putAtomic({ notes: keptN, cards: keptC }); this.dirty = true; }
             const rids = new Set(this.reviews.map((r) => r.id));
             const dr = Object.keys(got.tombstones).filter((k) => k.startsWith("r:")).map((k) => k.slice(2)).filter((id) => rids.has(id));
             if (dr.length) { const set = new Set(dr); this.reviews = this.reviews.filter((r) => !set.has(r.id)); await db.deleteMany("reviews", dr); }
@@ -1184,6 +1272,7 @@ export class Store {
     this.tombstones = tombstones; this.dirty = dirty; this.syncLog = syncLog; this.driveIndex = driveIndex;
     if (rs) { this.rotaSeen = rs.seen; this.rotaCheckedOn = rs.on; }
     if (pl) { this.plan = pl.plan; this.planAt = pl.at; }
+    { const u = await db.getMeta<ImportUndoInfo | null>(UNDO_KEY, null).catch(() => null); this.importUndo = u && u.at && Array.isArray(u.lines) ? { at: u.at, doneAt: u.doneAt, name: String(u.name ?? ""), lines: u.lines, kept: "disk", chunks: Number(u.chunks) || 0 } : null; /* 2.2 */ }
     this.gcache = gcache; this.dismissedPairs = new Set(dismissed); this.inbox = inbox; this.undoStack = undoStack; this.hooks = hooks; this.improve = improve; this.mastery = mastery; this.packLog = packLog; this.mergeLog = mergeLog;
     this.settings = sanitizeSettings({ ...DEFAULT_SETTINGS, ...saved, sync: { ...DEFAULT_SETTINGS.sync, ...(saved.sync ?? {}) }, scheduler: { ...DEFAULT_CONFIG, ...(saved.scheduler ?? {}) }, google: { ...DEFAULT_SETTINGS.google, ...(saved.google ?? {}) } }, DEFAULT_SETTINGS);
     // 02/11/2026: the repositories moved from the Amaerys account to the Yuzu-cards organisation (a new token is needed too).
@@ -1246,9 +1335,9 @@ export class Store {
     if (!("deckOpts" in patch) && prev.deckOpts) next.deckOpts = prev.deckOpts;
     if (!("deckStyles" in patch) && prev.deckStyles) next.deckStyles = prev.deckStyles;
     this.settings = stampChanges(prev, next, stamp(), Object.keys(patch));
-    if (patch.scheduler) setActiveWeights(this.settings.scheduler.w);
+    if (patch.scheduler && !this.dry) setActiveWeights(this.settings.scheduler.w);
     this.bump();
-    await this.persist("saving settings", db.setMeta("settings", this.settings));
+    await this.persist("saving settings", this.dbh.setMeta("settings", this.settings));
     if ((this.settings as any).updatedAt !== (prev as any).updatedAt) this.touch(); // a device-only change (colour, sound) has nothing to sync
   }
 
@@ -1360,7 +1449,10 @@ export class Store {
     const notesKey = () => (this.notes as RevMap<string, Note>).id + ":" + (this.notes as RevMap<string, Note>).rev;
     const idx = this.packIdx && this.packIdx.key === notesKey() ? this.packIdx.idx : buildPackIndex(this.notes.values());
     this.packIdx = null;
-    const r = parsePack(json, this.notes.values(), Date.now(), { tombstones: this.tombstones, restoreDeleted: opts.restoreDeleted, hasCards, index: idx });
+    // 2.2: cards that "Undo import" removed are not cards the user deleted: importing the file again brings them back.
+    let tomb = this.tombstones; const undone = this.undoneKeys();
+    if (undone.size && !opts.restoreDeleted) { tomb = Object.create(this.tombstones) as Record<string, number>; for (const key of undone) (tomb as any)[key] = undefined; }
+    const r = parsePack(json, this.notes.values(), Date.now(), { tombstones: tomb, restoreDeleted: opts.restoreDeleted, hasCards, index: idx });
     const summary = summarizePack(r);
     // Revised notes keep their existing cards (and scheduling); new cloze numbers get new cards,
     // cloze numbers that disappeared are suspended rather than deleted so sync stays consistent.
@@ -1373,7 +1465,7 @@ export class Store {
     for (const c of r.cards) {
       const prev = updated.has(c.nid) ? (this.cards.get(c.id) ?? byNoteOrd.get(c.nid + "#" + c.ord)) : this.cards.get(c.id);
       if (prev) { kept.add(prev.id); continue; }
-      if (this.tombstones["c:" + c.id] !== undefined && !opts.restoreDeleted) continue; // a card the user removed stays removed
+      if (tomb["c:" + c.id] !== undefined && !opts.restoreDeleted) continue; // a card the user removed stays removed
       cardsOut.push(c); kept.add(c.id);
     }
     if (updated.size) {
@@ -1382,10 +1474,10 @@ export class Store {
     }
     const blobs: { name: string; blob: Blob }[] = [];
     for (const m of r.media) { try { const { mime, bytes } = dataUrlToBytes(m.dataUrl); blobs.push({ name: m.name, blob: new Blob([bytes as BlobPart], { type: mime }) }); } catch { /* checked by parsePack already */ } }
-    const lift = opts.restoreDeleted ? [...r.notes.map((n) => "n:" + n.id), ...cardsOut.map((c) => "c:" + c.id)].filter((k) => this.tombstones[k] !== undefined) : [];
+    const lift = [...r.notes.map((n) => "n:" + n.id), ...cardsOut.map((c) => "c:" + c.id)].filter((k) => this.tombstones[k] !== undefined && (opts.restoreDeleted || undone.has(k)));
     const saved = await this.persist("saving the new cards", (async () => {
-      await db.putAtomic({ notetypes: r.notetypes, notes: r.notes, cards: cardsOut, media: blobs });
-      if (lift.length) { const t = { ...this.tombstones }; for (const k of lift) delete t[k]; await db.setMeta("tombstones", t); this.tombstones = t; }
+      await this.dbh.putAtomic({ notetypes: r.notetypes, notes: r.notes, cards: cardsOut, media: blobs });
+      if (lift.length) { const t = { ...this.tombstones }; for (const k of lift) { delete t[k]; if (undone.has(k)) delete t[UNDONE + k]; } await this.dbh.setMeta("tombstones", t); this.tombstones = t; }
       return true;
     })());
     if (!saved) throw new Error(`Nothing was added: ${this.saveError ?? "the cards could not be saved"}.`);
@@ -1528,11 +1620,11 @@ export class Store {
     const learned = Object.fromEntries([...decks].filter(([, v]) => typeof v === "string")) as Record<string, string>;
     if (Object.keys(learned).length) await this.saveSettings({ deckMap: { ...this.settings.deckMap, ...learned } });
     onProgress?.("Saving", 0.85);
-    await db.putMany("notes", [...changedNotes.values()]); await db.putMany("cards", [...changedCards.values()]);
-    if (delNotes.length) await db.deleteMany("notes", delNotes); if (delCards.length) await db.deleteMany("cards", delCards);
-    await db.setMeta("tombstones", this.tombstones);
+    await this.dbh.putMany("notes", [...changedNotes.values()]); await this.dbh.putMany("cards", [...changedCards.values()]);
+    if (delNotes.length) await this.dbh.deleteMany("notes", delNotes); if (delCards.length) await this.dbh.deleteMany("cards", delCards);
+    await this.dbh.setMeta("tombstones", this.tombstones);
     this.mergeLog = [...log.map((e, i) => ({ at: now + i, keep: e.keep, dropped: e.dropped, cards: e.cards, keepBefore: keepSnap.get(e.keep)!.note, keepCardsBefore: keepSnap.get(e.keep)!.cards })), ...this.mergeLog].slice(0, 1000);
-    await db.setMeta("mergeLog2", this.mergeLog);
+    await this.dbh.setMeta("mergeLog2", this.mergeLog);
     this.bump(); this.touch();
     // 6a. Marks "needs improving" on the notes this file dealt with are cleared.
     const dealt = [...new Set([...edits.map((e) => e.id), ...suspendIds, ...strList((c as any).resolved)])].filter((id) => this.improve[id]?.r.length || this.notes.get(id)?.tags.includes("ask-claude"));
@@ -1542,7 +1634,7 @@ export class Store {
     for (const [i, p] of packs.entries()) { onProgress?.(`Adding cards (${i + 1}/${packs.length})`, 0.9 + (0.1 * i) / packs.length); packMsgs.push(`${str((p as any)?.name) || "Pack"}: ${await this.importPack(p).catch((e: any) => e?.message ?? String(e))}.`); }
     // 8. waits whose note came with a pack of this file (before 1.16 they only held on a second import)
     if (laterWaits.length) { const out: Note[] = []; for (const [id, want] of laterWaits) { const n = this.notes.get(id); if (!n || (n.after ?? undefined) === want) continue; const m = { ...n, modified: stamp() }; if (want) m.after = want; else delete m.after; this.notes.set(id, m); out.push(m); }
-      if (out.length) { await db.putMany("notes", out); for (const m of out) { if (m.after) gated++; else lifted++; } this.bump(); } }
+      if (out.length) { await this.dbh.putMany("notes", out); for (const m of out) { if (m.after) gated++; else lifted++; } this.bump(); } }
     // 2.1: the second pass (see step 3): only for notes that were not here before this file's packs.
     if (packs.length && (lateTags.length || lateUntags.length || lateEdits.length || lateSuspend.length)) {
       const t4 = stamp(); const outN = new Map<string, Note>(); const outC: Card[] = [];
@@ -1559,7 +1651,7 @@ export class Store {
         if (e.tags.some((t) => !n.tags.includes(t))) touch2(e.id, (x) => { for (const t of e.tags) if (!x.tags.includes(t)) x.tags.push(t); });
       }
       for (const id of lateSuspend) for (const card of cardsNow.get(id) ?? []) { const cur = this.cards.get(card.id); if (cur && !cur.suspended) { const m = stampCard(cur, { ...cur, suspended: true }, t4, ["u"]); this.cards.set(card.id, m); outC.push(m); suspended++; } }
-      if (outN.size || outC.length) { await db.putMany("notes", [...outN.values()]); await db.putMany("cards", outC); this.bump(); this.touch(); }
+      if (outN.size || outC.length) { await this.dbh.putMany("notes", [...outN.values()]); await this.dbh.putMany("cards", outC); this.bump(); this.touch(); }
     }
     // 2.0.7 "sequence": { root, order: [note ids] } (or a list of those): the order a deck set to Play in order goes through.
     // Each listed note that exists gets seq = its place (1..N), replacing any line number it had (scheduling untouched; syncs
@@ -1574,7 +1666,7 @@ export class Store {
         if (root && n) { const rest = new Set<string>(); for (const card of this.cards.values()) if ((card.source === root || card.source.startsWith(root + "::")) && !listed.has(card.nid) && this.notes.get(card.nid)?.seq !== undefined) rest.add(card.nid);
           const tail = [...rest].map((id) => this.notes.get(id)!).sort(compareLines);
           tail.forEach((note, i) => { const want = n + 1 + i; if (note.seq !== want) { const m = { ...note, seq: want, modified: Math.max(t3, note.modified + 1) }; this.notes.set(note.id, m); out.push(m); } }); } }
-      if (out.length) { await db.putMany("notes", out); this.lineCache.clear(); this.bump(); this.touch(); } }
+      if (out.length) { await this.dbh.putMany("notes", out); this.lineCache.clear(); this.bump(); this.touch(); } }
     // 2.0 (after the packs, so either side may name a card of a pack in this file as "pack:<pack id>#<card id>"):
     //   "accept": { note id: { c1: [...], word: [...], meaning: [...], answer: [...] } }  other right answers (null removes them)
     //   "read":   { note id: "once" | "recap:30" | null }  read-once pages
@@ -1584,10 +1676,10 @@ export class Store {
     const setNote = (id: string, f: (n: Note) => boolean) => { const n = this.notes.get(packRef(id.trim())); if (!n) return false; const m = { ...n }; if (!f(m)) return false; m.modified = t2; this.notes.set(m.id, m); extraNotes.push(m); return true; };
     if (cx.accept && typeof cx.accept === "object" && !Array.isArray(cx.accept)) for (const [id, v] of Object.entries(cx.accept as Record<string, unknown>).slice(0, 100_000)) if (setNote(id, (n) => { const a = v === null ? undefined : cleanAccept(v); if (JSON.stringify(n.accept ?? null) === JSON.stringify(a ?? null)) return false; if (a) n.accept = a; else delete n.accept; return true; })) accepted++;
     if (cx.read && typeof cx.read === "object" && !Array.isArray(cx.read)) for (const [id, v] of Object.entries(cx.read as Record<string, unknown>).slice(0, 100_000)) if (setNote(id, (n) => { const r = v === null ? undefined : cleanRead(v); if ((n.read ?? "") === (r ?? "")) return false; if (r) n.read = r; else delete n.read; return true; })) paged++;
-    if (extraNotes.length) { await db.putMany("notes", extraNotes); this.bump(); this.touch(); }
+    if (extraNotes.length) { await this.dbh.putMany("notes", extraNotes); this.bump(); this.touch(); }
     if (cx.move && typeof cx.move === "object" && !Array.isArray(cx.move)) { const out: Card[] = []; const byN = new Map<string, Card[]>(); for (const card of this.cards.values()) (byN.get(card.nid) ?? byN.set(card.nid, []).get(card.nid)!).push(card);
       for (const [id, to0] of Object.entries(cx.move as Record<string, unknown>).slice(0, 100_000)) { const to = typeof to0 === "string" ? normCategory(to0) : ""; if (!to) continue; for (const card of byN.get(packRef(id.trim())) ?? []) if (card.source !== to) { const m = stampCard(card, { ...card, source: to }, t2, ["d"]); this.cards.set(m.id, m); out.push(m); } }
-      if (out.length) { await db.putMany("cards", out); moved += out.length; this.bump(); this.touch(); } }
+      if (out.length) { await this.dbh.putMany("cards", out); moved += out.length; this.bump(); this.touch(); } }
     if (cx.codex && typeof cx.codex === "object") { const list = (Array.isArray(cx.codex) ? cx.codex : [cx.codex]) as Record<string, unknown>[]; const map = { ...(this.settings.codex ?? {}) }; let ch = false;
       for (const x of list.slice(0, 50)) { const root = typeof x?.root === "string" ? normCategory(x.root) : ""; if (!root) continue; if (x.entries === null) { if (map[root]) { map[root] = null; ch = true; } continue; }
         const entries = cleanCodex((x.entries as unknown[] | undefined)?.map((e: any) => (e && typeof e === "object" ? { ...e, unlock: typeof e.unlock === "string" ? e.unlock.replace(/^note:(pack:.+)$/, (_m: string, r: string) => "note:" + packRef(r)) : e.unlock, update: Array.isArray(e.update) ? e.update.map((u: any) => (u && typeof u.unlock === "string" ? { ...u, unlock: u.unlock.replace(/^note:(pack:.+)$/, (_m: string, r: string) => "note:" + packRef(r)) } : u)) : e.update } : e)));
@@ -1617,7 +1709,7 @@ export class Store {
           this.cards.set(next.id, next); out.push(next); inherited++;
         }
       }
-      if (out.length) { await db.putMany("cards", out); this.bump(); this.touch(); }
+      if (out.length) { await this.dbh.putMany("cards", out); this.bump(); this.touch(); }
     }
     // 9. "rename": { old deck path: new path } — a deck and everything under it, with its options and look (1.16)
     let renamed = 0;
@@ -1625,6 +1717,346 @@ export class Store {
     if (renamed) this.lastRename = null; // one file's renames are not one Undo
     const k = countOf; const did = [sequenced ? `${k(sequenced, "note")} put in play order` : "", renamed ? `${k(renamed, "deck")} renamed` : "", accepted ? `${k(accepted, "note")} given other right answers` : "", paged ? `${k(paged, "page")} set to be read once` : "", codexed ? `${k(codexed, "codex entry", "codex entries")} written` : "", merged ? `${k(merged, "duplicate group")} merged (${k(dropped, "note")} removed)` : dropped ? `${k(dropped, "note")} removed` : "", moved ? `${k(moved, "card")} moved to new categories` : "", untagged ? `${k(untagged, "review flag")} cleared` : "", gated ? `${k(gated, "card")} set to wait for another card` : "", lifted ? `${k(lifted, "card")} no longer ${lifted === 1 ? "waits" : "wait"} for another card` : "", deckSet ? `${k(deckSet, "deck")} got story settings` : "", inherited ? `study progress carried over to ${k(inherited, "card")}` : "", tagged ? `${k(tagged, "tag")} added` : "", reviewGroups.length ? `${k(reviewGroups.length, "similar pair")} tagged needs-review::similar` : "", edited ? `${k(edited, "card")} improved` : "", suspended ? `${k(suspended, "card")} suspended` : ""].filter(Boolean);
     return `${did.length ? did.join(", ").replace(/^./, (x) => x.toUpperCase()) + "." : "Nothing to change."}${packMsgs.length ? " " + packMsgs.join(" ") : ""}`;
+  }
+
+  // ---- 2.2: look before an import, and take it back -------------------------------------------------------------
+  // Preview: the file is applied to a throw-away copy of the collection (the same import code, every write dropped), and what
+  // changed in the copy is told in plain lines. Nothing in this store or on the disk moves.
+  // Undo: a recorded import keeps what each changed note, card and setting was before (only the parts that changed), on the
+  // disk too, for the last import. "Undo import" puts those back as new changes, so they sync like any edit.
+  importUndo: ImportUndoInfo | null = null;
+  private importRec: ImportRecord | null = null; private recDepth = 0;
+  /** The import being recorded right now (its own writes, and what landed from elsewhere meanwhile), and whether a sync asked to run during it. */
+  private rec: ImportRec | null = null; private syncAfterRec = false;
+  /** Notes ("n:<id>") and cards ("c:<id>") that are gone because an "Undo import" removed them, here or on another device, and
+   *  that were not deleted by hand since: importing the file again brings them back. */
+  private undoneKeys(): Set<string> {
+    const out = new Set<string>(); const t = this.tombstones;
+    for (const k in t) if (k.charCodeAt(0) === 117 && k.startsWith(UNDONE)) { const key = k.slice(UNDONE.length); if (t[key] !== undefined && t[k] >= t[key]) out.add(key); }
+    return out;
+  }
+  private importSnap(): ImportSnap { return { notes: new Map(this.notes), cards: new Map(this.cards), settings: this.settings, at: stamp() }; }
+  /** Start listening to the database: `own` hears what the import writes, `other` what anything else writes meanwhile. */
+  private startRec(s: ImportSnap): ImportRec {
+    const r: ImportRec = { notes: new Map(), cards: new Map(), baseN: new Map(), baseC: new Map(), improve: new Map(), improveNow: this.improve, own: () => {}, other: () => {} };
+    const mine = <T extends { id: string }>(wrote: Map<string, { b: T | undefined; w: T | null }>, base: Map<string, T | null>, was: Map<string, T>, id: string, w: T | null) => {
+      const e = wrote.get(id); if (e) e.w = w; else wrote.set(id, { b: base.has(id) ? base.get(id) ?? undefined : was.get(id), w });
+    };
+    r.own = (store, values, keys) => {
+      if (store === "notes") { for (const v of values ?? []) mine(r.notes, r.baseN, s.notes, (v as Note).id, v as Note); for (const id of keys ?? []) mine(r.notes, r.baseN, s.notes, String(id), null); }
+      else if (store === "cards") { for (const v of values ?? []) mine(r.cards, r.baseC, s.cards, (v as Card).id, v as Card); for (const id of keys ?? []) mine(r.cards, r.baseC, s.cards, String(id), null); }
+      else if (store === "meta:improve") { const next = (values?.[0] ?? {}) as Record<string, ImproveMark>; for (const id of new Set([...Object.keys(next), ...Object.keys(r.improveNow)])) if (next[id] !== r.improveNow[id] && !r.improve.has(id)) r.improve.set(id, r.improveNow[id] ?? null); r.improveNow = next; }
+    };
+    r.other = (store, values, keys) => {
+      if (store === "notes") { for (const v of values ?? []) if (!r.notes.has((v as Note).id)) r.baseN.set((v as Note).id, v as Note); for (const id of keys ?? []) if (!r.notes.has(String(id))) r.baseN.set(String(id), null); }
+      else if (store === "cards") { for (const v of values ?? []) if (!r.cards.has((v as Card).id)) r.baseC.set((v as Card).id, v as Card); for (const id of keys ?? []) if (!r.cards.has(String(id))) r.baseC.set(String(id), null); }
+      else if (store === "meta:improve") r.improveNow = (values?.[0] ?? {}) as Record<string, ImproveMark>;
+    };
+    return r;
+  }
+  /** A note or card before and after the import: from the import's own writes when it was recorded, else the snapshot against now. */
+  private recView(s: ImportSnap, r: ImportRec | null) {
+    return {
+      nWas: (id: string): Note | undefined => { const e = r?.notes.get(id); return e ? e.b : s.notes.get(id); }, nNow: (id: string): Note | undefined => { const e = r?.notes.get(id); return e ? e.w ?? undefined : this.notes.get(id); },
+      cWas: (id: string): Card | undefined => { const e = r?.cards.get(id); return e ? e.b : s.cards.get(id); }, cNow: (id: string): Card | undefined => { const e = r?.cards.get(id); return e ? e.w ?? undefined : this.cards.get(id); },
+    };
+  }
+  /** What changed since the snapshot. With `r` (a recorded import): only what the import wrote itself, each from the value it had just
+   *  before the import's first write of it; what only something else wrote or merged meanwhile (a review, an edit, a sync) is not in it. */
+  private importDiff(s: ImportSnap, r: ImportRec | null = null): ImportDiff {
+    const d: ImportDiff = { addedNotes: [], addedCards: [], removedNotes: [], removedCards: [], notes: [], cards: [], settings: [] };
+    const part = <T extends object>(o: T, n: T, skip: Set<string>): ImportPart | null => {
+      const b: Record<string, unknown> = {}; const x: string[] = []; const h: Record<string, string> = {};
+      for (const k of new Set([...Object.keys(o), ...Object.keys(n)])) {
+        if (skip.has(k)) continue; const ov = (o as any)[k], nv = (n as any)[k]; if (ov === nv) continue;
+        const oj = JSON.stringify(ov), nj = JSON.stringify(nv); if (oj === nj) continue;
+        if (ov === undefined) x.push(k); else b[k] = ov; h[k] = h32(nj ?? "u");
+      }
+      return x.length || Object.keys(b).length ? { id: (o as any).id, b, x, h } : null;
+    };
+    const each = <T extends { id: string }>(now: Map<string, T>, was: Map<string, T>, wrote: Map<string, { b: T | undefined; w: T | null }> | undefined, skip: Set<string>, added: string[], removed: T[], parts: ImportPart[]) => {
+      const one = (id: string, o: T | undefined, n: T | null | undefined) => { if (o === n || (!o && !n)) return; if (!o) added.push(id); else if (!n) removed.push(o); else { const p = part(o, n, skip); if (p) parts.push(p); } };
+      if (wrote) { for (const [id, e] of wrote) one(id, e.b, e.w); return; } /* a recorded import: exactly what went through its own writes, nothing else */
+      for (const [id, n] of now) one(id, was.get(id), n);
+      for (const [id, o] of was) if (!now.has(id)) one(id, o, undefined);
+    };
+    each(this.notes, s.notes, r?.notes, NOTE_SKIP, d.addedNotes, d.removedNotes, d.notes);
+    each(this.cards, s.cards, r?.cards, CARD_SKIP, d.addedCards, d.removedCards, d.cards);
+    if (s.settings !== this.settings) for (const k of new Set([...syncedKeys(s.settings as any), ...syncedKeys(this.settings as any)])) {
+      const ov = settingAt(s.settings, k), nv = settingAt(this.settings, k); if (ov === nv) continue; const oj = JSON.stringify(ov), nj = JSON.stringify(nv); if (oj === nj || (ov == null && nv == null)) continue;
+      d.settings.push({ k, b: ov ?? null, h: h32(nj ?? "u") });
+    }
+    return d;
+  }
+  /** What a diff comes to, in everyday words (used for the preview and for the line kept with the undo). */
+  private describeImport(d: ImportDiff, s: ImportSnap, r: ImportRec | null = null): { lines: string[]; warn: string[]; counts: Record<string, number> } {
+    const k = countOf; const { nWas, nNow, cWas, cNow } = this.recView(s, r); const c: Record<string, number> = {}; const add = (key: string, n = 1) => { c[key] = (c[key] ?? 0) + n; };
+    const fresh = new Set(d.addedNotes); c.notesAdded = d.addedNotes.length;
+    for (const id of d.addedCards) add(fresh.has(cNow(id)?.nid ?? "") ? "cardsAdded" : "cardsMade");
+    c.notesRemoved = d.removedNotes.length; c.cardsRemoved = d.removedCards.length;
+    for (const p of d.notes) {
+      const o = nWas(p.id), n = nNow(p.id); if (!o || !n) continue;
+      if ("fields" in p.h) { add("textEdited"); if (o.editBase !== undefined) add("handEdits"); }
+      if ("tags" in p.h) { const was = new Set(o.tags), is = new Set(n.tags); if (n.tags.some((t) => !was.has(t))) add("tagged"); if (o.tags.some((t) => !is.has(t))) add("untagged"); }
+      if ("seq" in p.h) add("placed"); if ("after" in p.h) add(n.after ? "waits" : "waitsLifted"); if ("accept" in p.h) add("answers"); if ("read" in p.h) add("pages");
+    }
+    for (const p of d.cards) {
+      const o = cWas(p.id), n = cNow(p.id); if (!o || !n) continue;
+      if ("suspended" in p.h) add(n.suspended ? "paused" : "unpaused"); if ("source" in p.h) add("moved"); if ("flag" in p.h) add("flagged");
+      if (SCHED_KEYS.some((x) => x in p.h)) add("progress");
+    }
+    const decks = new Set<string>(); const optNames: string[] = [];
+    for (const x of d.settings) {
+      const i = x.k.indexOf("."); const top = i < 0 ? x.k : x.k.slice(0, i), sub = i < 0 ? "" : x.k.slice(i + 1);
+      if (top === "deckOpts") { decks.add(sub); if (optNames.length < 3) optNames.push(sub.split("::").pop() ?? sub); } else if (top === "deckStyles") add("looks"); else if (top === "codex") add("codex"); else if (top !== "deckMap") add("otherSettings");
+    }
+    c.decksSet = decks.size;
+    const lines: string[] = [];
+    if (c.notesAdded) lines.push(c.notesAdded === (c.cardsAdded ?? 0) ? `Adds ${k(c.notesAdded, "card")}` : `Adds ${k(c.notesAdded, "note")} (${k(c.cardsAdded ?? 0, "card")})`);
+    if (c.cardsMade) lines.push(`Makes ${k(c.cardsMade, "new card")} for notes you already have`);
+    if (c.notesRemoved) lines.push(`Removes ${k(c.notesRemoved, "note")} (${k(c.cardsRemoved, "card")}): duplicates merged into another card, or a deck the file drops`);
+    else if (c.cardsRemoved) lines.push(`Removes ${k(c.cardsRemoved, "card")}`);
+    if (c.textEdited) lines.push(`Changes the text of ${k(c.textEdited, "note")}`);
+    if (c.tagged) lines.push(`Adds tags to ${k(c.tagged, "note")}`);
+    if (c.untagged) lines.push(`Takes tags off ${k(c.untagged, "note")}`);
+    if (c.placed) lines.push(`Puts ${k(c.placed, "note")} in the play order`);
+    if (c.waits) lines.push(`Makes ${k(c.waits, "note")} wait for another card first`);
+    if (c.waitsLifted) lines.push(`Lifts the wait on ${k(c.waitsLifted, "note")}`);
+    if (c.answers) lines.push(`Changes the other right answers of ${k(c.answers, "note")}`);
+    if (c.pages) lines.push(`Changes which pages are read once (${k(c.pages, "note")})`);
+    if (c.paused) lines.push(`Pauses ${k(c.paused, "card")}`);
+    if (c.unpaused) lines.push(`Un-pauses ${k(c.unpaused, "card")}`);
+    if (c.moved) lines.push(`Moves ${k(c.moved, "card")} to another deck`);
+    if (c.flagged) lines.push(`Changes the flag on ${k(c.flagged, "card")}`);
+    if (c.progress) lines.push(`Carries study progress over to ${k(c.progress, "card")}`);
+    if (c.decksSet) lines.push(`Sets options on ${k(c.decksSet, "deck")} (${optNames.join(", ")}${c.decksSet > optNames.length ? ", …" : ""})`);
+    if (c.looks) lines.push(`Gives ${k(c.looks, "deck")} ${c.looks === 1 ? "its" : "their"} own look`);
+    if (c.codex) lines.push(`Writes the codex of ${k(c.codex, "story", "stories")}`);
+    if (c.otherSettings) lines.push(`Changes ${k(c.otherSettings, "other setting")} (pins, saved searches or renamed decks)`);
+    const warn: string[] = [];
+    if (c.handEdits) warn.push(`${k(c.handEdits, "note")} you edited by hand would get the file's text in place of yours.`);
+    return { lines, warn, counts: c };
+  }
+  /** A copy of this collection that an import can be tried on: its own maps, and a database handle that drops every write. */
+  private scratchCopy(): Store {
+    const s = new Store(); s.dry = true; s.dbh = DRY_DB; s.loaded = true;
+    s.notes = new RevMap(this.notes); s.cards = new Map(this.cards); s.notetypes = new RevMap(this.notetypes); s.tombstones = { ...this.tombstones };
+    s.settings = this.settings; s.reviews = this.reviews; s.improve = this.improve; s.mergeLog = this.mergeLog; s.hooks = this.hooks;
+    (s as any).touch = () => {}; s.scheduleSync = () => {};
+    return s;
+  }
+  /** What each of these files would do if imported now, one after the other (a pack or a curation file each). Nothing is written. */
+  async previewImports(files: { name: string; json: unknown }[]): Promise<ImportPreview[]> {
+    const sc = this.scratchCopy(); const out: ImportPreview[] = [];
+    try {
+      for (const f of files) {
+        const snap = sc.importSnap(); let err = "";
+        try { if ((f.json as any)?.yuzu_curation === 1) await sc.importCuration(f.json); else await sc.importPackDetailed(f.json); } catch (e: any) { err = e?.message ?? String(e); }
+        const r = sc.describeImport(sc.importDiff(snap), snap);
+        if (err) r.warn.push(r.lines.length ? `This file would stop part-way: ${err}` : `Yuzu can't import this file: ${err}`);
+        if (!r.lines.length && !err) r.lines.push("Nothing would change: everything in this file is already here.");
+        out.push({ name: f.name, exact: true, ...r });
+        await new Promise<void>((done) => setTimeout(done, 0));
+      }
+    } finally { if (sc.packIdxTimer) clearTimeout(sc.packIdxTimer); sc.packIdx = null; }
+    return out;
+  }
+  /** For a very large file: what it carries, counted from the file alone (quick; the import itself still skips what is already here). */
+  describeImportFile(json: unknown, name: string): ImportPreview {
+    const j = (json ?? {}) as Record<string, any>; const k = countOf; const lines: string[] = []; const c: Record<string, number> = {};
+    const len = (v: unknown) => (Array.isArray(v) ? v.length : v && typeof v === "object" ? Object.keys(v).length : 0);
+    const ids = (v: unknown) => (v && typeof v === "object" && !Array.isArray(v) ? Object.values(v as Record<string, unknown>).reduce<number>((n, x) => n + (Array.isArray(x) ? x.length : 0), 0) : 0);
+    if (j.yuzu_curation === 1) {
+      const packs = Array.isArray(j.packs) ? j.packs : []; c.packCards = packs.reduce((n: number, p: any) => n + (Array.isArray(p?.cards) ? p.cards.length : 0), 0);
+      if (packs.length) lines.push(`Carries ${k(c.packCards, "card")} in ${k(packs.length, "pack")} (the ones you already have are skipped or updated)`);
+      if ((c.edits = len(j.edits))) lines.push(`Rewrites the text of up to ${k(c.edits, "note")}`);
+      if ((c.merges = len(j.merges))) lines.push(`Merges ${k(c.merges, "group")} of duplicates`);
+      if ((c.decks = len(j.decks))) lines.push(`Moves or drops ${k(c.decks, "deck")}`);
+      if ((c.tags = ids(j.tags))) lines.push(`Adds tags to up to ${k(c.tags, "note")}`);
+      if ((c.untag = ids(j.untag))) lines.push(`Takes tags off up to ${k(c.untag, "note")}`);
+      if ((c.suspend = len(j.suspend))) lines.push(`Pauses the cards of up to ${k(c.suspend, "note")}`);
+      if ((c.after = len(j.after))) lines.push(`Sets which card waits for which, for ${k(c.after, "note")}`);
+      if ((c.deckopts = len(j.deckopts))) lines.push(`Suggests options for ${k(c.deckopts, "deck")} (yours stay where you set them)`);
+      const seq = Array.isArray(j.sequence) ? j.sequence : j.sequence ? [j.sequence] : []; if ((c.sequence = seq.reduce((n: number, x: any) => n + (Array.isArray(x?.order) ? x.order.length : 0), 0))) lines.push(`Sets the play order of ${k(c.sequence, "note")}`);
+      if ((c.accept = len(j.accept))) lines.push(`Sets other right answers on ${k(c.accept, "note")}`);
+      if ((c.read = len(j.read))) lines.push(`Marks ${k(c.read, "page")} to be read once`);
+      if ((c.move = len(j.move))) lines.push(`Moves ${k(c.move, "note")} to another deck`);
+      if ((c.codex = len(Array.isArray(j.codex) ? j.codex : j.codex ? [j.codex] : []))) lines.push(`Writes the codex of ${k(c.codex, "story", "stories")}`);
+      if ((c.inherit = len(j.inherit))) lines.push(`Hands study progress from ${k(c.inherit, "note")} to another`);
+      if ((c.rename = len(j.rename))) lines.push(`Renames ${k(c.rename, "deck")}`);
+    } else if (Array.isArray(j.cards)) { c.packCards = j.cards.length; lines.push(`Carries ${k(c.packCards, "card")} (the ones you already have are skipped or updated)`); }
+    if (!lines.length) lines.push("Yuzu doesn't see anything it can import in this file.");
+    return { name, exact: false, lines, warn: [], counts: c };
+  }
+  /** Run an import (or several, one after the other) and keep what it changed for one "Undo import". Imports started inside
+   *  another recorded one join it. The editor's own one-card packs are not recorded: they would replace a real import's undo.
+   *  Only what the import itself writes is kept: a review or an edit that lands while it runs is not part of it, and no sync
+   *  runs until the record is safe (a sync asked for meanwhile follows right after). */
+  async recordImport<T>(name: string, job: () => Promise<T>): Promise<T> {
+    if (this.dry || this.recDepth) return job();
+    this.recDepth = 1;
+    try {
+      // a sync that is already under way finishes first (up to a minute; what it would still write is heard as "not the import's")
+      for (let i = 0; i < 600 && this.syncStatus.state === "syncing"; i++) await new Promise<void>((done) => setTimeout(done, 100));
+      const snap = this.importSnap(); const rec = this.startRec(snap); const dbh0 = this.dbh, tap0 = otherTap;
+      this.rec = rec; this.dbh = tappedDb(() => rec.own); otherTap = rec.other;
+      try { return await job(); }
+      finally { this.dbh = dbh0; otherTap = tap0; this.rec = null; try { await this.keepImportRecord(name, snap, rec); } catch (e) { console.error("import record", e); } }
+    } finally { this.recDepth = 0; if (this.syncAfterRec) { this.syncAfterRec = false; this.scheduleSync(1500); } }
+  }
+  private async keepImportRecord(name: string, snap: ImportSnap, r: ImportRec | null = null): Promise<void> {
+    const d = this.importDiff(snap, r); const said = this.describeImport(d, snap, r); const { nNow, cNow } = this.recView(snap, r);
+    const jh = (v: unknown) => h32(JSON.stringify(v) ?? "u");
+    d.noteSigs = d.addedNotes.map((id) => sigOf(nNow(id), NOTE_SKIP)); d.cardSigs = d.addedCards.map((id) => sigOf(cNow(id), CARD_SKIP));
+    d.improve = r ? [...r.improve].map(([id, b]) => ({ id, b, h: jh(r.improveNow[id]) })).filter((x) => jh(x.b ?? undefined) !== x.h) : [];
+    if (!d.addedNotes.length && !d.addedCards.length && !d.removedNotes.length && !d.removedCards.length && !d.notes.length && !d.cards.length && !d.settings.length && !d.improve.length) return; // nothing changed: an earlier import's undo stays
+    const rec: ImportRecord = { v: 1, at: snap.at, doneAt: stamp(), name, lines: said.lines, ...d };
+    this.importRec = rec; const info: ImportUndoInfo = { at: rec.at, doneAt: rec.doneAt, name, lines: said.lines, kept: "memory", chunks: 0 };
+    // On the disk in pieces (a big file changes tens of thousands of notes): a reload, or a closed tab, keeps the undo.
+    try {
+      const old = await db.getMeta<ImportUndoInfo | null>(UNDO_KEY, null); if (old?.chunks) await db.deleteMany("meta", Array.from({ length: old.chunks }, (_, i) => `${UNDO_KEY}:${i}`));
+      const rows = chunkRecord(rec).map((value, i) => ({ key: `${UNDO_KEY}:${i}`, value }));
+      await db.putMany("meta", rows, 2); info.chunks = rows.length; info.kept = "disk";
+      await db.setMeta(UNDO_KEY, { ...info, settings: rec.settings, improve: rec.improve });
+    } catch (e) { console.error("import undo not saved", e); await db.setMeta(UNDO_KEY, null).catch(() => {}); }
+    this.importUndo = info; this.uiBump();
+  }
+  private async loadImportRecord(): Promise<ImportRecord | null> {
+    const info = this.importUndo; if (!info) return null;
+    if (this.importRec && this.importRec.at === info.at) return this.importRec;
+    const head = await db.getMeta<(ImportUndoInfo & { settings: ImportRecord["settings"]; improve?: ImportRecord["improve"] }) | null>(UNDO_KEY, null); if (!head || head.at !== info.at) return null;
+    const rec: ImportRecord = { v: 1, at: head.at, doneAt: head.doneAt, name: head.name, lines: head.lines, addedNotes: [], addedCards: [], removedNotes: [], removedCards: [], notes: [], cards: [], noteSigs: [], cardSigs: [], settings: head.settings ?? [], improve: head.improve ?? [] };
+    for (let i = 0; i < head.chunks; i++) {
+      const ch = await db.getMeta<Partial<ImportDiff> | null>(`${UNDO_KEY}:${i}`, null); if (!ch) return null; // a piece is missing: not safe to undo
+      for (const key of CHUNKED) if (ch[key]) (rec[key] as unknown[]).push(...(ch[key] as unknown[]));
+    }
+    if (rec.noteSigs!.length !== rec.addedNotes.length || rec.cardSigs!.length !== rec.addedCards.length) return null; // (the lists belong together)
+    return rec;
+  }
+  /** Forget the kept import (after an undo, or when the user says so). */
+  async forgetImportUndo(): Promise<void> {
+    const info = this.importUndo; this.importUndo = null; this.importRec = null;
+    try { if (info?.chunks) await db.deleteMany("meta", Array.from({ length: info.chunks }, (_, i) => `${UNDO_KEY}:${i}`)); await db.setMeta(UNDO_KEY, null); } catch { /* the header is gone from memory; stale pieces are replaced by the next import */ }
+    this.uiBump();
+  }
+  /**
+   * Take the last recorded import back. Each note, card and setting goes back to what it was, part by part, and only where
+   * it still is as the import left it: anything changed since (an edit, a move, a review) stays. Notes and cards the import added
+   * are removed unless they were touched since in any way (studied, edited, tagged, flagged, moved, paused, given a note of yours).
+   * Everything is written as a new change, so the other devices follow. With sync set up, this device syncs first and the
+   * undo only goes ahead when that sync went through: what another device did since the import has to be here to be kept.
+   * Throws with a plain reason when it can't be done safely; nothing is changed then, and the safety copy is kept.
+   */
+  async undoImport(): Promise<string> {
+    if (!this.importUndo) throw new Error("There is no import to undo.");
+    if (isBusy() || this.recDepth) throw new Error("Yuzu is in the middle of an import or a backup. Try again when it has finished.");
+    if (this.syncStatus.state === "syncing") throw new Error("A sync is running. Try again when it has finished.");
+    if (this.syncConfigured()) {
+      const from = Date.now(); try { await this.sync("manual"); } catch { /* told below */ }
+      const st = this.syncStatus;
+      if (!(st.state === "ok" && st.at >= from)) {
+        const why = st.at >= from && st.message ? st.message : st.state === "syncing" ? "a sync is still running" : "the sync did not start";
+        throw new Error(`Sync first, then undo: this device has to be up to date before an import is taken back, and the sync did not go through just now (${why}). Nothing was changed, and the safety copy is kept.`);
+      }
+      if (!this.importUndo) throw new Error("There is no import to undo.");
+      if (isBusy()) throw new Error("Yuzu is in the middle of an import or a backup. Try again when it has finished.");
+    }
+    return holdReloads(async () => {
+      const rec = await this.loadImportRecord();
+      if (!rec) throw new Error("The safety copy of that import is incomplete, so it can't be undone safely. Nothing was changed.");
+      const t = stamp(); const jh = (v: unknown) => h32(JSON.stringify(v) ?? "u"); const k = countOf;
+      const notesOut = new Map<string, Note>(); const cardsOut = new Map<string, Card>(); let leftAlone = 0, restoredNotes = 0, restoredCards = 0;
+      // Memory changes first and the disk follows in one go; `was…` is what to put back if that save fails.
+      const wasN = new Map<string, Note | undefined>(), wasC = new Map<string, Card | undefined>(); const tomb0 = this.tombstones, improve0 = this.improve; const tomb = { ...tomb0 };
+      const setN = (m: Note) => { if (!wasN.has(m.id)) wasN.set(m.id, this.notes.get(m.id)); this.notes.set(m.id, m); notesOut.set(m.id, m); };
+      const delN = (id: string) => { if (!wasN.has(id)) wasN.set(id, this.notes.get(id)); this.notes.delete(id); notesOut.delete(id); };
+      const setC = (m: Card) => { if (!wasC.has(m.id)) wasC.set(m.id, this.cards.get(m.id)); this.cards.set(m.id, m); cardsOut.set(m.id, m); };
+      const delC = (id: string) => { if (!wasC.has(id)) wasC.set(id, this.cards.get(id)); this.cards.delete(id); cardsOut.delete(id); };
+      // 1. what the import changed
+      for (const e of rec.notes) {
+        const cur = this.notes.get(e.id); if (!cur) continue; const next: Record<string, unknown> = { ...cur }; let n = 0, left = 0;
+        for (const key of Object.keys(e.h)) {
+          if (jh((cur as any)[key]) !== e.h[key]) { left++; continue; }
+          /* `edited` only ever grows between devices (sync keeps the later one), so the undo counts as an edit made now: the text it puts back stays put back everywhere */
+          if (key === "edited") next.edited = Math.max(t, cur.modified + 1); else if (e.x.includes(key)) delete next[key]; else next[key] = e.b[key];
+          n++;
+        }
+        if (left) leftAlone++; if (!n) continue;
+        setN(stampNote(cur, next as unknown as Note, Math.max(t, cur.modified + 1))); restoredNotes++;
+      }
+      for (const e of rec.cards) {
+        const cur = this.cards.get(e.id); if (!cur) continue; const ok = (key: string) => key in e.h && jh((cur as any)[key]) === e.h[key]; const was = (key: string) => (e.x.includes(key) ? undefined : e.b[key]);
+        let next: Card = cur; const parts: ("u" | "d")[] = []; const u: Record<string, unknown> = {};
+        for (const key of ["suspended", "flag"]) if (ok(key)) { u[key] = was(key); if (!parts.includes("u")) parts.push("u"); }
+        if (ok("source")) { u.source = was("source"); parts.push("d"); }
+        if (parts.length) next = stampCard(cur, clean({ ...cur, ...u }) as Card, t, parts);
+        const sk = SCHED_KEYS.filter((key) => key in e.h);
+        if (sk.length && sk.every(ok)) { const p: Record<string, unknown> = {}; for (const key of sk) p[key] = was(key); const hand = "hand" in e.h ? (was("hand") as Card["hand"]) : next.hand; next = stampSchedule(next, clean({ ...next, ...p }) as Card, t); if (hand === undefined) delete next.hand; else next.hand = hand; }
+        for (const key of Object.keys(e.h)) { if (key === "suspended" || key === "flag" || key === "source" || key === "hand" || SCHED_KEYS.includes(key)) continue; if (ok(key)) next = clean({ ...next, [key]: was(key), mod: t }) as Card; }
+        if (next === cur) { leftAlone++; continue; }
+        setC(next); restoredCards++;
+      }
+      // 2. what it removed comes back (merged duplicates, a dropped deck)
+      let broughtBack = 0;
+      for (const n of rec.removedNotes) if (!this.notes.has(n.id)) { setN({ ...n, modified: Math.max(t, n.modified + 1) }); delete tomb["n:" + n.id]; delete tomb[UNDONE + "n:" + n.id]; broughtBack++; }
+      for (const c of rec.removedCards) if (!this.cards.has(c.id) && this.notes.has(c.nid)) { setC({ ...c, mod: t }); delete tomb["c:" + c.id]; delete tomb[UNDONE + "c:" + c.id]; }
+      // 3. what it added goes, unless it was touched since in any way
+      const byNote = this.cardsByNote(); const dropNotes: Note[] = []; const dropCards: Card[] = []; const fresh = new Set(rec.addedNotes);
+      const keptWhy = { studied: 0, changed: 0, noted: 0 }; const studied = (c: Card) => c.state !== "new" || c.reps > 0;
+      const cardSig = new Map<string, string>(); rec.addedCards.forEach((id, i) => { const s = rec.cardSigs?.[i]; if (s !== undefined) cardSig.set(id, s); });
+      const cardChanged = (c: Card) => { const s = cardSig.get(c.id); return s === undefined || sigOf(c, CARD_SKIP) !== s; /* (no hash: a card made after the import) */ };
+      rec.addedNotes.forEach((id, i) => {
+        const n = this.notes.get(id); if (!n) return; const cs = byNote.get(id) ?? [];
+        const why = cs.some(studied) ? "studied" : sigOf(n, NOTE_SKIP) !== rec.noteSigs?.[i] || cs.some(cardChanged) ? "changed" : this.hooks[id]?.t ? "noted" : "";
+        if (why) { keptWhy[why] += cs.length || 1; return; }
+        dropNotes.push(n); dropCards.push(...cs);
+      });
+      for (const id of rec.addedCards) {
+        const c = this.cards.get(id); if (!c || fresh.has(c.nid)) continue;
+        if (studied(c)) { keptWhy.studied++; continue; } if (cardChanged(c)) { keptWhy.changed++; continue; }
+        dropCards.push(c); tomb["c:" + c.id] = t; tomb[UNDONE + "c:" + c.id] = t;
+      }
+      for (const n of dropNotes) { delN(n.id); tomb["n:" + n.id] = t; tomb[UNDONE + "n:" + n.id] = t; }
+      for (const c of dropCards) delC(c.id);
+      // 4. the "needs improving" marks it cleared come back, where they are still as it left them
+      let marksBack = 0; let improve = improve0;
+      for (const x of rec.improve ?? []) { if (!x.b || jh(improve[x.id]) !== x.h || !this.notes.has(x.id)) continue; if (improve === improve0) improve = { ...improve0 }; improve[x.id] = { ...x.b, m: t }; marksBack++; }
+      this.tombstones = tomb; this.improve = improve;
+      const saved = await this.persist("undoing the import", (async () => {
+        await db.putAtomic({ notes: [...notesOut.values()], cards: [...cardsOut.values()], meta: [{ key: "tombstones", value: tomb }, ...(marksBack ? [{ key: "improve", value: improve }] : [])] });
+        if (dropNotes.length) await db.deleteMany("notes", dropNotes.map((n) => n.id)); if (dropCards.length) await db.deleteMany("cards", dropCards.map((c) => c.id));
+        return true;
+      })());
+      if (!saved) {
+        // The disk did not take it: memory goes back to what it was, the disk is put back as far as it answers, and the safety copy stays.
+        for (const [id, n] of wasN) { if (n) this.notes.set(id, n); else this.notes.delete(id); } for (const [id, c] of wasC) { if (c) this.cards.set(id, c); else this.cards.delete(id); }
+        this.tombstones = tomb0; this.improve = improve0;
+        try {
+          await db.putAtomic({ notes: [...wasN.values()].filter((n): n is Note => !!n), cards: [...wasC.values()].filter((c): c is Card => !!c), meta: [{ key: "tombstones", value: tomb0 }, ...(marksBack ? [{ key: "improve", value: improve0 }] : [])] });
+          const goneN = [...wasN].filter(([, n]) => !n).map(([id]) => id), goneC = [...wasC].filter(([, c]) => !c).map(([id]) => id);
+          if (goneN.length) await db.deleteMany("notes", goneN); if (goneC.length) await db.deleteMany("cards", goneC);
+        } catch { /* storage is not answering: whatever part of the undo reached the disk is finished by pressing Undo import again */ }
+        this.packIdx = null; this.lineCache.clear(); this.dueByDay = null; this.treeCache.clear(); this.bump();
+        throw new Error("Yuzu could not save the undo on this device, so it was not done: your cards are as they were and the safety copy is kept. Check the storage message above, then press Undo import again.");
+      }
+      this.dropUndo(new Set(dropCards.map((c) => c.id)));
+      // 5. the settings it set (deck options, looks, the codex), where they are still as it left them
+      const patch: Record<string, any> = {}; let settingsBack = 0;
+      for (const x of rec.settings) {
+        if (jh(settingAt(this.settings, x.k)) !== x.h) { leftAlone++; continue; }
+        const i = x.k.indexOf("."); if (i < 0) patch[x.k] = x.b ?? undefined; else { const top = x.k.slice(0, i); patch[top] = { ...(patch[top] ?? (this.settings as any)[top] ?? {}), [x.k.slice(i + 1)]: x.b }; }
+        settingsBack++;
+      }
+      if (settingsBack) await this.saveSettings(patch as Partial<Settings>);
+      const log = this.mergeLog.filter((m) => !(m.at >= rec.at && m.at <= rec.doneAt)); if (log.length !== this.mergeLog.length) { this.mergeLog = log; await db.setMeta("mergeLog2", log).catch(() => {}); }
+      await this.forgetImportUndo();
+      this.packIdx = null; this.lineCache.clear(); this.dueByDay = null; this.treeCache.clear(); this.bump(); this.touch();
+      const did = [dropNotes.length ? `${k(dropNotes.length, "added note")} removed (${k(dropCards.length, "card")})` : dropCards.length ? `${k(dropCards.length, "added card")} removed` : "", restoredNotes ? `${k(restoredNotes, "note")} put back as ${restoredNotes === 1 ? "it was" : "they were"}` : "", restoredCards ? `${k(restoredCards, "card")} put back (deck, pause or progress)` : "", broughtBack ? `${k(broughtBack, "removed note")} brought back` : "", marksBack ? `${k(marksBack, "\"needs improving\" mark")} put back` : "", settingsBack ? `${k(settingsBack, "setting")} put back` : ""].filter(Boolean);
+      const keptN = keptWhy.studied + keptWhy.changed + keptWhy.noted;
+      const whys = [keptWhy.studied ? `${keptWhy.studied} studied since` : "", keptWhy.changed ? `${keptWhy.changed} changed since (edited, tagged, flagged, moved or paused)` : "", keptWhy.noted ? `${keptWhy.noted} with a note of yours` : ""].filter(Boolean);
+      const kept = [keptN ? `${k(keptN, "added card")} ${keptN === 1 ? "was" : "were"} kept: ${whys.join(", ")}` : "", leftAlone ? `${k(leftAlone, "thing")} changed after the import ${leftAlone === 1 ? "was" : "were"} left as ${leftAlone === 1 ? "it is" : "they are"}` : ""].filter(Boolean);
+      return `Import undone: ${did.length ? did.join(", ") : "nothing needed changing"}.${kept.length ? " " + kept.join("; ").replace(/^./, (x) => x.toUpperCase()) + "." : ""}`;
+    });
   }
 
   // ---- hooks (personal notes on cards) --------------------------------------
@@ -1669,8 +2101,8 @@ export class Store {
   /** Clear marks (and the leech "ask-claude" tag) for notes Claude has dealt with. */
   async clearImprove(nids: string[]) {
     const now = stamp(); const next = { ...this.improve }; let n = 0;
-    for (const nid of nids) { if (next[nid]?.r.length) { next[nid] = { r: [], t: "", m: now }; n++; } const note = this.notes.get(nid); if (note?.tags.includes("ask-claude")) { const m = { ...note, tags: note.tags.filter((t) => t !== "ask-claude"), modified: now }; this.notes.set(nid, m); await db.putOne("notes", m); n++; } }
-    this.improve = next; await this.persist("saving", db.setMeta("improve", next)); this.bump(); this.touch(); return n;
+    for (const nid of nids) { if (next[nid]?.r.length) { next[nid] = { r: [], t: "", m: now }; n++; } const note = this.notes.get(nid); if (note?.tags.includes("ask-claude")) { const m = { ...note, tags: note.tags.filter((t) => t !== "ask-claude"), modified: now }; this.notes.set(nid, m); await this.dbh.putOne("notes", m); n++; } }
+    this.improve = next; await this.persist("saving", this.dbh.setMeta("improve", next)); this.bump(); this.touch(); return n;
   }
   /** Everything Claude needs to rewrite or split the marked cards: full field HTML (picture/sound tags in place), note type, deck, reasons. */
   improveExport() {
@@ -1767,6 +2199,8 @@ export class Store {
   async acceptInbox(sha: string, keepIndexes: number[] | "all"): Promise<string> {
     const e = this.inbox.find((x) => x.sha === sha); if (!e) return "Not found";
     let msg: string;
+    // 2.2: a file accepted from the inbox can be taken back like one chosen in Settings (Settings › Import › Undo import)
+    await this.recordImport(String(e.pack?.name ?? e.file ?? "Inbox file"), async () => {
     if (e.pack.yuzu_curation === 1) msg = await this.importCuration(e.pack);
     else {
       const cards = keepIndexes === "all" ? e.pack.cards : e.pack.cards.filter((_: unknown, i: number) => keepIndexes.includes(i));
@@ -1776,8 +2210,10 @@ export class Store {
       this.packLog = [{ id: e.pack.id ?? e.file, name: e.pack.name ?? e.file, at: Date.now(), noteIds }, ...this.packLog].slice(0, 50);
       await db.setMeta("packLog", this.packLog);
     }
+    });
+    // (clearing the file from the inbox talks to the sync folder: not something an "Undo import" should wait for or record)
     await this.dismissInbox(sha);
-    return msg;
+    return msg!;
   }
   async dismissInbox(sha: string) {
     const e = this.inbox.find((x) => x.sha === sha); if (!e) return;
@@ -2567,6 +3003,8 @@ export class Store {
   async wipe() {
     await db.clearAll();
     this.notetypes.clear(); this.notes.clear(); this.cards.clear(); this.reviews = []; this.media.clear();
+    // 2.2: an import kept for Undo belonged to the collection that is gone
+    this.importUndo = null; this.importRec = null; this.rec = null;
     this.bump();
   }
 
@@ -3361,9 +3799,9 @@ export class Store {
     for (const k of Object.keys(s.bosses)) { if (!k.startsWith("decks:")) continue; const nk = "decks:" + re(k.slice(6)); if (nk === k) continue;
       const a = s.bosses[k], b = bosses[nk]; bosses = { ...bosses }; delete bosses[k];
       bosses[nk] = b ? { at: Math.max(a.at, b.at), score: a.at > b.at ? a.score : b.score, best: Math.max(a.best, b.best), passed: a.passed || b.passed } : a; }
-    let editDeck: string | null = null; try { editDeck = localStorage.getItem("yuzu-edit-deck"); if (editDeck && re(editDeck) !== editDeck) localStorage.setItem("yuzu-edit-deck", re(editDeck)); } catch { /* storage unavailable */ }
+    let editDeck: string | null = null; try { editDeck = localStorage.getItem("yuzu-edit-deck"); if (!this.dry && editDeck && re(editDeck) !== editDeck) localStorage.setItem("yuzu-edit-deck", re(editDeck)); } catch { /* storage unavailable */ }
     this.lastRename = { from, to, was, settings: before, editDeck };
-    await this.persist("renaming the category", db.putMany("cards", out));
+    await this.persist("renaming the category", this.dbh.putMany("cards", out));
     // deck options and a deck's own look follow the deck (the old place is cleared, so the move syncs too)
     let deckOpts = renameKeys(s.deckOpts ?? {}, from, to); const deckStyles = renameKeys(s.deckStyles ?? {}, from, to);
     // 2.1: a story's save file (its flags) and its codex are kept under the deck's name too, and so is "opens after <deck>" on
@@ -3541,9 +3979,9 @@ export class Store {
   }
 
   async bulk(cardIds: string[], action: { suspended?: boolean; flag?: number; addTag?: string; source?: string }) {
-    const now = stamp(); const cards: Card[] = []; const notes: Note[] = [];
+    const now = stamp(); const cards: Card[] = []; const notes: Note[] = []; const beforeC: Card[] = []; const beforeN: Note[] = [];
     for (const id of cardIds) {
-      const c = this.cards.get(id); if (!c) continue;
+      const c = this.cards.get(id); if (!c) continue; beforeC.push(c);
       const next = { ...c, mod: now };
       if (action.suspended !== undefined) next.suspended = action.suspended;
       if (action.flag !== undefined) next.flag = action.flag;
@@ -3551,14 +3989,16 @@ export class Store {
       const parts: ("u" | "d")[] = []; if (action.suspended !== undefined || action.flag !== undefined) parts.push("u"); if (action.source) parts.push("d");
       const out = parts.length ? stampCard(c, next, now, parts) : next;
       this.cards.set(id, out); cards.push(out);
-      if (action.addTag) { const n = this.notes.get(c.nid); if (n && !n.tags.includes(action.addTag)) { const nn = { ...n, tags: [...n.tags, action.addTag], modified: now }; this.notes.set(n.id, nn); notes.push(nn); } }
+      if (action.addTag) { const n = this.notes.get(c.nid); if (n && !n.tags.includes(action.addTag)) { beforeN.push(n); const nn = { ...n, tags: [...n.tags, action.addTag], modified: now }; this.notes.set(n.id, nn); notes.push(nn); } }
     }
     await this.persist("saving the bulk change", (async () => { await db.putMany("cards", cards); if (notes.length) await db.putMany("notes", notes); })());
-    this.bump(); this.touch();
+    // 2.2: what the cards were is kept for one Undo (Library: the message after Pause, Flag, Tag or Move)
+    this.lastBulkEdit = cards.length ? { kind: "bulk", cards: beforeC, notes: beforeN, what: action } : null;
+    this.bump(); this.touch(); return cards.length;
   }
 
   // ---- Bulk tools (1.10.0, from Anki): Find & Replace, Set due date, Reset. Each keeps what it changed for one Undo.
-  lastBulkEdit: { kind: "replace" | "due" | "reset"; notes?: Note[]; cards?: Card[] } | null = null;
+  lastBulkEdit: { kind: "replace" | "due" | "reset" | "bulk"; notes?: Note[]; cards?: Card[]; what?: { suspended?: boolean; flag?: number; addTag?: string; source?: string } } | null = null;
   /** Find text in notes (only in the text, never inside HTML tags): how many notes and places would change. */
   findMatches(nids: string[], find: string, opts: { field?: string; regex?: boolean; caseSensitive?: boolean } = {}): { notes: number; places: number } {
     const re = this.findRe(find, opts); if (!re) return { notes: 0, places: 0 }; let notes = 0, places = 0;
@@ -3602,6 +4042,20 @@ export class Store {
   /** Undo the last Find & Replace, Set due date or Reset (as a new change, so it syncs). */
   async undoBulkEdit(): Promise<number> {
     const u = this.lastBulkEdit; if (!u) return 0; this.lastBulkEdit = null; const t = stamp();
+    if (u.kind === "bulk") {
+      // only the parts the bulk change set go back, and only on cards that still are as it left them (a card paused, then studied or moved since keeps that)
+      const w = u.what ?? {}; const outC: Card[] = []; const outN: Note[] = [];
+      for (const old of u.cards ?? []) {
+        const cur = this.cards.get(old.id); if (!cur) continue; const next = { ...cur }; const parts: ("u" | "d")[] = [];
+        if (w.suspended !== undefined && cur.suspended === w.suspended && old.suspended !== cur.suspended) { next.suspended = old.suspended; parts.push("u"); }
+        if (w.flag !== undefined && cur.flag === w.flag && old.flag !== cur.flag) { next.flag = old.flag; if (!parts.includes("u")) parts.push("u"); }
+        if (w.source && cur.source === w.source && old.source !== cur.source) { next.source = old.source; parts.push("d"); }
+        if (!parts.length) continue; const c = stampCard(cur, next, t, parts); this.cards.set(c.id, c); outC.push(c);
+      }
+      if (w.addTag) for (const old of u.notes ?? []) { const cur = this.notes.get(old.id); if (!cur || !cur.tags.includes(w.addTag)) continue; const n = stampNote(cur, { ...cur, tags: cur.tags.filter((x) => x !== w.addTag) }, Math.max(t, cur.modified + 1)); this.notes.set(n.id, n); outN.push(n); }
+      await this.persist("undoing", (async () => { await db.putMany("cards", outC); if (outN.length) await db.putMany("notes", outN); })());
+      this.bump(); this.touch(); return outC.length || outN.length;
+    }
     if (u.notes) { const out = u.notes.map((old) => { const cur = this.notes.get(old.id); if (!cur) return null; const n = stampNote(cur, { ...cur, fields: old.fields, modified: t, edited: t }, t); this.notes.set(old.id, n); return n; }).filter(Boolean) as Note[]; await this.persist("undoing", db.putMany("notes", out)); this.bump(); this.touch(); return out.length; }
     const out = (u.cards ?? []).map((old) => { const cur = this.cards.get(old.id); if (!cur) return null; const c = stampSchedule(cur, { ...cur, state: old.state, due: old.due, stability: old.stability, difficulty: old.difficulty, step: old.step, lastReview: old.lastReview }, t); this.cards.set(old.id, c); return c; }).filter(Boolean) as Card[];
     await this.persist("undoing", db.putMany("cards", out)); this.dueByDay = null; this.bump(); this.touch(); return out.length;

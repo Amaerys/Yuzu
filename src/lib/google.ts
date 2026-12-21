@@ -4,6 +4,11 @@
 // so renewals happen on taps (Sync now, pull to sync, Connect), never in the background. No backend, no secret, no
 // redirect URIs: the client only needs this app's origin among its authorised JavaScript origins. The one-hour token
 // lives in localStorage on this device only.
+// 2.2, "stay signed in": when Yuzu's Worker holds the client's secret (/api/google says ready), sign-in uses Google's
+// authorization-code flow instead and the Worker hands back, next to the hour-long token, a locked "keep" blob (the
+// refresh token, encrypted; worker/google.ts). The blob lives in localStorage beside the token; sending it back to the
+// Worker gets a fresh token without any window, so sync no longer waits for a tap every hour. Without the secret, or
+// when the Worker can't be reached, everything below works exactly as before.
 //
 // Drive layout — Citrus's (claude/drive-layout.md): folders are found by their citrusApp tag first (ANCHORS below), these old paths are the fallback:
 //   My Apps/Rotas/                    the department's schedule files (read; Citrus Maxima/Rotas too, where Orange looks)
@@ -67,9 +72,13 @@ export const returnAddress = () => location.origin + location.pathname.replace(/
 
 type Pending = { resolve: (t: GoogleToken) => void; reject: (e: GoogleError) => void };
 let client: any = null; let clientFor = ""; let pending: Pending | null = null; let closeGrace: ReturnType<typeof setTimeout> | undefined;
+let codeClient: any = null; let codeFor = "";
 const late: ((t: GoogleToken) => void)[] = [];
 /** A token that arrived after the caller had given up (Google said "window closed" first): the store hears about it here. */
-export function onLateToken(fn: (t: GoogleToken) => void) { late.push(fn); }
+export function onLateToken(fn: (t: GoogleToken) => void) { late.push(fn); if (undelivered) { const t = undelivered; undelivered = null; setTimeout(() => { try { fn(t); } catch { /* fine */ } }, 0); } }
+/** 2.2: a sign-in that finished before the store was listening (the page came back from Google while the cards were still loading) is handed over once it does. */
+let undelivered: GoogleToken | null = null;
+function tell(t: GoogleToken) { if (!late.length) { undelivered = t; return; } for (const fn of late) { try { fn(t); } catch { /* fine */ } } }
 function keepToken(r: any): GoogleToken {
   const prev = savedToken();
   const t: GoogleToken = { access: r.access_token, expires: Date.now() + (Number(r.expires_in) || 3600) * 1000, scope: r.scope || SCOPE, email: prev?.email };
@@ -80,7 +89,9 @@ const NO_DRIVE = "Google signed you in but did not allow Drive. Tap Connect agai
 /** Load Google's script and build the token client once, so a later tap opens the window at once (call at start-up). */
 export async function prepareSignIn(clientId: string): Promise<boolean> {
   if (!clientId) return false;
+  startKeeping(clientId);
   await loadGis();
+  if (keepOn(clientId) && !(codeClient && codeFor === clientId)) buildCodeClient(clientId);
   if (client && clientFor === clientId) return true;
   client = window.google.accounts.oauth2.initTokenClient({
     client_id: clientId, scope: SCOPE, include_granted_scopes: true,
@@ -92,24 +103,43 @@ export async function prepareSignIn(clientId: string): Promise<boolean> {
       if (r?.error) { p?.reject(new GoogleError(/interaction|login_required|consent/.test(r.error) ? "Google needs you to sign in again." : `Google sign-in: ${r.error_description || r.error}`, 401, true)); return; }
       if (!r?.access_token) { p?.reject(new GoogleError("Google sent no sign-in. Tap Connect again.", 0, true)); return; }
       if (r.scope && !driveAllowed(r)) { p?.reject(new GoogleError(NO_DRIVE, 403, true)); return; }
-      const t = keepToken(r);
-      if (p) p.resolve(t); else for (const fn of late) { try { fn(t); } catch { /* fine */ } }
+      const t = keepToken(r); dropStaleKeep();
+      if (p) p.resolve(t); else tell(t);
     },
-    error_callback: (e: any) => {
-      const type = e?.type || "error"; noteEvent(`window: ${type}`);
-      if (!pending) return;
-      if (type === "popup_closed") { // wait a little for an answer that is still on its way; never open a second window
-        const p = pending; clearTimeout(closeGrace);
-        closeGrace = setTimeout(() => { if (pending !== p) return; pending = null; setSignInMode("page");
-          p.reject(new GoogleError("Google's window closed without its answer. Tap Connect once more: this time Google opens in this page and comes back here.", 0, true)); }, 8000);
-        return;
-      }
-      const p = pending; pending = null;
-      if (type === "popup_failed_to_open") setSignInMode("page"); // this browser blocks the window: use the page from now on
-      p.reject(new GoogleError(type === "popup_failed_to_open" ? "This browser blocked Google's window. Tap Connect again: Google will open in this page and come back here." : `Google sign-in: ${e?.message || type}`, 0, true));
-    },
+    error_callback: windowFailed,
   });
   clientFor = clientId; return true;
+}
+/** Google's window did not open, or closed without an answer (the same for the token window and, 2.2, the code window). */
+function windowFailed(e: any) {
+  const type = e?.type || "error"; noteEvent(`window: ${type}`);
+  if (!pending) return;
+  if (type === "popup_closed") { // wait a little for an answer that is still on its way; never open a second window
+    const p = pending; clearTimeout(closeGrace);
+    closeGrace = setTimeout(() => { if (pending !== p) return; pending = null; setSignInMode("page");
+      p.reject(new GoogleError("Google's window closed without its answer. Tap Connect once more: this time Google opens in this page and comes back here.", 0, true)); }, 8000);
+    return;
+  }
+  const p = pending; pending = null;
+  if (type === "popup_failed_to_open") setSignInMode("page"); // this browser blocks the window: use the page from now on
+  p.reject(new GoogleError(type === "popup_failed_to_open" ? "This browser blocked Google's window. Tap Connect again: Google will open in this page and come back here." : `Google sign-in: ${e?.message || type}`, 0, true));
+}
+/** 2.2: the same window, asking for a code that Yuzu's Worker swaps for the token and the keep blob (only while the Worker is ready for this client). */
+function buildCodeClient(clientId: string) {
+  const prev = savedToken();
+  codeClient = window.google.accounts.oauth2.initCodeClient({
+    client_id: clientId, scope: SCOPE, include_granted_scopes: true, ux_mode: "popup", ...(prev?.email ? { login_hint: prev.email } : {}),
+    callback: (r: any) => {
+      const p = pending; pending = null; clearTimeout(closeGrace);
+      noteEvent(r?.error ? `window: ${r.error}` : "window: code");
+      if (r?.error) { p?.reject(new GoogleError(r.error === "access_denied" ? "Google sign-in was cancelled." : `Google sign-in: ${r.error_description || r.error}`, 401, true)); return; }
+      if (!r?.code) { p?.reject(new GoogleError("Google sent no sign-in. Tap Connect again.", 0, true)); return; }
+      if (r.scope && !driveAllowed(r)) { p?.reject(new GoogleError(NO_DRIVE, 403, true)); return; }
+      redeem(r.code, "window").then((t) => { if (p) p.resolve(t); else tell(t); }, (e) => { if (p) p.reject(e); else failed(e?.message ?? "Google sign-in didn't finish. Tap Connect again."); });
+    },
+    error_callback: windowFailed,
+  });
+  codeFor = clientId;
 }
 /**
  * Get a token. Call from a tap. `renew`: the account already agreed, so Google answers without asking (a window flashes
@@ -122,6 +152,8 @@ export function signIn(clientId: string, { renew = false } = {}): Promise<Google
   const ask = () => new Promise<GoogleToken>((resolve, reject) => {
     if (pending) pending.reject(new GoogleError("Sign-in started again.", 0, true));
     pending = { resolve, reject }; clearTimeout(closeGrace); noteEvent("window: opening");
+    // 2.2: with the Worker ready, the window asks for a code (it always shows Google's consent: that is what makes Google hand out a sign-in that lasts)
+    if (keepOn(clientId)) { try { if (!(codeClient && codeFor === clientId)) buildCodeClient(clientId); codeClient.requestCode(); return; } catch { codeClient = null; /* Google's script has no code window here: the hour-long sign-in below still works */ } }
     client.requestAccessToken({ prompt: renew ? "" : "consent", ...(prev?.email ? { hint: prev.email, login_hint: prev.email } : {}) }); // synchronous: keeps the tap's permission to open a window
   });
   if (client && clientFor === clientId) return ask();
@@ -131,9 +163,11 @@ export function signIn(clientId: string, { renew = false } = {}): Promise<Google
 /** Leave for Google's sign-in page; Yuzu opens again with the token in the address (`takeSignInReturn`). */
 export function signInPage(clientId: string, { renew = false } = {}): Promise<GoogleToken> {
   const state = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("");
-  try { localStorage.setItem(BACK_KEY, JSON.stringify({ state, at: Date.now(), search: location.search })); } catch { /* fine */ }
-  const q = new URLSearchParams({ client_id: clientId, redirect_uri: returnAddress(), response_type: "token", scope: SCOPE, include_granted_scopes: "true", state });
-  if (!renew) q.set("prompt", "consent");
+  const kept = keepOn(clientId); // 2.2: come back with a code for the Worker instead of a token (offline access; consent every time, or Google keeps nothing)
+  try { localStorage.setItem(BACK_KEY, JSON.stringify({ state, at: Date.now(), search: location.search, ...(kept ? { code: true, redirect: returnAddress() } : {}) })); } catch { /* fine */ }
+  const q = new URLSearchParams({ client_id: clientId, redirect_uri: returnAddress(), response_type: kept ? "code" : "token", scope: SCOPE, include_granted_scopes: "true", state });
+  if (kept) { q.set("access_type", "offline"); q.set("prompt", "consent"); }
+  else if (!renew) q.set("prompt", "consent");
   const prev = savedToken(); if (prev?.email) q.set("login_hint", prev.email);
   noteEvent("page: away to Google");
   location.assign("https://accounts.google.com/o/oauth2/v2/auth?" + q);
@@ -145,6 +179,7 @@ export function signInPage(clientId: string, { renew = false } = {}): Promise<Go
  */
 export function takeSignInReturn(): null | { ok: boolean; message?: string } {
   if (typeof location === "undefined") return null;
+  const viaCode = takeCodeReturn(); if (viaCode !== undefined) return viaCode;
   const h = location.hash || ""; if (!/[#&](access_token|error)=/.test(h)) return null;
   const r = Object.fromEntries(new URLSearchParams(h.slice(1)));
   let back: { state: string; at: number; search?: string } | null = null;
@@ -153,9 +188,179 @@ export function takeSignInReturn(): null | { ok: boolean; message?: string } {
   if (!back || back.state !== r.state || Date.now() - back.at > 30 * 60000) { noteEvent("page: answer not asked for (ignored)"); return { ok: false, message: "That Google answer wasn't for this sign-in. Tap Connect again." }; }
   if (r.error) { noteEvent(`page: ${r.error}`); return { ok: false, message: r.error === "access_denied" ? "Google sign-in was cancelled." : `Google sign-in: ${r.error}` }; }
   if (!driveAllowed(r)) { noteEvent("page: Drive not allowed"); return { ok: false, message: NO_DRIVE }; }
-  keepToken(r); noteEvent("page: token"); return { ok: true };
+  keepToken(r); dropStaleKeep(); noteEvent("page: token"); return { ok: true };
 }
-export function signOut() { const t = savedToken(); try { if (t?.access && window.google?.accounts?.oauth2) window.google.accounts.oauth2.revoke(t.access, () => {}); } catch { /* fine */ } forgetToken(); }
+/**
+ * 2.2: back from Google's page with a code in the address (`?code=…&state=…`). Only an answer this device asked for in
+ * code mode is taken; anything else in the address (a deep link) is left alone (→ undefined). The code is swapped by the
+ * Worker in the background; the store hears of the token like a late one (onLateToken), so this returns null meanwhile.
+ */
+function takeCodeReturn(): undefined | null | { ok: boolean; message?: string } {
+  const qs = location.search || ""; if (!/[?&](code|error)=/.test(qs) || !/[?&]state=/.test(qs)) return undefined;
+  let back: { state: string; at: number; search?: string; code?: boolean; redirect?: string } | null = null;
+  try { back = JSON.parse(localStorage.getItem(BACK_KEY) || "null"); } catch { /* fine */ }
+  if (!back?.code) return undefined;
+  const r = Object.fromEntries(new URLSearchParams(qs.slice(1)));
+  // Only the answer to a sign-in this device began in the last half hour is taken. A sign-in left unfinished long ago, or
+  // an address whose `state` is not ours (some other link with ?code=…&state=…), is left exactly as it is.
+  if (!(Date.now() - back.at <= 30 * 60000)) { try { localStorage.removeItem(BACK_KEY); } catch { /* fine */ } return undefined; }
+  if (back.state !== r.state) return undefined;
+  try { localStorage.removeItem(BACK_KEY); } catch { /* fine */ }
+  try { history.replaceState(null, "", location.pathname + (back.search ?? "")); } catch { /* fine */ }
+  if (r.error || !r.code) { noteEvent(`page: ${r.error || "no code"}`); return { ok: false, message: r.error === "access_denied" ? "Google sign-in was cancelled." : `Google sign-in: ${r.error || "no answer"}` }; }
+  if (r.scope && !driveAllowed(r)) { noteEvent("page: Drive not allowed"); return { ok: false, message: NO_DRIVE }; }
+  noteEvent("page: code");
+  // (the note "Google gave nothing to keep" stays when that is how it ended; a failure is told to the store, which shows it where a failed return shows)
+  redeem(r.code, "page", back.redirect || returnAddress()).then((t) => { if (keepBlob()) noteEvent("page: token"); tell(t); }, (e) => { const m = e?.message ?? "Google sign-in didn't finish. Tap Connect again."; noteEvent(`page: ${m}`); failed(m); });
+  return null;
+}
+export function signOut() {
+  const t = savedToken(); try { if (t?.access && window.google?.accounts?.oauth2) window.google.accounts.oauth2.revoke(t.access, () => {}); } catch { /* fine */ }
+  // 2.2: the kept sign-in ends too: the blob is forgotten here and Google is told to end the grant (through the Worker, which alone can open the blob)
+  const keep = keepBlob(); forgetKeep(); clearTimeout(renewTimer);
+  if (keep && typeof fetch !== "undefined") { try { void fetch(API + "/revoke", { method: "POST", cache: "no-store", keepalive: true, headers: API_HEADERS, body: JSON.stringify({ keep }), signal: within(8000) }).catch(() => {}); } catch { /* fine */ } }
+  forgetToken();
+}
+
+// ---------------------------------------------------------------- stay signed in (2.2)
+const KEEP_KEY = "yuzu-google-keep", READY_KEY = "yuzu-google-keep-ready";
+const API = "/api/google";
+const API_HEADERS = { "content-type": "application/json", "X-Requested-With": "XmlHttpRequest" };
+/** Renew this long before the hour is up, so a sync never meets a lapsed token while the app is open. */
+export const RENEW_EARLY = 5 * 60000;
+/** The locked sign-in this device keeps (only Yuzu's Worker can open it). null: none, the hourly tap applies. */
+export function keepBlob(): string | null { try { return localStorage.getItem(KEEP_KEY) || null; } catch { return null; } }
+/** Whether this device stays signed in by itself (for the Settings row). */
+export const keepsSignedIn = (): boolean => !!keepBlob();
+function saveKeep(b: string) { try { localStorage.setItem(KEEP_KEY, b); } catch { /* fine */ } }
+function forgetKeep() { try { localStorage.removeItem(KEEP_KEY); } catch { /* fine */ } }
+/** A sign-in that brought no new blob ends the kept one: otherwise the old blob (perhaps another account's) would renew itself back in an hour later. */
+function dropStaleKeep() { if (keepBlob()) { forgetKeep(); clearTimeout(renewTimer); renewTimer = undefined; } }
+/** How long the app waits for its Worker: the ready check, a renewal (shorter inside a tap, so Google's window can still open after it), the code exchange. */
+export const WAIT = { ready: 4000, renew: 4000, renewInTap: 2500, token: 15000 };
+/** A signal that gives up after `ms` (browsers without AbortSignal.timeout get the same from a controller). */
+function within(ms: number): AbortSignal | undefined {
+  try {
+    if (typeof AbortSignal !== "undefined" && typeof (AbortSignal as any).timeout === "function") return (AbortSignal as any).timeout(ms);
+    if (typeof AbortController !== "undefined") { const c = new AbortController(); const t = setTimeout(() => c.abort(), ms); (t as any)?.unref?.(); return c.signal; }
+  } catch { /* no signal: `timed` still ends the wait */ }
+  return undefined;
+}
+/** `p`, or a rejection after `ms`: a request that hangs (a captive Wi-Fi, a stalled connection) must never leave a sync or a tap waiting for ever. */
+function timed<T>(p: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => { const t = setTimeout(() => reject(new Error("timeout")), ms + 250); (t as any)?.unref?.(); p.then((v) => { clearTimeout(t); resolve(v); }, (e) => { clearTimeout(t); reject(e); }); });
+}
+/** A sign-in that failed after Yuzu had already come back from Google (the code could not be swapped): told to the store, kept until it listens. */
+const failedFns: ((message: string) => void)[] = []; let unfailed: string | null = null;
+export function onSignInFailed(fn: (message: string) => void) { failedFns.push(fn); if (unfailed !== null) { const m = unfailed; unfailed = null; setTimeout(() => { try { fn(m); } catch { /* fine */ } }, 0); } }
+function failed(message: string) { if (!failedFns.length) { unfailed = message; return; } for (const fn of failedFns) { try { fn(message); } catch { /* fine */ } } }
+/** The client id the Worker keeps sign-ins for, from the last look ("" = it has no secret: the feature is off). Remembered, so a tap straight after start-up knows. */
+let keepClientMem: string | null = null;
+export function keepClient(): string { if (keepClientMem !== null) return keepClientMem; try { return localStorage.getItem(READY_KEY) || ""; } catch { return ""; } }
+function setKeepClient(id: string) { keepClientMem = id; try { if (id) localStorage.setItem(READY_KEY, id); else localStorage.removeItem(READY_KEY); } catch { /* fine */ } }
+/** Whether sign-in for this client goes through the Worker (the code flow) on this device. */
+export const keepOn = (clientId: string): boolean => !!clientId && keepClient() === clientId;
+/** Ask the Worker whether it holds the secret. Unreachable (offline, or the page isn't served by the Worker): the last answer stands. */
+export async function checkKeep(): Promise<string> {
+  try {
+    const r = await timed(fetch(API, { cache: "no-store", signal: within(WAIT.ready) }), WAIT.ready); if (!r.ok) return keepClient();
+    const j = await timed(r.json(), WAIT.ready);
+    if (typeof j?.ready === "boolean") { setKeepClient(j.ready && typeof j.client_id === "string" ? j.client_id : ""); if (!j.ready) dropStaleKeep(); /* the secret was taken out: the blob opens nothing now, and "tap to sync" shows again */ }
+  } catch { /* the last answer stands */ }
+  return keepClient();
+}
+/** Swap Google's code for the token (and the keep blob) through the Worker. `flow` says how the code came: Google's window, or the page that came back. */
+async function redeem(code: string, flow: "window" | "page", redirect_uri?: string): Promise<GoogleToken> {
+  let j: any = null;
+  try { const r = await timed(fetch(API + "/token", { method: "POST", cache: "no-store", headers: API_HEADERS, body: JSON.stringify(flow === "page" ? { code, flow, redirect_uri } : { code, flow }), signal: within(WAIT.token) }), WAIT.token); j = await timed(r.json().catch(() => null), WAIT.token); }
+  catch { throw new GoogleError("Yuzu couldn't finish the Google sign-in: the connection dropped or took too long. Tap Connect again.", 0, true, true); }
+  if ((j?.status === "ok" || j?.status === "nokeep") && j.access_token) {
+    if (j.scope && !driveAllowed(j)) throw new GoogleError(NO_DRIVE, 403, true);
+    if (typeof j.keep === "string" && j.keep) saveKeep(j.keep);
+    else { dropStaleKeep(); noteEvent("kept: Google gave nothing to keep (the hour-long sign-in works as before)"); }
+    const t = keepToken(j); renewFails = 0; renewFailedAt = 0; scheduleRenew(); return t;
+  }
+  if (j?.status === "off") { setKeepClient(""); dropStaleKeep(); } // the secret was taken out: the next tap signs in the old way
+  if (j?.why === "busy") throw new GoogleError("Too many sign-ins just now. Wait a minute, then tap Connect again.", 429, true, true);
+  // Google did not accept the window's code for this client: the page way names its address outright, so use that from now on
+  if (flow === "window" && j?.why === "redirect_uri_mismatch") { setSignInMode("page"); noteEvent("kept: the window's sign-in was not accepted (page from now on)"); throw new GoogleError("Google didn't accept that sign-in window. Tap Connect again: Google will open in this page and come back here.", 0, true); }
+  throw new GoogleError("Google sign-in didn't finish. Tap Connect again.", 0, true);
+}
+/** What to do about renewing: `now` (the token has lapsed or is about to), otherwise in how many ms (null: nothing to renew with). */
+export function renewPlan(t: GoogleToken | null, hasKeep: boolean, now = Date.now()): { now: boolean; inMs: number | null } {
+  if (!hasKeep) return { now: false, inMs: null };
+  const left = t?.access ? t.expires - now : 0;
+  return left <= RENEW_EARLY ? { now: true, inMs: 0 } : { now: false, inMs: left - RENEW_EARLY };
+}
+let renewing: Promise<GoogleToken | null> | null = null; let renewTimer: ReturnType<typeof setTimeout> | undefined; let renewFailedAt = 0; let renewedAt = 0;
+/** Failed renewals in a row (the clock waits longer after each) and whether somebody is waiting for the one under way. */
+let renewFails = 0; let renewWanted = false;
+const renewed: ((t: GoogleToken, byCaller: boolean) => void)[] = [];
+/**
+ * Told when a lapsed sign-in was renewed without a tap (the store then clears "needs a tap" and lets the waiting sync run).
+ * Not a new sign-in: nothing about where Yuzu syncs changes. `byCaller`: a sync or a Drive call asked for this renewal and
+ * carries on by itself, so no extra sync is needed for it.
+ */
+export function onRenewed(fn: (t: GoogleToken, byCaller: boolean) => void) { renewed.push(fn); }
+/**
+ * A fresh token through the Worker, without any window. → the token, or null when there is nothing kept, the device is
+ * offline, the Worker can't be reached or takes too long, or Google wants a new sign-in (then the blob is forgotten and
+ * the tap flow applies). It always settles. Calls made at the same time share one request; after a failure it waits half
+ * a minute before asking again, so the tap that follows goes straight to Google's window.
+ */
+export function renewSilently(): Promise<GoogleToken | null> { return renewNow(true); }
+function renewNow(byCaller: boolean): Promise<GoogleToken | null> {
+  if (renewing) { if (byCaller) renewWanted = true; return renewing; }
+  const keep = keepBlob(); if (!keep || typeof fetch === "undefined") return Promise.resolve(null);
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return Promise.resolve(null);
+  if (Date.now() - renewFailedAt < 30000) return Promise.resolve(null);
+  const lapsed = !tokenValid(); renewWanted = byCaller;
+  const act = typeof navigator !== "undefined" ? (navigator as any).userActivation : null;
+  const ms = act?.isActive ? WAIT.renewInTap : WAIT.renew;
+  const fail = () => { renewFailedAt = Date.now(); renewFails++; return null; };
+  renewing = (async () => {
+    try {
+      const r = await timed(fetch(API + "/refresh", { method: "POST", cache: "no-store", headers: API_HEADERS, body: JSON.stringify({ keep }), signal: within(ms) }), ms);
+      const j: any = await timed(r.json().catch(() => null), ms);
+      if (keepBlob() !== keep) return null; // signed out (or signed in afresh) meanwhile: this answer is for nobody
+      if (j?.status === "ok" && j.access_token) {
+        // a token Google gave for a minute or less can't be used (and would have the clock renew in a loop): counts as a failure
+        if ((Number(j.expires_in) || 3600) * 1000 <= 2 * 60000) { noteEvent("kept: Google's answer was too short-lived to use"); return fail(); }
+        if (typeof j.keep === "string" && j.keep) saveKeep(j.keep);
+        const t = keepToken(j); renewFailedAt = 0; renewFails = 0; renewedAt = Date.now(); noteEvent("kept: renewed"); scheduleRenew();
+        if (lapsed) { const by = renewWanted; for (const fn of renewed) { try { fn(t, by); } catch { /* fine */ } } }
+        return t;
+      }
+      if (j?.status === "signin") { forgetKeep(); renewFails = 0; noteEvent("kept: Google asks for a new sign-in"); return null; } // access removed, unused for months, older than 180 days, or the 7 days of a project in testing
+      if (j?.status === "off") { setKeepClient(""); forgetKeep(); renewFails = 0; noteEvent("kept: switched off"); return null; } // the secret was taken out: back to the tap, and nothing asks again
+      return fail();
+    } catch { return fail(); }
+    finally { renewing = null; renewWanted = false; }
+  })();
+  return renewing;
+}
+/** For the tests: forget the pause after a failure and the count of failures. */
+export function resetRenewState() { renewFailedAt = 0; renewFails = 0; renewedAt = 0; clearTimeout(renewTimer); renewTimer = undefined; unfailed = null; }
+/** How long the clock waits after `fails` failed renewals in a row: a minute, then twice as long each time, up to a quarter of an hour. */
+export const renewRetryMs = (fails: number): number => Math.min(15 * 60000, 60000 * 2 ** Math.max(0, Math.min(10, fails - 1)));
+/** Renew now when due, otherwise set the clock for five minutes before the hour is up. */
+function scheduleRenew() {
+  clearTimeout(renewTimer); renewTimer = undefined;
+  const plan = renewPlan(savedToken(), !!keepBlob()); if (plan.inMs === null) return;
+  const again = (ms: number) => { renewTimer = setTimeout(scheduleRenew, Math.min(ms, 2 ** 31 - 1)); (renewTimer as any)?.unref?.(); };
+  if (!plan.now) { again(plan.inMs + 1000); return; }
+  if (Date.now() - renewedAt < 60000) { again(60000); return; } // just renewed and already due again (a very short token): never in a tight loop
+  void renewNow(false).then((t) => { if (!t && keepBlob()) again(renewRetryMs(renewFails)); }); // offline or the Worker out of reach: look again in a minute, then less and less often
+}
+let keeping = false;
+/** Once, at start-up: ask the Worker whether it keeps sign-ins, renew a lapsed one, and keep renewing while the app is open or comes back into view. */
+function startKeeping(clientId: string) {
+  if (keeping || typeof window === "undefined" || typeof document === "undefined") return; keeping = true;
+  void checkKeep().then(() => { try { if (keepOn(clientId) && window.google?.accounts?.oauth2 && !(codeClient && codeFor === clientId)) buildCodeClient(clientId); } catch { /* built on the tap instead */ } });
+  const look = () => { if (document.visibilityState !== "hidden") scheduleRenew(); };
+  document.addEventListener("visibilitychange", look); window.addEventListener("online", look); window.addEventListener("focus", look);
+  scheduleRenew();
+}
 /** The account's email, for the Settings row and the hint on the next sign-in. */
 export async function whoAmI(): Promise<string> { try { const r = await gfetch("https://www.googleapis.com/oauth2/v3/userinfo"); const email = (await r.json())?.email ?? ""; const t = savedToken(); if (t && email) saveToken({ ...t, email }); return email; } catch { return savedToken()?.email ?? ""; } }
 
@@ -165,15 +370,20 @@ let retryScale = 1;
 /** Tests only: shrink the backoff waits (the waits themselves are what keeps a phone's sync alive on a bad connection). */
 export function setRetryScale(x: number) { retryScale = x; }
 export async function gfetch(url: string, init: RequestInit = {}, token = savedToken(), tries = 6): Promise<Response> {
+  // 2.2: a lapsed token is renewed first when this device keeps its sign-in (no window, no tap)
+  if (!tokenValid(token) && keepBlob()) { const t = await renewSilently(); if (t) token = t; }
+  let renewedHere = false;
   if (!token?.access) throw new GoogleError("Not connected to Google.", 401, true);
   if (typeof navigator !== "undefined" && navigator.onLine === false) throw new GoogleError("You're offline. Nothing is lost; Yuzu carries on when you're back online.", 0, false, true);
   let res: Response; let m = "";
   const wait = (attempt: number) => new Promise((r) => setTimeout(r, Math.min(16000, 800 * 2 ** attempt) * (0.75 + Math.random() * 0.5) * retryScale));
   for (let attempt = 0; ; attempt++) {
     // A phone's connection drops mid-request now and then (and when the app goes to the background): retry for ~25 s.
-    try { res = await fetch(url, { ...init, cache: "no-store", headers: { ...(init.headers as any), Authorization: `Bearer ${token.access}` } }); }
+    try { res = await fetch(url, { ...init, cache: "no-store", headers: { ...(init.headers as any), Authorization: `Bearer ${token!.access}` } }); }
     catch (e: any) { if (attempt < tries - 1) { await wait(attempt); continue; } throw new GoogleError(`Google couldn't be reached — the connection dropped (${e?.message ?? "offline"}). Nothing is lost; Yuzu carries on from where it stopped.`, 0, false, true); }
     m = "";
+    // 2.2: Google refused the token (ended early, or the clock is off): one renewal, then the same call again
+    if (res.status === 401 && !renewedHere && keepBlob()) { renewedHere = true; renewFailedAt = 0; const t = await renewSilently(); if (t && t.access !== token!.access) { token = t; continue; } }
     if (res.status === 403 || res.status === 429) { try { const j = await res.clone().json(); m = j?.error?.message ?? ""; m += " " + (j?.error?.errors?.map((x: any) => x.reason).join(" ") ?? ""); } catch { /* no body */ } }
     // 2.1: a full Drive ("storageQuotaExceeded") is not a rate limit: no point waiting and trying again.
     const full = res.status === 403 && /storageQuotaExceeded|storage quota|teamDriveFileLimitExceeded/i.test(m);

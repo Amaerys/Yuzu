@@ -9,6 +9,14 @@ export function whatsNewDue(hasCards: boolean): boolean {
 export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, __VERSION__); } catch { /* fine */ } };
 
 const NOTES: Record<string, [string, string][]> = {
+  "2.2": [
+    ["Later", "Press 0 (RB on a controller) to put a card at the end of the session without grading it."],
+    ["Where you are, A1 to C1", "In a deck played in order, a bar beside the line counter shows your level and how far along you are."],
+    ["Stop at the end of a chapter", "A deck option under Play in order: before a new chapter begins, Yuzu asks Go on or Stop here."],
+    ["See an import before it happens", "Choosing a card pack or deck file shows what it will change first. Undo import takes the last import back, even after a reload."],
+    ["Undo in the Library", "Pause, Flag, Tag and Move show an Undo, and Ctrl+Z works while it shows."],
+    ["Stay signed in to Google", "Once the secret is set on the Worker, Drive sync renews by itself instead of waiting for a tap every hour."],
+  ],
   "2.1": [
     ["Your progress is safer", "Read-once pages, reset cards and dates you set by hand now stay as they are when Yuzu retunes its timing. A save that fails is shown and tried again."],
     ["Sync says when it needs you", "The chip on Today reads \u201ctap to sync\u201d when Google needs a tap, instead of \u201csynced\u201d. Deleting many cards no longer stops sync, and a full Drive is named as such."],

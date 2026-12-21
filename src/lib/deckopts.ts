@@ -63,9 +63,12 @@ export interface DeckOpts {
    *  card order): its stories, side decks, drills and subdecks together. No daily cap, no unlock waits, no story-first or
    *  priority turns. Reviews still come among the new cards. */
   playInOrder?: boolean;
+  /** 2.2 "Stop at the end of a chapter": before the first line of a story chapter that hasn't been begun, the session asks
+   *  "Go on" or "Stop here" instead of running straight on. Off unless set. */
+  stopAtChapter?: boolean;
 }
 export type DeckOptsMap = Record<string, DeckOpts | null>;
-export const OPT_KEYS = ["ordered", "newPerDay", "look", "prevLine", "lang", "readAloud", "tapWord", "orderBy", "prevLines", "readPace", "lineNo", "art", "orderField", "priority", "sayIt", "typeAnswer", "listen", "story", "tint", "reward", "unlockAfter", "clock", "ladder", "side", "playInOrder"] as const;
+export const OPT_KEYS = ["ordered", "newPerDay", "look", "prevLine", "lang", "readAloud", "tapWord", "orderBy", "prevLines", "readPace", "lineNo", "art", "orderField", "priority", "sayIt", "typeAnswer", "listen", "story", "tint", "reward", "unlockAfter", "clock", "ladder", "side", "playInOrder", "stopAtChapter"] as const;
 export type OptKey = (typeof OPT_KEYS)[number];
 
 /** A deck's look, shared by all its cards instead of repeated in every card (and so in every file): CSS, and fonts kept as media. */
@@ -108,6 +111,7 @@ export function cleanDeckOpts(v: unknown): DeckOptsMap {
     if (typeof x.ladder === "boolean") d.ladder = x.ladder;
     if (typeof x.side === "boolean") d.side = x.side;
     if (typeof x.playInOrder === "boolean") d.playInOrder = x.playInOrder;
+    if (typeof x.stopAtChapter === "boolean") d.stopAtChapter = x.stopAtChapter;
     out[path] = d;
   }
   return out;

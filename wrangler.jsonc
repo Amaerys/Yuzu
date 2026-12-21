@@ -4,6 +4,8 @@
 // The custom domain yuzu.citrusgrove.dev stays as it is set in the Cloudflare dashboard; it is not listed here on purpose.
 // 2.0.1: worker/index.ts answers /api/* only (the optional "Check with AI" button); every other path is served straight
 // from docs/ before the Worker runs. The Anthropic key is a secret set in the dashboard (ANTHROPIC_API_KEY), never here.
+// 2.2: /api/google* keeps Drive signed in (worker/google.ts). It is off until the secret GOOGLE_CLIENT_SECRET is added in the
+// dashboard (never here). GOOGLE_CLIENT_ID below is the public id of the OAuth client that secret belongs to.
 {
   "name": "citrus-yuzu",
   "main": "worker/index.ts",
@@ -17,7 +19,7 @@
     "bindings": [{ "name": "GRADE_COUNTER", "class_name": "GradeCounter" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GradeCounter"] }],
-  "vars": { "AI_DAILY_LIMIT": "300" },
+  "vars": { "AI_DAILY_LIMIT": "300", "GOOGLE_CLIENT_ID": "753489712404-ra7ahu34gjl305b4ss1765idmqg7am5s.apps.googleusercontent.com" },
   "keep_vars": true,
   "workers_dev": false
 }

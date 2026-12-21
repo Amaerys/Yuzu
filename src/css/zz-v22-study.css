@@ -1,0 +1,19 @@
+/* ---- 2.2 on the study screen ---- */
+
+/* The A1 to C1 bar beside "line N of M" (a deck played in order): one part per level, as wide as its share of the sequence,
+   filled as far as you have come. On a phone the meta row is tight: the bar keeps to 64px and the level's name stays. */
+.study-meta .level-bar { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.level-bar .lv-track { display: flex; gap: 2px; width: 96px; height: 6px; }
+.level-bar .lv { position: relative; flex: 1 1 0; min-width: 3px; background: var(--line-soft); overflow: hidden; }
+.level-bar .lv > i { display: block; height: 100%; background: var(--muted); }
+.level-bar .lv.cur { background: var(--line); }
+.level-bar .lv.cur > i { background: var(--yuzu); }
+.level-bar .lv-name { color: inherit; font-weight: 600; letter-spacing: .04em; }
+@media (max-width: 520px) { .level-bar .lv-track { width: 64px; } }
+@media (max-width: 380px) { .level-bar .lv-track { display: none; } }
+@media (forced-colors: active) { .level-bar .lv { border: 1px solid CanvasText; } .level-bar .lv > i { background: Highlight; } }
+
+/* "Stop at the end of a chapter": Go on / Stop here on the chapter screens */
+.chapter-card .ch-btns { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 4px; }
+.chapter-card .ch-btns .btn { min-width: 132px; min-height: 44px; }
+.chapter-card.stop-card .ch-text { margin-bottom: 6px; }

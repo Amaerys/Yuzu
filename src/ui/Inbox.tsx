@@ -2,7 +2,7 @@
 // Nothing is added until the user reviews the cards and taps Add. A whole pack can be removed later.
 import { confirmSheet } from "./kit";
 import { useState } from "react";
-import { fmtDate } from "../lib/dates";
+import { fmtDate, fmtDateTime } from "../lib/dates";
 import { store } from "../lib/store";
 import { IconClose } from "./icons";
 import { useBack } from "./useBack";
@@ -17,6 +17,8 @@ function Review({ sha, onDone }: { sha: string; onDone: (result?: string) => voi
   const [dropped, setDropped] = useState<Set<number>>(new Set());
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  /* 2.2: what a deck file would change, worked out on a copy before it is applied */
+  const [look, setLook] = useState<string[] | null>(null);
   if (!e) return null;
   // 2.1: a file that isn't the shape of a pack (no object at all, a name that isn't text, an empty option) is shown, not crashed on
   const p: any = e.pack && typeof e.pack === "object" ? e.pack : {};
@@ -33,6 +35,8 @@ function Review({ sha, onDone }: { sha: string; onDone: (result?: string) => voi
       <div className="card-box">
         <b>{title}</b>
         <p className="small muted">A curation file: {Array.isArray(p.merges) ? p.merges.length : 0} merges, {Object.keys(p.decks && typeof p.decks === "object" ? p.decks : {}).length} category rules, {Object.values(p.tags && typeof p.tags === "object" ? p.tags : {}).reduce((a: number, v: any) => a + (Array.isArray(v) ? v.length : 0), 0).toLocaleString()} tag additions.</p>
+        {look ? <ul className="imp-lines" data-testid="inbox-look">{look.map((l, i) => <li key={i}>{l}</li>)}</ul>
+          : <p><button className="chip" disabled={busy} onClick={async () => { setLook(["Looking…"]); try { const [v] = await store.previewImports([{ name: title, json: e.pack }]); setLook([...v.lines, ...v.warn]); } catch (err: any) { setLook([`Yuzu could not look inside: ${err?.message ?? String(err)}`]); } }}>What will it change?</button></p>}
         <div className="row"><button className="btn primary grow" disabled={busy} onClick={() => run(() => store.acceptInbox(sha, "all"), "Could not apply it")}>{busy ? "Applying…" : "Apply"}</button><button className="btn" disabled={busy} onClick={() => run(async () => { await store.dismissInbox(sha); }, "Could not discard it")}>Discard</button></div>
         {msg && <p className="small">{msg}</p>}
       </div>
@@ -107,6 +111,18 @@ export function Inbox({ onClose }: { onClose: () => void }) {
         </>
       )}
       {msg && <p className="small" role="status">{msg}</p>}
+      <UndoLast onDone={setMsg} />
     </div>
   );
+}
+/** 2.2: a file accepted here can be taken back like one chosen in Settings (the last import only). */
+function UndoLast({ onDone }: { onDone: (msg: string) => void }) {
+  const [working, setWorking] = useState(false);
+  const u = store.importUndo; if (!u) return null;
+  const undo = async () => {
+    if (!(await confirmSheet({ title: "Undo the last import?", sub: `${u.name}, ${fmtDateTime(u.doneAt)}. What it added is removed and what it changed goes back to how it was. Cards you have studied or changed in any way since are kept.${store.syncConfigured() ? " Yuzu syncs first, so that what you did on another device since is kept too." : ""}`, yes: "Undo import" }))) return;
+    setWorking(true);
+    try { onDone(await store.undoImport()); } catch (err: any) { onDone("The import was not undone. " + (err?.message ?? String(err))); } finally { setWorking(false); }
+  };
+  return <div className="imp-undo"><span className="small grow">Last import: {u.name}, {fmtDateTime(u.doneAt)}.</span><button className="btn" disabled={working} onClick={undo}>{working ? "Undoing…" : "Undo import"}</button></div>;
 }

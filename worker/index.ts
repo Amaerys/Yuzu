@@ -2,11 +2,13 @@
 // (run_worker_first in wrangler.jsonc), so this code never sits between a card and the screen.
 // /api/grade: the optional "Check with AI" button. The Anthropic API key lives only here, as the Worker secret
 // ANTHROPIC_API_KEY; the browser never sees it.
+// /api/google*: stay signed in to Google (2.2, worker/google.ts). Off until the secret GOOGLE_CLIENT_SECRET is set.
 import Anthropic from "@anthropic-ai/sdk";
 import { DurableObject } from "cloudflare:workers";
 import { gradeWithClaude, parseInput, MAX_BODY, type GradeResult } from "./grade";
+import { google, type GoogleEnv } from "./google";
 
-export interface Env {
+export interface Env extends GoogleEnv {
   ASSETS: Fetcher;
   ANTHROPIC_API_KEY?: string;
   /** Checks a day across all devices (default 300). */
@@ -55,6 +57,7 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     if (url.pathname === "/api/grade") return grade(req, env).catch(() => json({ status: "error" } satisfies GradeResult));
+    if (url.pathname === "/api/google" || url.pathname.startsWith("/api/google/")) return google(req, env, url.pathname);
     if (url.pathname.startsWith("/api/")) return json({ status: "bad" }, 404);
     return env.ASSETS.fetch(req); // not reached for site files (they're served first); kept so nothing 404s by mistake
   },

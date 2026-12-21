@@ -1,6 +1,6 @@
 // Gamepad (Steam Deck, Xbox/PlayStation pads): the standard mapping turned into the same keys and taps the app already
 // understands, so mouse, keyboard and pad all work at once with nothing to switch.
-//   Study:  A flip / Good · D-pad ← Again ↓ Hard → Good ↑ Easy (the swipe directions) · B leave · X undo · Y card info · Menu card menu
+//   Study:  A flip / Good · D-pad ← Again ↓ Hard → Good ↑ Easy (the swipe directions) · B leave · X undo · Y card info · Menu card menu · RB later
 //           multiple choice (front): D-pad ↑↓ move the highlight over the options, A picks the highlighted one
 //           card menu open, a sheet open or typing a hook: the D-pad moves between its buttons, A presses, B closes it
 //   Else:   D-pad / left stick move between buttons · A press · B back · Y the focused row's hold menu · LB / RB previous / next tab
@@ -76,7 +76,14 @@ function press(b: number) {
   window.dispatchEvent(new CustomEvent("yuzu-pad", { detail: b }));
   const active = document.activeElement as HTMLElement | null;
   // Over study, a sheet, the card menu or the hook box being written takes the pad (it moves between their buttons).
-  const overlay = !!document.querySelector(".sheet-backdrop, [role=dialog], .study [role=menu]") || (!!active && active.tagName === "TEXTAREA");
+  const open = !!document.querySelector(".sheet-backdrop, [role=dialog], .study [role=menu]");
+  // 2.2: RB = Later also while a drill's own box has the focus (on the Deck it takes the focus by itself): the box lets go and
+  // the card goes to the end. Not with a sheet, the card menu or the chapter question open, and not from the hook box being written.
+  if (b === RB && studying() && !open && !(active && active.tagName === "TEXTAREA" && !active.closest(".game"))) {
+    if (active && active !== document.body && isText(active)) active.blur();
+    key("0"); return;
+  }
+  const overlay = open || (!!active && active.tagName === "TEXTAREA");
   if (studying() && !overlay) {
     if (active?.tagName === "INPUT" && !active.closest(".game")) active.blur(); // the typed-answer box: the pad answers the card, not the box (a drill's own boxes keep the focus: the D-pad walks on from them)
     const opts = [...document.querySelectorAll<HTMLElement>(".study .mcq-opt:not([disabled])")];

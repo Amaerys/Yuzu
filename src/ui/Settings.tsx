@@ -1,4 +1,4 @@
-import { lastSignInEvent, setSignInMode, signInMode, type SignInMode } from "../lib/google";
+import { keepsSignedIn, lastSignInEvent, setSignInMode, signInMode, type SignInMode } from "../lib/google";
 import { htmlText } from "../lib/htmltext";
 import { LoopSettings } from "./LoopReview";
 import { readErrors, clearErrors } from "../lib/errlog";
@@ -8,7 +8,7 @@ import { useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 
 import { busyStart, isBusy, onBusyChange } from "../lib/busywork";
 import { IconBrush, IconCap, IconCards, IconCloud, IconHelp } from "./icons";
 import { fmtDate, fmtDateTime, fmtTime } from "../lib/dates";
-import { store } from "../lib/store";
+import { store, type ImportPreview } from "../lib/store";
 import { ImproveSection, improveRoute } from "./Improve";
 import { Slider, snackbar, DateField, confirmSheet, ActionSheet , pref, setPref } from "./kit";
 import { retentionTradeoff } from "../scheduler/optimize";
@@ -28,8 +28,16 @@ declare const __VERSION__: string;
 
 // 2.1: an import or a media job outlives the Settings screen. Its progress and result live here, so switching tab and
 // coming back shows the job still running (and its buttons still held) instead of an idle page that lets a second one start.
-type JobLive = { busy: boolean; msg: string; frac: number; result: string; mediaMsg: string; mediaBusy: boolean; mediaFrac: number };
-let jobLive: JobLive = { busy: false, msg: "", frac: 0, result: "", mediaMsg: "", mediaBusy: false, mediaFrac: 0 };
+// 2.2: a card pack or deck file (.json) is read and looked at first. What it would do is shown (`preview`), and nothing is
+// written until "Import" is pressed.
+type PendingImport = { files: { name: string; json: unknown; error?: string }[]; other: File[]; views: ImportPreview[]; exact: boolean; counting: boolean };
+type JobLive = { busy: boolean; msg: string; frac: number; result: string; mediaMsg: string; mediaBusy: boolean; mediaFrac: number; preview: PendingImport | null };
+let jobLive: JobLive = { busy: false, msg: "", frac: 0, result: "", mediaMsg: "", mediaBusy: false, mediaFrac: 0, preview: null };
+/** Up to this much JSON the look is exact (the import is tried on a copy in memory). Above it the files are counted first, and
+ *  the exact look is one more button: on a phone, trying a 50 MB deck file takes as long as importing it. */
+const PREVIEW_EXACT_MAX = 12 * 1048576;
+/** The test browser imports at once, as before, unless a test asks for the look (sessionStorage "yuzu-preview" = "1"). */
+const skipPreview = () => { try { return !!navigator.webdriver && sessionStorage.getItem("yuzu-preview") !== "1"; } catch { return false; } };
 const jobSubs = new Set<() => void>(); let jobGuard: (() => void) | null = null;
 const subJob = (f: () => void) => { jobSubs.add(f); return () => { jobSubs.delete(f); }; };
 const getJob = () => jobLive;
@@ -43,6 +51,43 @@ function setJob(p: Partial<JobLive>) {
 }
 const jobStop: { current: AbortController | null } = { current: null };
 
+/** 2.2: what the chosen files would do, before anything is written. */
+function ImportLook({ p, onGo, onCancel, onExact }: { p: PendingImport; onGo: () => void; onCancel: () => void; onExact: () => void }) {
+  const ok = p.files.some((f) => !f.error); const many = p.files.length > 1;
+  return (
+    <div className="imp-look" data-testid="import-preview" role="group" aria-label="What this import will do">
+      <div className="imp-look-title">{p.exact ? "What this import will do" : many ? "What these files carry" : "What this file carries"}{many ? ` (${p.files.length} files, in this order)` : ""}</div>
+      {p.views.map((v, i) => (
+        <div className="imp-file" key={i}>
+          <div className="imp-name">{many ? `${i + 1}. ` : ""}{v.name}</div>
+          {v.lines.length > 0 && <ul className="imp-lines">{v.lines.map((l, j) => <li key={j}>{l}</li>)}</ul>}
+          {v.warn.map((w, j) => <p className="imp-warn" key={j}>{w}</p>)}
+        </div>
+      ))}
+      {!p.exact && <p className="small muted imp-note">{many ? "These files are" : "This file is"} large, so this is a quick count of what is inside. Cards you already have are skipped or updated, not added twice. <button className="btn imp-exact" data-testid="import-exact" disabled={p.counting} onClick={onExact}>{p.counting ? "Counting…" : "Count exactly"}</button></p>}
+      {p.other.length > 0 && <p className="small muted imp-note">Then, as before: {p.other.map((f) => f.name).join(", ")}.</p>}
+      <p className="small muted imp-note">Nothing has changed yet. Yuzu keeps a safety copy of what the import changes, so you can take it back with “Undo import”.</p>
+      <div className="row imp-actions"><button className="btn primary grow" data-testid="import-go" disabled={!ok || p.counting} onClick={onGo}>Import</button><button className="btn grow" data-testid="import-cancel" onClick={onCancel}>Cancel</button></div>
+    </div>
+  );
+}
+/** 2.2: the last import can be taken back while its safety copy is kept (the last import only). */
+function ImportUndo({ onDone }: { onDone: (msg: string) => void }) {
+  const [working, setWorking] = useState(false);
+  const u = store.importUndo; if (!u) return null;
+  const undo = async () => {
+    if (!(await confirmSheet({ title: "Undo the last import?", sub: `${u.name}, ${fmtDateTime(u.doneAt)}. What it added is removed and what it changed goes back to how it was. Cards you have studied or changed in any way since are kept.${store.syncConfigured() ? " Yuzu syncs first, so that what you did on another device since is kept too." : ""}`, yes: "Undo import" }))) return;
+    setWorking(true);
+    try { onDone(await store.undoImport()); } catch (e: any) { onDone("The import was not undone. " + (e?.message ?? String(e))); } finally { setWorking(false); }
+  };
+  return (
+    <div className="imp-undo" data-testid="import-undo-box">
+      <span className="small grow">Last import: {u.name}, {fmtDateTime(u.doneAt)}.{u.kept === "memory" ? " Its safety copy could not be saved on this device, so Undo is here only until Yuzu is closed." : ""}</span>
+      <button className="btn" data-testid="import-undo" disabled={working} onClick={undo}>{working ? "Undoing…" : "Undo import"}</button>
+    </div>
+  );
+}
+
 export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
   const fileRef = useRef<HTMLInputElement>(null);
   const restoreRef = useRef<HTMLInputElement>(null);
@@ -50,7 +95,7 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
   const folderRef = useRef<HTMLInputElement>(null);
   const stopRef = jobStop;
   const live = useSyncExternalStore(subJob, getJob, getJob);
-  const { busy, msg, frac, result, mediaMsg, mediaBusy, mediaFrac } = live;
+  const { busy, msg, frac, result, mediaMsg, mediaBusy, mediaFrac, preview } = live;
   const setBusy = (x: boolean) => setJob({ busy: x }); const setMsg = (x: string) => setJob({ msg: x }); const setFrac = (x: number) => setJob({ frac: x });
   const setResult = (x: string | ((prev: string) => string)) => setJob({ result: typeof x === "function" ? x(jobLive.result) : x });
   const setMediaMsg = (x: string) => setJob({ mediaMsg: x }); const setMediaBusy = (x: boolean) => setJob({ mediaBusy: x }); const setMediaFrac = (x: number) => setJob({ mediaFrac: x });
@@ -146,24 +191,70 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
     window.addEventListener("beforeunload", h); return () => window.removeEventListener("beforeunload", h);
   }, [busy]);
 
-  /** Several files at once (deck files from Claude): each is applied in a sensible order and the results are listed together. */
+  /** One file or several (deck files from Claude). Card packs and deck files (.json) are read and looked at first (2.2): what
+   *  they would do is shown, and nothing is written until "Import" is pressed. Anki files go straight in, as before. Several
+   *  files are applied in a sensible order and their results are listed together. */
   async function onFiles(list: File[]) {
-    if (list.length === 1) return onFile(list[0]);
-    const endHold = busyStart(); /* 2.1: one hold for the whole batch, so a waiting update can't reload between two files */
-    try {
     const rank = (n: string) => (/merge-stage/i.test(n) ? 0 : /stage\d/i.test(n) ? 1 : /cleanup|beispiele/i.test(n) ? 3 : 2);   // merge stages first, clean-ups after what they clean
-    const files = [...list].sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name, undefined, { numeric: true }));
+    const files = list.length > 1 ? [...list].sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name, undefined, { numeric: true })) : list;
     const json = files.filter((f) => /\.json$/i.test(f.name)); const other = files.filter((f) => !/\.json$/i.test(f.name));
-    setBusy(true); setResult(""); const lines: string[] = [];
-    for (let i = 0; i < json.length; i++) {
-      const f = json[i]; setFrac(0); setMsg(`File ${i + 1} of ${json.length}: ${f.name}`);
-      try { const data = JSON.parse(await f.text()); const r = data?.yuzu_curation === 1 ? await store.importCuration(data, (m, fr) => { setMsg(`File ${i + 1} of ${json.length}: ${m}`); setFrac(fr); }) : await store.importPack(data); lines.push(`✓ ${f.name}: ${String(r).split(" — ")[0]}`); }
-      catch (e: any) { lines.push(`✗ ${f.name}: ${e?.message ?? String(e)}`); }
+    if (!json.length) {
+      if (files.length === 1) return onFile(files[0]);
+      const endHold = busyStart(); /* 2.1: one hold for the whole batch, so a waiting update can't reload between two files */
+      try { for (const f of other) await onFile(f); } finally { endHold(); }
+      return;
     }
-    setBusy(false); setMsg(""); if (fileRef.current) fileRef.current.value = "";
-    for (const f of other) await onFile(f);
-    if (lines.length) setResult((r) => `${json.length} files, in this order:\n${lines.join("\n")}${other.length && r ? "\n" + r : ""}`);
-    } finally { endHold(); }
+    setJob({ preview: null }); setBusy(true); setResult(""); setFrac(0); setMsg(json.length > 1 ? "Reading the files" : "Reading file");
+    try {
+      // 2.1: the file's text (tens of MB for a big deck) is let go as soon as it is parsed
+      const read: PendingImport["files"] = [];
+      for (const f of json) { try { read.push({ name: f.name, json: JSON.parse(await f.text()) }); } catch (e: any) { read.push({ name: f.name, json: null, error: e?.message ?? String(e) }); } }
+      if (fileRef.current) fileRef.current.value = "";
+      const pend: PendingImport = { files: read, other, views: [], exact: false, counting: false };
+      if (skipPreview()) { await runImport(pend); return; }
+      const exact = json.reduce((n, f) => n + f.size, 0) <= PREVIEW_EXACT_MAX;
+      if (exact) setMsg("Looking at what it would change");
+      pend.views = await lookAt(read, exact); pend.exact = exact;
+      setJob({ preview: pend });
+    } catch (e: any) { setResult("Import failed: " + (e?.message ?? String(e))); }
+    finally { setBusy(false); setMsg(""); if (fileRef.current) fileRef.current.value = ""; }
+  }
+  /** What the read files would do: tried on a copy (exact), or counted from the files alone. A file that can't be read says so. */
+  async function lookAt(read: PendingImport["files"], exact: boolean): Promise<ImportPreview[]> {
+    const ok = read.filter((f) => !f.error);
+    const got = exact ? await store.previewImports(ok.map((f) => ({ name: f.name, json: f.json }))) : ok.map((f) => store.describeImportFile(f.json, f.name));
+    let i = 0;
+    return read.map((f) => (f.error ? { name: f.name, exact: true, lines: [], warn: [`Yuzu can't read this file, so it is skipped: ${f.error}`], counts: {} } : got[i++]));
+  }
+  async function countExactly() {
+    const p = jobLive.preview; if (!p || p.counting) return;
+    setJob({ preview: { ...p, counting: true } }); await new Promise((r) => setTimeout(r, 30)); /* (the button shows "Counting…" first) */
+    let views: ImportPreview[] | null = null; try { views = await lookAt(p.files, true); } catch { /* the quick count stays */ }
+    if (jobLive.preview?.files === p.files) setJob({ preview: views ? { ...p, views, exact: true, counting: false } : { ...p, counting: false } });
+  }
+  /** The import itself, after "Import" (or at once in the test browser). What it changes is kept for one "Undo import". */
+  async function runImport(p: PendingImport) {
+    const endHold = busyStart(); /* 2.1: one hold for the whole batch, so a waiting update can't reload between two files */
+    setJob({ preview: null }); setBusy(true); setResult(""); setFrac(0);
+    const files = p.files; const many = files.length > 1; const lines: string[] = []; let single = "";
+    try {
+      await store.recordImport(many ? `${files.length} files` : files[0].name, async () => {
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i]; const data = f.json as any; setFrac(0); setMsg(many ? `File ${i + 1} of ${files.length}: ${f.name}` : data?.yuzu_curation === 1 ? "Applying curation" : "Reading file");
+          try {
+            if (f.error) throw new Error(f.error);
+            const r = data?.yuzu_curation === 1 ? await store.importCuration(data, (m, fr) => { setMsg(many ? `File ${i + 1} of ${files.length}: ${m}` : m); setFrac(fr); }) : await store.importPack(data);
+            if (many) lines.push(`✓ ${f.name}: ${String(r).split(" — ")[0]}`); else single = r;
+          } catch (e: any) { if (many) lines.push(`✗ ${f.name}: ${e?.message ?? String(e)}`); else single = "Import failed: " + (e?.message ?? String(e)); }
+          f.json = null; /* the parsed file is let go as soon as it is in */
+        }
+      });
+      setBusy(false); setMsg("");
+      for (const f of p.other) await onFile(f);
+      if (many) setResult((r) => `${files.length} files, in this order:\n${lines.join("\n")}${p.other.length && r ? "\n" + r : ""}`);
+      else setResult((r) => (p.other.length && r ? `${single}\n${r}` : single));
+    } catch (e: any) { setResult("Import failed: " + (e?.message ?? String(e))); }
+    finally { setBusy(false); setMsg(""); endHold(); }
   }
   async function onFile(file: File) {
     setBusy(true); setResult(""); setFrac(0);
@@ -329,12 +420,14 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
       <Chapter id="cards" title="Cards & files" sub="bringing cards and pictures in" icon={<IconCards size={18} />}>
       <details className="section" id="s-import"><summary>Import <span className="small muted">Anki, packs, Claude files</span></summary>
       <div className="card-box">
-        <p className="small muted" style={{ marginTop: 0 }}>Export from Anki as a <b>collection package (.colpkg)</b> or a deck (.apkg) with scheduling included; if it includes media, the images and sounds are added right after the cards. Importing again later only adds what's new. Also accepts <b>Yuzu card packs</b> and <b>curation files</b> (.json) made by Claude: duplicates are skipped or merged, cards move to their categories, similar cards get the tag <i>needs-review::similar</i>. Large collections: import on a PC first, then sync to the phone.</p>
+        <p className="small muted" style={{ marginTop: 0 }}>Export from Anki as a <b>collection package (.colpkg)</b> or a deck (.apkg) with scheduling included; if it includes media, the images and sounds are added right after the cards. Importing again later only adds what's new. Also accepts <b>Yuzu card packs</b> and <b>curation files</b> (.json) made by Claude: duplicates are skipped or merged, cards move to their categories, similar cards get the tag <i>needs-review::similar</i>. Yuzu shows what such a file will change before it imports it, and the last one can be undone. Large collections: import on a PC first, then sync to the phone.</p>
         <label className="row small" style={{ marginBottom: 10 }}><input type="checkbox" checked={skipLanguages} onChange={(e) => setSkipLanguages(e.target.checked)} /> Skip the Languages decks</label>
         <input ref={fileRef} type="file" multiple accept=".colpkg,.apkg,.zip,.json" style={{ display: "none" }} onChange={(e) => e.target.files?.length && onFiles([...e.target.files])} />
         <button className="btn primary block" disabled={busy} onClick={() => fileRef.current?.click()}>{busy ? "Importing…" : "Choose files"}</button>
         {busy && (<><div className="bar"><i style={{ width: `${frac * 100}%` }} /></div><div className="small muted">{msg} — keep this tab open</div></>)}
+        {preview && !busy && <ImportLook p={preview} onGo={() => runImport(preview)} onCancel={() => setJob({ preview: null })} onExact={countExactly} />}
         {result && <p className="small" style={{ marginBottom: 0, whiteSpace: "pre-line" }} data-testid="import-result">{result}</p>}
+        {store.importUndo && !busy && !preview && <ImportUndo onDone={(m) => setResult(m)} />}
         {last && !busy && <p className="small muted" style={{ marginBottom: 0 }}>Last import {fmtDateTime(last.at)}: {last.summary?.cards?.toLocaleString()} cards.</p>}
       </div>
 
@@ -887,6 +980,7 @@ function SignInWay() {
         <button aria-pressed={mode === "page"} className={mode === "page" ? "on" : ""} onClick={() => pick("page")}>In this page</button>
       </div></div>
     <p className="small muted" style={{ margin: "4px 0 0" }}>{mode === "page" ? "Yuzu goes to Google and comes back signed in. Use this when the small window never opens or closes without signing in (the Steam Deck's browser, some installed apps). This device only." : "If the window never opens, or closes without signing you in, switch to \u201cIn this page\u201d. Yuzu also switches by itself after a failed window. This device only."}
+      {keepsSignedIn() ? <> This device stays signed in: Yuzu renews the Google sign-in by itself.</> : null}
       {ev && when ? <> Last step: <b>{ev.what}</b> at {String(when.getDate()).padStart(2, "0")}/{String(when.getMonth() + 1).padStart(2, "0")}/{when.getFullYear()} {String(when.getHours()).padStart(2, "0")}:{String(when.getMinutes()).padStart(2, "0")}.</> : null}</p>
   </div>;
 }
