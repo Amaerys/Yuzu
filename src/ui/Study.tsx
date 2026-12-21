@@ -289,6 +289,13 @@ export function CardInfo({ card, onClose, onSaved, onTag }: { card: Card; onClos
 
 /** 2.1: a play panel that throws on a deck's data (tiles, a scene, a drill) leaves the card showing as an ordinary card. It used
  *  to take the whole app to the error screen, which every reload then reopened on the same card. */
+// 2.1: how the focus got where it is. Space/Enter press the button in focus only when it was reached with the keyboard or the pad;
+// after a mouse click or a tap on a speaker or the star, Space still shows the answer or grades, as it always did.
+if (typeof window !== "undefined") {
+  // Any other key (Esc closing a menu, a shortcut letter) ends it, and so does a new card: a button that merely got the focus back does not swallow Space.
+  window.addEventListener("keydown", (e) => { if (e.key === "Tab" || e.key.startsWith("Arrow")) document.documentElement.dataset.nav = "keys"; else if (e.key !== " " && e.key !== "Enter" && e.key !== "Shift") delete document.documentElement.dataset.nav; }, true);
+  window.addEventListener("pointerdown", () => { delete document.documentElement.dataset.nav; }, true);
+}
 class PanelGuard extends Component<{ onFail: () => void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
@@ -429,7 +436,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
 
   // 2.1: what belongs to one showing of a card is reset while rendering (see "keyShown" further down), before the next card is
   // painted: it used to be drawn once with the last card's answer side, pick and result. Only what isn't state is reset here.
-  useEffect(() => { shownAt.current = Date.now(); sayKey.b = null; setBubble(null); lastRead.current = 0; explainDraft.current = null; aiAbort.current?.abort(); aiAbort.current = null; reopen.current = null; }, [cardKey]);
+  useEffect(() => { shownAt.current = Date.now(); sayKey.b = null; setBubble(null); lastRead.current = 0; explainDraft.current = null; aiAbort.current?.abort(); aiAbort.current = null; reopen.current = null; delete document.documentElement.dataset.nav; }, [cardKey]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -460,7 +467,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
       if ((e.key === " " || e.key === "Enter") && t?.classList?.contains("mcq-opt")) return; // the highlighted option is pressed by the browser
       // 2.1: Space or Enter on a button that holds the keyboard focus presses that button (it used to grade the card Good instead),
       // and inside a play panel (tiles, a drill, the tag box) the key belongs to what is focused there.
-      if ((e.key === " " || e.key === "Enter") && t && t !== document.body && e.isTrusted && (t.closest?.(".game, .quick-tags, .listen-panel") ? t.matches?.("button, a, summary") : t.matches?.("button:focus-visible, a:focus-visible, summary:focus-visible"))) return;
+      if ((e.key === " " || e.key === "Enter") && t && t !== document.body && e.isTrusted && document.documentElement.dataset.nav === "keys" && t.matches?.("button, a, summary")) return;
       if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (readOnce) answer(3); else if (!showAnswer) setShowAnswer(true); else if (!tooSoon()) answer(selfGrade || engRes ? earned : skipped ? 1 : 3); }
       if (showAnswer && ["1", "2", "3", "4"].includes(e.key) && !tooSoon()) answer(Number(e.key) as Rating);
       if (!showAnswer && mcq && /^[1-9]$/.test(e.key) && Number(e.key) <= mcq.length) { setPicked(Number(e.key) - 1); setShowAnswer(true); return; }
@@ -882,7 +889,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
             <p className="muted small">Based on your usual {secs}s per card. Pick how much to do now:</p>
             <div style={{ textAlign: "left", marginTop: 12 }}>
               {sliding && <Slider label="Session length" value={val} min={5} max={maxMin} step={5} format={(v) => `${v} min`} onChange={setPlanMin} below={(v) => <div className="small muted">{byMin(v).toLocaleString()} cards</div>} />}
-              <button className="btn primary block" onClick={() => { if (sliding) { try { localStorage.setItem("yuzu-plan-min", String(val)); } catch { /* fine */ } } const n = sliding ? byMin(val) : all; setPlan(n); setQueue(fullQueue.slice(0, n)); }}>Start · {(sliding ? byMin(val) : all).toLocaleString()} {(sliding ? byMin(val) : all) === 1 ? "card" : "cards"}</button>
+              <button className="btn primary block" autoFocus onClick={() => { if (sliding) { try { localStorage.setItem("yuzu-plan-min", String(val)); } catch { /* fine */ } } const n = sliding ? byMin(val) : all; setPlan(n); setQueue(fullQueue.slice(0, n)); }}>Start · {(sliding ? byMin(val) : all).toLocaleString()} {(sliding ? byMin(val) : all) === 1 ? "card" : "cards"}</button>
             </div>
             <div style={{ display: "grid", gap: 8, marginTop: 10 }}>
               {minuteOpts.map((m) => <button key={m} className="btn block" onClick={() => { const n = byMin(m); setPlan(n); setQueue(fullQueue.slice(0, n)); }}>{m} minutes <span className="muted small">· {byMin(m)} cards</span></button>)}
@@ -1061,7 +1068,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
           <div className="small muted">Understand it by ear first. Tap the card to flip.</div></>}
         </div>}
         {rendered && <Paper card={card} html={showAnswer || readOnce ? ((mcq || order || pairs) && rendered.mcqBack !== undefined ? rendered.mcqBack : rendered.back) : rendered.front} side={showAnswer || readOnce ? "back" : "front"} css={rendered.css} dark={dark}>
-          <PanelGuard key={cardKey} onFail={() => setEngOff(true)}>
+          <PanelGuard key={cardKey} onFail={() => { setEngOff(true); flash("This card's exercise couldn't load, so it shows as a plain card"); }}>
           <Suspense fallback={null}>
             {listenP && <ListenBar payload={listenP} />}
             {ecgP && <EcgCard payload={ecgP} back={showAnswer} />}

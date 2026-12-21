@@ -74,6 +74,9 @@ export interface Card {
   /** Part stamps for sync (lib/sync.ts mergeCards): s = scheduling, u = suspended/flag, d = deck (source), so a suspend on one
    *  device and a review on another both survive. Optional: cards without it merge whole by `mod`, as before. */
   pm?: { s?: PartStamp; u?: PartStamp; d?: PartStamp };
+  /** 2.1: set when the date was chosen by hand (Set due date, postpone, bring forward, a read page parked): [when, hash of the
+   *  scheduling it wrote]. While it is newer than the last review and still matches, a re-tune of the scheduler leaves the date alone. */
+  hand?: PartStamp;
 }
 
 export interface Review {

@@ -39,7 +39,7 @@ const TAB_HINTS: Record<Tab, string> = {
 export async function repairApp() {
   // 2.1: repairing throws away the copy of the app kept on this device, so it needs the internet to fetch a fresh one. Offline it
   // used to leave Yuzu unable to open at all until the device was online again.
-  try { const r = await fetch("./index.html?repair=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw new Error(String(r.status)); }
+  try { const r = await fetch("./index.html?repair=" + Date.now(), { method: "HEAD", cache: "no-store" }); /* HEAD: the service worker only answers GET, so this really asks the network */ if (!r.ok) throw new Error(String(r.status)); }
   catch { alert("Repair needs the internet: it downloads a fresh copy of Yuzu. You are offline (or the site can't be reached), so nothing was changed. Your cards are safe."); return; }
   try { await store.flushWrites(); } catch { /* reload anyway */ }
   try { const regs = await navigator.serviceWorker?.getRegistrations?.() ?? []; await Promise.all(regs.map((r) => r.unregister())); } catch { /* ignore */ }

@@ -18,9 +18,10 @@ export function DeckOptions({ path, onClose }: { path: string; onClose: () => vo
   const { opts, at } = store.optsFor(path);
   const set = (patch: Partial<Record<keyof DeckOpts, unknown>>) => { void store.setDeckOpts(path, patch); };
   /** 2.1: unticking an option that a deck above turns on writes an explicit "off" here; otherwise the tick came straight back. */
-  const off = (k: OptKey): false | undefined => (at[k] && at[k] !== path ? false : undefined);
+  const upPath = path.includes("::") ? path.slice(0, path.lastIndexOf("::")) : ""; const up = upPath ? store.optsFor(upPath) : null;
+  const off = (k: OptKey): false | undefined => (up?.opts[k] ? false : undefined);
   /** The same for an option that is on by itself and a deck above turned off. */
-  const on = (k: OptKey): true | undefined => (at[k] && at[k] !== path ? true : undefined);
+  const on = (k: OptKey): true | undefined => (up?.at[k] && !up.opts[k] ? true : undefined);
   /** "set on Languages › German" for an option that comes from a deck above this one; a reset for one set here. */
   const from = (k: OptKey) => at[k] && at[k] !== path
     ? <span className="from">from {at[k]!.split("::").slice(-2).join(" › ")}</span>

@@ -14,6 +14,8 @@ const META = new Set(["updatedAt", "stamps"]);
 const NESTED = new Set(["google", "deckOpts", "deckStyles", "loopDone", "reader", "storySaid", "readerMarks", "readerWords", "deckSave", "explains", "codex"]);
 /** The fallback stamp for fields never stamped individually (settings saved before per-field stamps). */
 const BASE = "*";
+/** Stamp-only key: when a story's save file (deckSave.<root>) last lost a flag. It is not a setting; it travels with the stamps. */
+const CUT = "deckSaveCut.";
 
 export type Stamps = Record<string, number>;
 type Obj = Record<string, any>;
@@ -48,6 +50,14 @@ function ownStamps(s: Obj): Stamps { return s?.stamps ? { ...s.stamps } : { [BAS
 export function stampChanges<T extends Obj>(prev: T, next: T, t: number, only?: string[]): T {
   const stamps = ownStamps(prev); let changed = false; const look = only ? new Set(only) : null;
   for (const k of syncedKeys(next)) { if (look && !look.has(k.split(".")[0])) continue; if (!same(get(prev, k), get(next, k))) { stamps[k] = t; changed = true; } }
+  // 2.1: a story's save file that lost a flag (a restart, undoing a choice) remembers when. Two devices join their flags only
+  // while they agree on that moment (see mergeSettings); otherwise a flag taken away would come back from the other device.
+  if ((!look || look.has("deckSave")) && prev?.deckSave && typeof prev.deckSave === "object") {
+    for (const root of Object.keys(prev.deckSave)) {
+      const p = prev.deckSave[root], n = next?.deckSave?.[root];
+      if (p && typeof p === "object" && (!n || typeof n !== "object" || Object.keys(p).some((f) => !(f in n)))) stamps[CUT + root] = t;
+    }
+  }
   return { ...next, stamps, updatedAt: changed ? Math.max(t, Number(prev.updatedAt) || 0) : Number(prev.updatedAt) || 0 };
 }
 
@@ -65,6 +75,12 @@ export function mergeSettings<T extends Obj>(local: T, remote: Obj | null | unde
     // the later device's whole save file replaced the other's, and choices made there were forgotten.
     if (k.startsWith("deckSave.")) {
       const r0 = get(remote, k), l0 = get(local, k);
+      const cut = CUT + k.slice(9); const rc = Number(remote?.stamps?.[cut]) || 0, lc = Number(local?.stamps?.[cut]) || 0;
+      if (rc !== lc) {
+        // One side restarted the story or took a choice back since the other knew: that side's save file stands whole.
+        if (rc > lc) { if (!same(r0, l0)) { put(out, k, clone(r0)); changed.push(k); } stamps[k] = Math.max(rs, ls); stamps[cut] = rc; }
+        continue;
+      }
       if (r0 && l0 && typeof r0 === "object" && typeof l0 === "object" && !Array.isArray(r0) && !Array.isArray(l0)) {
         const j: Obj = rs > ls ? { ...l0, ...r0 } : { ...r0, ...l0 }; const joined: Obj = {}; for (const f of Object.keys(j).sort()) joined[f] = j[f]; // one order on every device
         if (!same(joined, l0)) { put(out, k, joined); changed.push(k); }

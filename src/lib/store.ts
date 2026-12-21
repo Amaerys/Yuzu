@@ -738,7 +738,7 @@ export class Store {
         if (drive) await db.setMeta("driveLockMine", true);
         // (the folder was listed for the lock moments ago: one metadata read says whether that listing still stands)
         const remote = drive ? await (gh as DriveSync).pullManifest({ fresh: false }) : await gh.pullManifest();
-        let pulledN = 0, pulledC = 0, pulledR = 0; let got: Awaited<ReturnType<GitHubSync["pullChanged"]>> | Awaited<ReturnType<DriveSync["pullChanged"]>> | null = null;
+        let pulledGone: Record<string, number> = {}; let pulledN = 0, pulledC = 0, pulledR = 0; let got: Awaited<ReturnType<GitHubSync["pullChanged"]>> | Awaited<ReturnType<DriveSync["pullChanged"]>> | null = null;
         if (remote) {
           got = await gh.pullChanged(remote, known, progress);
           progress("Merging");
@@ -747,6 +747,7 @@ export class Store {
           observe(maxT); observe((got.settings as any)?.updatedAt);
           if (got.notetypes) { for (const nt of got.notetypes) this.notetypes.set(nt.id, nt); await db.putMany("notetypes", got.notetypes); }
           if (got.tombstones) {
+            pulledGone = got.tombstones;
             this.tombstones = mergeTombstones(this.tombstones, got.tombstones); await db.setMeta("tombstones", this.tombstones);
             const dn: string[] = [], dc: string[] = []; let byNote: Map<string, Card[]> | null = null;
             for (const [k, t] of Object.entries(got.tombstones)) {
@@ -843,7 +844,8 @@ export class Store {
             // that has synced before, notes deleted since its last sync explain the difference; without this, deleting more than
             // half of the collection in one go stopped sync for good.
             const since = await db.getMeta<number>("syncDoneAt", 0); let gone = 0;
-            if (since > 0) for (const k in this.tombstones) if (k.startsWith("n:") && this.tombstones[k] > since) gone++;
+            /* only deletions made here: the ones just pulled are already missing from the remote count */
+            if (since > 0) for (const k in this.tombstones) if (k.startsWith("n:") && this.tombstones[k] > since && !(k in pulledGone)) gone++;
             if (since > 0 && rc0!.notes && counts.notes + gone >= rc0!.notes * 0.5) tooSmall = false;
           }
           if (tooSmall && rc0) {
@@ -1059,15 +1061,17 @@ export class Store {
     if (notesOut.length || cardsOut.length) { await this.persist("repairing damaged cards", db.putAtomic({ notes: notesOut, cards: cardsOut })); this.dirty = true; }
     // 2.1, once: before 2.1 a German pack that named no deck of its own set its language on Medicine::Inbox (see pack.ts), so the
     // Inbox was read aloud with the German voice. Taken off again only when nothing in that deck reads as German.
-    if (!(this.settings.applied ?? []).includes("inbox-lang-2.1")) {
-      const inbox = "Medicine::Inbox"; const mine = this.settings.deckOpts?.[inbox]; let patch: Partial<Settings> = { applied: [...(this.settings.applied ?? []), "inbox-lang-2.1"] };
+    // (The "done" mark is this device's own: stamping the synced `applied` list here would let a device that has not pulled yet overwrite the list from the others.)
+    if (!(await db.getMeta<boolean>("inboxLang21", false).catch(() => true))) {
+      const inbox = "Medicine::Inbox"; const mine = this.settings.deckOpts?.[inbox]; let patch: Partial<Settings> | null = null;
       if (mine && typeof mine.lang === "string" && /^de\b/i.test(mine.lang)) {
         const german = (s: string) => /[äöüß]/i.test(s) || /\b(der|die|das|und|ist|nicht|mit|ein|eine|ich|sie|wir)\b/i.test(s);
         let any = false; const seen = new Set<string>();
         for (const c of this.cards.values()) { if (c.source !== inbox && !c.source.startsWith(inbox + "::")) continue; if (seen.has(c.nid)) continue; seen.add(c.nid); const n = this.notes.get(c.nid); if (n && german(n.fields.map((f) => String(f ?? "")).join(" ").replace(/<[^>]*>/g, " "))) { any = true; break; } }
-        if (!any) { const rest: Record<string, unknown> = { ...mine }; delete rest.lang; const all = { ...(this.settings.deckOpts ?? {}) }; if (Object.keys(rest).length) all[inbox] = rest as DeckOpts; else delete all[inbox]; patch = { ...patch, deckOpts: all }; this.loadNotes.push("Medicine::Inbox had been set to German by a card pack that belongs to another deck; it reads in your usual voice again"); }
+        if (!any) { const rest: Record<string, unknown> = { ...mine }; delete rest.lang; const all = { ...(this.settings.deckOpts ?? {}) }; all[inbox] = Object.keys(rest).length ? (rest as DeckOpts) : null; patch = { deckOpts: all }; this.loadNotes.push("Medicine::Inbox had been set to German by a card pack that belongs to another deck; it reads in your usual voice again"); }
       }
-      await this.saveSettings(patch);
+      if (patch) await this.saveSettings(patch);
+      await db.setMeta("inboxLang21", true).catch(() => {});
     }
   }
 
@@ -1087,7 +1091,10 @@ export class Store {
     const cards = cids.map((id) => this.cards.get(id)).filter((c): c is Card => !!c); const reviews = this.reviews.filter((r) => rids.has(r.id));
     try {
       await db.putAtomic({ cards, reviews }); await db.setMeta("undoStack", this.undoStack);
-      for (const id of cids) this.unsaved.cards.delete(id); for (const id of rids) this.unsaved.reviews.delete(id);
+      /* a card answered again while this was being written stays on the list unless that answer got through by itself */
+      const wrote = new Map(cards.map((c) => [c.id, c]));
+      for (const id of cids) { const w = wrote.get(id); if (!w || !this.cards.has(id) || this.cards.get(id) === w) this.unsaved.cards.delete(id); } for (const id of rids) this.unsaved.reviews.delete(id);
+      if (this.unsaved.cards.size || this.unsaved.reviews.size) this.retryLater();
       if (!this.unsaved.cards.size && !this.unsaved.reviews.size && this.saveError) { this.saveError = null; this.uiBump(); }
     } catch { db.dropConnection(); this.retryLater(); }
     finally { this.retrying = false; }
@@ -1155,7 +1162,7 @@ export class Store {
     this.cards = cards;
     // 2.1: the edit clock starts from the newest change already stored here. A device whose clock runs behind (a wrong time zone,
     // a flat battery) used to stamp new edits earlier than the cards it had, and the sync then kept the older copy.
-    { let newest = 0; for (const c of cards.values()) if ((c.mod ?? 0) > newest) newest = c.mod ?? 0; for (const n of this.notes.values()) if (n.modified > newest) newest = n.modified; observe(newest); }
+    { let newest = 0; const lim = Date.now() + DAY; /* one card stamped far in the future does not count, and does not hide the rest */ for (const c of cards.values()) { const m = c.mod ?? 0; if (m > newest && m < lim) newest = m; } for (const n of this.notes.values()) if (n.modified > newest && n.modified < lim) newest = n.modified; observe(newest); }
     if (orphans) this.loadNotes.push(`${orphans} cards without a note were ignored`);
     if (repaired) this.loadNotes.push(`${repaired} cards had invalid scheduling values and were repaired`);
     { const withCards = new Set<string>(); for (const c of cards.values()) withCards.add(c.nid); let empty = 0; for (const id of this.notes.keys()) if (!withCards.has(id)) empty++; if (empty) this.loadNotes.push(`${empty} notes have no cards (nothing to study; Library can delete them)`); }
@@ -1279,7 +1286,7 @@ export class Store {
       const existing = this.cards.get(c.id);
       if (!existing) { const to = mapDeck(c.source, this.settings.deckMap); const m = to ? { ...c, source: to } : c; this.cards.set(c.id, m); cardsOut.push(m); newCards++; if (to) organized++; continue; }
       // Whichever side has the more recent review keeps its scheduling state. Yuzu owns the category (source) once imported.
-      if (c.lastReview > existing.lastReview) { const m = { ...c, flag: existing.flag, source: existing.source }; this.cards.set(c.id, m); cardsOut.push(m); }
+      if (c.lastReview > existing.lastReview) { const m = { ...c, flag: existing.flag, source: existing.source, mod: stamp() /* 2.1: newer than any copy already on disk, so this one is kept */ }; this.cards.set(c.id, m); cardsOut.push(m); }
     }
     const addedReviews = res.reviews.filter((r) => !knownReviewIds.has(r.id));
     this.reviews = this.reviews.concat(addedReviews).sort((a, b) => a.ts - b.ts);
@@ -3851,7 +3858,8 @@ export const store = new Store();
  *  cloze's {{c1:: marker. `repl` null counts only. */
 export function replaceText(html: string, re: RegExp, repl: string | null): { text: string; count: number } {
   let count = 0;
-  const fill = (m: any[]) => { const groups = m.slice(1, -2); return repl!.replace(/\$(\d)/g, (_, d) => String(groups[Number(d) - 1] ?? "")); };
+  const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const fill = (m: any[], decoded = false) => { const groups = m.slice(1, -2); return repl!.replace(/\$(\d)/g, (_, d) => { const g = String(groups[Number(d) - 1] ?? ""); return decoded ? esc(g) : g; }); };
   const text = html.split(/(<[^>]*>|\[sound:[^\]]*\]|\{\{c\d+(?:,c?\d+)*::|::[^}]*\}\}|\}\})/g).map((part, i) => {
     if (i % 2 === 1) return part; // a tag or marker
     if (!part.includes("&")) return part.replace(re, (...m) => { count++; return repl === null ? m[0] : fill(m); });
@@ -3866,7 +3874,7 @@ export function replaceText(html: string, re: RegExp, repl: string | null): { te
       for (const c of piece) { units.push({ src: c, off: shown.length, len: c.length }); shown += c; }
     }
     const hits: { at: number; end: number; put: string }[] = [];
-    shown.replace(re, (...m) => { count++; const at = m[m.length - 2] as number; hits.push({ at, end: at + String(m[0]).length, put: repl === null ? "" : fill(m) }); return m[0]; });
+    shown.replace(re, (...m) => { count++; const at = m[m.length - 2] as number; hits.push({ at, end: at + String(m[0]).length, put: repl === null ? "" : fill(m, true) }); return m[0]; });
     if (repl === null || !hits.length) return part;
     let out = ""; let u = 0;
     for (const h of hits) {

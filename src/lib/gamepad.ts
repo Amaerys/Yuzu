@@ -21,8 +21,10 @@ function key(k: string, mods: KeyboardEventInit = {}) {
 // pad (move between their buttons, A presses): before, nothing on them could be pressed with the pad at all.
 const studying = () => !!document.querySelector(".study .study-body[data-nid]");
 /** A play panel on the card that is still being played (tiles, pairs, a drill, a scene): the pad moves between its buttons. */
-const livePanel = () => document.querySelector<HTMLElement>(".study .paper .game:not(.done)");
-const panelButtons = (p: HTMLElement) => [...p.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled]), textarea:not([disabled])")].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+// Only before the answer is up: once the grade buttons show, the D-pad grades again (a finished drill still has speaker buttons).
+// The listen bar and the explain box are extras beside the card, not something to play through.
+const livePanel = () => (document.querySelector(".study .answer-bar") ? null : document.querySelector<HTMLElement>(".study .paper .game:not(.done):not(.listen):not(.explain)"));
+const panelButtons = (p: HTMLElement) => [...p.querySelectorAll<HTMLElement>("button:not(:disabled), input:not(:disabled), textarea:not(:disabled)")].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
 const isText = (el: Element | null): el is HTMLInputElement | HTMLTextAreaElement =>
   !!el && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && /^(text|search|email|url|password|tel|number|)$/.test((el as HTMLInputElement).type)));
 /** The Deck has no keyboard until asked for: say how, once per device, the first time the pad lands in a text field. */
@@ -65,7 +67,7 @@ function move(dir: 1 | -1, list = focusables()) {
   if (!list.length) return;
   const cur = document.activeElement as HTMLElement | null; let i = cur ? list.indexOf(cur) : -1;
   i = i < 0 ? (dir > 0 ? 0 : list.length - 1) : (i + dir + list.length) % list.length; // wraps at either end
-  const el = list[i]; lastFocusEl()?.classList.remove("pad-focus"); el.classList.add("pad-focus"); lastFocusRef = new WeakRef(el);
+  const el = list[i]; document.documentElement.dataset.nav = "keys"; lastFocusEl()?.classList.remove("pad-focus"); el.classList.add("pad-focus"); lastFocusRef = new WeakRef(el);
   try { (el as any).focus({ focusVisible: true, preventScroll: true }); } catch { el.focus(); }
   el.scrollIntoView({ block: "nearest", behavior: document.documentElement.dataset.effects === "off" ? "auto" : "smooth" }); // "Animations off" is honoured here too
   textTip(el);

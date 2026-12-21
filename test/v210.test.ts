@@ -256,15 +256,16 @@ test("renaming a story's deck takes its flags, its codex and 'opens after' with 
   assert.equal((s.settings.deckOpts as any)["G::Next"].unlockAfter, "G::Old::K1");
 });
 
-test("the start-up repair takes German off Medicine::Inbox only when nothing there is German", async () => {
+test("the start-up repair takes German off Medicine::Inbox only when nothing there is German", () => withDb(async () => {
+  const db = await import("../src/lib/db.ts"); const again = () => db.setMeta("inboxLang21", false); // the "done" mark is the device's own (not synced)
   const a = store({ "Medicine::Inbox": { lang: "de-DE", ordered: true } }); add(a, "Medicine::Inbox", { text: "The {{c1::vagus}} nerve slows the heart" });
-  await (a as any).repairLoaded();
+  await again(); await (a as any).repairLoaded();
   assert.deepEqual((a.settings.deckOpts as any)["Medicine::Inbox"], { ordered: true }); assert.ok(a.loadNotes.some((l) => /Medicine::Inbox/.test(l)));
   const b = store({ "Medicine::Inbox": { lang: "de-DE" } }); add(b, "Medicine::Inbox", { text: "Der {{c1::Vagusnerv}} verlangsamt das Herz" });
-  await (b as any).repairLoaded();
+  await again(); await (b as any).repairLoaded();
   assert.equal((b.settings.deckOpts as any)["Medicine::Inbox"].lang, "de-DE", "German cards live there: left alone");
-  const c = store({ "Medicine::Inbox": { lang: "es-ES" } }); await (c as any).repairLoaded(); assert.equal((c.settings.deckOpts as any)["Medicine::Inbox"].lang, "es-ES", "only the German a pack set by mistake");
-});
+  const c = store({ "Medicine::Inbox": { lang: "es-ES" } }); await again(); await (c as any).repairLoaded(); assert.equal((c.settings.deckOpts as any)["Medicine::Inbox"].lang, "es-ES", "only the German a pack set by mistake");
+}));
 
 test("a curation file: a merge keeps the studied copy's progress, and tags, suspends and edits reach cards the same file adds", async () => {
   await withDb(async () => {
@@ -303,4 +304,41 @@ test("packs one after another through the store: the kept index still finds a ca
     const three = await s.importPackDetailed(packOf({ id: "k3", category: "G::Neu::C" }, [{ front: "Wie heißt das Pferd auf Englisch?", back: "the horse" }]));
     assert.equal(three.skippedDuplicate, 1);
   });
+});
+
+test("a story flag taken away (restart, undo) does not come back from the other device", async () => {
+  const { stampChanges } = await import("../src/lib/settingsync.ts");
+  const base = { deckSave: { "G::M": { door: "left", pact: "signed" } }, stamps: { "deckSave.G::M": 100 }, updatedAt: 100 } as any;
+  // The Deck restarts the story and picks the other door; the phone still holds the old save file.
+  const deck1 = stampChanges(base, { ...base, deckSave: { "G::M": null } }, 200, ["deckSave"]) as any;
+  const deck2 = stampChanges(deck1, { ...deck1, deckSave: { "G::M": { door: "right" } } }, 210, ["deckSave"]) as any;
+  assert.equal(deck2.stamps["deckSaveCut.G::M"], 200);
+  const onDeck = mergeSettings(deck2, base).settings as any, onPhone = mergeSettings(base, deck2).settings as any;
+  assert.deepEqual(onDeck.deckSave["G::M"], { door: "right" });
+  assert.deepEqual(onPhone.deckSave["G::M"], { door: "right" });
+  assert.equal(onPhone.stamps["deckSaveCut.G::M"], 200);
+  // From there on both agree on the restart, so flags set on either side are joined again.
+  const phone2 = stampChanges(onPhone, { ...onPhone, deckSave: { "G::M": { door: "right", cat: "fed" } } }, 300, ["deckSave"]) as any;
+  const deck3 = stampChanges(onDeck, { ...onDeck, deckSave: { "G::M": { door: "right", key: "found" } } }, 310, ["deckSave"]) as any;
+  assert.deepEqual((mergeSettings(deck3, phone2).settings as any).deckSave["G::M"], { cat: "fed", door: "right", key: "found" });
+  assert.deepEqual((mergeSettings(phone2, deck3).settings as any).deckSave["G::M"], { cat: "fed", door: "right", key: "found" });
+  // Undoing one choice is a cut too.
+  const undone = stampChanges(deck3, { ...deck3, deckSave: { "G::M": { door: "right" } } }, 400, ["deckSave"]) as any;
+  assert.deepEqual((mergeSettings(undone, phone2).settings as any).deckSave["G::M"], { door: "right" });
+});
+
+test("a date is hand-set only when Set due date / postpone wrote it, not after a re-tune followed by a rename or a flag", () => {
+  const c: Card = { id: "h1", nid: "n", ord: 0, state: "review", due: 5 * 86400000, stability: 10, difficulty: 5, reps: 3, lapses: 0, lastReview: 1000, step: 0, suspended: false, flag: 0, source: "A", mod: 1000 } as any;
+  const retuned = { ...c, stability: 12, mod: 2000 };
+  const renamed = stampCard(retuned, { ...retuned, source: "B" }, 3000, ["d"]);
+  assert.equal(handScheduled(renamed), false);
+  const flagged = stampCard(retuned, { ...retuned, flag: 1 }, 3000, ["u"]);
+  assert.equal(handScheduled(flagged), false);
+  const set = stampSchedule(c, { ...c, due: 9 * 86400000 }, 4000);
+  assert.equal(handScheduled(set), true);
+  assert.equal(handScheduled(stampCard(set, { ...set, source: "B" }, 5000, ["d"])), true); // a rename keeps it
+  assert.equal(handScheduled({ ...set, lastReview: 6000, due: 20 * 86400000, mod: 6000 }), false); // a review ends it
+  // the other device paused the card meanwhile: the merged card keeps the hand-set date and its mark
+  const paused = stampCard(c, { ...c, suspended: true }, 4500, ["u"]);
+  const m = mergeCard(set, paused); assert.equal(m.suspended, true); assert.equal(m.due, 9 * 86400000); assert.equal(handScheduled(m), true);
 });

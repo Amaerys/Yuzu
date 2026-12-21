@@ -149,6 +149,8 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
   /** Several files at once (deck files from Claude): each is applied in a sensible order and the results are listed together. */
   async function onFiles(list: File[]) {
     if (list.length === 1) return onFile(list[0]);
+    const endHold = busyStart(); /* 2.1: one hold for the whole batch, so a waiting update can't reload between two files */
+    try {
     const rank = (n: string) => (/merge-stage/i.test(n) ? 0 : /stage\d/i.test(n) ? 1 : /cleanup|beispiele/i.test(n) ? 3 : 2);   // merge stages first, clean-ups after what they clean
     const files = [...list].sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name, undefined, { numeric: true }));
     const json = files.filter((f) => /\.json$/i.test(f.name)); const other = files.filter((f) => !/\.json$/i.test(f.name));
@@ -161,6 +163,7 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
     setBusy(false); setMsg(""); if (fileRef.current) fileRef.current.value = "";
     for (const f of other) await onFile(f);
     if (lines.length) setResult((r) => `${json.length} files, in this order:\n${lines.join("\n")}${other.length && r ? "\n" + r : ""}`);
+    } finally { endHold(); }
   }
   async function onFile(file: File) {
     setBusy(true); setResult(""); setFrac(0);
@@ -181,7 +184,7 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
       { const n = (x: number, one: string, many = one + "s") => `${x.toLocaleString()} ${x === 1 ? one : many}`; const changes = [merged.newCards ? `added ${n(merged.newCards, "new card")}${merged.organized ? ` (${merged.organized.toLocaleString()} placed in your categories)` : ""}` : "", merged.updated ? `updated ${n(merged.updated, "note")} from Anki` : "", merged.reviews ? `added ${n(merged.reviews, "review")}` : ""].filter(Boolean); // lead with what changed (05-14)
         setResult(`Imported — ${changes.length ? changes.join(", ") + ` (the file had ${n(res.summary.notes, "note")}, ${n(res.summary.cards, "card")}).` : `nothing new: all ${n(res.summary.cards, "card")} in the file ${res.summary.cards === 1 ? "was" : "were"} already here.`} ${res.summary.media ? (() => { const m = store.mediaStatus(); return `Your cards use ${m.total.toLocaleString()} media files (${mediaParts(m)}).`; })() : ""}`); }
       // The same file may carry the media: continue straight into adding it.
-      if (res.summary.media && await hasMedia(file)) { setBusy(false); await onMedia(file); }
+      if (res.summary.media && await hasMedia(file)) { const endHold = busyStart(); try { setBusy(false); await onMedia(file); } finally { endHold(); } } /* 2.1: held across the hand-over to the media step */
     } catch (e: any) {
       setResult("Import failed: " + (e?.message ?? String(e)));
     } finally { setBusy(false); setMsg(""); if (fileRef.current) fileRef.current.value = ""; }
