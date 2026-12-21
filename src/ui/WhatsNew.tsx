@@ -9,6 +9,17 @@ export function whatsNewDue(hasCards: boolean): boolean {
 export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, __VERSION__); } catch { /* fine */ } };
 
 const NOTES: Record<string, [string, string][]> = {
+  "2.1": [
+    ["Your progress is safer", "Read-once pages, reset cards and dates you set by hand now stay as they are when Yuzu retunes its timing. A save that fails is shown and tried again."],
+    ["Sync says when it needs you", "The chip on Today reads \u201ctap to sync\u201d when Google needs a tap, instead of \u201csynced\u201d. Deleting many cards no longer stops sync, and a full Drive is named as such."],
+    ["Studying is steadier", "A missed card comes back once, not several times. Space and Enter press the button you are on, and Enter makes a new line when you write your own answer. One bad card can no longer lock the app."],
+    ["Fairer marking", "A wrong answer on a one-part drill counts as wrong. ss for \u00df and ue for \u00fc are accepted, but not the other way round. Table drills move in the order you see."],
+    ["Controller", "The D-pad moves through a drill's buttons and A presses them, on the end screen too."],
+    ["Imports", "Re-importing a pack keeps cards you edit by hand from now on, and sync waits until an import has finished."],
+    ["Reader", "PDFs open offline after an update, highlights from your other device stay, and Back closes the book instead of the app."],
+    ["Deck options, Library and Settings", "The deck options sheet is laid out properly and inherited options can be turned off. The Library keeps your place and only acts on cards you can see. An import keeps running when you leave Settings."],
+    ["No limits", "Turning it off brings your old limits back, and advice no longer talks about 9,999 cards a day."],
+  ],
   "2.0": [
     ["Story cards wait for you", "After a choice the answer stays until you go on, and Back returns to the card you just did."],
     ["The cards you went through", "On a wide screen (the Steam Deck too), a panel beside the card shows this session's cards; tap one to read it again. On a phone: the card menu › Cards this session."],
