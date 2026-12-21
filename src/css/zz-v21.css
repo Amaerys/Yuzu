@@ -1,0 +1,57 @@
+/* Yuzu 2.1: fixes from the full pass. Small, separate rules; nothing here changes a card's own content. */
+
+/* ---- Study: the warning shown while answers can't be saved (it sits above the card, never over the answer buttons) */
+.save-warn { margin: 6px auto 2px; width: calc(100% - 20px); max-width: 880px; padding: 10px 14px; background: color-mix(in srgb, var(--again) 22%, var(--ink-2)); border: 2px solid var(--again); color: var(--text); font-size: 14px; font-weight: 600; line-height: 1.4; }
+:root:is([data-ui="clean"], [data-ui="paper"]) .save-warn { border-radius: var(--r) !important; border-width: 1px; }
+
+/* ---- Today: the sync chip is a real button now. It looks like the chip it was; amber when a sync failed or waits for a tap. */
+.chip.sync-chip.warn { background: color-mix(in srgb, var(--amber) 16%, var(--ink-2)); border-color: color-mix(in srgb, var(--amber) 55%, var(--ink-2)); color: var(--amber); }
+
+/* ---- Wide screens: while studying, toasts and the snackbar move to the top so they never cover the answer buttons */
+@media (min-width: 1100px) {
+  body:has(.study) :is(.toast, .kit-snack) { bottom: auto; top: calc(58px + var(--safe-t)); }
+}
+
+/* ---- Native controls follow the interface: dark everywhere but Paper (Arcade never said so: white scrollbars and pickers);
+   on a light paper card they stay light, whatever the interface. */
+:root:not([data-ui="paper"]) { color-scheme: dark; }
+.paper:not(.slate) { color-scheme: light; }
+
+/* ---- Deck options sheet: a tick or a control beside its explanation, sub-options set in, the reset link small */
+.deck-opts .opt-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line-soft); margin: 0; }
+.deck-opts .opt-row > input[type=checkbox] { flex: none; width: 22px; height: 22px; margin: 1px 0 0; }
+.deck-opts .opt-row > .grow { flex: 1; min-width: 0; }
+.deck-opts .opt-row > .grow > .small { margin-top: 3px; line-height: 1.4; }
+.deck-opts .opt-row > .seg { flex: none; margin: 0; align-self: center; }
+.deck-opts .opt-row > select, .deck-opts .opt-row > .num-in { flex: none; align-self: center; max-width: 46%; }
+.deck-opts .opt-row.sub-row { margin-left: 34px; padding: 8px 0 8px 12px; border-top: 0; border-left: 2px solid var(--line-soft); }
+.deck-opts .opt-row .from { margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--muted); }
+.deck-opts .opt-row button.from { min-height: 0; }
+.deck-opts .opt-row .typeans { width: 100%; }
+.deck-opts .num-in { width: 84px; min-height: 44px; padding: 0 8px; text-align: right; background: var(--ink-2); color: var(--text); border: 2px solid var(--line); font-variant-numeric: tabular-nums; }
+.deck-opts select { background: var(--ink-2); color: var(--text); border: 2px solid var(--line); }
+.deck-opts .progress-line { margin: 8px 0 6px; }
+.deck-opts .progress-line .progress { flex: none; }
+:root:is([data-ui="clean"], [data-ui="paper"]) .deck-opts :is(.num-in, select) { border-width: 1px; border-radius: var(--r-s) !important; }
+@media (max-width: 560px) {
+  .deck-opts .opt-row { flex-wrap: wrap; }
+  .deck-opts .opt-row:not(label) > .grow { flex-basis: 100%; }
+  .deck-opts .opt-row > .seg, .deck-opts .opt-row > select, .deck-opts .opt-row > .num-in { margin-left: auto; max-width: 100%; }
+  .deck-opts .opt-row.sub-row { margin-left: 14px; }
+}
+
+/* ---- Contrast on a light paper card: quiet text and links were too pale (about 2:1); now 4.5:1 or better.
+   (The card's own content lives in its own tree and keeps the deck's colours.) */
+.paper:not(.slate) .muted { color: color-mix(in srgb, var(--paper-ink) 68%, var(--paper)); }
+:where(.paper:not(.slate)) a:not(.btn) { color: color-mix(in srgb, var(--orange-dark, #a3420a) 80%, var(--paper-ink)); }
+
+/* ---- Boss: the two answers share the bar (it was the four-column study bar, so they filled only the left half) */
+.answer-bar.two { grid-template-columns: 1fr 1fr; }
+
+/* ---- The big monitor: the card's text is enlarged there (1.13); pick-one options and drills beside it were left small */
+@media (min-width: 1700px) and (min-height: 900px) {
+  .study .study-body .paper :is(.mcq, .game, .also-right):not(.game *) { zoom: 1.3; }
+}
+@media (min-width: 2300px) and (min-height: 1200px) {
+  .study .study-body .paper :is(.mcq, .game, .also-right):not(.game *) { zoom: 1.5; }
+}

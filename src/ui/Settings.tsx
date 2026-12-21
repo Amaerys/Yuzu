@@ -26,15 +26,34 @@ import { ZipFile } from "../lib/zipfile";
 
 declare const __VERSION__: string;
 
+// 2.1: an import or a media job outlives the Settings screen. Its progress and result live here, so switching tab and
+// coming back shows the job still running (and its buttons still held) instead of an idle page that lets a second one start.
+type JobLive = { busy: boolean; msg: string; frac: number; result: string; mediaMsg: string; mediaBusy: boolean; mediaFrac: number };
+let jobLive: JobLive = { busy: false, msg: "", frac: 0, result: "", mediaMsg: "", mediaBusy: false, mediaFrac: 0 };
+const jobSubs = new Set<() => void>(); let jobGuard: (() => void) | null = null;
+const subJob = (f: () => void) => { jobSubs.add(f); return () => { jobSubs.delete(f); }; };
+const getJob = () => jobLive;
+function setJob(p: Partial<JobLive>) {
+  let same = true; for (const k in p) if ((jobLive as any)[k] !== (p as any)[k]) { same = false; break; }
+  if (same) return;
+  jobLive = { ...jobLive, ...p };
+  // reading the file counts too: no reload mid-import (the guard follows the job, not the screen)
+  if (jobLive.busy && !jobGuard) jobGuard = busyStart(); else if (!jobLive.busy && jobGuard) { const end = jobGuard; jobGuard = null; end(); }
+  for (const f of [...jobSubs]) { try { f(); } catch { /* next */ } }
+}
+const jobStop: { current: AbortController | null } = { current: null };
+
 export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
   const fileRef = useRef<HTMLInputElement>(null);
   const restoreRef = useRef<HTMLInputElement>(null);
   const mediaRef = useRef<HTMLInputElement>(null);
   const folderRef = useRef<HTMLInputElement>(null);
-  const stopRef = useRef<AbortController | null>(null);
-  const [mediaMsg, setMediaMsg] = useState("");
-  const [mediaBusy, setMediaBusy] = useState(false);
-  const [mediaFrac, setMediaFrac] = useState(0);
+  const stopRef = jobStop;
+  const live = useSyncExternalStore(subJob, getJob, getJob);
+  const { busy, msg, frac, result, mediaMsg, mediaBusy, mediaFrac } = live;
+  const setBusy = (x: boolean) => setJob({ busy: x }); const setMsg = (x: string) => setJob({ msg: x }); const setFrac = (x: number) => setJob({ frac: x });
+  const setResult = (x: string | ((prev: string) => string)) => setJob({ result: typeof x === "function" ? x(jobLive.result) : x });
+  const setMediaMsg = (x: string) => setJob({ mediaMsg: x }); const setMediaBusy = (x: boolean) => setJob({ mediaBusy: x }); const setMediaFrac = (x: number) => setJob({ mediaFrac: x });
   const [quota, setQuota] = useState<{ used: number; free: number; persisted: boolean } | null>(null);
   useEffect(() => { (async () => { try { const e = await navigator.storage?.estimate?.(); const p = (await navigator.storage?.persisted?.()) ?? false; if (e) setQuota({ used: e.usage ?? 0, free: Math.max(0, (e.quota ?? 0) - (e.usage ?? 0)), persisted: p }); } catch { /* not available */ } })(); }, [mediaBusy]);
   async function onMedia(input: File | File[] | { handles: Map<string, { getFile(): Promise<File> }> }) {
@@ -101,13 +120,9 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
     } catch (e: any) { setMediaMsg("Failed: " + (e?.message ?? e)); }
     finally { setBusy(false); setMediaBusy(false); }
   }
-  const [busy, setBusy] = useState(false);
-  useEffect(() => (busy ? busyStart() : undefined), [busy]); // reading the file counts too: no reload mid-import
   const [dlParts, setDlParts] = useState<{ name: string; blob: Blob }[]>([]);
-  const [msg, setMsg] = useState("");
-  const [frac, setFrac] = useState(0);
-  const [result, setResult] = useState<string>("");
   const [dataMsg, setDataMsg] = useState<string>("");
+  const [dataBusy, setDataBusy] = useState(false); const dataLock = useRef(false);
   const [last, setLast] = useState<{ at: number; summary: any } | null>(null);
   const [skipLanguages, setSkipLanguages] = useState(false);
   const s = store.settings;
@@ -152,7 +167,8 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
     try {
       setMsg("Reading file");
       if (/\.json$/i.test(file.name)) {
-        const text = await file.text(); const json = JSON.parse(text);
+        // 2.1: the file's text (tens of MB for a big deck) is let go as soon as it is parsed, not held for the whole import
+        const json = JSON.parse(await file.text());
         if (json?.yuzu_curation === 1) { setMsg("Applying curation"); setResult(await store.importCuration(json, (m, f) => { setMsg(m); setFrac(f); })); return; }
         setResult(await store.importPack(json));
         return;
@@ -414,11 +430,14 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
         <SketchyRow />
         <div className="small muted">{store.notes.size.toLocaleString()} notes · {store.cards.size.toLocaleString()} cards · {store.reviews.length.toLocaleString()} reviews on this device. A quick backup holds only what cannot be rebuilt (reviews, scheduling, settings, your hooks; about 1 MB); the full one includes every card's text.</div>
         <div className="row" style={{ marginTop: 10 }}>
-          <button className="btn grow" onClick={async () => { const blob = await store.backupBlob(true); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `yuzu-quick-${dmy()}.json`; try { localStorage.setItem("yuzu-last-backup", String(Date.now())); } catch { /* fine */ } a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }}>Quick backup</button>
+          <button className="btn grow" disabled={dataBusy} onClick={async () => { if (dataLock.current) return; dataLock.current = true; setDataBusy(true); try { const blob = await store.backupBlob(true); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `yuzu-quick-${dmy()}.json`; try { localStorage.setItem("yuzu-last-backup", String(Date.now())); } catch { /* fine */ } a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); } catch (err: any) { setDataMsg("Backup failed: " + (err?.message ?? String(err))); } finally { dataLock.current = false; setDataBusy(false); } }}>Quick backup</button>
           <FullBackupButton />
-          <button className="btn grow" onClick={() => restoreRef.current?.click()}>Restore backup</button>
+          <button className="btn grow" disabled={dataBusy || busy} onClick={() => restoreRef.current?.click()}>Restore backup</button>
           <input ref={restoreRef} type="file" accept=".json,application/json" style={{ display: "none" }} onChange={async (e) => {
-            const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; setDataMsg("");
+            const f = e.target.files?.[0]; e.target.value = ""; if (!f || dataLock.current) return; setDataMsg("");
+            /* 2.1: one backup or restore at a time (a second press used to start a second merge alongside the first) */
+            dataLock.current = true; setDataBusy(true);
+            try {
             const fail = (m: string) => { setDataMsg("Restore failed: " + m); snackbar("Restore failed"); };
             let data: any; try { data = JSON.parse(await f.text()); } catch { fail(`${f.name} is not a backup file Yuzu can read.`); return; }
             let info; try { info = store.describeBackupFile(data); } catch (err: any) { fail(err?.message ?? String(err)); return; }
@@ -426,6 +445,7 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
             if (!(await confirmSheet({ title: `Merge the backup${info.at ? ` from ${fmtDate(info.at)}` : ""} into this device?`, sub: `${info.quick ? "A quick backup: " : ""}${what}. Cards and reviews merge with what is here (the later change of each wins).${info.settings ? " Your study settings are replaced by the backup's; this device's name, sync and look stay as they are." : ""}`, yes: "Merge backup", danger: false }))) return;
             try { const r = await store.restore(data); const m = `Restored: ${r.cards.toLocaleString()} cards, ${r.notes.toLocaleString()} notes and ${r.reviews.toLocaleString()} reviews merged${r.settings ? "; study settings taken from the backup" : ""}.`; setDataMsg(m); snackbar("Backup merged"); }
             catch (err: any) { fail(err?.message ?? String(err)); }
+            } finally { dataLock.current = false; setDataBusy(false); }
           }} />
         </div>
         {dataMsg && <p className="small" role="status" style={{ margin: "8px 0 0" }}>{dataMsg}</p>}
@@ -529,7 +549,13 @@ function AutoSend({ busy }: { busy: boolean }) {
 let tradeoffMemo: { key: string; curve: Awaited<ReturnType<typeof retentionTradeoff>>["curve"] } | null = null;
 /** Target recall as a slider: under the thumb, live, what that choice costs (a simulated year with the user's own data). */
 function RetentionSlider() {
-  const s = store.settings; const perDay = Math.max(1, s.newPerDay || 10);
+  // 2.1: with "No limits" on (stored as 9999) the simulated year uses the pace of new cards actually kept over the last two weeks
+  const s = store.settings; const perDay = useMemo(() => {
+    if (s.newPerDay < 9999) return Math.max(1, s.newPerDay || 10);
+    const from = Date.now() - 14 * 86400000; let n = 0;
+    for (let i = store.reviews.length - 1; i >= 0; i--) { const r = store.reviews[i]; if (r.ts < from) break; if (r.state === "new") n++; }
+    return Math.max(1, Math.min(200, Math.round(n / 14)) || 20);
+  }, [s.newPerDay, store.reviews.length >> 9]);
   const [rows, setRows] = useState<{ key: string; curve: Awaited<ReturnType<typeof retentionTradeoff>>["curve"] } | null>(() => tradeoffMemo);
   const key = `${perDay}:${s.scheduler.w.join(",")}:${store.reviews.length >> 9}`; // redo when the inputs change (or every ~500 reviews)
   useEffect(() => {

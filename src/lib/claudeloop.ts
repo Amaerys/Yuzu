@@ -113,11 +113,12 @@ export function buildPacket(p: PacketInput) {
   const questions: { id: string; kind: string; text: string; evidence: string; cardId?: string; noteId?: string; path?: string }[] = [];
   for (const l of p.leeches.filter((l) => !l.suspended).slice(0, 8)) questions.push({ id: `leech:${l.cardId}`, kind: "leech", text: "Forgotten again and again: rewrite it, split it, or pause it?", evidence: `${l.lapses} lapses · ${l.deck} · ${l.text}`, cardId: l.cardId, noteId: l.noteId });
   for (const d of deckRows) if (d.reviews >= 30 && d.recall !== null && d.recall < Math.round(p.settings.desiredRetention * 100) - 8) questions.push({ id: `slip:${d.path}:${weekId}`, kind: "slip", text: "Recall in this deck is well under the target this week: why, and what helps?", evidence: `${d.recall}% of ${d.reviews} reviews (target ${Math.round(p.settings.desiredRetention * 100)}%)`, path: d.path });
-  if (p.overdue >= 50) questions.push({ id: `backlog:${weekId}`, kind: "backlog", text: "A backlog is building: spread it, slow new cards, or push through?", evidence: `${p.overdue} overdue, ${p.due} due today, ${p.settings.newPerDay} new a day` });
+  if (p.overdue >= 50) questions.push({ id: `backlog:${weekId}`, kind: "backlog", text: "A backlog is building: spread it, slow new cards, or push through?", evidence: `${p.overdue} overdue, ${p.due} due today, ${p.settings.newPerDay >= 9999 ? "no daily limit on new cards" : `${p.settings.newPerDay} new a day`}` });
   if (p.note.trim()) questions.push({ id: `note:${weekId}`, kind: "note", text: p.note.trim().slice(0, 1000), evidence: "The owner's own question" });
   return {
     schema: LOOP_SCHEMA, app: "yuzu", version: p.version, generatedAt: new Date(p.now).toISOString(), week: { start: p.week.start, end: p.week.end, final: p.final }, wants: p.wants,
-    plan: { newPerDay: p.settings.newPerDay, dailyGoal: p.settings.dailyGoal, targetRecall: Math.round(p.settings.desiredRetention * 100), leechAfter: p.settings.leechThreshold },
+    /* 2.1: "No limits" is stored as 9999 new a day; the packet says so in words, so the number is not read as a plan */
+    plan: { newPerDay: p.settings.newPerDay, ...(p.settings.newPerDay >= 9999 ? { noLimits: true } : {}), dailyGoal: p.settings.dailyGoal, targetRecall: Math.round(p.settings.desiredRetention * 100), leechAfter: p.settings.leechThreshold },
     summary: { reviews: wk.length, recall: pct(ok, wk.length), daysStudied: days.size, minutes: Math.round([...days.values()].reduce((s, x) => s + x.ms, 0) / 60000), newSeen: p.newCardsSeenThisWeek, dueNow: p.due, overdue: p.overdue, totalCards: p.totalCards },
     days: [...days].sort().map(([date, x]) => ({ date, reviews: x.n, recall: pct(x.ok, x.n), minutes: Math.round(x.ms / 60000) })),
     decks: deckRows, leeches: p.leeches.slice(0, 20), improve: p.improve.slice(0, 20), exams: p.exams,

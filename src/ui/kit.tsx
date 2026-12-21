@@ -17,9 +17,12 @@ const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([typ
  *  Escape and Android back are useBack's (topmost overlay only). */
 export function useDialog(_onClose?: () => void) {
   const ref = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLElement | null>(typeof document !== "undefined" ? (document.activeElement as HTMLElement | null) : null);
   useEffect(() => {
-    const el = ref.current; const a0 = document.activeElement as HTMLElement | null; const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden"; el?.focus({ preventScroll: true });
+    // 2.1: the opener is what had focus when the dialog was first drawn (a field inside that focuses itself would otherwise be taken for it),
+    // and a field inside that already has focus keeps it.
+    const el = ref.current; const a0 = [opener.current, document.activeElement as HTMLElement | null].find((x) => !!x && x !== document.body && x.isConnected && !(el && el.contains(x))) ?? null; const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden"; if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true });
     // Everything behind (the app, sheets further down) is inert: no Tab, no screen reader, no stray clicks. Toasts and the snackbar stay live.
     const behind = [document.getElementById("root"), ...document.querySelectorAll<HTMLElement>("body > .sheet-backdrop, body > [role=dialog]")]
       .filter((x): x is HTMLElement => !!x && !!el && !x.contains(el) && !x.hasAttribute("inert"));
@@ -41,7 +44,10 @@ export function useDialog(_onClose?: () => void) {
       document.removeEventListener("keydown", onKey); const i = el ? dialogs.indexOf(el) : -1; if (i >= 0) dialogs.splice(i, 1);
       for (const x of behind) x.removeAttribute("inert");
       if (!dialogs.length) document.body.style.overflow = prevOverflow;
-      if (prevFocus?.isConnected) prevFocus.focus?.({ preventScroll: true });
+      // Focus goes back only when it was left with the closed dialog (now on the page); a field that took it meanwhile keeps it.
+      const now = document.activeElement; if (now && now !== document.body && !(el && el.contains(now))) return;
+      const back = prevFocus?.isConnected ? prevFocus : dialogs[dialogs.length - 1] ?? null;
+      back?.focus?.({ preventScroll: true });
     };
   }, []);
   return ref;
@@ -208,7 +214,8 @@ export function useHold(onHold: ((p: HoldPoint) => void) | null, ms = 500) {
       timer.current = setTimeout(() => { held.current = true; setPressing(false); buzz(12); onHold(p); }, ms);
     },
     onPointerMove: (e: React.PointerEvent) => { if (start.current && Math.hypot(e.clientX - start.current.x, e.clientY - start.current.y) > 10) cancel(); },
-    onPointerUp: cancel, onPointerLeave: cancel, onPointerCancel: cancel,
+    // 2.1: after a hold, only the click that belongs to this press is swallowed. A touch hold sends no click, and the flag used to wait for the next one (Enter or pad A on the row).
+    onPointerUp: () => { cancel(); if (held.current) setTimeout(() => { held.current = false; }, 400); }, onPointerLeave: cancel, onPointerCancel: () => { cancel(); held.current = false; },
     // Right-click, the ContextMenu key, Shift+F10 (and pad Y / key M, which send a contextmenu) open the same menu as a
     // hold. A touch long-press also fires contextmenu, but there the hold timer already answers it.
     onContextMenu: (e: React.MouseEvent) => { e.preventDefault(); if ((e.nativeEvent as PointerEvent).pointerType === "touch") return; cancel(); onHold({ x: e.clientX, y: e.clientY, target: e.target as Element }); },

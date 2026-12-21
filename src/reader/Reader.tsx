@@ -7,8 +7,9 @@ import { speak, stopSpeaking } from "../lib/voice";
 import { sanitizeHtml } from "../lib/sanitize";
 import { wordAt } from "../ui/Word";
 import { snackbar, confirmSheet } from "../ui/kit";
+import { useBack } from "../ui/useBack";
 import { pullPlaces, pushPlaces } from "./placesync";
-import { addFiles, getBook, listBooks, loadLocal, saveLocal, saveMarksFor, saveWords, removeBook, touchBook, hashId, prefsFromText, prefsToText, DEFAULT_PREFS, type BookInfo, type Prefs, type Mark } from "./books";
+import { addFiles, getBook, listBooks, loadLocal, saveLocal, addMarkFor, removeMarkFor, addWord, saveWords, removeBook, touchBook, hashId, prefsFromText, prefsToText, DEFAULT_PREFS, type BookInfo, type Prefs, type Mark } from "./books";
 import { epubDoc, htmlDoc, textDoc, type Doc } from "./docs";
 import { listStories, storyDoc, lineBack, spoilerSafe, type StoryInfo } from "./story";
 
@@ -50,11 +51,16 @@ export default function Reader({ onStudy }: { onStudy?: (path: string) => void }
   // Places from the other devices come in when the shelf opens and whenever a sync lands; this device's go out when a
   // book closes or the app goes to the background.
   const sv = useSyncExternalStore(store.subscribe, () => store.settings, () => store.settings);
-  useEffect(() => { if (pullPlaces()) refresh(); }, [sv]);
+  // 2.1: an open book is told when highlights came in, so it shows them (and never writes its older list over them)
+  const [pulled, setPulled] = useState(0);
+  useEffect(() => { if (pullPlaces()) { refresh(); setPulled((n) => n + 1); } }, [sv]);
   useEffect(() => { const f = () => { if (document.visibilityState === "hidden") void pushPlaces(); }; document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f); }, []);
+  // 2.1: leaving the Read tab with a book still open (another tab, a study session) lets go of the book's pictures and hands the place to the sync, like closing it
+  const openNow = useRef<Open | null>(null); openNow.current = open;
+  useEffect(() => () => { const o = openNow.current; if (!o) return; if (o.kind === "doc") o.doc.urls.forEach((u) => URL.revokeObjectURL(u)); void pushPlaces(); }, []);
 
-  if (open?.kind === "doc") return <FlowView key={open.doc.id} doc={open.doc} hidden={open.hidden ?? 0} onClose={close} onShowAll={open.root ? () => openStory(open.root!, true) : undefined} onStudy={open.root && onStudy ? () => onStudy(open.root!) : undefined} />;
-  if (open?.kind === "pdf") return <Suspense fallback={<div className="rd-wait">Loading the PDF part…</div>}><PdfView book={open.book} blob={open.blob} onClose={close} /></Suspense>;
+  if (open?.kind === "doc") return <FlowView key={open.doc.id} doc={open.doc} hidden={open.hidden ?? 0} syncTick={pulled} onClose={close} onShowAll={open.root ? () => openStory(open.root!, true) : undefined} onStudy={open.root && onStudy ? () => onStudy(open.root!) : undefined} />;
+  if (open?.kind === "pdf") return <Suspense fallback={<div className="rd-wait">Loading the PDF part…</div>}><PdfView book={open.book} blob={open.blob} syncTick={pulled} onClose={close} /></Suspense>;
 
   const local = loadLocal(); const groups = new Map<string, StoryInfo[]>(); for (const s of stories) { const a = groups.get(s.group); if (a) a.push(s); else groups.set(s.group, [s]); }
   const recent = [...(books ?? []).filter((b) => b.opened).map((b) => ({ at: b.opened, run: () => openBook(b), title: b.title, pct: pctOf(b.id) })), ...stories.filter((s) => local.places["s:" + s.root]).map((s) => ({ at: local.places["s:" + s.root].at, run: () => openStory(s.root), title: s.title, pct: pctOf("s:" + s.root) }))].sort((a, b) => b.at - a.at)[0];
@@ -87,7 +93,7 @@ export default function Reader({ onStudy }: { onStudy?: (path: string) => void }
 
 function SavedWords() {
   const [words, setWords] = useState(() => loadLocal().words);
-  const send = () => { const blob = new Blob([JSON.stringify({ yuzu_reader_words: 1, for_claude: "Words the owner saved while reading. Make vocabulary cards (word, meaning, article, plural, example = the sentence it was found in) as a Yuzu pack.", words }, null, 1)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `yuzu-saved-words-${today()}.json`; a.click(); };
+  const send = () => { const blob = new Blob([JSON.stringify({ yuzu_reader_words: 1, for_claude: "Words the owner saved while reading. Make vocabulary cards (word, meaning, article, plural, example = the sentence it was found in) as a Yuzu pack.", words }, null, 1)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `yuzu-saved-words-${today()}.json`; a.click(); const u = a.href; setTimeout(() => URL.revokeObjectURL(u), 30000); };
   return (<details className="rd-group"><summary><h2 className="rd-h">Saved words</h2><span className="small muted">{words.length}</span></summary>
     <ul className="rd-words">{words.slice(-200).reverse().map((w) => <li key={w.w + w.at}><b>{w.w}</b> <span className="small muted">{w.s}</span></li>)}</ul>
     <div className="row"><button className="btn grow" onClick={send}>Save as a file for Claude</button><button className="btn" onClick={() => { saveWords([]); setWords([]); }}>Clear</button></div></details>);
@@ -97,7 +103,7 @@ type Panel = null | "toc" | "look" | "find" | "cmd" | "marks";
 const FONT: Record<Prefs["font"], string> = { serif: 'Georgia, "Iowan Old Style", "Palatino Linotype", serif', sans: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', mono: 'ui-monospace, "Cascadia Mono", Menlo, monospace', card: "var(--card-font, Georgia, serif)" };
 const PAPER: Record<Prefs["paper"], [string, string] | null> = { theme: null, sepia: ["#f4ecd8", "#3b2f1e"], white: ["#ffffff", "#1a1a1a"], night: ["#0d0f14", "#c9cfdb"] };
 
-function FlowView({ doc, hidden, onClose, onShowAll, onStudy }: { doc: Doc; hidden: number; onClose: () => void; onShowAll?: () => void; onStudy?: () => void }) {
+function FlowView({ doc, hidden, onClose, onShowAll, onStudy, syncTick = 0 }: { doc: Doc; hidden: number; onClose: () => void; onShowAll?: () => void; onStudy?: () => void; /** goes up when highlights arrived from another device */ syncTick?: number }) {
   const [prefs, setPrefsState] = useState<Prefs>(() => loadLocal().prefs);
   const setPrefs = (p: Partial<Prefs>) => setPrefsState((cur) => { const n = { ...cur, ...p }; saveLocal({ prefs: n }); return n; });
   const [panel, setPanel] = useState<Panel>(null);
@@ -109,6 +115,9 @@ function FlowView({ doc, hidden, onClose, onShowAll, onStudy }: { doc: Doc; hidd
   const [marks, setMarks] = useState<Mark[]>(() => loadLocal().marks[doc.id] ?? []);
   const [speakingOn, setSpeakingOn] = useState(false);
   const scroller = useRef<HTMLDivElement>(null); const speakRun = useRef(0);
+  // 2.1: the phone's Back button closes the word bubble, then the open panel, then the book (it used to leave the app), like Esc
+  useBack(true, () => { if (bubble) setBubble(null); else if (panel) setPanel(null); else onClose(); });
+  useEffect(() => { if (syncTick) setMarks(loadLocal().marks[doc.id] ?? []); }, [syncTick]);
   const html = useMemo(() => doc.sections.map((s) => s.html), [doc]);
   // A long book is laid out a few chapters at a time: everything up to the saved place at once (so the place is exact),
   // the rest while the reader is idle. Nothing above what you are reading ever changes height.
@@ -124,7 +133,7 @@ function FlowView({ doc, hidden, onClose, onShowAll, onStudy }: { doc: Doc; hidd
     requestAnimationFrame(() => { const el = p ? secEl(p.sec) : null; if (el && p) sc.scrollTop = Math.round(el.offsetTop + p.frac * el.offsetHeight); requestAnimationFrame(() => { restoring.current = false; measure(); }); });
     const t0 = Date.now(); let active = t0; const tick = setInterval(() => { if (document.visibilityState === "visible" && Date.now() - active < 90_000) addReading(15); }, 15_000);
     const touch = () => { active = Date.now(); }; sc.addEventListener("scroll", touch, { passive: true }); sc.addEventListener("pointerdown", touch, { passive: true });
-    return () => { clearInterval(tick); stopSpeaking(); speakRun.current++; };
+    return () => { clearInterval(tick); stopSpeaking(); speakRun.current++; sc.removeEventListener("scroll", touch); sc.removeEventListener("pointerdown", touch); cancelAnimationFrame(raf.current); };
   }, [doc.id]);
   const restoring = useRef(false);
   const measure = useCallback(() => {
@@ -158,16 +167,17 @@ function FlowView({ doc, hidden, onClose, onShowAll, onStudy }: { doc: Doc; hidd
     sc.addEventListener("touchstart", ts, { passive: true }); sc.addEventListener("touchmove", tm, { passive: false }); sc.addEventListener("touchend", te); sc.addEventListener("touchcancel", te);
     return () => { sc.removeEventListener("touchstart", ts); sc.removeEventListener("touchmove", tm); sc.removeEventListener("touchend", te); sc.removeEventListener("touchcancel", te); };
   }, []);
-  const saveMarks = (next: Mark[]) => { setMarks(next); saveMarksFor(doc.id, next); };
-  const addMark = (note?: string) => { if (!sel) return; saveMarks([...marks, { id: hashId(sel.text + Date.now()), sec: sel.sec, text: sel.text.slice(0, 600), note, at: Date.now() }]); window.getSelection()?.removeAllRanges(); setSel(null); snackbar("Highlighted"); };
+  // 2.1: one highlight is added to, or taken from, what is stored now, so the ones that came in from another device while the book
+  // was open are kept (the list loaded at opening used to be written back, and the others were deleted on every device)
+  const addMark = (note?: string) => { if (!sel) return; setMarks(addMarkFor(doc.id, { id: hashId(sel.text + Date.now()), sec: sel.sec, text: sel.text.slice(0, 600), note, at: Date.now() })); window.getSelection()?.removeAllRanges(); setSel(null); snackbar("Highlighted"); };
   const makeCard = async () => {
-    if (!sel) return; const s = sel.sentence || sel.text; let gap = sel.text.trim();
-    if (gap.length > 40 || gap === s.trim() || !s.includes(gap)) gap = (s.match(/[\p{L}]{4,}/gu) ?? [s.split(/\s+/)[0]]).sort((a, b) => b.length - a.length)[0];
+    if (!sel) return; const s = sel.sentence || sel.text; let gap = sel.text.trim(); let own = true;
+    if (gap.length > 40 || gap === s.trim() || !s.includes(gap)) { own = false; gap = (s.match(/[\p{L}]{4,}/gu) ?? [s.split(/\s+/)[0]]).sort((a, b) => b.length - a.length)[0]; }
     const text = s.replace(gap, `{{c1::${gap}}}`); if (!text.includes("{{c1::")) { snackbar("Select a word or a sentence first"); return; }
-    const msg = await store.importPack({ yuzu_pack: 1, id: "reader-" + doc.id, name: `From reading · ${doc.title}`, category: `Reading::${doc.title.replace(/::/g, " ")}`, lang: doc.lang ?? undefined, cards: [{ id: hashId(s), type: "cloze", text, extra: `<small>${doc.title} · ${doc.sections[sel.sec]?.title ?? ""}</small>`, source: `${doc.title} · ${doc.sections[sel.sec]?.title ?? ""}` }] });
+    const msg = await store.importPack({ yuzu_pack: 1, id: "reader-" + doc.id, name: `From reading · ${doc.title}`, category: `Reading::${doc.title.replace(/::/g, " ")}`, lang: doc.lang ?? undefined, cards: [{ id: own ? hashId(s + "\u0001" + gap) : hashId(s) /* 2.1: a second word picked in the same sentence is its own card (it used to replace the first) */, type: "cloze", text, extra: `<small>${doc.title} · ${doc.sections[sel.sec]?.title ?? ""}</small>`, source: `${doc.title} · ${doc.sections[sel.sec]?.title ?? ""}` }] });
     window.getSelection()?.removeAllRanges(); setSel(null); snackbar(/added|updated/i.test(msg) ? `Card made: “${gap}” is the gap` : msg);
   };
-  const sendMarks = () => { const blob = new Blob([JSON.stringify({ yuzu_reader_highlights: 1, for_claude: "Highlights the owner made while reading. Turn them into a Yuzu pack (gap cards with translation, in reading order).", book: doc.title, highlights: marks.map((m) => ({ chapter: doc.sections[m.sec]?.title, text: m.text, note: m.note })) }, null, 1)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `yuzu-highlights-${doc.title.replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 40)}-${today()}.json`; a.click(); };
+  const sendMarks = () => { const blob = new Blob([JSON.stringify({ yuzu_reader_highlights: 1, for_claude: "Highlights the owner made while reading. Turn them into a Yuzu pack (gap cards with translation, in reading order).", book: doc.title, highlights: marks.map((m) => ({ chapter: doc.sections[m.sec]?.title, text: m.text, note: m.note })) }, null, 1)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `yuzu-highlights-${doc.title.replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 40)}-${today()}.json`; a.click(); const u = a.href; setTimeout(() => URL.revokeObjectURL(u), 30000); };
 
   // ---- taps: a line opens its card; a word shows its meaning; the middle shows or hides the bar ------------------------
   const hold = useRef<{ t: number; x: number; y: number } | null>(null);
@@ -184,7 +194,7 @@ function FlowView({ doc, hidden, onClose, onShowAll, onStudy }: { doc: Doc; hidd
     const r = sc.getBoundingClientRect(); const fx = (e.clientX - r.left) / r.width;
     if (prefs.tapTurn && prefs.mode === "pages" && fx < 0.22) page(-1); else if (prefs.tapTurn && prefs.mode === "pages" && fx > 0.78) page(1); else setBar((b) => !b);
   };
-  const saveWord = () => { if (!bubble) return; const l = loadLocal(); if (!l.words.some((w) => w.w === bubble.word)) saveLocal({ words: [...l.words, { w: bubble.word, s: bubble.sentence.slice(0, 240), from: doc.title, at: Date.now() }] }); snackbar(`“${bubble.word}” saved`); setBubble(null); };
+  const saveWord = () => { if (!bubble) return; addWord(bubble.word, bubble.sentence, doc.title); snackbar(`“${bubble.word}” saved`); setBubble(null); };
   useEffect(() => {
     const onSel = () => { const s = window.getSelection(); const text = s?.toString().trim() ?? ""; const sc = scroller.current; if (!s || !text || !sc || !s.rangeCount || !sc.contains(s.anchorNode)) { setSel(null); return; }
       const r = s.getRangeAt(0).getBoundingClientRect(); const host = (s.anchorNode instanceof Element ? s.anchorNode : s.anchorNode?.parentElement)?.closest<HTMLElement>("[data-sec]"); const para = (s.anchorNode instanceof Element ? s.anchorNode : s.anchorNode?.parentElement)?.closest("p, li, blockquote, div")?.textContent ?? text;
@@ -271,7 +281,7 @@ function FlowView({ doc, hidden, onClose, onShowAll, onStudy }: { doc: Doc; hidd
       {bubble && <div className="rd-bubble" style={{ left: Math.min(window.innerWidth - 250, Math.max(8, bubble.x - 120)), top: bubble.y + 18 }} role="dialog" aria-label={bubble.word}><b>{bubble.word}</b><span>{bubble.meaning ?? "not in your word cards"}</span><div className="row"><button className="btn" onClick={saveWord}>Save word</button><button className="btn" onClick={() => { speak(bubble.word, doc.lang || "de-DE"); }}>Hear</button></div></div>}
       {sel && !bubble && <div className="rd-selbar" style={{ left: Math.min(window.innerWidth - 270, Math.max(8, sel.x - 130)), top: Math.max(8, sel.y - 52) }}><button onPointerDown={(e) => { e.preventDefault(); addMark(); }}>Highlight</button><button onPointerDown={(e) => { e.preventDefault(); const n = window.prompt("Note for this highlight") ?? undefined; if (n !== undefined) addMark(n); }}>Note</button><button onPointerDown={(e) => { e.preventDefault(); makeCard(); }}>Make card</button></div>}
       {panel === "toc" && <aside className="rd-panel" role="dialog" aria-label="Contents"><h3>Contents</h3><div className="rd-list">{doc.sections.map((s, i) => <button key={i} className={i === sec ? "on" : ""} onClick={() => go(i)}>{s.title}</button>)}</div></aside>}
-      {panel === "marks" && <aside className="rd-panel" role="dialog" aria-label="Highlights and notes"><h3>Highlights and notes</h3>{!marks.length && <p className="small muted">Select text and choose Highlight, Note or Make card.</p>}<div className="rd-list">{marks.map((m) => <div key={m.id} className="rd-markrow"><button onClick={() => go(m.sec)}><span className="small muted">{doc.sections[m.sec]?.title}</span>{m.text.slice(0, 160)}{m.note && <i>{m.note}</i>}</button><button className="rd-x" aria-label="Remove highlight" onClick={() => saveMarks(marks.filter((x) => x.id !== m.id))}>✕</button></div>)}</div>{marks.length > 0 && <button className="btn block" onClick={sendMarks}>Save as a file for Claude</button>}</aside>}
+      {panel === "marks" && <aside className="rd-panel" role="dialog" aria-label="Highlights and notes"><h3>Highlights and notes</h3>{!marks.length && <p className="small muted">Select text and choose Highlight, Note or Make card.</p>}<div className="rd-list">{marks.map((m) => <div key={m.id} className="rd-markrow"><button onClick={() => go(m.sec)}><span className="small muted">{doc.sections[m.sec]?.title}</span>{m.text.slice(0, 160)}{m.note && <i>{m.note}</i>}</button><button className="rd-x" aria-label="Remove highlight" onClick={() => setMarks(removeMarkFor(doc.id, m.id))}>✕</button></div>)}</div>{marks.length > 0 && <button className="btn block" onClick={sendMarks}>Save as a file for Claude</button>}</aside>}
       {panel === "find" && <div className="rd-find" role="search"><input autoFocus type="search" placeholder="Find in this text" value={q} onChange={(e) => setQ(e.target.value)} /><span className="small muted">{q.trim().length < 2 ? "" : hits.length ? `${hitAt + 1} of ${hits.length}` : "not found"}</span><button className="rd-ib" onClick={() => step(-1)} aria-label="Previous">↑</button><button className="rd-ib" onClick={() => step(1)} aria-label="Next">↓</button><button className="rd-ib" onClick={() => { setPanel(null); setQ(""); }} aria-label="Close find">✕</button></div>}
       {panel === "look" && <LookPanel prefs={prefs} setPrefs={setPrefs} onClose={() => setPanel(null)} />}
       {panel === "cmd" && <Palette commands={commands} onClose={() => setPanel(null)} />}

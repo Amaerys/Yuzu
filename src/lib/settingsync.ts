@@ -122,6 +122,16 @@ export function sanitizeSettings<T extends Obj>(s: T, d: Obj): T {
   for (const k of ["pins", "smart", "deadlines", "hiddenFields", "applied"]) o[k] = arr(o[k], d[k]);
   for (const k of ["bosses", "deckMap"]) o[k] = obj(o[k], d[k]);
   o.deckOpts = cleanDeckOpts(o.deckOpts); o.deckStyles = cleanDeckStyles(o.deckStyles);
+  // 2.1: the limits that were set before "No limits" was ticked (unticking puts them back). Anything else here is dropped.
+  if (o.limitsBefore !== undefined) {
+    const b = o.limitsBefore as Obj | null; let out: Obj | null = null;
+    if (b && typeof b === "object" && !Array.isArray(b)) {
+      out = { newPerDay: num(b.newPerDay, 0, 9998, 20), maxReviewsPerDay: num(b.maxReviewsPerDay, 0, 99999, 0) }; const decks: Obj = {};
+      if (b.decks && typeof b.decks === "object" && !Array.isArray(b.decks)) for (const [p, v] of Object.entries(b.decks as Obj).slice(0, 2000)) { if (!p || p.length > 400 || !v || typeof v !== "object") continue; const e: Obj = {}; for (const k of ["newPerDay", "newPerChapter"]) if (typeof v[k] === "number" && Number.isFinite(v[k])) e[k] = Math.max(0, Math.min(9998, Math.round(v[k]))); if (Object.keys(e).length) decks[p] = e; }
+      out.decks = decks;
+    }
+    o.limitsBefore = out;
+  }
   // 1.15: story save files (deck root → a few short flags) and explain-it answers (note id → text), kept within bounds
   if (o.deckSave !== undefined) { const out: Obj = {}; if (o.deckSave && typeof o.deckSave === "object" && !Array.isArray(o.deckSave)) for (const [root, v] of Object.entries(o.deckSave as Obj).slice(0, 500)) { if (v === null) { out[root] = null; continue; } if (!v || typeof v !== "object" || Array.isArray(v) || root.length > 400) continue; const f: Obj = {}; for (const [k, x] of Object.entries(v as Obj).slice(0, 200)) if (/^[\w.-]{1,40}$/.test(k) && (typeof x === "string" || typeof x === "number")) f[k] = String(x).slice(0, 80); out[root] = f; } o.deckSave = out; }
   if (o.explains !== undefined) { const out: Obj = {}; if (o.explains && typeof o.explains === "object" && !Array.isArray(o.explains)) for (const [nid, v] of Object.entries(o.explains as Obj).slice(0, 5000)) { if (v === null) { out[nid] = null; continue; } const t = (v as Obj)?.t; if (typeof t === "string" && t.trim()) out[nid] = { t: t.slice(0, 4000), at: Number((v as Obj).at) || 0 }; } o.explains = out; }

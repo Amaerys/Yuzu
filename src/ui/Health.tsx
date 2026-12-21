@@ -25,9 +25,11 @@ export function HealthCheck({ path, onClose }: { path: string; onClose: () => vo
   const dupeCount = r ? r.dupes.reduce((a, g) => a + g.length - 1, 0) : 0;
   const emptyCards = r ? r.empty.flatMap((e) => store.cardsOfNote(e.nid)).filter((c) => !c.suspended) : [];
   async function mergeAll() {
-    if (!r || !(await confirmSheet({ title: `Merge ${dupeCount.toLocaleString()} duplicate${dupeCount === 1 ? "" : "s"}?`, sub: "Each copy joins the one with the most reviews: tags are combined and the stronger history wins. Library › Similar cards › merged can undo each one.", yes: "Merge them", danger: false }))) return;
-    let i = 0; for (const g of r.dupes) for (const drop of g.slice(1)) { setBusy(`Merging ${++i} of ${dupeCount}`); await store.mergeNotes(g[0], drop); }
-    setBusy(""); snackbar(`Merged ${i.toLocaleString()} duplicate${i === 1 ? "" : "s"}`); setRun((x) => x + 1);
+    if (!r || !(await confirmSheet({ title: `Merge ${dupeCount.toLocaleString()} duplicate${dupeCount === 1 ? "" : "s"}?`, sub: "Each copy joins the one you can still study (of those, the one with the most reviews): tags are combined and the stronger history wins. Library › Similar cards › merged can undo each one.", yes: "Merge them", danger: false }))) return;
+    let i = 0;
+    try { for (const g of r.dupes) for (const drop of g.slice(1)) { setBusy(`Merging ${i + 1} of ${dupeCount}`); await store.mergeNotes(g[0], drop); i++; } snackbar(`Merged ${i.toLocaleString()} duplicate${i === 1 ? "" : "s"}`); }
+    catch (e: any) { snackbar(`Stopped after ${i.toLocaleString()} of ${dupeCount.toLocaleString()}: ${e?.message ?? String(e)}`); }
+    finally { setBusy(""); setRun((x) => x + 1); }
   }
   async function pauseEmpty() {
     const ids = emptyCards.map((c) => c.id); if (!ids.length) return;

@@ -5,10 +5,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 import { store } from "../lib/store";
 import { lookup } from "../lib/lexicon";
-import { speak } from "../lib/voice";
+import { speak, stopSpeaking } from "../lib/voice";
 import { wordAt } from "../ui/Word";
 import { snackbar } from "../ui/kit";
-import { hashId, loadLocal, saveLocal, saveMarksFor, touchBook, type BookInfo, type Mark, type Prefs } from "./books";
+import { useBack } from "../ui/useBack";
+import { hashId, loadLocal, saveLocal, addMarkFor, removeMarkFor, addWord, touchBook, type BookInfo, type Mark, type Prefs } from "./books";
 import { LookPanel, Palette } from "./Reader";
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL("./assets/pdf.worker.min.mjs", document.baseURI).href;
@@ -17,7 +18,7 @@ interface Outline { title: string; page: number; depth: number }
 type Panel = null | "toc" | "look" | "find" | "cmd" | "marks" | "thumbs";
 const today = () => new Date().toISOString().slice(0, 10);
 
-export default function PdfView({ book, blob, onClose }: { book: BookInfo; blob: Blob; onClose: () => void }) {
+export default function PdfView({ book, blob, onClose, syncTick = 0 }: { book: BookInfo; blob: Blob; onClose: () => void; /** goes up when highlights arrived from another device */ syncTick?: number }) {
   const [pdf, setPdf] = useState<Pdf | null>(null); const [error, setError] = useState("");
   const [size, setSize] = useState<{ w: number; h: number }[]>([]);          // page sizes at scale 1 (points)
   const [prefs, setPrefsState] = useState<Prefs>(() => loadLocal().prefs);
@@ -30,6 +31,8 @@ export default function PdfView({ book, blob, onClose }: { book: BookInfo; blob:
   const [bubble, setBubble] = useState<{ x: number; y: number; word: string; sentence: string; meaning: string | null } | null>(null);
   const [sel, setSel] = useState<{ x: number; y: number; text: string; page: number } | null>(null);
   const scroller = useRef<HTMLDivElement>(null); const rendered = useRef(new Map<number, { cancel: () => void }>()); const restoring = useRef(true);
+  // 2.1: the phone's Back button closes the word bubble, then the open panel, then the book (it used to leave the app), like Esc
+  useBack(true, () => { if (bubble) setBubble(null); else if (panel) setPanel(null); else onClose(); });
 
   // ---- open ---------------------------------------------------------------------------------------------------------------
   useEffect(() => {
@@ -48,8 +51,14 @@ export default function PdfView({ book, blob, onClose }: { book: BookInfo; blob:
   }, [blob, book.id]);
 
   // ---- layout: the scale that fits, and each page's box -------------------------------------------------------------------
-  useEffect(() => { const sc = scroller.current; if (!sc) return; const ro = new ResizeObserver(() => setBox({ w: sc.clientWidth, h: sc.clientHeight })); ro.observe(sc); setBox({ w: sc.clientWidth, h: sc.clientHeight }); return () => ro.disconnect(); }, [pdf]);
-  const scaleOf = useCallback((i: number) => { const s = size[i]; if (!s) return 1; const pad = box.w < 600 ? 0 : 24; const two = !!prefs.pdfTwo && box.w >= 900; const fitW = two ? (box.w - pad - 8) / 2 / s.w : (box.w - pad) / s.w; const fit = prefs.pdfFit === "page" ? Math.min(fitW, (box.h - 12) / s.h) : Math.min(fitW, box.w > 1100 ? 1100 / s.w : fitW); return Math.max(0.2, fit * zoom); }, [size, box, prefs.pdfFit, prefs.pdfTwo, zoom]);
+  // 2.1: the size is read once the window has stopped changing (every step of a resize used to throw away and redraw every page on screen)
+  useEffect(() => {
+    const sc = scroller.current; if (!sc) return; let t = 0;
+    const read = () => setBox((b) => (b.w === sc.clientWidth && b.h === sc.clientHeight ? b : { w: sc.clientWidth, h: sc.clientHeight }));
+    const ro = new ResizeObserver(() => { clearTimeout(t); t = window.setTimeout(read, 150); }); ro.observe(sc); read();
+    return () => { clearTimeout(t); ro.disconnect(); };
+  }, [pdf]);
+  const scaleOf = useCallback((i: number) => { const s = size[i]; if (!s) return 1; const pad = box.w < 600 ? 0 : 24; const two = !!prefs.pdfTwo && box.w >= 900; const fitW = two ? (box.w - pad - 8) / 2 / s.w : (box.w - pad) / s.w; const fit = prefs.pdfFit === "page" ? Math.min(fitW, (box.h - 12) / s.h) : Math.min(fitW, box.w > 1100 ? 1100 / s.w : fitW); return Math.max(0.2, fit * zoom); }, [size, box.w, prefs.pdfFit === "page" ? box.h : 0, prefs.pdfFit, prefs.pdfTwo, zoom]); // 2.1: the height matters only when the whole page is fitted (the bar hiding no longer redraws the pages)
 
   // Two fingers zoom the page: the pages stretch under the fingers, and the sharp redraw comes once on release.
   useEffect(() => {
@@ -94,12 +103,20 @@ export default function PdfView({ book, blob, onClose }: { book: BookInfo; blob:
   const onScroll = () => {
     const sc = scroller.current; if (!sc) return; const y = sc.scrollTop; if (Math.abs(y - lastY.current) > 24) { if (y > lastY.current && y > 80 && !panel) setBar(false); lastY.current = y; } setBubble(null);
     cancelAnimationFrame(raf.current); raf.current = requestAnimationFrame(() => {
-      if (restoring.current) return; const mid = sc.scrollTop + 8; let i = 0; const pages = sc.querySelectorAll<HTMLElement>(".rd-page"); let lo = 0, hi = pages.length - 1; while (lo <= hi) { const m = (lo + hi) >> 1; if (pages[m].offsetTop <= mid) { i = m; lo = m + 1; } else hi = m - 1; }
+      if (restoring.current || !sc.isConnected) return; /* 2.1: not after the book was closed (a last scroll step used to save "the last page" as the place) */ const mid = sc.scrollTop + 8; let i = 0; const pages = sc.querySelectorAll<HTMLElement>(".rd-page"); let lo = 0, hi = pages.length - 1; while (lo <= hi) { const m = (lo + hi) >> 1; if (pages[m].offsetTop <= mid) { i = m; lo = m + 1; } else hi = m - 1; }
       const el = pages[i]; const frac = el ? Math.min(0.999, Math.max(0, (sc.scrollTop - el.offsetTop) / Math.max(1, el.offsetHeight))) : 0; keep.current = { i, frac }; setPageNo(sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 4 ? pages.length : i + 1);   // at the very end the last page counts, even when it is too short to reach the top
       const l = loadLocal(); saveLocal({ places: { ...l.places, [book.id]: { sec: i, frac, pct: ((i + frac) / Math.max(1, pages.length)) * 100, at: Date.now(), title: book.title } } });
     });
   };
-  const turn = (d: number) => { const sc = scroller.current; if (!sc) return; if (prefs.pdfFit === "page") goPage(pageNo + d); else sc.scrollBy({ top: d * (sc.clientHeight - 60), behavior: "smooth" }); };
+  // 2.1: to the next or the previous ROW of pages. Side by side, both pages of a row are one step (the keys for "previous page" used
+  // to land on the row already shown and stay there); counted from the page at the top of the screen, also at the very end.
+  const stepPage = (d: number) => {
+    const sc = scroller.current; if (!sc) return; const pages = sc.querySelectorAll<HTMLElement>(".rd-page"); if (!pages.length) return;
+    let j = Math.min(pages.length - 1, Math.max(0, keep.current?.i ?? pageNo - 1)); const top = pages[j].offsetTop; const by = d > 0 ? 1 : -1;
+    do { j += by; } while (pages[j] && Math.abs(pages[j].offsetTop - top) < 2);
+    if (pages[j]) goPage(j + 1);
+  };
+  const turn = (d: number) => { const sc = scroller.current; if (!sc) return; if (prefs.pdfFit === "page") stepPage(d); else sc.scrollBy({ top: d * (sc.clientHeight - 60), behavior: "smooth" }); };
 
   // ---- highlights, word meaning, cards --------------------------------------------------------------------------------------------
   const paintMarks = (i: number, layer: HTMLElement) => {
@@ -107,20 +124,25 @@ export default function PdfView({ book, blob, onClose }: { book: BookInfo; blob:
     for (const m of mine) { const key = m.text.slice(0, 60); const w = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT); let n: Node | null; while ((n = w.nextNode())) { const t = n.textContent ?? ""; const at = t.indexOf(key.slice(0, Math.min(key.length, t.length))); if (at >= 0 && t.length > 1 && key.startsWith(t.slice(at, at + key.length))) { const r = document.createRange(); r.setStart(n, at); r.setEnd(n, Math.min(t.length, at + m.text.length)); set.add(r); break; } } }
     H.set("rd-mark", set);
   };
-  const saveMarks = (next: Mark[]) => { setMarks(next); saveMarksFor(book.id, next); (CSS as any).highlights?.delete?.("rd-mark"); scroller.current?.querySelectorAll<HTMLElement>(".rd-page").forEach((h) => { const t = h.querySelector<HTMLElement>(".textLayer"); if (t) paintMarks(+h.dataset.page!, t); }); };
-  useEffect(() => () => { (CSS as any).highlights?.delete?.("rd-mark"); (CSS as any).highlights?.delete?.("rd-find"); }, []);
+  const repaint = () => { (CSS as any).highlights?.delete?.("rd-mark"); scroller.current?.querySelectorAll<HTMLElement>(".rd-page").forEach((h) => { const t = h.querySelector<HTMLElement>(".textLayer"); if (t) paintMarks(+h.dataset.page!, t); }); };
+  // 2.1: one highlight is added to, or taken from, what is stored now, so the ones that came in from another device while the book
+  // was open are kept (the list loaded at opening used to be written back, and the others were deleted on every device)
+  const putMark = (m: Mark) => { setMarks(addMarkFor(book.id, m)); repaint(); };
+  const dropMark = (id: string) => { setMarks(removeMarkFor(book.id, id)); repaint(); };
+  useEffect(() => { if (!syncTick) return; setMarks(loadLocal().marks[book.id] ?? []); repaint(); }, [syncTick]);
+  useEffect(() => () => { (CSS as any).highlights?.delete?.("rd-mark"); (CSS as any).highlights?.delete?.("rd-find"); cancelAnimationFrame(raf.current); stopSpeaking(); }, []);
   useEffect(() => {
     const onSel = () => { const s = window.getSelection(); const text = s?.toString().replace(/\s+/g, " ").trim() ?? ""; const sc = scroller.current; if (!s || !text || !sc || !s.rangeCount || !sc.contains(s.anchorNode)) { setSel(null); return; } const r = s.getRangeAt(0).getBoundingClientRect(); const host = (s.anchorNode instanceof Element ? s.anchorNode : s.anchorNode?.parentElement)?.closest<HTMLElement>(".rd-page"); setSel({ x: r.left + r.width / 2, y: r.top, text, page: +(host?.dataset.page ?? 0) }); setBubble(null); };
     document.addEventListener("selectionchange", onSel); return () => document.removeEventListener("selectionchange", onSel);
   }, []);
-  const addMark = (note?: string) => { if (!sel) return; saveMarks([...marks, { id: hashId(sel.text + Date.now()), sec: sel.page, text: sel.text.slice(0, 600), note, at: Date.now() }]); window.getSelection()?.removeAllRanges(); setSel(null); snackbar("Highlighted"); };
+  const addMark = (note?: string) => { if (!sel) return; putMark({ id: hashId(sel.text + Date.now()), sec: sel.page, text: sel.text.slice(0, 600), note, at: Date.now() }); window.getSelection()?.removeAllRanges(); setSel(null); snackbar("Highlighted"); };
   const makeCard = async () => {
     if (!sel) return; const s = sel.text; const gap = s.length <= 40 && !/\s.*\s.*\s/.test(s) ? s : (s.match(/[\p{L}]{4,}/gu) ?? [s.split(/\s+/)[0]]).sort((a, b) => b.length - a.length)[0];
     const text = s === gap ? `{{c1::${gap}}}` : s.replace(gap, `{{c1::${gap}}}`); const src = `${book.title} · p. ${sel.page + 1}`;
     const msg = await store.importPack({ yuzu_pack: 1, id: "reader-" + book.id, name: `From reading · ${book.title}`, category: `Reading::${book.title.replace(/::/g, " ")}`, cards: [{ id: hashId(s), type: "cloze", text, extra: `<small>${src}</small>`, source: src }] });
     window.getSelection()?.removeAllRanges(); setSel(null); snackbar(/added|updated/i.test(msg) ? `Card made: “${gap}” is the gap` : msg);
   };
-  const sendMarks = () => { const data = { yuzu_reader_highlights: 1, for_claude: "Highlights the owner made while reading. Turn them into a Yuzu pack (gap cards, in reading order).", book: book.title, highlights: marks.map((m) => ({ page: m.sec + 1, text: m.text, note: m.note })) }; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" })); a.download = `yuzu-highlights-${book.title.replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 40)}-${today()}.json`; a.click(); };
+  const sendMarks = () => { const data = { yuzu_reader_highlights: 1, for_claude: "Highlights the owner made while reading. Turn them into a Yuzu pack (gap cards, in reading order).", book: book.title, highlights: marks.map((m) => ({ page: m.sec + 1, text: m.text, note: m.note })) }; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" })); a.download = `yuzu-highlights-${book.title.replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 40)}-${today()}.json`; a.click(); const u = a.href; setTimeout(() => URL.revokeObjectURL(u), 30000); };
   const onClick = (e: React.MouseEvent) => {
     const t = e.target as HTMLElement; if (t.closest("button, a, input")) return; if ((window.getSelection()?.toString() ?? "").trim()) return;
     const hit = t.closest(".textLayer") ? wordAt(document, e.clientX, e.clientY) : null;
@@ -129,7 +151,7 @@ export default function PdfView({ book, blob, onClose }: { book: BookInfo; blob:
     const r = scroller.current!.getBoundingClientRect(); const fx = (e.clientX - r.left) / r.width;
     if (prefs.tapTurn && fx < 0.18) turn(-1); else if (prefs.tapTurn && fx > 0.82) turn(1); else setBar((b) => !b);
   };
-  const saveWord = () => { if (!bubble) return; const l = loadLocal(); if (!l.words.some((w) => w.w === bubble.word)) saveLocal({ words: [...l.words, { w: bubble.word, s: bubble.sentence.slice(0, 240), from: book.title, at: Date.now() }] }); snackbar(`“${bubble.word}” saved`); setBubble(null); };
+  const saveWord = () => { if (!bubble) return; addWord(bubble.word, bubble.sentence, book.title); snackbar(`“${bubble.word}” saved`); setBubble(null); };
 
   // ---- find: the pages that contain the words, then the words on the page ----------------------------------------------------------
   const [q, setQ] = useState(""); const [found, setFound] = useState<number[]>([]); const [foundAt, setFoundAt] = useState(0); const [searching, setSearching] = useState(false); const texts = useRef(new Map<number, string>());
@@ -167,7 +189,7 @@ export default function PdfView({ book, blob, onClose }: { book: BookInfo; blob:
       if (typing || e.ctrlKey || e.metaKey || e.altKey) return; const sc = scroller.current; if (!sc) return; let used = true;
       switch (e.key) {
         case "j": case "ArrowDown": sc.scrollBy({ top: 80 }); break; case "k": case "ArrowUp": sc.scrollBy({ top: -80 }); break;
-        case " ": turn(e.shiftKey ? -1 : 1); break; case "n": case "PageDown": case "ArrowRight": goPage(pageNo + 1); break; case "p": case "PageUp": case "ArrowLeft": goPage(pageNo - 1); break;
+        case " ": turn(e.shiftKey ? -1 : 1); break; case "n": case "PageDown": case "ArrowRight": stepPage(1); break; case "p": case "PageUp": case "ArrowLeft": stepPage(-1); break;
         case "Home": goPage(1); break; case "End": goPage(size.length); break; case "g": askPage(); break;
         case "+": case "=": setZoom((z) => Math.min(5, z * 1.2)); break; case "-": setZoom((z) => Math.max(0.3, z / 1.2)); break; case "0": setZoom(1); break;
         case "w": setZoom(1); setPrefs({ pdfFit: "width" }); break; case "c": setZoom(1); setPrefs({ pdfFit: prefs.pdfFit === "page" ? "width" : "page" }); break; case "i": setPrefs({ pdfInvert: !prefs.pdfInvert }); break; case "d": setPrefs({ pdfTwo: !prefs.pdfTwo }); break;
@@ -202,7 +224,7 @@ export default function PdfView({ book, blob, onClose }: { book: BookInfo; blob:
       {sel && !bubble && <div className="rd-selbar" style={{ left: Math.min(window.innerWidth - 270, Math.max(8, sel.x - 130)), top: Math.max(8, sel.y - 52) }}><button onPointerDown={(e) => { e.preventDefault(); addMark(); }}>Highlight</button><button onPointerDown={(e) => { e.preventDefault(); const n = window.prompt("Note for this highlight") ?? undefined; if (n !== undefined) addMark(n); }}>Note</button><button onPointerDown={(e) => { e.preventDefault(); makeCard(); }}>Make card</button></div>}
       {panel === "toc" && <aside className="rd-panel" role="dialog" aria-label="Contents"><h3>Contents</h3>{!outline.length && <p className="small muted">This PDF has no list of chapters. Use Pages or Go to page (G).</p>}<div className="rd-list">{outline.map((o, i) => <button key={i} disabled={!o.page} style={{ paddingLeft: 10 + o.depth * 14 }} onClick={() => { goPage(o.page); setPanel(null); }}>{o.title}{o.page > 0 && <span className="small muted">p. {o.page}</span>}</button>)}</div></aside>}
       {panel === "thumbs" && pdf && <Thumbs pdf={pdf} size={size} current={pageNo} onGo={(n) => { goPage(n); setPanel(null); }} />}
-      {panel === "marks" && <aside className="rd-panel" role="dialog" aria-label="Highlights and notes"><h3>Highlights and notes</h3>{!marks.length && <p className="small muted">Select text and choose Highlight, Note or Make card.</p>}<div className="rd-list">{marks.map((m) => <div key={m.id} className="rd-markrow"><button onClick={() => { goPage(m.sec + 1); setPanel(null); }}><span className="small muted">page {m.sec + 1}</span>{m.text.slice(0, 160)}{m.note && <i>{m.note}</i>}</button><button className="rd-x" aria-label="Remove highlight" onClick={() => saveMarks(marks.filter((x) => x.id !== m.id))}>✕</button></div>)}</div>{marks.length > 0 && <button className="btn block" onClick={sendMarks}>Save as a file for Claude</button>}</aside>}
+      {panel === "marks" && <aside className="rd-panel" role="dialog" aria-label="Highlights and notes"><h3>Highlights and notes</h3>{!marks.length && <p className="small muted">Select text and choose Highlight, Note or Make card.</p>}<div className="rd-list">{marks.map((m) => <div key={m.id} className="rd-markrow"><button onClick={() => { goPage(m.sec + 1); setPanel(null); }}><span className="small muted">page {m.sec + 1}</span>{m.text.slice(0, 160)}{m.note && <i>{m.note}</i>}</button><button className="rd-x" aria-label="Remove highlight" onClick={() => dropMark(m.id)}>✕</button></div>)}</div>{marks.length > 0 && <button className="btn block" onClick={sendMarks}>Save as a file for Claude</button>}</aside>}
       {panel === "find" && <div className="rd-find" role="search"><input autoFocus type="search" placeholder="Find in this book" value={q} onChange={(e) => setQ(e.target.value)} /><span className="small muted">{q.trim().length < 2 ? "" : searching && !found.length ? "searching…" : found.length ? `page ${found[foundAt]} · ${foundAt + 1} of ${found.length} pages` : "not found"}</span><button className="rd-ib" onClick={() => step(-1)} aria-label="Previous">↑</button><button className="rd-ib" onClick={() => step(1)} aria-label="Next">↓</button><button className="rd-ib" onClick={() => { setPanel(null); setQ(""); }} aria-label="Close find">✕</button></div>}
       {panel === "look" && <LookPanel pdf prefs={prefs} setPrefs={setPrefs} onClose={() => setPanel(null)} />}
       {panel === "cmd" && <Palette commands={commands} onClose={() => setPanel(null)} />}

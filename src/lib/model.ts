@@ -29,6 +29,8 @@ export interface Note {
   ankiMod?: number;
   /** Last time the user edited the fields in Yuzu (ms). */
   edited?: number;
+  /** 2.1: a hash of the fields as they stood before the first hand edit, so a pack re-import that still carries that text leaves the edit alone. */
+  editBase?: string;
   /** Its line number in a deck built in sequence (a pack's "seq", or its position in an ordered pack): new cards of an
    *  ordered deck come in this order, whatever order the notes were imported or merged in. */
   seq?: number;

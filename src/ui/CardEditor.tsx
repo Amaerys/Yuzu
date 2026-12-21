@@ -139,8 +139,9 @@ export function CardEditor({ full = false, onClose, onSimilar }: { full?: boolea
 /** The full editor opened on a card that already exists (Library → card → Edit): every field of its note, tags and deck,
  *  with the same live preview. Saving keeps the review history; a new cloze number gets a new card. */
 export function NoteEditor({ card, onClose, onTag }: { card: Card; onClose: () => void; onTag?: (tag: string) => void }) {
-  useBack(true, onClose);
   const note0 = store.noteFor(card); const nt = note0 && store.notetypeFor(note0);
+  // 2.1: the editor is a Sheet now (it asks before Esc, back or a tap outside throws away what was typed); only a card whose note is gone still needs its own back step.
+  useBack(!note0 || !nt, onClose);
   const [fields, setFields] = useState(() => note0?.fields ?? []);
   const [tags, setTags] = useState(() => (note0?.tags ?? []).filter((t) => !t.startsWith("auto::")).join(" "));
   const [deck, setDeck] = useState(card.source);
@@ -173,8 +174,7 @@ export function NoteEditor({ card, onClose, onTag }: { card: Card; onClose: () =
   };
   const userTags = tags.split(/[,\s]+/).filter(Boolean);
   return (
-    <div className="sheet-backdrop" onClick={onClose}><div className="sheet sheet-wide" role="dialog" aria-label="Edit card" onClick={(e) => e.stopPropagation()} style={{ maxHeight: "94vh", overflow: "auto" }}>
-      <div className="row"><b className="grow">Edit card</b><span className="chip">{nt.name}</span><button className="icon-btn" aria-label="Close editor" onClick={onClose}><IconClose /></button></div>
+    <Sheet title="Edit card" closeLabel="Close editor" wide onClose={onClose} dirty={changed && !busy} discard="Discard your changes to this card?" head={<span className="chip">{nt.name}</span>} style={{ maxHeight: "94vh", overflow: "auto" }}>
       <p className="small muted" style={{ margin: "4px 0 0" }}>Changes keep the review history{cloze ? "; a new gap number becomes a new card" : ""}.</p>
       <div className="editor-cols"><div>
         {nt.fields.map((name, i) => <div key={name + i}>
@@ -196,6 +196,6 @@ export function NoteEditor({ card, onClose, onTag }: { card: Card; onClose: () =
         <button className="btn" onClick={onClose}>Cancel</button>
         <button className="btn primary grow" disabled={!changed || busy || !fields[0]?.trim()} onClick={save}>{busy ? "Saving…" : "Save changes"}</button>
       </div>
-    </div></div>
+    </Sheet>
   );
 }

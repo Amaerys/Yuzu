@@ -155,3 +155,152 @@ test("a date set by hand is recognisable, and a review afterwards ends that", as
   const c = card(s, a); s.cards.set(c.id, stampSchedule(c, { ...c, due: c.due + DAY }, Date.now())); assert.equal(handScheduled(card(s, a)), true);
   await s.answer(`${a}-0`, 3, 0, Date.now() + 1000); assert.equal(handScheduled(card(s, a)), false);
 });
+
+// ---- 2.1, imports and the store's bulk tools -----------------------------------------------------------------------------
+import { parsePack, buildPackIndex, updatePackIndex, fieldsBase } from "../src/import/pack.ts";
+import { replaceText } from "../src/lib/store.ts";
+import * as dbm from "../src/lib/db.ts";
+
+/** A small IndexedDB kept in memory, enough for the store's writes (the unit tests otherwise run without a database). */
+function fakeIdb() {
+  const stores = new Map<string, { keyPath: string; rows: Map<any, any> }>();
+  const mkReq = (t: any, run: () => any) => { const r: any = { result: undefined, error: null, onsuccess: null, onerror: null }; t.pending++; queueMicrotask(() => { try { r.result = run(); } catch (e) { r.error = e; } t.pending--; if (r.error) r.onerror?.({ target: r }); else r.onsuccess?.({ target: r }); t.check(); }); return r; };
+  const os = (t: any, name: string) => { const s = stores.get(name)!; const inRange = (k: any, q: any) => !q || (k >= q.lower && k <= q.upper); return {
+    put: (v: any) => mkReq(t, () => { s.rows.set(v[s.keyPath], structuredClone(v)); return v[s.keyPath]; }), get: (k: any) => mkReq(t, () => structuredClone(s.rows.get(k))), delete: (k: any) => mkReq(t, () => { s.rows.delete(k); }), clear: () => mkReq(t, () => { s.rows.clear(); }),
+    getAll: (q?: any) => mkReq(t, () => [...s.rows.entries()].filter(([k]) => inRange(k, q)).sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([, v]) => structuredClone(v))), getAllKeys: (q?: any) => mkReq(t, () => [...s.rows.keys()].filter((k) => inRange(k, q)).sort()), count: () => mkReq(t, () => s.rows.size), createIndex() {} }; };
+  const db: any = { objectStoreNames: { contains: (n: string) => stores.has(n) }, createObjectStore: (n: string, o: { keyPath: string }) => { stores.set(n, { keyPath: o.keyPath, rows: new Map() }); return { createIndex() {} }; }, close() {},
+    transaction: (_names: string | string[], _mode?: string) => { const t: any = { pending: 0, oncomplete: null, onerror: null, onabort: null, error: null, finished: false, objectStore: (n: string) => os(t, n), abort() { t.finished = true; t.onabort?.(); }, check() { setTimeout(() => { if (!t.finished && t.pending === 0) { t.finished = true; t.oncomplete?.(); } }, 0); } }; t.check(); return t; } };
+  return { open: () => { const r: any = { result: db, onupgradeneeded: null, onsuccess: null, onerror: null, readyState: "pending" }; setTimeout(() => { if (!stores.size) r.onupgradeneeded?.(); r.readyState = "done"; r.onsuccess?.(); }, 0); return r; } };
+}
+async function withDb<T>(f: () => Promise<T>): Promise<T> {
+  const g = globalThis as any; const had = g.indexedDB, hadR = g.IDBKeyRange; g.indexedDB = fakeIdb(); g.IDBKeyRange = { bound: (lower: any, upper: any) => ({ lower, upper }) }; dbm.dropConnection();
+  try { return await f(); } finally { g.indexedDB = had; g.IDBKeyRange = hadR; dbm.dropConnection(); }
+}
+const packOf = (o: Record<string, unknown>, cards: Record<string, unknown>[]) => ({ yuzu_pack: 1, ...o, cards });
+
+test("a pack with no deck of its own never sets its language on Medicine::Inbox", () => {
+  const split = parsePack(packOf({ id: "g1", lang: "de-DE" }, [{ id: "a", category: "German::Mephisto::A1", front: "Hund", back: "dog" }, { id: "b", category: "German::Mephisto::A2", front: "Katze", back: "cat" }]), []);
+  assert.equal(split.deck?.langPath, "German::Mephisto", "the language goes on the deck the cards share"); assert.equal(split.deck?.hints.lang, "de-DE");
+  const none = parsePack(packOf({ id: "g2", lang: "de-DE" }, [{ id: "a", front: "Hund", back: "dog" }]), []);
+  assert.equal(none.deck?.hints.lang, undefined, "cards that land in the Inbox by default: no language is set there");
+  const mixed = parsePack(packOf({ id: "g3", lang: "de-DE" }, [{ id: "a", category: "German::X", front: "Haus", back: "house" }, { id: "b", category: "Spanish::Y", front: "casa", back: "house (es)" }]), []);
+  assert.equal(mixed.deck?.hints.lang, undefined, "no shared deck: nowhere");
+  const own = parsePack(packOf({ id: "g4", lang: "de-DE", category: "German::Mephisto" }, [{ id: "a", front: "Baum", back: "tree" }]), []);
+  assert.equal(own.deck?.path, "German::Mephisto"); assert.equal(own.deck?.hints.lang, "de-DE"); assert.equal(own.deck?.langPath, undefined, "a pack that names its deck: as before");
+});
+
+test("importing a pack again keeps a card edited by hand; a real revision of the pack still replaces it", async () => {
+  const p1 = packOf({ id: "hp", category: "German::Edit" }, [{ id: "a", front: "der Hund", back: "the dog" }, { id: "b", front: "die Katze", back: "the cat" }]);
+  const s = store(); const r1 = parsePack(p1, []); for (const n of r1.notes) s.notes.set(n.id, n); for (const c of r1.cards) s.cards.set(c.id, c);
+  const a = r1.notes[0]; const mine = [...a.fields]; mine[1] = "the dog (my note: der, not das)";
+  await s.updateNote(a.id, mine, a.tags);
+  assert.equal(s.notes.get(a.id)!.editBase, fieldsBase(a.fields), "the first hand edit remembers what the text was");
+  const again = parsePack(p1, s.notes.values());
+  assert.equal(again.updated.length, 0); assert.equal(again.notes.length, 0); assert.ok(again.warnings.some((w) => /edited yourself/.test(w)), "said in the summary");
+  const p2 = packOf({ id: "hp", category: "German::Edit" }, [{ id: "a", front: "der Hund", back: "the dog, a hound" }, { id: "b", front: "die Katze", back: "the cat" }]);
+  const rev = parsePack(p2, s.notes.values());
+  assert.deepEqual(rev.updated, [a.id], "the pack's text moved on: its revision comes in"); assert.equal(rev.notes[0].fields[1], "the dog, a hound"); assert.equal(rev.notes[0].editBase, undefined);
+  // a note never edited by hand is revised as before
+  const plain = new Store(); for (const n of r1.notes) plain.notes.set(n.id, n);
+  assert.deepEqual(parsePack(p2, plain.notes.values()).updated, [a.id]);
+});
+
+test("the kept pack index gives the same import as reading the whole collection again", () => {
+  const base: Note[] = []; for (let i = 0; i < 300; i++) base.push({ id: "b" + i, ntid: "yuzu-basic", guid: "b" + i, fields: [`Frage ${i}: was bedeutet Wort${i % 40} im Satz ${i}?`, `Antwort ${i % 25} mit etwas Text`, "", ""], tags: [], created: i, modified: 1 } as Note);
+  const pA = packOf({ id: "A", category: "T::A" }, Array.from({ length: 40 }, (_, i) => ({ id: "a" + i, front: i % 5 ? `Neue Frage ${i} zum Thema Wort${i}` : `Frage ${i}: was bedeutet Wort${i % 40} im Satz ${i}?`, back: i % 5 ? `Neue Antwort ${i}` : `Antwort ${i % 25} mit etwas Text` })));
+  const pB = packOf({ id: "B", category: "T::B" }, Array.from({ length: 40 }, (_, i) => ({ id: "b" + i, front: `Neue Frage ${i} zum Thema Wort${i}`, back: i % 2 ? `Neue Antwort ${i}` : `ganz andere Antwort ${i}` })));
+  const strip = (r: any) => JSON.stringify({ ...r, notetypes: 0 });
+  const notes1 = new Map(base.map((n) => [n.id, n])); const notes2 = new Map(base.map((n) => [n.id, n]));
+  const idx = buildPackIndex(notes2.values());
+  const a1 = parsePack(pA, notes1.values(), 1000), a2 = parsePack(pA, notes2.values(), 1000, { index: idx });
+  assert.equal(strip(a1), strip(a2)); assert.ok(a1.duplicates > 0 && a1.notes.length > 0);
+  for (const n of a1.notes) notes1.set(n.id, n); for (const n of a2.notes) notes2.set(n.id, n);
+  assert.equal(updatePackIndex(idx, a2.notes), true, "new notes are added to the kept index");
+  const b1 = parsePack(pB, notes1.values(), 2000), b2 = parsePack(pB, notes2.values(), 2000, { index: idx });
+  assert.equal(strip(b1), strip(b2), "the second pack sees the first pack's cards the same way");
+  const changed = { ...base[3], fields: ["a new text altogether", "x", "", ""], modified: 5 };
+  assert.equal(updatePackIndex(idx, [changed]), false, "a note whose text changed: the index is built again");
+});
+
+test("Find & Replace reads what the card shows: an entity is one character and is never cut", () => {
+  const g = (s: string, f: string, r: string | null) => replaceText(s, new RegExp(f, "giu"), r);
+  assert.deepEqual(g("Tom &amp; Jerry &nbsp;amp <b class=\"amp\">amp</b>", "amp", "X"), { text: "Tom &amp; Jerry &nbsp;X <b class=\"amp\">X</b>", count: 2 });
+  assert.equal(g("Tom &amp; Jerry", "&", "and").text, "Tom and Jerry");
+  assert.equal(g("M&auml;dchen und M&#228;dchen", "ä", "ae").text, "Maedchen und Maedchen");
+  assert.equal(g("x &amp; y", "amp", null).count, 0);
+  assert.equal(g("{{c1::Herz::hint}} &amp; Herz", "herz", "Lunge").text, "{{c1::Lunge::hint}} &amp; Lunge", "cloze markers and untouched entities stay as written");
+});
+
+test("unticking No limits puts back the review cap and each deck's own caps", async () => {
+  const s = store({ Story: { newPerDay: 2, newPerChapter: 1, ordered: true }, Med: { newPerDay: 5 } }); s.settings = { ...s.settings, newPerDay: 12, maxReviewsPerDay: 150 };
+  (s as any).saveSettings = async (p: any) => { s.settings = { ...s.settings, ...p }; };
+  await s.setNoLimits(true);
+  assert.equal(s.settings.newPerDay, 9999); assert.equal(s.settings.maxReviewsPerDay, 0); assert.deepEqual(s.settings.limitsBefore, { newPerDay: 12, maxReviewsPerDay: 150, decks: { Story: { newPerDay: 2, newPerChapter: 1 }, Med: { newPerDay: 5 } } });
+  await s.setNoLimits(true); assert.equal(s.settings.limitsBefore!.newPerDay, 12, "ticking it again keeps the first record");
+  s.settings = { ...s.settings, deckOpts: { ...s.settings.deckOpts, Med: { newPerDay: 7 } } as any }; // a cap set by hand meanwhile
+  await s.setNoLimits(false);
+  assert.equal(s.settings.newPerDay, 12); assert.equal(s.settings.maxReviewsPerDay, 150); assert.equal(s.settings.limitsBefore, null);
+  assert.deepEqual(s.settings.deckOpts, { Story: { ordered: true, newPerDay: 2, newPerChapter: 1 }, Med: { newPerDay: 7 } });
+  const round = mergeSettings({ ...s.settings, limitsBefore: { newPerDay: 99999, maxReviewsPerDay: -4, decks: { A: { newPerDay: 3, junk: 1 }, B: "x" } } } as any, {} as any); assert.ok(round);
+});
+
+test("renaming a story's deck takes its flags, its codex and 'opens after' with it; undo brings them back", async () => {
+  const s = store({ "G::Old": { story: true }, "G::Next": { unlockAfter: "G::Old::K1" } }); add(s, "G::Old::K1"); add(s, "G::Next");
+  s.settings = { ...s.settings, deckSave: { "G::Old": { door: "left" } }, codex: { "G::Old": [{ id: "e1", title: "Faust", text: "Der Doktor." }] as any } };
+  await s.renamePath("G::Old", "G::New");
+  assert.deepEqual(s.settings.deckSave!["G::New"], { door: "left" }); assert.equal(s.settings.deckSave!["G::Old"], null);
+  assert.equal(s.settings.codex!["G::New"]!.length, 1); assert.equal((s.settings.deckOpts as any)["G::Next"].unlockAfter, "G::New::K1");
+  s.settings = { ...s.settings, deckSave: { ...s.settings.deckSave, "G::New": { door: "left", key: "found" } } }; // played on since the rename
+  await s.undoRename();
+  assert.deepEqual(s.settings.deckSave!["G::Old"], { door: "left", key: "found" }, "what was played since is kept"); assert.equal(s.settings.codex!["G::Old"]!.length, 1);
+  assert.equal((s.settings.deckOpts as any)["G::Next"].unlockAfter, "G::Old::K1");
+});
+
+test("the start-up repair takes German off Medicine::Inbox only when nothing there is German", async () => {
+  const a = store({ "Medicine::Inbox": { lang: "de-DE", ordered: true } }); add(a, "Medicine::Inbox", { text: "The {{c1::vagus}} nerve slows the heart" });
+  await (a as any).repairLoaded();
+  assert.deepEqual((a.settings.deckOpts as any)["Medicine::Inbox"], { ordered: true }); assert.ok(a.loadNotes.some((l) => /Medicine::Inbox/.test(l)));
+  const b = store({ "Medicine::Inbox": { lang: "de-DE" } }); add(b, "Medicine::Inbox", { text: "Der {{c1::Vagusnerv}} verlangsamt das Herz" });
+  await (b as any).repairLoaded();
+  assert.equal((b.settings.deckOpts as any)["Medicine::Inbox"].lang, "de-DE", "German cards live there: left alone");
+  const c = store({ "Medicine::Inbox": { lang: "es-ES" } }); await (c as any).repairLoaded(); assert.equal((c.settings.deckOpts as any)["Medicine::Inbox"].lang, "es-ES", "only the German a pack set by mistake");
+});
+
+test("a curation file: a merge keeps the studied copy's progress, and tags, suspends and edits reach cards the same file adds", async () => {
+  await withDb(async () => {
+    const s = store(); const now = Date.now();
+    const keep = add(s, "G::M", { text: "das {{c1::Haus}}" }), drop = add(s, "G::M", { text: "das {{c1::Haus}} (copy)" }), gate = add(s, "G::M"), waiting = add(s, "G::M");
+    for (let i = 3; i >= 1; i--) await s.answer(`${drop}-0`, 3, 0, now - i * 9 * DAY);
+    s.notes.set(waiting, { ...s.notes.get(waiting)!, after: gate });
+    const studied = card(s, drop);
+    const pack = packOf({ id: "cp", category: "G::M::Neu", lang: "de-DE" }, [{ id: "n1", front: "der Baum", back: "the tree" }, { id: "n2", front: "die Blume", back: "the flower" }, { id: "n3", front: "das Gras", back: "the grass" }]);
+    const id = (x: string) => Store.packNoteId("cp", x);
+    const msg = await s.importCuration({ yuzu_curation: 1, merges: [{ keep, drop: [drop] }], after: { [waiting]: null }, tags: { "thema::natur": [id("n1"), keep] }, suspend: [id("n2")], edits: [{ id: id("n3"), fields: {}, tags: ["wiese"], deck: "G::M::Wiese" }], packs: [pack] });
+    const k = card(s, keep);
+    assert.equal(k.reps, studied.reps, "the kept card took over the reviews' result"); assert.equal(k.state, studied.state); assert.equal(k.due, studied.due); assert.ok(!s.cards.has(`${drop}-0`));
+    assert.ok(s.notes.get(id("n1"))!.tags.includes("thema::natur") && s.notes.get(keep)!.tags.includes("thema::natur"));
+    assert.equal(s.cardsOfNote(id("n2")).every((c) => c.suspended), true, "a suspend that names a card of this file's pack");
+    assert.ok(s.notes.get(id("n3"))!.tags.includes("wiese")); assert.equal(s.cardsOfNote(id("n3"))[0].source, "G::M::Wiese", "an edit's tags and deck move reach a card this file adds");
+    assert.equal(s.notes.get(waiting)!.after, undefined); assert.match(msg, /no longer waits/); assert.doesNotMatch(msg, /set to wait/);
+    assert.equal((s.settings.deckOpts as any)?.["Medicine::Inbox"], undefined); assert.equal((s.settings.deckOpts as any)["G::M::Neu"].lang, "de-DE");
+    // the same file again changes nothing
+    const before = JSON.stringify([...s.notes.values()]) + JSON.stringify([...s.cards.values()]);
+    await s.importCuration({ yuzu_curation: 1, merges: [{ keep, drop: [drop] }], after: { [waiting]: null }, tags: { "thema::natur": [id("n1"), keep] }, suspend: [id("n2")], edits: [{ id: id("n3"), fields: {}, tags: ["wiese"], deck: "G::M::Wiese" }], packs: [pack] });
+    { const after = [...s.notes.values(), ...s.cards.values()].map((x) => JSON.stringify(x)); const was = new Set((JSON.parse("[" + before.replace("][", "],[") + "]") as unknown[][]).flat().map((x) => JSON.stringify(x))); assert.deepEqual(after.filter((x) => !was.has(x)), [], "nothing is written again"); }
+  });
+});
+
+test("packs one after another through the store: the kept index still finds a card the pack before just added", async () => {
+  await withDb(async () => {
+    const s = store(); for (let i = 0; i < 50; i++) add(s, "G::Base", { text: `Grundkarte ${i} mit dem {{c1::Wort${i}}} im Satz` });
+    const one = await s.importPackDetailed(packOf({ id: "k1", lang: "de-DE" }, [{ id: "a", category: "G::Neu::A", front: "Wie heißt der Hund auf Englisch?", back: "the dog" }, { id: "b", category: "G::Neu::B", front: "Wie heißt die Katze auf Englisch?", back: "the cat" }]));
+    assert.equal(one.added, 2); assert.ok((s as any).packIdx, "the index is kept for the next pack");
+    assert.equal((s.settings.deckOpts as any)["G::Neu"].lang, "de-DE", "the language sits on the deck the cards share"); assert.equal((s.settings.deckOpts as any)["Medicine::Inbox"], undefined);
+    const two = await s.importPackDetailed(packOf({ id: "k2", category: "G::Neu::C" }, [{ front: "Wie heißt der Hund auf Englisch?", back: "the dog" }, { front: "Wie heißt das Pferd auf Englisch?", back: "the horse" }]));
+    assert.equal(two.skippedDuplicate, 1, "the same card again in the next pack is seen as already here"); assert.equal(two.added, 1);
+    // something else changes a note in between: the index is built again, with the same answer
+    const first = [...s.notes.values()].find((n) => n.fields[0].startsWith("Wie heißt die Katze"))!; await s.updateNote(first.id, ["Wie heißt die Katze auf Englisch, bitte?", "the cat", "", ""], first.tags);
+    const three = await s.importPackDetailed(packOf({ id: "k3", category: "G::Neu::C" }, [{ front: "Wie heißt das Pferd auf Englisch?", back: "the horse" }]));
+    assert.equal(three.skippedDuplicate, 1);
+  });
+});

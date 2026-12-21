@@ -45,9 +45,10 @@ export function mergeInto(keep: Note, keepCards: Card[], drop: Note, dropCards: 
   const tags = [...new Set([...keep.tags, ...drop.tags])].filter((t) => t !== SIMILAR_TAG);
   const cards = keepCards.map((kc) => {
     const dc = dropCards.find((c) => c.ord === kc.ord) ?? dropCards[0];
-    if (!dc || strength([dc]) <= strength([kc])) return { ...kc, mod: now };
+    // 2.1: the kept card stays paused only when both copies were (it used to inherit a pause from the copy being dropped).
+    if (!dc || strength([dc]) <= strength([kc])) return { ...kc, suspended: kc.suspended && (dc ? dc.suspended : true), mod: now };
     const { id, nid, ord, source, ...sched } = dc; void id; void nid; void ord; void source;
-    return { ...kc, ...sched, mod: now };
+    return { ...kc, ...sched, suspended: kc.suspended && dc.suspended, mod: now };
   });
   return { note: { ...keep, tags, modified: now }, cards };
 }

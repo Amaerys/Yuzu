@@ -5,7 +5,7 @@ import * as db from "./db";
 import { rate, replay, retrievability, DEFAULT_CONFIG, type SchedulerConfig, DAY, toFsrs6, setActiveWeights } from "../scheduler/fsrs";
 import { fit as fitWeights, calibration as calib } from "../scheduler/optimize";
 import type { ImportResult } from "../import/anki";
-import { parsePack, summarizePack, packOrds, countOf, hash as packHash, type PackSummary } from "../import/pack";
+import { parsePack, summarizePack, packOrds, countOf, hash as packHash, fieldsBase, buildPackIndex, updatePackIndex, type PackSummary, type PackIndex } from "../import/pack";
 import { cleanNote, cleanCardSource, dataUrlToBytes, normCategory, str, strTags, strList } from "./coerce";
 import { noteTitle, renderCard } from "./render";
 import { stamp, observe } from "./clock";
@@ -15,7 +15,7 @@ import { diagnoseWorkload, type Cause } from "./diagnose";
 import { simulateNewShare, examWhen, type ShareCat } from "./examshare";
 import { fmtDate } from "./dates";
 import { spokenText, backOnly } from "./voice";
-import { SIMILAR_TAG, mergeInto, similarPairs } from "./dupes";
+import { SIMILAR_TAG, mergeInto, similarPairs, strength } from "./dupes";
 import { importMedia, mediaRefs, IMG, AUDIO, YUZU_MEDIA_MARK, shrinkImage, mimeFor, forgiving, type MediaEnv, type FolderHandles } from "../import/media";
 import { writeZip, streamZip, ZipParts } from "./zipwrite";
 import { savedToken, tokenValid, signIn, signOut, inTap, prepareSignIn, onLateToken, signInMode, whoAmI, downloadBytes, changesSince, startToken, DEFAULT_CLIENT_ID, GoogleError, folderAppeared } from "./google";
@@ -108,6 +108,8 @@ export interface Settings {
   /** Today's new story lines come first in a session (1.15). Unset = on. */
   storyFirst?: boolean;
   storySaid?: Record<string, { t: string; ok: boolean; at: number } | null>;
+  /** 2.1: the limits as they were when "No limits" was ticked (the overall numbers and each deck's own caps), so unticking it puts them back. */
+  limitsBefore?: { newPerDay: number; maxReviewsPerDay: number; decks: Record<string, { newPerDay?: number; newPerChapter?: number }> } | null;
   /** A story deck's save file (1.15): a few flags its cards set and read, per deck root, so an early choice can change a later card. Synced flag by flag. */
   deckSave?: Record<string, Record<string, string> | null>;
   /** A story codex per deck root (2.0, lib/codex.ts), written by curation files; null removes one. */
@@ -505,7 +507,7 @@ export class Store {
     for (let i = 0; i < 7; i++) { const iso = this.isoToday(d0); const s = this.shiftOn(iso); (days as any[]).push({ date: iso, shift: s?.code ?? "", studied: (byDay.get(iso) ?? 0) >= 10, planned: iso >= today && (this.shiftWeights[iso] ?? 1) > 0.3, slot: this.slotOn(iso) }); d0.setDate(d0.getDate() + 1); }
     const done = (days as any[]).filter((x) => x.studied).length; const target = 7 - (this.settings.restDays ?? 1);
     const asks = (days as any[]).filter((x) => x.date >= today && !x.studied && x.planned).map((x) => ({ date: x.date, title: `Yuzu: ${x.date === today ? `${due.toLocaleString()} cards` : "cards"}`, minutes: x.date === today ? needMin : Math.max(10, Math.min(60, planMin)), slot: x.slot }));
-    const pending: string[] = []; for (const d of this.settings.deadlines ?? []) { if (d.date < today) continue; const e = this.examStatus(d, now); if (!e.onTrack) pending.push(`${d.name} ${examWhen(e.daysLeft)}: ${e.tooLate ? `too late for the ${e.unseen} new cards, review the weakest 30` : `needs ${e.needPerDay} new cards a day, gets about ${e.share} of the ${this.settings.newPerDay} a day`}`); } const imp = this.improveList().length; if (imp) pending.push(`${imp} cards marked for Claude to improve`); const offer = this.countBeyond(this.settings.retireAskYears ?? 5); if (offer) pending.push(`${offer} cards ready to retire as mastered`); if (this.hasUnsynced()) pending.push("Unsynced changes");
+    const pending: string[] = []; for (const d of this.settings.deadlines ?? []) { if (d.date < today) continue; const e = this.examStatus(d, now); if (!e.onTrack) pending.push(`${d.name} ${examWhen(e.daysLeft)}: ${e.tooLate ? `too late for the ${e.unseen} new cards, review the weakest 30` : `needs ${e.needPerDay} new cards a day, gets about ${e.share}${this.settings.newPerDay >= Store.NO_LIMIT ? " a day at your pace" : ` of the ${this.settings.newPerDay} a day`}`}`); } const imp = this.improveList().length; if (imp) pending.push(`${imp} cards marked for Claude to improve`); const offer = this.countBeyond(this.settings.retireAskYears ?? 5); if (offer) pending.push(`${offer} cards ready to retire as mastered`); if (this.hasUnsynced()) pending.push("Unsynced changes");
     const streak = st.streak ?? 0; let ok = 0, all = 0; for (let i = this.reviews.length - 1; i >= 0 && this.reviews[i].ts > now - 30 * DAY; i--) { const r = this.reviews[i]; if (r.state === "review") { all++; if (r.rating > 1) ok++; } }
     const summary = due === 0 ? `All caught up: nothing due${todayRevs.length ? `, ${todayRevs.length} reviews done today` : ""}.` : `${due.toLocaleString()} cards due (about ${needMin} min); ${todayRevs.length} done today${streak ? `; ${streak}-day streak` : ""}.`;
     // ---- contract v2 (Citrus HUB.md): numbers Citrus keeps as history, live progress, proposals that wait for a tap, deep links
@@ -514,7 +516,7 @@ export class Store {
       { key: "cards-due", label: "Cards due", value: due, goal: 0, unit: "cards", date: today },
       { key: "reviews", label: "Reviews today", value: todayRevs.length, goal: this.settings.dailyGoal, unit: "reviews", date: today },
       { key: "minutes", label: "Minutes studied", value: minutes, unit: "min", date: today },
-      { key: "new-cards", label: "New cards today", value: todayRevs.filter((r) => r.state === "new").length, goal: this.settings.newPerDay, unit: "cards", date: today },
+      { key: "new-cards", label: "New cards today", value: todayRevs.filter((r) => r.state === "new").length, ...(this.settings.newPerDay >= Store.NO_LIMIT ? {} : { goal: this.settings.newPerDay }), unit: "cards", date: today },
       ...(all >= 20 ? [{ key: "retention", label: "Recall (30 days)", value: Math.round((ok / all) * 100), goal: Math.round(this.settings.scheduler.desiredRetention * 100), unit: "%", date: today }] : []),
     ];
     const progress: HubProgress[] = (this.settings.deadlines ?? []).filter((d) => d.date >= today).slice(0, 6).map((d) => ({ key: "exam-" + d.id, label: `${d.name} introduced`, pct: Math.round(this.examStatus(d, now).coverage * 100), date: today }));
@@ -522,7 +524,7 @@ export class Store {
     const inbox: HubProposal[] = [];
     const leeches = [...this.cards.values()].filter((c) => !c.suspended && c.lapses >= this.settings.leechThreshold).length;
     if (leeches >= 5) inbox.push({ id: `leeches-${week}`, type: "task", title: `Yuzu: sort out ${leeches} leech cards`, text: "Cards you keep forgetting: send them to Claude to rewrite, or suspend them.", minutes: 10, pri: 2, url: base + "?do=leeches", expires: this.isoToday(new Date(now + 7 * DAY)) });
-    for (const d of this.settings.deadlines ?? []) { if (d.date < today) continue; const e = this.examStatus(d, now); if (!e.onTrack) inbox.push({ id: `exam-${d.id}-${week}`, type: "task", title: e.tooLate ? `Yuzu: ${d.name} is ${examWhen(e.daysLeft)}: review the weakest 30` : `Yuzu: ${d.name} needs ${e.needPerDay} new cards a day`, text: e.tooLate ? `${e.unseen} cards are still new: too late to start them, so go over what you'd forget.` : `It gets about ${e.share} of your ${this.settings.newPerDay} new cards a day (they are shared across your decks); at that pace the last come in ${e.finishOn ? `on ${fmtDate(new Date(e.finishOn + "T12:00:00"))}` : "more than a year from now"}.`, minutes: 5, pri: 1, url: base + "?do=exam", expires: this.isoToday(new Date(now + 7 * DAY)) }); }
+    for (const d of this.settings.deadlines ?? []) { if (d.date < today) continue; const e = this.examStatus(d, now); if (!e.onTrack) inbox.push({ id: `exam-${d.id}-${week}`, type: "task", title: e.tooLate ? `Yuzu: ${d.name} is ${examWhen(e.daysLeft)}: review the weakest 30` : `Yuzu: ${d.name} needs ${e.needPerDay} new cards a day`, text: e.tooLate ? `${e.unseen} cards are still new: too late to start them, so go over what you'd forget.` : `It gets about ${e.share}${this.settings.newPerDay >= Store.NO_LIMIT ? " new cards a day at your pace" : ` of your ${this.settings.newPerDay} new cards a day`} (they are shared across your decks); at that pace the last come in ${e.finishOn ? `on ${fmtDate(new Date(e.finishOn + "T12:00:00"))}` : "more than a year from now"}.`, minutes: 5, pri: 1, url: base + "?do=exam", expires: this.isoToday(new Date(now + 7 * DAY)) }); }
     const actions: HubAction[] = [
       { id: "review", label: due ? `Review ${due.toLocaleString()} cards` : "Study", url: base, icon: "🍋", minutes: needMin },
       { id: "drill", label: "Mixed drill (30 cards)", url: base, icon: "🔀", minutes: 10 },
@@ -539,7 +541,7 @@ export class Store {
       week: { start: (days as any[])[0].date, end: (days as any[])[6].date, done, target, need: Math.max(0, target - done), days: days as any },
       next: due && this.settings.citrusPlans ? { title: `Yuzu: ${due.toLocaleString()} cards`, minutes: needMin } : null,
       asks: this.settings.citrusPlans ? asks : [], pending,
-      extra: { due, minutesNeeded: needMin, overdue: this.overdueCount(), newPerDay: this.settings.newPerDay, goal: this.settings.dailyGoal, reviewedToday: todayRevs.length, totalCards: this.cards.size, streak, knownNow: Math.round(this.knowledgeNow(now).known), retention30: all ? Math.round((ok / all) * 100) : null, cards: this.cards.size, rota: Object.keys(this.rota).sort().slice(-1)[0] ?? null, exams: (this.settings.deadlines ?? []).filter((d) => d.date >= today).map((d) => { const e = this.examStatus(d, now); return { name: d.name, date: d.date, daysLeft: e.daysLeft, needNewPerDay: e.needPerDay, covered: Math.round(e.coverage * 100), predictedRecall: e.predicted === null ? null : Math.round(e.predicted * 100), onTrack: e.onTrack }; }) },
+      extra: { due, minutesNeeded: needMin, overdue: this.overdueCount(), newPerDay: this.settings.newPerDay, noLimits: this.settings.newPerDay >= Store.NO_LIMIT, goal: this.settings.dailyGoal, reviewedToday: todayRevs.length, totalCards: this.cards.size, streak, knownNow: Math.round(this.knowledgeNow(now).known), retention30: all ? Math.round((ok / all) * 100) : null, cards: this.cards.size, rota: Object.keys(this.rota).sort().slice(-1)[0] ?? null, exams: (this.settings.deadlines ?? []).filter((d) => d.date >= today).map((d) => { const e = this.examStatus(d, now); return { name: d.name, date: d.date, daysLeft: e.daysLeft, needNewPerDay: e.needPerDay, covered: Math.round(e.coverage * 100), predictedRecall: e.predicted === null ? null : Math.round(e.predicted * 100), onTrack: e.onTrack }; }) },
     };
   }
   /**
@@ -1055,6 +1057,18 @@ export class Store {
     if (reparked) this.loadNotes.push(`${reparked.toLocaleString()} story ${reparked === 1 ? "page" : "pages"} you had already read had come back as ${reparked === 1 ? "a review" : "reviews"} and ${reparked === 1 ? "was" : "were"} put away again`);
     if (rebuilt) this.loadNotes.push(`${rebuilt.toLocaleString()} ${rebuilt === 1 ? "note" : "notes"} from a pack had no cards (an import was interrupted); ${rebuilt === 1 ? "its cards were" : "their cards were"} made again in Medicine::Inbox`);
     if (notesOut.length || cardsOut.length) { await this.persist("repairing damaged cards", db.putAtomic({ notes: notesOut, cards: cardsOut })); this.dirty = true; }
+    // 2.1, once: before 2.1 a German pack that named no deck of its own set its language on Medicine::Inbox (see pack.ts), so the
+    // Inbox was read aloud with the German voice. Taken off again only when nothing in that deck reads as German.
+    if (!(this.settings.applied ?? []).includes("inbox-lang-2.1")) {
+      const inbox = "Medicine::Inbox"; const mine = this.settings.deckOpts?.[inbox]; let patch: Partial<Settings> = { applied: [...(this.settings.applied ?? []), "inbox-lang-2.1"] };
+      if (mine && typeof mine.lang === "string" && /^de\b/i.test(mine.lang)) {
+        const german = (s: string) => /[äöüß]/i.test(s) || /\b(der|die|das|und|ist|nicht|mit|ein|eine|ich|sie|wir)\b/i.test(s);
+        let any = false; const seen = new Set<string>();
+        for (const c of this.cards.values()) { if (c.source !== inbox && !c.source.startsWith(inbox + "::")) continue; if (seen.has(c.nid)) continue; seen.add(c.nid); const n = this.notes.get(c.nid); if (n && german(n.fields.map((f) => String(f ?? "")).join(" ").replace(/<[^>]*>/g, " "))) { any = true; break; } }
+        if (!any) { const rest: Record<string, unknown> = { ...mine }; delete rest.lang; const all = { ...(this.settings.deckOpts ?? {}) }; if (Object.keys(rest).length) all[inbox] = rest as DeckOpts; else delete all[inbox]; patch = { ...patch, deckOpts: all }; this.loadNotes.push("Medicine::Inbox had been set to German by a card pack that belongs to another deck; it reads in your usual voice again"); }
+      }
+      await this.saveSettings(patch);
+    }
   }
 
   /** Run a persistence write; a failure is remembered and shown instead of silently losing data. */
@@ -1103,6 +1117,15 @@ export class Store {
   loadProgress = 0;
   private lastInput = 0; // the last tap or key: start-up jobs wait until the user pauses
   /** Run `fn` after `ms`, once the user has paused (no tap or key for 2 s) and the browser is idle — for start-up jobs. */
+  /** 2.1: run `fn` once nothing has been tapped or typed for `quietMs` (checked from `firstMs` on, then every half minute at most). */
+  whenQuiet(fn: () => void, quietMs: number, firstMs: number) {
+    const go = () => {
+      const quiet = this.lastInput ? (typeof performance !== "undefined" ? performance.now() : Date.now()) - this.lastInput : Infinity;
+      if (quiet < quietMs) { const t = setTimeout(go, Math.min(30000, Math.max(1000, quietMs - quiet + 200))); (t as any)?.unref?.(); return; }
+      fn();
+    };
+    const t = setTimeout(go, firstMs); (t as any)?.unref?.();
+  }
   whenIdle(fn: () => void, ms: number) {
     let waited = 0;
     const go = () => {
@@ -1130,6 +1153,9 @@ export class Store {
       cards.set(x.id, x);
     }
     this.cards = cards;
+    // 2.1: the edit clock starts from the newest change already stored here. A device whose clock runs behind (a wrong time zone,
+    // a flat battery) used to stamp new edits earlier than the cards it had, and the sync then kept the older copy.
+    { let newest = 0; for (const c of cards.values()) if ((c.mod ?? 0) > newest) newest = c.mod ?? 0; for (const n of this.notes.values()) if (n.modified > newest) newest = n.modified; observe(newest); }
     if (orphans) this.loadNotes.push(`${orphans} cards without a note were ignored`);
     if (repaired) this.loadNotes.push(`${repaired} cards had invalid scheduling values and were repaired`);
     { const withCards = new Set<string>(); for (const c of cards.values()) withCards.add(c.nid); let empty = 0; for (const id of this.notes.keys()) if (!withCards.has(id)) empty++; if (empty) this.loadNotes.push(`${empty} notes have no cards (nothing to study; Library can delete them)`); }
@@ -1146,6 +1172,8 @@ export class Store {
     this.editConflicts = await db.getMeta<NoteConflict[]>("editConflicts", []);
     this.captures = await db.getMeta<Capture[]>("captures", []); this.errors = await db.getMeta<LoopError[]>("errors", []); this.loopReviews = await db.getMeta<LoopReview[]>("loopReviews", []); this.loopMeta = { ...this.loopMeta, ...(await db.getMeta<any>("loopMeta", {})) }; this.reminders = { ...this.reminders, ...(await db.getMeta<any>("reminders", {})) };
     if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && this.reminders.on) this.updateNudge(); });
+    // 2.1: "Repair app" unregisters the service worker and with it the background wake-up for reminders; it is asked for again here (no prompt: only when already allowed).
+    if (this.reminders.on && typeof Notification !== "undefined" && Notification.permission === "granted" && typeof navigator !== "undefined") navigator.serviceWorker?.ready.then((reg: any) => reg?.periodicSync?.register("yuzu-nudge", { minInterval: 3 * 3600e3 })).catch(() => { /* not installed, or not allowed */ });
     this.tombstones = tombstones; this.dirty = dirty; this.syncLog = syncLog; this.driveIndex = driveIndex;
     if (rs) { this.rotaSeen = rs.seen; this.rotaCheckedOn = rs.on; }
     if (pl) { this.plan = pl.plan; this.planAt = pl.at; }
@@ -1178,7 +1206,9 @@ export class Store {
       navigator.storage?.persist?.().catch(() => {});
       // Re-fit the scheduler in the background once enough new reviews have accumulated.
       const since = this.settings.fit ? this.reviews.filter((r) => r.ts > this.settings.fit!.at).length : this.reviews.length;
-      if (since >= 1000) this.whenIdle(() => { this.optimizeScheduler().catch(() => {}); }, 15000);
+      // 2.1: it waits for a quiet minute (no tap or key). It used to start about 15 s after launch, which is when a study session
+      // starts, and its ~13 s of work then ran under the first cards.
+      if (since >= 1000) this.whenQuiet(() => { this.optimizeScheduler().catch(() => {}); }, 60000, 15000);
       this.scheduleSync(1500);
       // Google: who is signed in, then the daily look round Drive (rota, Citrus's plan, media); status.json after syncs.
       // An expired token waits for a tap (phones block Google's window otherwise).
@@ -1313,10 +1343,17 @@ export class Store {
    * Nothing changes in memory until the disk has all of it (one transaction): an interrupted or failed save leaves no half-import.
    * Notes the user deleted stay deleted unless `restoreDeleted`. Notes already here without cards get their cards back.
    */
+  /** 2.1: the index packs are compared against (pack.ts), kept between imports while the notes stay as this import left them:
+   *  a file of many packs, or card after card from the editor, no longer reads the whole collection again each time. Let go
+   *  after a minute without an import (it is large). */
+  private packIdx: { idx: PackIndex; key: string } | null = null; private packIdxTimer: ReturnType<typeof setTimeout> | null = null;
   async importPackDetailed(json: unknown, opts: { restoreDeleted?: boolean } = {}): Promise<PackSummary> {
     let withCards: Set<string> | null = null;
     const hasCards = (nid: string) => { if (!withCards) { withCards = new Set(); for (const c of this.cards.values()) withCards.add(c.nid); } return withCards.has(nid); };
-    const r = parsePack(json, this.notes.values(), Date.now(), { tombstones: this.tombstones, restoreDeleted: opts.restoreDeleted, hasCards });
+    const notesKey = () => (this.notes as RevMap<string, Note>).id + ":" + (this.notes as RevMap<string, Note>).rev;
+    const idx = this.packIdx && this.packIdx.key === notesKey() ? this.packIdx.idx : buildPackIndex(this.notes.values());
+    this.packIdx = null;
+    const r = parsePack(json, this.notes.values(), Date.now(), { tombstones: this.tombstones, restoreDeleted: opts.restoreDeleted, hasCards, index: idx });
     const summary = summarizePack(r);
     // Revised notes keep their existing cards (and scheduling); new cloze numbers get new cards,
     // cloze numbers that disappeared are suspended rather than deleted so sync stays consistent.
@@ -1347,6 +1384,10 @@ export class Store {
     if (!saved) throw new Error(`Nothing was added: ${this.saveError ?? "the cards could not be saved"}.`);
     for (const nt of r.notetypes) this.notetypes.set(nt.id, nt);
     for (const n of r.notes) this.notes.set(n.id, n);
+    if (updatePackIndex(idx, r.notes)) {
+      this.packIdx = { idx, key: notesKey() }; if (this.packIdxTimer) clearTimeout(this.packIdxTimer);
+      this.packIdxTimer = setTimeout(() => { this.packIdx = null; this.packIdxTimer = null; }, 60000); (this.packIdxTimer as any)?.unref?.();
+    }
     for (const c of cardsOut) this.cards.set(c.id, c);
     for (const b of blobs) this.media.set(b.name, b.blob);
     this.lastSimilar = r.notes.filter((n) => n.similarTo && n.tags.includes(SIMILAR_TAG) && !updated.has(n.id)).map((n) => n.id);
@@ -1359,8 +1400,12 @@ export class Store {
   private async applyPackDeck(d: import("../import/pack").PackDeck, from: string, summary: PackSummary): Promise<void> {
     const s = this.settings; const patch: Partial<Settings> = {}; const said: string[] = [];
     const have = this.optsFor(d.path).opts; const mine = { ...(s.deckOpts?.[d.path] ?? {}) } as DeckOpts; let set = false;
-    for (const k of ["ordered", "prevLine", "lang"] as const) if (d.hints[k] !== undefined && have[k] === undefined) { (mine as any)[k] = d.hints[k]; set = true; }
+    // 2.1: the language of a pack that names no deck of its own goes on the deck its cards share (d.langPath), not on the fallback deck.
+    for (const k of ["ordered", "prevLine", "lang"] as const) if (d.hints[k] !== undefined && have[k] === undefined && !(k === "lang" && d.langPath && d.langPath !== d.path)) { (mine as any)[k] = d.hints[k]; set = true; }
     if (set) { patch.deckOpts = { ...(s.deckOpts ?? {}), [d.path]: mine }; if (mine.ordered && have.ordered === undefined) said.push("its new cards now come in the pack's order"); }
+    if (d.hints.lang !== undefined && d.langPath && d.langPath !== d.path && this.optsFor(d.langPath).opts.lang === undefined && deckLang(s.deckOpts ?? {}, d.langPath) !== d.hints.lang) { // (not written where the deck's name already says it, like "German::…")
+      const base = patch.deckOpts ?? s.deckOpts ?? {}; patch.deckOpts = { ...base, [d.langPath]: { ...(base[d.langPath] ?? {}), lang: d.hints.lang } as DeckOpts };
+    }
     if (d.style) {
       const old = s.deckStyles?.[d.path];
       if (!old || old.css !== d.style.css) { patch.deckStyles = { ...(s.deckStyles ?? {}), [d.path]: { css: d.style.css, from, at: Date.now() } }; said.push(this.lookFor(d.path).own || have.look === "own" ? "its own look was updated" : "it has its own look (Deck options → Look to show it)"); }
@@ -1399,6 +1444,12 @@ export class Store {
       for (const d of m.drop) {
         const n = this.notes.get(d); if (!n || d === m.keep) continue;
         entry.dropped.push(n); delNotes.push(d); this.notes.delete(d);
+        // 2.1: like a merge made in the app, the kept card takes over the progress of the copy when the copy was the one studied
+        // (the stronger scheduling per card; before, a file's merge threw the removed copy's progress away).
+        { const dropCards = byNid.get(d) ?? [];
+          for (const k0 of byNid.get(m.keep) ?? []) { const kc = changedCards.get(k0.id) ?? this.cards.get(k0.id); if (!kc) continue; const dc = dropCards.find((x) => x.ord === kc.ord) ?? dropCards[0]; if (!dc || strength([dc]) <= strength([kc])) continue;
+            const next = stampSchedule(kc, { ...kc, state: dc.state, due: dc.due, stability: dc.stability, difficulty: dc.difficulty, reps: dc.reps, lapses: dc.lapses, lastReview: dc.lastReview, step: dc.step }, now);
+            this.cards.set(kc.id, next); changedCards.set(kc.id, next); } }
         for (const card of byNid.get(d) ?? []) { entry.cards.push(card); delCards.push(card.id); this.cards.delete(card.id); }
         this.tombstones["n:" + d] = now; dropped++;
       }
@@ -1419,16 +1470,19 @@ export class Store {
     // 3. tags
     let untagged = 0;
     onProgress?.("Tagging", 0.7);
-    for (const [tag, ids] of tagMap) for (const id of ids) { const n = this.notes.get(id); if (n && !n.tags.includes(tag)) { touchNote(id, (x) => x.tags.push(tag)); tagged++; } }
+    // 2.1: a tag, untag, edit or suspend that names a card this same file adds (in its packs) used to be dropped without a word,
+    // because the packs come in last. What the first pass can't find is kept and applied once the packs are in (existing cards: as before).
+    const lateTags: [string, string][] = []; const lateUntags: [string, string][] = []; const lateEdits: typeof edits = []; const lateSuspend: string[] = [];
+    for (const [tag, ids] of tagMap) for (const id of ids) { const n = this.notes.get(id); if (!n) lateTags.push([tag, id]); if (n && !n.tags.includes(tag)) { touchNote(id, (x) => x.tags.push(tag)); tagged++; } }
     // "untag": { tag: [note ids] } takes a tag off again (e.g. needs-review::similar on lines a story repeats on purpose)
-    if (c.untag && typeof c.untag === "object") for (const [tag, ids] of Object.entries(c.untag as Record<string, unknown>)) for (const id of strList(ids)) { const n = this.notes.get(id); if (n && n.tags.includes(tag)) { touchNote(id, (x) => { x.tags = x.tags.filter((t) => t !== tag); if (tag === "needs-review::similar") delete x.similarTo; }); untagged++; } }
+    if (c.untag && typeof c.untag === "object") for (const [tag, ids] of Object.entries(c.untag as Record<string, unknown>)) for (const id of strList(ids)) { const n = this.notes.get(id); if (!n) lateUntags.push([tag, id]); if (n && n.tags.includes(tag)) { touchNote(id, (x) => { x.tags = x.tags.filter((t) => t !== tag); if (tag === "needs-review::similar") delete x.similarTo; }); untagged++; } }
     // "after": { note id: note id | null } — a note's new cards wait until the other note has been started (null lifts it).
     // Either side may be a card of a pack in this same file, "pack:<pack id>#<card id>"; those are set once the packs are in (step 8).
-    let gated = 0;
+    let gated = 0, lifted = 0;
     const packRef = (x: string) => (x.startsWith("pack:") ? Store.packNoteId(x.slice(5).split("#")[0], x.slice(5).split("#").slice(1).join("#")) : x);
     const waits: [string, string | undefined][] = (c as any).after && typeof (c as any).after === "object" ? Object.entries((c as any).after as Record<string, unknown>).map(([id, to]) => { const k = packRef(id.trim()); const w = typeof to === "string" && to.trim() ? packRef(to.trim()) : undefined; return [k, w && w !== k ? w : undefined]; }) : [];
     const laterWaits: typeof waits = [];
-    for (const [id, want] of waits) { const n = this.notes.get(id); if (!n) { laterWaits.push([id, want]); continue; } if ((n.after ?? undefined) !== want) { touchNote(id, (x) => { if (want) x.after = want; else delete x.after; }); gated++; } }
+    for (const [id, want] of waits) { const n = this.notes.get(id); if (!n) { laterWaits.push([id, want]); continue; } if ((n.after ?? undefined) !== want) { touchNote(id, (x) => { if (want) x.after = want; else delete x.after; }); if (want) gated++; else lifted++; } }
     for (const g of reviewGroups) for (const id of g) { const n = this.notes.get(id); if (n && !n.tags.includes("needs-review::similar")) touchNote(id, (x) => x.tags.push("needs-review::similar")); }
     // "deckopts": { deck path: { story, tint, reward, lang, ordered, prevLine } } — what a deck file may say about a deck. The
     // story's own content (colours, reward lines) is updated; the other options are taken only where nothing is set yet.
@@ -1447,17 +1501,21 @@ export class Store {
     // Marked as edited, so a later Anki update of the same note is flagged instead of overwriting the fix.
     let edited = 0;
     for (const e of edits) {
-      const n = changedNotes.get(e.id) ?? this.notes.get(e.id); if (!n) continue;
+      const n = changedNotes.get(e.id) ?? this.notes.get(e.id); if (!n) { lateEdits.push(e); continue; }
       const fields = [...n.fields]; let diff = false;
       for (const [k, v] of Object.entries(e.fields)) { const i = Number(k); if (Number.isInteger(i) && i >= 0 && i < fields.length && fields[i] !== v) { fields[i] = v; diff = true; } }
       // A single note can be sent to another deck (all its cards go; review history stays).
       if (e.deck) for (const card of byNid.get(e.id) ?? []) { const cur = changedCards.get(card.id) ?? this.cards.get(card.id); if (cur && cur.source !== e.deck) { const m = stampCard(cur, { ...cur, source: e.deck }, now, ["d"]); this.cards.set(card.id, m); changedCards.set(card.id, m); moved++; } }
       if (!diff && !e.tags.length) continue;
+      // 2.1: an edit that is already in (same text, marked as edited, its tags there) writes nothing: importing a file a second
+      // time used to stamp every such note again (and send them all through the next sync).
+      if (!diff && e.tags.every((t) => n.tags.includes(t)) && (n.edited || !Object.keys(e.fields).length)) continue;
       touchNote(e.id, (x) => { x.fields = fields; x.edited = now; for (const t of e.tags) if (!x.tags.includes(t)) x.tags.push(t); });
       if (diff) edited++;
     }
     // 5. suspend (e.g. notes the deck's author removed in Anki): history kept, reversible from the Library.
     let suspended = 0;
+    for (const id of suspendIds) if (!this.notes.has(id)) lateSuspend.push(id);
     for (const id of suspendIds) for (const card of byNid.get(id) ?? []) { const cur = changedCards.get(card.id) ?? this.cards.get(card.id); if (cur && !cur.suspended) { const m = stampCard(cur, { ...cur, suspended: true }, now, ["u"]); this.cards.set(card.id, m); changedCards.set(card.id, m); suspended++; } }
     // Remember where Anki decks belong, so later imports land new cards in the right category by themselves.
     const learned = Object.fromEntries([...decks].filter(([, v]) => typeof v === "string")) as Record<string, string>;
@@ -1477,7 +1535,25 @@ export class Store {
     for (const [i, p] of packs.entries()) { onProgress?.(`Adding cards (${i + 1}/${packs.length})`, 0.9 + (0.1 * i) / packs.length); packMsgs.push(`${str((p as any)?.name) || "Pack"}: ${await this.importPack(p).catch((e: any) => e?.message ?? String(e))}.`); }
     // 8. waits whose note came with a pack of this file (before 1.16 they only held on a second import)
     if (laterWaits.length) { const out: Note[] = []; for (const [id, want] of laterWaits) { const n = this.notes.get(id); if (!n || (n.after ?? undefined) === want) continue; const m = { ...n, modified: stamp() }; if (want) m.after = want; else delete m.after; this.notes.set(id, m); out.push(m); }
-      if (out.length) { await db.putMany("notes", out); gated += out.length; this.bump(); } }
+      if (out.length) { await db.putMany("notes", out); for (const m of out) { if (m.after) gated++; else lifted++; } this.bump(); } }
+    // 2.1: the second pass (see step 3): only for notes that were not here before this file's packs.
+    if (packs.length && (lateTags.length || lateUntags.length || lateEdits.length || lateSuspend.length)) {
+      const t4 = stamp(); const outN = new Map<string, Note>(); const outC: Card[] = [];
+      const touch2 = (id: string, f: (n: Note) => void) => { const n = outN.get(id) ?? this.notes.get(id); if (!n) return; const m = { ...n, tags: [...n.tags] }; f(m); m.modified = Math.max(t4, n.modified + 1); outN.set(id, m); this.notes.set(id, m); };
+      for (const [tag, id] of lateTags) { const n = this.notes.get(id); if (n && !n.tags.includes(tag)) { touch2(id, (x) => x.tags.push(tag)); tagged++; } }
+      for (const [tag, id] of lateUntags) { const n = this.notes.get(id); if (n && n.tags.includes(tag)) { touch2(id, (x) => { x.tags = x.tags.filter((t) => t !== tag); if (tag === "needs-review::similar") delete x.similarTo; }); untagged++; } }
+      const want = new Set<string>([...lateEdits.filter((e) => e.deck).map((e) => e.id), ...lateSuspend]); const cardsNow = new Map<string, Card[]>();
+      if (want.size) for (const card of this.cards.values()) if (want.has(card.nid)) (cardsNow.get(card.nid) ?? cardsNow.set(card.nid, []).get(card.nid)!).push(card);
+      // An edit's tags and its deck move reach such a card. Its new text does not: the pack in this same file says what the card
+      // reads, and on a second import of the file the pack (which comes after the edits) would put its own text back anyway.
+      for (const e of lateEdits) {
+        const n = this.notes.get(e.id); if (!n) continue;
+        if (e.deck) for (const card of cardsNow.get(e.id) ?? []) { const cur = this.cards.get(card.id); if (cur && cur.source !== e.deck) { const m = stampCard(cur, { ...cur, source: e.deck }, t4, ["d"]); this.cards.set(card.id, m); outC.push(m); moved++; } }
+        if (e.tags.some((t) => !n.tags.includes(t))) touch2(e.id, (x) => { for (const t of e.tags) if (!x.tags.includes(t)) x.tags.push(t); });
+      }
+      for (const id of lateSuspend) for (const card of cardsNow.get(id) ?? []) { const cur = this.cards.get(card.id); if (cur && !cur.suspended) { const m = stampCard(cur, { ...cur, suspended: true }, t4, ["u"]); this.cards.set(card.id, m); outC.push(m); suspended++; } }
+      if (outN.size || outC.length) { await db.putMany("notes", [...outN.values()]); await db.putMany("cards", outC); this.bump(); this.touch(); }
+    }
     // 2.0.7 "sequence": { root, order: [note ids] } (or a list of those): the order a deck set to Play in order goes through.
     // Each listed note that exists gets seq = its place (1..N), replacing any line number it had (scheduling untouched; syncs
     // like any note change). Unknown ids are skipped. Notes under the root that the list leaves out keep their old order
@@ -1503,7 +1579,7 @@ export class Store {
     if (cx.read && typeof cx.read === "object" && !Array.isArray(cx.read)) for (const [id, v] of Object.entries(cx.read as Record<string, unknown>).slice(0, 100_000)) if (setNote(id, (n) => { const r = v === null ? undefined : cleanRead(v); if ((n.read ?? "") === (r ?? "")) return false; if (r) n.read = r; else delete n.read; return true; })) paged++;
     if (extraNotes.length) { await db.putMany("notes", extraNotes); this.bump(); this.touch(); }
     if (cx.move && typeof cx.move === "object" && !Array.isArray(cx.move)) { const out: Card[] = []; const byN = new Map<string, Card[]>(); for (const card of this.cards.values()) (byN.get(card.nid) ?? byN.set(card.nid, []).get(card.nid)!).push(card);
-      for (const [id, to0] of Object.entries(cx.move as Record<string, unknown>).slice(0, 100_000)) { const to = typeof to0 === "string" ? normCategory(to0) : ""; if (!to) continue; for (const card of byN.get(packRef(id.trim())) ?? []) if (card.source !== to) { const m = { ...card, source: to, mod: t2 }; this.cards.set(m.id, m); out.push(m); } }
+      for (const [id, to0] of Object.entries(cx.move as Record<string, unknown>).slice(0, 100_000)) { const to = typeof to0 === "string" ? normCategory(to0) : ""; if (!to) continue; for (const card of byN.get(packRef(id.trim())) ?? []) if (card.source !== to) { const m = stampCard(card, { ...card, source: to }, t2, ["d"]); this.cards.set(m.id, m); out.push(m); } }
       if (out.length) { await db.putMany("cards", out); moved += out.length; this.bump(); this.touch(); } }
     if (cx.codex && typeof cx.codex === "object") { const list = (Array.isArray(cx.codex) ? cx.codex : [cx.codex]) as Record<string, unknown>[]; const map = { ...(this.settings.codex ?? {}) }; let ch = false;
       for (const x of list.slice(0, 50)) { const root = typeof x?.root === "string" ? normCategory(x.root) : ""; if (!root) continue; if (x.entries === null) { if (map[root]) { map[root] = null; ch = true; } continue; }
@@ -1540,7 +1616,7 @@ export class Store {
     let renamed = 0;
     if ((c as any).rename && typeof (c as any).rename === "object" && !Array.isArray((c as any).rename)) for (const [from, to] of Object.entries((c as any).rename as Record<string, unknown>).slice(0, 200)) { const t = typeof to === "string" ? normCategory(to) : ""; if (from && t && from !== t && this.renameClash(from, t).moving > 0) { await this.renamePath(from, t); renamed++; } }
     if (renamed) this.lastRename = null; // one file's renames are not one Undo
-    const k = countOf; const did = [sequenced ? `${k(sequenced, "note")} put in play order` : "", renamed ? `${k(renamed, "deck")} renamed` : "", accepted ? `${k(accepted, "note")} given other right answers` : "", paged ? `${k(paged, "page")} set to be read once` : "", codexed ? `${k(codexed, "codex entry", "codex entries")} written` : "", merged ? `${k(merged, "duplicate group")} merged (${k(dropped, "note")} removed)` : dropped ? `${k(dropped, "note")} removed` : "", moved ? `${k(moved, "card")} moved to new categories` : "", untagged ? `${k(untagged, "review flag")} cleared` : "", gated ? `${k(gated, "card")} set to wait for another card` : "", deckSet ? `${k(deckSet, "deck")} got story settings` : "", inherited ? `study progress carried over to ${k(inherited, "card")}` : "", tagged ? `${k(tagged, "tag")} added` : "", reviewGroups.length ? `${k(reviewGroups.length, "similar pair")} tagged needs-review::similar` : "", edited ? `${k(edited, "card")} improved` : "", suspended ? `${k(suspended, "card")} suspended` : ""].filter(Boolean);
+    const k = countOf; const did = [sequenced ? `${k(sequenced, "note")} put in play order` : "", renamed ? `${k(renamed, "deck")} renamed` : "", accepted ? `${k(accepted, "note")} given other right answers` : "", paged ? `${k(paged, "page")} set to be read once` : "", codexed ? `${k(codexed, "codex entry", "codex entries")} written` : "", merged ? `${k(merged, "duplicate group")} merged (${k(dropped, "note")} removed)` : dropped ? `${k(dropped, "note")} removed` : "", moved ? `${k(moved, "card")} moved to new categories` : "", untagged ? `${k(untagged, "review flag")} cleared` : "", gated ? `${k(gated, "card")} set to wait for another card` : "", lifted ? `${k(lifted, "card")} no longer ${lifted === 1 ? "waits" : "wait"} for another card` : "", deckSet ? `${k(deckSet, "deck")} got story settings` : "", inherited ? `study progress carried over to ${k(inherited, "card")}` : "", tagged ? `${k(tagged, "tag")} added` : "", reviewGroups.length ? `${k(reviewGroups.length, "similar pair")} tagged needs-review::similar` : "", edited ? `${k(edited, "card")} improved` : "", suspended ? `${k(suspended, "card")} suspended` : ""].filter(Boolean);
     return `${did.length ? did.join(", ").replace(/^./, (x) => x.toUpperCase()) + "." : "Nothing to change."}${packMsgs.length ? " " + packMsgs.join(" ") : ""}`;
   }
 
@@ -1787,6 +1863,7 @@ export class Store {
   // is copied into the device's own storage once the app is idle, before anyone studies. One copy is kept (the newest
   // update's). Settings → Backups and data offers it as a file.
   updateCopy: { from: string; to: string; at: number; cards: number } | null = null;
+  private updateCopyTries = 0;
   private async copyBeforeUpdate(): Promise<void> {
     const now = (typeof __VERSION__ !== "undefined" ? __VERSION__ : "dev").split("-")[0]; const minor = (v: string) => v.split(".").slice(0, 2).join(".");
     this.updateCopy = await db.getMeta<typeof this.updateCopy>("updateCopyInfo", null);
@@ -1798,7 +1875,11 @@ export class Store {
         const blob = await this.backupBlob(false);
         await db.setMeta("updateCopy", blob); const info = { from: last ?? "an earlier version", to: now, at: Date.now(), cards: this.cards.size };
         await db.setMeta("updateCopyInfo", info); await db.setMeta("lastVersion", now); this.updateCopy = info; this.uiBump();
-      } catch { /* storage full or the tab closed: tried again on the next open */ }
+      } catch {
+        // storage full or the tab closed: tried again on the next open, and (2.1) a few times in this session too, a few
+        // minutes apart: a copy that failed once at start-up used to wait for the next launch, which on a phone can be days.
+        if (this.updateCopyTries < 3) { this.updateCopyTries++; const t = setTimeout(() => { this.copyBeforeUpdate().catch(() => {}); }, 5 * 60000); (t as any)?.unref?.(); }
+      }
     }, 1500);
   }
   async updateCopyBlob(): Promise<Blob | null> { const b = await db.getMeta<Blob | null>("updateCopy", null); return b instanceof Blob ? b : null; }
@@ -2685,6 +2766,14 @@ export class Store {
     return { yuzu_explain: 1, count: items.length, for_claude: "These are the owner's own-words explanations of flashcards. For each: say what is right, what is missing or wrong (be specific and plain), and if a gap shows, add one small card to a Yuzu pack ({\"yuzu_pack\":1, ...}) that fixes exactly that gap. Put the pack in ../inbox.", items };
   }
 
+  /** 2.1: how many cards queue() would give right now, remembered for a few seconds while nothing in the collection changes. For
+   *  screens that only show the number (the end of a session asked for the whole queue again on every repaint). */
+  private queueSizeMemo: { key: string; v: number; at: number; n: number } | null = null;
+  queueSize(path: string, view: View = "decks", only: "all" | "due" | "new" = "all"): number {
+    const now = Date.now(); const key = path + "\u0001" + view + "\u0001" + only; const m = this.queueSizeMemo;
+    if (m && m.key === key && m.v === this.dataVersion && now - m.at < 5000 && now >= m.at) return m.n;
+    const n = this.queue(path, now, view, only).length; this.queueSizeMemo = { key, v: this.dataVersion, at: now, n }; return n;
+  }
   /** Build today's queue for a scope: learning due → reviews due → new (within budget). */
   queue(path: string, now = Date.now(), view: View = "decks", only: "all" | "due" | "new" = "all"): Card[] {
     // One pass over the scope (the whole collection for "", without copying it): due learning, due reviews, new cards by category.
@@ -2806,15 +2895,24 @@ export class Store {
   keepGoing(now = Date.now()) { try { localStorage.setItem("yuzu-keep-going", String(this.dayStart(now))); } catch { /* fine */ } this.treeCache.clear(); this.bump(); }
   /** "No limits" (2.0.3): new cards without a daily limit, no cap on reviews, and every deck's own caps cleared in one go. Returns an undo. */
   async setNoLimits(on: boolean): Promise<() => Promise<void>> {
-    const prev = { newPerDay: this.settings.newPerDay, maxReviewsPerDay: this.settings.maxReviewsPerDay, deckOpts: this.settings.deckOpts };
+    const prev = { newPerDay: this.settings.newPerDay, maxReviewsPerDay: this.settings.maxReviewsPerDay, deckOpts: this.settings.deckOpts, limitsBefore: this.settings.limitsBefore ?? null };
     if (on) {
-      const deckOpts: DeckOptsMap = {};
-      for (const [p, o] of Object.entries(this.settings.deckOpts ?? {})) { if (!o) continue; const { newPerDay: _a, newPerChapter: _b, ...rest } = o as DeckOpts; deckOpts[p] = Object.keys(rest).length ? (rest as DeckOpts) : null; }
+      const deckOpts: DeckOptsMap = {}; const decks: Record<string, { newPerDay?: number; newPerChapter?: number }> = {};
+      for (const [p, o] of Object.entries(this.settings.deckOpts ?? {})) { if (!o) continue; const { newPerDay: _a, newPerChapter: _b, ...rest } = o as DeckOpts; deckOpts[p] = Object.keys(rest).length ? (rest as DeckOpts) : null;
+        if ((_a !== undefined && _a < Store.NO_LIMIT) || _b !== undefined) decks[p] = { ...(_a !== undefined && _a < Store.NO_LIMIT ? { newPerDay: _a } : {}), ...(_b !== undefined ? { newPerChapter: _b } : {}) }; }
       try { if (prev.newPerDay < Store.NO_LIMIT) localStorage.setItem("yuzu-last-new-limit", String(prev.newPerDay)); } catch { /* fine */ }
-      await this.saveSettings({ newPerDay: Store.NO_LIMIT, maxReviewsPerDay: 0, deckOpts });
+      // 2.1: what the limits were is kept (and synced), so unticking brings back the review cap and each deck's own caps too,
+      // not only the overall number on the device that ticked it. Ticking it again while it is on keeps the first record.
+      const limitsBefore = prev.newPerDay < Store.NO_LIMIT ? { newPerDay: prev.newPerDay, maxReviewsPerDay: prev.maxReviewsPerDay, decks } : (prev.limitsBefore ?? undefined);
+      await this.saveSettings({ newPerDay: Store.NO_LIMIT, maxReviewsPerDay: 0, deckOpts, ...(limitsBefore ? { limitsBefore } : {}) });
     } else {
+      const b = this.settings.limitsBefore;
       let back = 20; try { back = Number(localStorage.getItem("yuzu-last-new-limit")) || 20; } catch { /* fine */ }
-      await this.saveSettings({ newPerDay: back });
+      if (b) {
+        const deckOpts: DeckOptsMap = { ...(this.settings.deckOpts ?? {}) }; let ch = false;
+        for (const [p, caps] of Object.entries(b.decks ?? {})) { const cur = (deckOpts[p] ?? {}) as DeckOpts; const next = { ...cur }; /* a cap set by hand since stays */ if (caps.newPerDay !== undefined && cur.newPerDay === undefined) next.newPerDay = caps.newPerDay; if (caps.newPerChapter !== undefined && cur.newPerChapter === undefined) next.newPerChapter = caps.newPerChapter; if (next.newPerDay !== cur.newPerDay || next.newPerChapter !== cur.newPerChapter) { deckOpts[p] = next; ch = true; } }
+        await this.saveSettings({ newPerDay: Math.min(b.newPerDay, Store.NO_LIMIT - 1), maxReviewsPerDay: b.maxReviewsPerDay, ...(ch ? { deckOpts } : {}), limitsBefore: null });
+      } else await this.saveSettings({ newPerDay: back });
     }
     this.treeCache.clear();
     return async () => { await this.saveSettings(prev); this.treeCache.clear(); };
@@ -3260,9 +3358,13 @@ export class Store {
     this.lastRename = { from, to, was, settings: before, editDeck };
     await this.persist("renaming the category", db.putMany("cards", out));
     // deck options and a deck's own look follow the deck (the old place is cleared, so the move syncs too)
-    const deckOpts = renameKeys(s.deckOpts ?? {}, from, to), deckStyles = renameKeys(s.deckStyles ?? {}, from, to);
-    const changed = pins.some((p, i) => p !== s.pins[i]) || smart.some((x, i) => x !== s.smart[i]) || deadlines.some((d, i) => d !== (s.deadlines ?? [])[i]) || bosses !== s.bosses || !!deckOpts || !!deckStyles;
-    if (changed) await this.saveSettings({ pins, smart, deadlines, bosses, ...(deckOpts ? { deckOpts } : {}), ...(deckStyles ? { deckStyles } : {}) });
+    let deckOpts = renameKeys(s.deckOpts ?? {}, from, to); const deckStyles = renameKeys(s.deckStyles ?? {}, from, to);
+    // 2.1: a story's save file (its flags) and its codex are kept under the deck's name too, and so is "opens after <deck>" on
+    // another deck. They follow the rename; before, a renamed story started again without its flags and its codex.
+    const deckSave = renameKeys(s.deckSave ?? {}, from, to), codex = renameKeys(s.codex ?? {}, from, to);
+    for (const [k, v] of Object.entries(deckOpts ?? s.deckOpts ?? {})) { const a = v?.unlockAfter; if (a && !a.startsWith("note:") && re(a) !== a) { deckOpts ??= { ...(s.deckOpts ?? {}) }; deckOpts[k] = { ...v, unlockAfter: re(a) }; } }
+    const changed = pins.some((p, i) => p !== s.pins[i]) || smart.some((x, i) => x !== s.smart[i]) || deadlines.some((d, i) => d !== (s.deadlines ?? [])[i]) || bosses !== s.bosses || !!deckOpts || !!deckStyles || !!deckSave || !!codex;
+    if (changed) await this.saveSettings({ pins, smart, deadlines, bosses, ...(deckOpts ? { deckOpts } : {}), ...(deckStyles ? { deckStyles } : {}), ...(deckSave ? { deckSave } : {}), ...(codex ? { codex } : {}) });
     this.bump(); this.touch();
     return out.length;
   }
@@ -3281,7 +3383,9 @@ export class Store {
     for (const c of out) this.cards.set(c.id, c);
     await this.persist("undoing the rename", db.putMany("cards", out));
     const gone = <T,>(old: Record<string, T | null> | undefined, cur: Record<string, T | null> | undefined) => { const o: Record<string, T | null> = { ...(old ?? {}) }; for (const k of Object.keys(cur ?? {})) if (!(k in o)) o[k] = null; return o; }; // keys the rename made are cleared, so the undo syncs too
-    await this.saveSettings({ ...r.settings, deckOpts: gone(r.settings.deckOpts, this.settings.deckOpts), deckStyles: gone(r.settings.deckStyles, this.settings.deckStyles) });
+    // 2.1: the story's flags and codex go back under the old name as they are now (what was played since the rename is kept)
+    const deckSave = renameKeys(this.settings.deckSave ?? {}, r.to, r.from), codex = renameKeys(this.settings.codex ?? {}, r.to, r.from);
+    await this.saveSettings({ ...r.settings, deckOpts: gone(r.settings.deckOpts, this.settings.deckOpts), deckStyles: gone(r.settings.deckStyles, this.settings.deckStyles), ...(deckSave ? { deckSave } : {}), ...(codex ? { codex } : {}) });
     try { if (r.editDeck !== null) localStorage.setItem("yuzu-edit-deck", r.editDeck); } catch { /* storage unavailable */ }
     this.bump(); this.touch();
     return out.length;
@@ -3556,7 +3660,8 @@ export class Store {
     const n = this.notes.get(noteId); if (!n) return;
     const auto = n.tags.filter((t) => t.startsWith("auto::"));
     const t = stamp(); const fieldsChanged = fields.join("\x1f") !== n.fields.join("\x1f");
-    const next = stampNote(n, { ...n, fields, tags: [...new Set([...userTags, ...auto])], modified: t, ...(fieldsChanged ? { edited: t } : {}) }, t);
+    // 2.1: the first hand edit remembers what the text was before it, so importing the same pack again leaves the edit alone (pack.ts).
+    const next = stampNote(n, { ...n, fields, tags: [...new Set([...userTags, ...auto])], modified: t, ...(fieldsChanged ? { edited: t, ...(n.editBase === undefined ? { editBase: fieldsBase(n.fields) } : {}) } : {}) }, t);
     this.notes.set(noteId, next); await this.persist("editing the card", db.putOne("notes", next)); this.bump(); this.touch();
   }
   /** After editing a cloze note: a new gap number gets its own new card (a removed one keeps its card and history). */
@@ -3746,9 +3851,38 @@ export const store = new Store();
  *  cloze's {{c1:: marker. `repl` null counts only. */
 export function replaceText(html: string, re: RegExp, repl: string | null): { text: string; count: number } {
   let count = 0;
+  const fill = (m: any[]) => { const groups = m.slice(1, -2); return repl!.replace(/\$(\d)/g, (_, d) => String(groups[Number(d) - 1] ?? "")); };
   const text = html.split(/(<[^>]*>|\[sound:[^\]]*\]|\{\{c\d+(?:,c?\d+)*::|::[^}]*\}\}|\}\})/g).map((part, i) => {
     if (i % 2 === 1) return part; // a tag or marker
-    return part.replace(re, (...m) => { count++; if (repl === null) return m[0]; const groups = m.slice(1, -2); return repl.replace(/\$(\d)/g, (_, d) => String(groups[Number(d) - 1] ?? "")); });
+    if (!part.includes("&")) return part.replace(re, (...m) => { count++; return repl === null ? m[0] : fill(m); });
+    // 2.1: a character written as an HTML entity (&amp; &nbsp; &auml; &#228;) is one character of the text. Looking for "amp" or
+    // "nbsp" used to cut such entities in two ("&;"), and looking for "&" or "ä" missed them. The search now reads what the card
+    // shows; an entity that isn't part of a match stays written exactly as it was.
+    const units: { src: string; off: number; len: number }[] = []; let shown = "";
+    for (const piece of part.split(/(&(?:[a-zA-Z][a-zA-Z0-9]{1,30}|#\d{1,7}|#[xX][0-9a-fA-F]{1,6});)/g)) {
+      if (!piece) continue;
+      const ch = piece.length > 3 && piece[0] === "&" && piece[piece.length - 1] === ";" ? entityChar(piece) : null;
+      if (ch !== null) { units.push({ src: piece, off: shown.length, len: ch.length }); shown += ch; continue; }
+      for (const c of piece) { units.push({ src: c, off: shown.length, len: c.length }); shown += c; }
+    }
+    const hits: { at: number; end: number; put: string }[] = [];
+    shown.replace(re, (...m) => { count++; const at = m[m.length - 2] as number; hits.push({ at, end: at + String(m[0]).length, put: repl === null ? "" : fill(m) }); return m[0]; });
+    if (repl === null || !hits.length) return part;
+    let out = ""; let u = 0;
+    for (const h of hits) {
+      while (u < units.length && units[u].off + units[u].len <= h.at) out += units[u++].src;
+      out += h.put;
+      while (u < units.length && units[u].off < h.end) u++;
+    }
+    while (u < units.length) out += units[u++].src;
+    return out;
   }).join("");
   return { text, count };
+}
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: "\u00a0", auml: "ä", ouml: "ö", uuml: "ü", Auml: "Ä", Ouml: "Ö", Uuml: "Ü", szlig: "ß", eacute: "é", egrave: "è", agrave: "à", aacute: "á", iacute: "í", oacute: "ó", uacute: "ú", ntilde: "ñ", ccedil: "ç", hellip: "…", ndash: "–", mdash: "—", lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", bdquo: "„", laquo: "«", raquo: "»", deg: "°", times: "×", micro: "µ", euro: "€", shy: "\u00ad", rarr: "→", larr: "←" };
+/** The character an entity stands for (an entity this list doesn't know counts as one unknown character, so it is never cut). */
+function entityChar(e: string): string {
+  const name = e.slice(1, -1);
+  if (name[0] === "#") { const n = /^#[xX]/.test(name) ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10); try { return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "\ufffd"; } catch { return "\ufffd"; } }
+  return ENTITIES[name] ?? "\ufffd";
 }

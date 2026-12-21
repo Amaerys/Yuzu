@@ -22,7 +22,7 @@ export function cardsByNote(): Map<string, Card[]> {
   const map = new Map<string, Card[]>(); for (const c of store.cards.values()) { const a = map.get(c.nid); if (a) a.push(c); else map.set(c.nid, [c]); }
   cardCache = { v: store.structureVersion, map }; return map;
 }
-const studied = (cs: Card[] | undefined) => !!cs && cs.some((c) => c.state !== "new" || c.reps > 0);
+const studied = (cs: Card[] | undefined) => !!cs && cs.some((c) => c.state !== "new"); // 2.1: a card that was reset is new again
 
 /** The shelf's texts: every story or course (one entry each, however many chapter packs it came in), then every other
  *  ordered deck that is not inside another one. */

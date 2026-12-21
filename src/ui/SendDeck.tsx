@@ -1,6 +1,6 @@
 // Hold a deck → Send to Claude (1.12.0): the deck's cards as a file Claude can read — straight to Drive (Yuzu → claude,
 // in parts) when Google is connected, or as one file to attach in a chat. Claude sends back a curation file.
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { store } from "../lib/store";
 import { savedToken } from "../lib/google";
 import { deckFileName, splitParts } from "../lib/deckexport";
@@ -9,8 +9,11 @@ import { Sheet, snackbar } from "./kit";
 export function SendDeck({ path, onClose }: { path: string; onClose: () => void }) {
   const name = path.split("::").pop() ?? path;
   const [request, setRequest] = useState(""); const [busy, setBusy] = useState(false); const [done, setDone] = useState<{ names: string[]; count: number } | null>(null);
-  const data = store.deckExport(path); const parts = splitParts(data.cards).length; const google = !!savedToken();
+  // 2.1: built once when the sheet opens, not again on every letter typed in the request box (a big deck made typing lag)
+  const { data, parts } = useMemo(() => { const data = store.deckExport(path); return { data, parts: splitParts(data.cards).length }; }, [path]);
+  const google = !!savedToken();
   async function toDrive() {
+    if (busy) return;
     setBusy(true);
     try { setDone(await store.sendDeckToDrive(path, request)); }
     catch (e: any) { snackbar(`Couldn't send to Drive: ${e?.message ?? e}`); } finally { setBusy(false); }

@@ -37,9 +37,11 @@ export function diagnoseWorkload(i: WorkloadInput): Diagnosis {
     fix: { kind: "spread", label: "Spread them over 7 days" } });
   // 2. New cards: everything started in the last 30 days and still in its busy first weeks.
   const young = recent.filter((r) => (first.get(r.cid) ?? 0) >= from).length; const youngShare = recent.length ? young / recent.length : 0;
+  // 2.1: with "No limits" on (the cap is stored as 9999) the number is not a plan, so it is not quoted and no lower cap is suggested
+  const noCap = i.newPerDay >= 9999;
   if (i.newPerDay > 0 && recent.length >= 100 && youngShare >= 0.35) { const to = Math.max(5, Math.round(i.newPerDay * 0.6 / 5) * 5); causes.push({ id: "new", title: `New cards make up ${Math.round(youngShare * 100)}% of your reviews`, perDay: young / win,
-    evidence: `${n0(young / win)} of your ${n0(perDay)} reviews a day are cards you started in the last ${win} days. Each new card brings about 10 reviews in its first year, so ${i.newPerDay} a day keeps adding load for months.`,
-    fix: to < i.newPerDay ? { kind: "newPerDay", label: `New cards: ${i.newPerDay} → ${to} a day`, value: to } : undefined }); }
+    evidence: `${n0(young / win)} of your ${n0(perDay)} reviews a day are cards you started in the last ${win} days. Each new card brings about 10 reviews in its first year, so ${noCap ? "the new cards you start each day keep" : `${i.newPerDay} a day keeps`} adding load for months.`,
+    fix: !noCap && to < i.newPerDay ? { kind: "newPerDay", label: `New cards: ${i.newPerDay} → ${to} a day`, value: to } : undefined }); }
   // 3. Leeches: a few cards you keep forgetting eat a lot of time.
   const leeches = cards.filter((c) => !c.suspended && c.lapses >= i.leechThreshold); const lset = new Set(leeches.map((c) => c.id));
   const lrev = recent.filter((r) => lset.has(r.cid)).length;

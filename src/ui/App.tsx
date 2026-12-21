@@ -91,7 +91,7 @@ function Recovery({ error }: { error: string }) {
         <p className="small muted">Usual causes: another Yuzu tab is open with an older version (close it), the browser is in a private window, or storage is full.</p>
         <button className="btn primary block" disabled={busy} onClick={() => location.reload()}>Try again</button>
         <button className="btn block" style={{ marginTop: 10 }} onClick={repairApp}>Repair app (clear cached version and reload)</button>
-        <button className="btn danger block" style={{ marginTop: 10 }} disabled={busy} onClick={async () => { if (await confirmSheet({ title: "Reset this device?", sub: "The database here is deleted and the app starts empty. You can then restore a backup or sync from your repository.", yes: "Delete and start empty" })) { setBusy(true); try { await indexedDB.deleteDatabase("yuzu"); } finally { location.reload(); } } }}>Reset this device</button>
+        <button className="btn danger block" style={{ marginTop: 10 }} disabled={busy} onClick={async () => { if (await confirmSheet({ title: "Reset this device?", sub: "The database here is deleted and the app starts empty. You can then restore a backup or sync from your repository.", yes: "Delete and start empty" })) { setBusy(true); try { await new Promise<void>((done) => { const rq = indexedDB.deleteDatabase("yuzu"); rq.onsuccess = () => done(); rq.onerror = () => done(); rq.onblocked = () => setTimeout(done, 1500); }); } finally { location.reload(); } } }}>Reset this device</button>
       </div>
     </div>
   );

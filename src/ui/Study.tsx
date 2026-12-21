@@ -896,7 +896,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
 
   if (!card) {
     const ahead = fixed ? [] : store.learningAhead(path, Date.now(), view);
-    const left = fixed ? 0 : store.queue(path, Date.now(), view, only).length;
+    const left = fixed ? 0 : store.queueSize(path, view, only);
     const missed = [...new Set(results.filter((r) => r.g === 1).map((r) => r.id))].map((id) => store.cards.get(id)!).filter(Boolean);
     const surprises = [...new Set(results.filter((r) => r.sure).map((r) => r.id))].map((id) => store.cards.get(id)!).filter(Boolean);
     const missedPlain = missed.filter((c) => !surprises.some((x) => x.id === c.id)); // each card listed once

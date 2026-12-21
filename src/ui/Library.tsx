@@ -125,10 +125,20 @@ function SmartEditor({ initial, onClose }: { initial?: SmartDeck; onClose: () =>
   );
 }
 
+// 2.1: the Library opens where it was left (it is taken down while another tab shows). A new link into it still wins.
+let libPlace: { view: View; path: string } | null = null; let libSeen: number | undefined;
+function libStart(initial: { view: View; path: string; n: number } | null | undefined): { view: View; path: string } {
+  if (initial && initial.n !== libSeen) return initial;
+  const p = libPlace;
+  try { if (p && (!p.path || (p.view === "smart" ? store.settings.smart.some((s) => s.id === p.path) : store.cardsIn(p.path, p.view).length > 0))) return p; } catch { /* start at the top */ }
+  return { view: initial?.view ?? "decks", path: initial?.path ?? "" };
+}
+
 export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, view: View, extra?: Partial<StudyScope>) => void; onBoss: (path: string, view: View, name: string) => void; initial?: { view: View; path: string; query?: string; only?: "flagged" | "improve" | "suspended" | "leech" | "overfilled" | "check"; n: number } | null }) {
-  const [view, setView] = useState<View>(initial?.view ?? "decks");
-  const [path, setPath] = useState(initial?.path ?? "");
-  useEffect(() => { if (initial) { setView(initial.view); setPath(initial.path); setQuery(initial.query ?? ""); setShowCards(!!initial.query); if (initial.only) setOnly(initial.only); } }, [initial?.n]);
+  const [view, setView] = useState<View>(() => libStart(initial).view);
+  const [path, setPath] = useState(() => libStart(initial).path);
+  useEffect(() => { libPlace = { view, path }; }, [view, path]);
+  useEffect(() => { if (initial && initial.n !== libSeen) { libSeen = initial.n; setView(initial.view); setPath(initial.path); setQuery(initial.query ?? ""); setShowCards(!!initial.query); if (initial.only) setOnly(initial.only); } }, [initial?.n]);
   const [showCards, setShowCards] = useState(false);
   const [query, setQuery] = useState("");
   const [q, setQ] = useState(""); // debounced
@@ -221,10 +231,13 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
   const matchedCards = () => scores ? matches.all.map((c) => ({ c, k: -scores.get(c.nid)! })).sort((a, b) => a.k - b.k).map((x) => x.c) : matches.all;
   const filterCounts = useMemo(() => memoOn(scopeCards, "filters", () => { const k = { flagged: 0, improve: 0, suspended: 0, leech: 0, overfilled: 0, check: 0 }; const checkN = new Set<string>(); const over = overSet(); const overN = new Set<string>(); const notes = { improve: new Set<string>(), leech: new Set<string>() }; for (const c of scopeCards) { if (c.flag) k.flagged++; if (c.suspended) k.suspended++; if (store.improveFor(c.nid)) notes.improve.add(c.nid); if (store.noteFor(c)?.tags.includes("leech")) notes.leech.add(c.nid); if (over.has(c.nid)) overN.add(c.nid); if (checkDue(store.noteFor(c)?.meta?.checked)) checkN.add(c.nid); } k.overfilled = overN.size; k.check = checkN.size; k.improve = notes.improve.size; k.leech = notes.leech.size; return k; }), [scopeCards]);
   // The card list grows as you scroll (300 at a time) so a 90k-card deck opens at once and every card is still reachable.
-  const [shown, setShown] = useState(PAGE); useEffect(() => setShown(PAGE), [matches]);
+  // 2.1: back to the first 300 only when what is listed changes (deck, search, filter, order), not every time a card is saved or a sync lands.
+  const [shown, setShown] = useState(PAGE); useEffect(() => setShown(PAGE), [path, view, q, only, sortBy, cardsOn]);
+  // 2.1: a selection never outlives the list it was made in: cards the search or filter no longer shows leave it, so Pause, Move or Delete can't reach cards you can't see.
+  useEffect(() => { setSelected((s) => { if (!s.size) return s; const here = new Set<string>(); for (const c of matches.all) here.add(c.id); let gone = false; for (const id of s) if (!here.has(id)) { gone = true; break; } if (!gone) return s; const next = new Set<string>(); for (const id of s) if (here.has(id)) next.add(id); return next; }); }, [matches]);
   const more = useRef<HTMLDivElement>(null);
   useEffect(() => { const el = more.current; if (!el || typeof IntersectionObserver === "undefined") return; const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) setShown((n) => Math.min(matches.rows.length, n + PAGE)); }, { rootMargin: "900px 0px" }); io.observe(el); return () => io.disconnect(); });
-  const list = useMemo(() => matches.rows.slice(0, shown).map((c) => { const n = store.noteFor(c)!; return { card: c, title: noteTitle(n, store.notetypeFor(n)), state: c.suspended ? "paused" : c.state }; }), [matches, shown]);
+  const list = useMemo(() => matches.rows.slice(0, shown).flatMap((c) => { const n = store.noteFor(c); /* 2.1: a card whose note is gone is left out instead of crashing the list */ return n ? [{ card: c, title: noteTitle(n, store.notetypeFor(n)), state: c.suspended ? "paused" : c.state }] : []; }), [matches, shown]);
 
   // Hooks first, always in the same order (the empty-library screen below returns early).
   const go = (p: string) => { setPath(p); setShowCards(false); setSelecting(false); setSelected(new Set()); };
@@ -334,7 +347,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
                 <span className="muted">{b ? `best ${Math.round(b.best * 100)}%${b.passed ? " · defeated" : ""}` : `${pool} well-learned cards, 20 random, no hints, ${Math.round(BOSS_PASS * 100)}% to pass`}</span>
               </div>) : null; })()}
           </div>
-          <div className="field"><input type="search" aria-label="Search cards and tags" placeholder="Search cards and tags here" title="Searches every field and the tags. tag:x searches tags only; #… or auto::… also searches housekeeping tags." value={query} onChange={(e) => setQuery(e.target.value)} /></div>
+          <div className="field"><input type="search" aria-label="Search cards and tags" placeholder="Search cards and tags here" title="Searches every field and the tags. tag:x searches tags only; #… or auto::… also searches housekeeping tags." value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape" && query) { e.preventDefault(); setQuery(""); } /* 2.1: Esc clears the search first; a second Esc goes back */ }} /></div>
           <div className="row" style={{ flexWrap: "wrap", gap: 6, margin: "-4px 0 10px" }}>
             {([["flagged", "Flagged"], ["improve", "To improve"], ["overfilled", "Overfilled"], ["leech", "Leeches"], ["check", "Check due"], ["suspended", "Paused"]] as const).filter(([k]) => filterCounts[k] > 0 || only === k).map(([k, label]) => (
               <button key={k} data-hint={FILTER_HINT[k]} className={"chip" + (only === k ? " orange" : "")} disabled={!filterCounts[k] && only !== k} onClick={() => setOnly(only === k ? null : k)}>{label} · {filterCounts[k].toLocaleString()}</button>))}

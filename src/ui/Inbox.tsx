@@ -12,19 +12,28 @@ import { mapClozes } from "../lib/cloze";
 
 const clean = (s: unknown) => mapClozes(str(s), (a) => `[${a}]`).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
-function Review({ sha, onDone }: { sha: string; onDone: () => void }) {
+function Review({ sha, onDone }: { sha: string; onDone: (result?: string) => void }) {
   const e = store.inbox.find((x) => x.sha === sha);
   const [dropped, setDropped] = useState<Set<number>>(new Set());
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   if (!e) return null;
-  const p = e.pack;
+  // 2.1: a file that isn't the shape of a pack (no object at all, a name that isn't text, an empty option) is shown, not crashed on
+  const p: any = e.pack && typeof e.pack === "object" ? e.pack : {};
+  const title = str(p.name) || e.file;
+  // 2.1: a failed Add no longer leaves the buttons greyed out for good, and what happened is said on the Inbox list afterwards
+  const run = async (job: () => Promise<string | void>, failed: string) => {
+    if (busy) return; setBusy(true); setMsg("");
+    try { const r = await job(); onDone(typeof r === "string" ? r : undefined); }
+    catch (err: any) { setMsg(`${failed}: ${err?.message ?? String(err)}`); }
+    finally { setBusy(false); }
+  };
   if (p.yuzu_curation === 1) {
     return (
       <div className="card-box">
-        <b>{p.name ?? e.file}</b>
-        <p className="small muted">A curation file: {p.merges?.length ?? 0} merges, {Object.keys(p.decks ?? {}).length} category rules, {Object.values(p.tags ?? {}).reduce((a: number, v: any) => a + v.length, 0).toLocaleString()} tag additions.</p>
-        <div className="row"><button className="btn primary grow" disabled={busy} onClick={async () => { setBusy(true); setMsg(await store.acceptInbox(sha, "all")); setBusy(false); onDone(); }}>Apply</button><button className="btn" disabled={busy} onClick={async () => { await store.dismissInbox(sha); onDone(); }}>Discard</button></div>
+        <b>{title}</b>
+        <p className="small muted">A curation file: {Array.isArray(p.merges) ? p.merges.length : 0} merges, {Object.keys(p.decks && typeof p.decks === "object" ? p.decks : {}).length} category rules, {Object.values(p.tags && typeof p.tags === "object" ? p.tags : {}).reduce((a: number, v: any) => a + (Array.isArray(v) ? v.length : 0), 0).toLocaleString()} tag additions.</p>
+        <div className="row"><button className="btn primary grow" disabled={busy} onClick={() => run(() => store.acceptInbox(sha, "all"), "Could not apply it")}>{busy ? "Applying…" : "Apply"}</button><button className="btn" disabled={busy} onClick={() => run(async () => { await store.dismissInbox(sha); }, "Could not discard it")}>Discard</button></div>
         {msg && <p className="small">{msg}</p>}
       </div>
     );
@@ -36,7 +45,7 @@ function Review({ sha, onDone }: { sha: string; onDone: () => void }) {
   return (
     <>
       <div className="card-box">
-        <b>{p.name ?? e.file}</b>
+        <b>{title}</b>
         <div className="small muted">{countOf(cards.length, "card")} → {str(p.category) || "Medicine::Inbox"}{strTags(p.tags).length ? ` · ${strTags(p.tags).filter((t) => !t.startsWith("auto::")).join(", ")}` : ""}</div>
         {broken.length > 0 && <p className="small" style={{ marginBottom: 0 }}><b>{countOf(broken.length, "card")} will be left out as broken:</b> {describeInvalid(broken)}.</p>}
         <p className="small muted" style={{ marginBottom: 0 }}>Tap a card to drop it. Nothing is added until you tap Add.</p>
@@ -44,14 +53,14 @@ function Review({ sha, onDone }: { sha: string; onDone: () => void }) {
       {cards.map((c, i) => (
         <button key={i} className="list-row" style={{ width: "100%", textAlign: "left", opacity: dropped.has(i) ? 0.4 : 1, flexDirection: "column", alignItems: "stretch", gap: 2 }} onClick={() => { const d = new Set(dropped); d.has(i) ? d.delete(i) : d.add(i); setDropped(d); }}>
           <span style={{ whiteSpace: "normal" }}>{dropped.has(i) ? "✗ " : ""}{brokenAt.has(i) ? "⚠ broken · " : ""}{clean(c?.text ?? c?.front ?? c?.question ?? (Array.isArray(c?.masks) ? `${str(c.front) || "Image"} (image occlusion, ${countOf(c.masks.length, "box", "boxes")})` : ""))}</span>
-          {(c?.back || c?.extra || Array.isArray(c?.options) || Array.isArray(c?.masks)) && <span className="small muted" style={{ whiteSpace: "normal" }}>{clean(c.back ?? c.extra ?? (Array.isArray(c.options) ? c.options.map((o: any, i: number) => (typeof o === "string" ? (i === c.answer || String.fromCharCode(65 + i) === c.answer ? "✓ " : "") + o : (o.correct ? "✓ " : "") + o.text)).join(" · ") : (Array.isArray(c.masks) ? c.masks : []).map((m: any) => str(m?.label)).filter(Boolean).join(" · "))).slice(0, 160)}</span>}
+          {(c?.back || c?.extra || Array.isArray(c?.options) || Array.isArray(c?.masks)) && <span className="small muted" style={{ whiteSpace: "normal" }}>{clean(c.back ?? c.extra ?? (Array.isArray(c.options) ? c.options.map((o: any, i: number) => (typeof o === "string" ? (i === c.answer || String.fromCharCode(65 + i) === c.answer ? "✓ " : "") + o : (o?.correct ? "✓ " : "") + str(o?.text))).join(" · ") : (Array.isArray(c.masks) ? c.masks : []).map((m: any) => str(m?.label)).filter(Boolean).join(" · "))).slice(0, 160)}</span>}
         </button>
       ))}
       <div className="row" style={{ marginTop: 12, position: "sticky", bottom: "calc(76px + var(--safe-b))", background: "var(--ink)", padding: "8px 0" }}>
-        <button className="btn primary grow" disabled={busy || keep === 0} onClick={async () => { setBusy(true); setMsg(await store.acceptInbox(sha, cards.map((_, i) => i).filter((i) => !dropped.has(i)))); setBusy(false); onDone(); }}>Add {countOf(keep, "card")}</button>
-        <button className="btn" disabled={busy} onClick={async () => { await store.dismissInbox(sha); onDone(); }}>Discard pack</button>
+        <button className="btn primary grow" disabled={busy || keep === 0} onClick={() => run(() => store.acceptInbox(sha, cards.map((_, i) => i).filter((i) => !dropped.has(i))), "Could not add the pack")}>{busy ? "Adding…" : <>Add {countOf(keep, "card")}</>}</button>
+        <button className="btn" disabled={busy} onClick={() => run(async () => { await store.dismissInbox(sha); }, "Could not discard it")}>Discard pack</button>
       </div>
-      {msg && <p className="small">{msg}</p>}
+      {msg && <p className="small" role="status">{msg}</p>}
     </>
   );
 }
@@ -76,7 +85,7 @@ export function Inbox({ onClose }: { onClose: () => void }) {
   const [msg, setMsg] = useState("");
   store.getVersion();
   useBack(true, () => (open ? setOpen(null) : onClose()));
-  if (open) return <div className="screen"><div className="row"><h1 className="grow" style={{ margin: 0 }}>Review pack</h1><button className="icon-btn" aria-label="Back" onClick={() => setOpen(null)}><IconClose /></button></div><Review sha={open} onDone={() => setOpen(null)} /></div>;
+  if (open) return <div className="screen"><div className="row"><h1 className="grow" style={{ margin: 0 }}>Review pack</h1><button className="icon-btn" aria-label="Back" onClick={() => setOpen(null)}><IconClose /></button></div><Review sha={open} onDone={(r) => { if (r) setMsg(r); setOpen(null); }} /></div>;
   return (
     <div className="screen">
       <div className="row"><h1 className="grow" style={{ margin: 0 }}>Inbox</h1><button className="icon-btn" aria-label="Close inbox" onClick={onClose}><IconClose /></button></div>
@@ -84,8 +93,8 @@ export function Inbox({ onClose }: { onClose: () => void }) {
       {store.inbox.length === 0 && <div className="empty">Nothing waiting. Ask Claude for a pack, or sync to check again.</div>}
       {store.inbox.map((e) => (
         <button key={e.sha} className="tree-row" style={{ width: "100%", textAlign: "left" }} onClick={() => setOpen(e.sha)}>
-          <span className="name">{e.pack.name ?? e.file}</span>
-          <span className="small muted">{e.pack.yuzu_curation ? "curation" : countOf(Array.isArray(e.pack.cards) ? e.pack.cards.length : 0, "card")}</span>
+          <span className="name">{str(e.pack?.name) || e.file}</span>
+          <span className="small muted">{e.pack?.yuzu_curation ? "curation" : countOf(Array.isArray(e.pack?.cards) ? e.pack.cards.length : 0, "card")}</span>
         </button>
       ))}
       {store.inboxBad.length > 0 && <BadFiles />}
@@ -97,7 +106,7 @@ export function Inbox({ onClose }: { onClose: () => void }) {
           ))}
         </>
       )}
-      {msg && <p className="small">{msg}</p>}
+      {msg && <p className="small" role="status">{msg}</p>}
     </div>
   );
 }

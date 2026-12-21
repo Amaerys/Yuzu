@@ -36,3 +36,17 @@ export function unlocked(rule: string, seen: (nid: string) => boolean, flags: Re
 export function codexView(entries: CodexEntry[], seen: (nid: string) => boolean, flags: Record<string, string>) {
   return entries.map((e) => { const open = unlocked(e.unlock, seen, flags); return { ...e, open, bodies: open ? [e.body, ...(e.update ?? []).filter((u) => unlocked(u.unlock, seen, flags)).map((u) => u.body)].filter(Boolean) : [] }; });
 }
+
+/**
+ * 2.1: the codex that belongs to a story. A deck file may key it at the deck's top ("German::Mephisto") while the story
+ * itself lives one level down ("German::Mephisto::Geschichte"), so the story's own path is tried first, then each deck
+ * above it, then any deck inside it (those joined, an entry id kept once).
+ */
+export function codexFor(map: Record<string, CodexEntry[] | null | undefined> | null | undefined, root: string): CodexEntry[] {
+  if (!map || !root) return [];
+  const parts = root.split("::");
+  for (let n = parts.length; n > 0; n--) { const e = map[parts.slice(0, n).join("::")]; if (Array.isArray(e) && e.length) return e; }
+  const out: CodexEntry[] = []; const seen = new Set<string>();
+  for (const k of Object.keys(map).sort()) { if (!k.startsWith(root + "::")) continue; const e = map[k]; if (!Array.isArray(e)) continue; for (const x of e) { if (x && !seen.has(x.id)) { seen.add(x.id); out.push(x); } } }
+  return out;
+}

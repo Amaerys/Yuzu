@@ -34,7 +34,7 @@ export function stories(): StoryNow[] {
   for (const root of storyRoots()) {
     const nids = store.lineOrder(root, true).nids; if (nids.length < 3) continue; const lang = deckLang(store.settings.deckOpts ?? {}, root);
     let at = 0; const deckOf = new Map<string, string>(); const seenNote = new Set<string>(); const freshNote = new Set<string>();
-    for (const c of store.cardsIn(root, "decks")) { if (!deckOf.has(c.nid)) deckOf.set(c.nid, c.source); if (c.lastReview > at) at = c.lastReview; if (c.state !== "new" || c.reps > 0) seenNote.add(c.nid); else if (!c.suspended) freshNote.add(c.nid); }
+    for (const c of store.cardsIn(root, "decks")) { if (!deckOf.has(c.nid)) deckOf.set(c.nid, c.source); if (c.lastReview > at) at = c.lastReview; /* 2.1: a card set back to new (Reset keeps its old count of reviews) is not "seen" */ if (c.state !== "new") seenNote.add(c.nid); else if (!c.suspended) freshNote.add(c.nid); }
     const chapters: Chapter[] = []; const by = new Map<string, Chapter>(); let line: number | null = null; let lastSeen: Note[] = []; let seen = 0;
     nids.forEach((id, i) => {
       const deck = deckOf.get(id) ?? root; let ch = by.get(deck);

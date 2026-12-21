@@ -31,7 +31,7 @@ export function Doors({ ready, mins, onCards, onStory, onRead }: { ready: number
 function StoryGate({ story, onClose, onBegin, onMap, onExtra }: { story: StoryNow; onClose: () => void; onBegin: () => void; onMap: () => void; onExtra: (mode: "listen" | "who") => void }) {
   const ch = story.current; const first = !!ch && ch.seen === 0;
   return (
-    <div className="story-gate" role="dialog" aria-label="Continue the story" onKeyDown={(e) => { if (e.key === "Escape") onClose(); if (e.key === "Enter") onBegin(); }}>
+    <div className="story-gate" role="dialog" aria-label="Continue the story" onKeyDown={(e) => { if (e.key === "Escape") onClose(); /* 2.1: Enter on Map, Not now or a link presses that button (and only that); elsewhere it begins */ if (e.key === "Enter" && !(e.target as HTMLElement | null)?.closest?.("button, a, input, textarea, select")) onBegin(); }}>
       <div className="story-gate-in">
         <span className="door-k">{ch?.group || story.title}</span>
         <h2>{ch?.title ?? story.title}</h2>
