@@ -26,7 +26,7 @@ import { resolveOpts, resolveStyle, compareLines, comparePaths, deckLang, rename
 import { mergeSettings, stampChanges, sanitizeSettings, shareable, withoutDeviceFields } from "./settingsync";
 import { buildSearchDoc, housekeepingText, parseQuery, scoreDoc } from "./search";
 declare const __VERSION__: string;
-import { stampSchedule } from "./sync";
+import { stampSchedule, handScheduled } from "./sync";
 import { readThrough, cleanRead } from "./readonce";
 import { cleanAccept } from "./accept";
 import { markTime } from "./perfmon";
@@ -195,12 +195,15 @@ function hashName(s: string): string { let h1 = 0x811c9dc5, h2 = 0x01000193; for
 
 export function interleaveBySystem<T>(list: T[], groupOf: (x: T) => string): T[] {
   if (list.length < 3) return list;
-  const out: T[] = []; const pending = [...list];
-  let last = "";
-  while (pending.length) {
-    let idx = pending.findIndex((x, i) => i < 6 && groupOf(x) !== last);
+  // 2.1: the same picks as before (the first of the next six from another group), from a six-card window: taking each card out
+  // of the middle of the whole list made a large backlog of due reviews slow to queue (the work grew with its square)
+  const out: T[] = []; const win: T[] = []; let p = 0; let last = "";
+  const fill = () => { while (win.length < 6 && p < list.length) win.push(list[p++]); };
+  fill();
+  while (win.length) {
+    let idx = win.findIndex((x) => groupOf(x) !== last);
     if (idx < 0) idx = 0;
-    const x = pending.splice(idx, 1)[0]; out.push(x); last = groupOf(x);
+    const x = win.splice(idx, 1)[0]; out.push(x); last = groupOf(x); fill();
   }
   return out;
 }
@@ -285,7 +288,7 @@ export class Store {
   private listeners = new Set<Listener>();
   private version = 0;
   private dataVersion = 0;
-  private treeCache = new Map<View, { v: number; tree: TreeNode }>();
+  private treeCache = new Map<View, { v: number; tree: TreeNode; until: number }>();
 
   subscribe = (l: Listener) => { this.listeners.add(l); return () => { this.listeners.delete(l); }; };
   /** Changes on every store change, data or display (sync status, progress, a sheet to open): what the screens subscribe to. */
@@ -757,7 +760,13 @@ export class Store {
           // Cards: a note that came back (edited elsewhere after it was deleted here) brings its cards back too.
           if (got.cards) { const changed: Card[] = []; pulledC = mergeCards(this.cards, got.cards, this.tombstones, { notes: this.notes, changed }); await db.putMany("cards", changed); }
           if (revived.length) pulledC += await this.reviveCards(revived, gh, remote, got.files, progress);
-          if (got.reviews) { const m = mergeReviews(this.reviews, got.reviews, this.tombstones); pulledR = m.added; if (m.added) { const ids = new Set(this.reviews.map((r) => r.id)); await db.putMany("reviews", got.reviews.filter((r) => !ids.has(r.id))); this.reviews = m.list; } }
+          if (got.reviews) {
+            // 2.1: saved first, merged after. The merged list used to be built before the save and put in place after it, so an
+            // answer given during the save vanished from memory (Undo then said "too late"); and reviews that were undone here
+            // were written back to this device's database from another device's file.
+            const ids = new Set(this.reviews.map((r) => r.id)); const fresh = got.reviews.filter((r) => !ids.has(r.id) && !("r:" + r.id in this.tombstones));
+            if (fresh.length) { await db.putMany("reviews", fresh); const m = mergeReviews(this.reviews, fresh, this.tombstones); pulledR = m.added; this.reviews = m.list; }
+          }
           if (got.settings) {
             // Field by field: the later change of each setting wins; device-only fields never come from another device (05-2).
             const merged = mergeSettings(this.settings, got.settings as any);
@@ -823,7 +832,16 @@ export class Store {
           const counts = { notes: this.notes.size, cards: this.cards.size, reviews: this.reviews.length };
           // Safety stop: never replace a repository with a much smaller collection (a half-finished pull, a fresh browser).
           const rc0 = remote?.counts;
-          if (rc0 && rc0.cards > 1000 && counts.cards < rc0.cards * 0.5) {
+          let tooSmall = !!rc0 && rc0.cards > 1000 && counts.cards < rc0.cards * 0.5;
+          if (tooSmall) {
+            // 2.1: a deck deleted on purpose (here, or on another device and pulled just now) is not a half-finished pull. On a device
+            // that has synced before, notes deleted since its last sync explain the difference; without this, deleting more than
+            // half of the collection in one go stopped sync for good.
+            const since = await db.getMeta<number>("syncDoneAt", 0); let gone = 0;
+            if (since > 0) for (const k in this.tombstones) if (k.startsWith("n:") && this.tombstones[k] > since) gone++;
+            if (since > 0 && rc0!.notes && counts.notes + gone >= rc0!.notes * 0.5) tooSmall = false;
+          }
+          if (tooSmall && rc0) {
             await db.setMeta("syncKnown", {}); await gh.releaseLock();
             throw new SyncError(`This device has ${counts.cards.toLocaleString()} cards but the repository has ${rc0.cards.toLocaleString()}; nothing was uploaded. The next sync downloads everything first.`, "other");
           }
@@ -1010,6 +1028,16 @@ export class Store {
     for (const n of this.notes.values()) { const r = cleanNote(n); if (r.changed) { const m = { ...r.note, modified: now }; this.notes.set(n.id, m); notesOut.push(m); } }
     const withCards = new Set<string>(); let badSource = 0;
     for (const c of this.cards.values()) { withCards.add(c.nid); if (typeof c.source !== "string") { const m = { ...cleanCardSource(c), mod: now }; this.cards.set(c.id, m); cardsOut.push(m); badSource++; } }
+    // 2.1: a page that was read is parked far away (readonce.ts). Before 2.1 a re-tune of the scheduler could bring such pages
+    // back as ordinary reviews; they are parked again here (not one reset to new, and not one given a date by hand).
+    let reparked = 0;
+    for (const c of this.cards.values()) {
+      if (c.state === "new" || !c.lastReview || handScheduled(c)) continue; const read = this.notes.get(c.nid)?.read; if (!read) continue;
+      if (c.reps > (read === "once" ? 1 : 2)) continue; // studied as an ordinary card before it became a page: its next reading parks it
+      const want = readThrough(c, read, c.lastReview);
+      if (c.state === "review" && Math.abs(c.due - want.due) < DAY) continue;
+      const m = { ...want, mod: now }; this.cards.set(c.id, m); cardsOut.push(m); reparked++;
+    }
     const kinds: Record<string, string> = { "yuzu-cloze": "cloze", "yuzu-basic": "basic", "yuzu-mcq": "mcq", "yuzu-io": "occlusion", "yuzu-vocab": "vocab" };
     let rebuilt = 0;
     for (const n of this.notes.values()) {
@@ -1021,14 +1049,41 @@ export class Store {
     }
     if (notesOut.length) this.loadNotes.push(`${notesOut.length.toLocaleString()} ${notesOut.length === 1 ? "note had" : "notes had"} fields or tags that were not text and ${notesOut.length === 1 ? "was" : "were"} repaired`);
     if (badSource) this.loadNotes.push(`${badSource.toLocaleString()} ${badSource === 1 ? "card had" : "cards had"} a broken category and ${badSource === 1 ? "was" : "were"} put back in a readable one`);
+    if (reparked) this.loadNotes.push(`${reparked.toLocaleString()} story ${reparked === 1 ? "page" : "pages"} you had already read had come back as ${reparked === 1 ? "a review" : "reviews"} and ${reparked === 1 ? "was" : "were"} put away again`);
     if (rebuilt) this.loadNotes.push(`${rebuilt.toLocaleString()} ${rebuilt === 1 ? "note" : "notes"} from a pack had no cards (an import was interrupted); ${rebuilt === 1 ? "its cards were" : "their cards were"} made again in Medicine::Inbox`);
     if (notesOut.length || cardsOut.length) { await this.persist("repairing damaged cards", db.putAtomic({ notes: notesOut, cards: cardsOut })); this.dirty = true; }
   }
 
   /** Run a persistence write; a failure is remembered and shown instead of silently losing data. */
+  /** 2.1: answers whose save failed (a full disk, a connection the browser closed). They stay in memory; they are written again
+   *  when a save works once more, and the warning stays up until they are. Before, the next successful save of anything cleared
+   *  the warning although these answers never reached the disk. */
+  private unsaved = { cards: new Set<string>(), reviews: new Set<string>() }; private retryTimer: ReturnType<typeof setTimeout> | null = null; private retrying = false;
+  private keepForRetry(cardId: string, reviewId: string) {
+    if (typeof indexedDB === "undefined") return; // (tests without a database)
+    this.unsaved.cards.add(cardId); this.unsaved.reviews.add(reviewId); this.retryLater();
+  }
+  private retryLater() { if (this.retryTimer || typeof indexedDB === "undefined") return; this.retryTimer = setTimeout(() => { this.retryTimer = null; void this.retrySaves(); }, 15000); (this.retryTimer as any)?.unref?.(); }
+  private async retrySaves(): Promise<void> {
+    if (this.retrying || (!this.unsaved.cards.size && !this.unsaved.reviews.size)) return; this.retrying = true;
+    const cids = [...this.unsaved.cards], rids = new Set(this.unsaved.reviews);
+    const cards = cids.map((id) => this.cards.get(id)).filter((c): c is Card => !!c); const reviews = this.reviews.filter((r) => rids.has(r.id));
+    try {
+      await db.putAtomic({ cards, reviews }); await db.setMeta("undoStack", this.undoStack);
+      for (const id of cids) this.unsaved.cards.delete(id); for (const id of rids) this.unsaved.reviews.delete(id);
+      if (!this.unsaved.cards.size && !this.unsaved.reviews.size && this.saveError) { this.saveError = null; this.uiBump(); }
+    } catch { db.dropConnection(); this.retryLater(); }
+    finally { this.retrying = false; }
+  }
   protected async persist<T>(what: string, p: Promise<T>): Promise<T | undefined> {
-    try { const r = await p; if (this.saveError) { this.saveError = null; this.uiBump(); } return r; }
+    try {
+      const r = await p;
+      if (this.unsaved.cards.size || this.unsaved.reviews.size) void this.retrySaves(); // storage works again: the answers that didn't get through go first
+      else if (this.saveError) { this.saveError = null; this.uiBump(); }
+      return r;
+    }
     catch (e: any) {
+      if (/InvalidState|closing|closed/i.test(String(e?.name ?? "") + " " + String(e?.message ?? ""))) db.dropConnection(); // the next write opens a new connection
       const full = e?.name === "QuotaExceededError" || /quota|storage.*full|disk.*full/i.test(String(e?.message ?? ""));
       this.saveError = full ? `this device's storage for Yuzu is full (${what}). Free some space on the phone; until then, Back up now saves everything as a file` : `${what}: ${e?.message ?? e}`; console.error("save failed", what, e); this.uiBump();
       db.setMeta("lastError", { at: Date.now(), where: what, message: String(e?.message ?? e) }).catch(() => {});
@@ -1145,6 +1200,11 @@ export class Store {
   async saveSettings(patch: Partial<Settings>) {
     // Each synced field keeps its own change time; values are kept inside what the app can work with (05-2, 10-7).
     const prev = this.settings; const next = sanitizeSettings({ ...prev, ...patch } as Settings, DEFAULT_SETTINGS);
+    // 2.1: the cleaner builds new deckOpts / deckStyles objects on every save. The caches that hang on them (deck options, story
+    // roots, limits, the word dictionary and the der/die/das colours) were thrown away after every played card (its run counter is a
+    // settings save) and rebuilt over the whole deck. A save that doesn't touch them keeps the objects it had.
+    if (!("deckOpts" in patch) && prev.deckOpts) next.deckOpts = prev.deckOpts;
+    if (!("deckStyles" in patch) && prev.deckStyles) next.deckStyles = prev.deckStyles;
     this.settings = stampChanges(prev, next, stamp(), Object.keys(patch));
     if (patch.scheduler) setActiveWeights(this.settings.scheduler.w);
     this.bump();
@@ -1271,7 +1331,7 @@ export class Store {
     }
     if (updated.size) {
       const now = stamp();
-      for (const c of this.cards.values()) if (updated.has(c.nid) && !kept.has(c.id) && !c.suspended) cardsOut.push({ ...c, suspended: true, mod: now });
+      for (const c of this.cards.values()) if (updated.has(c.nid) && !kept.has(c.id) && !c.suspended) cardsOut.push(stampCard(c, { ...c, suspended: true }, now, ["u"]));
     }
     const blobs: { name: string; blob: Blob }[] = [];
     for (const m of r.media) { try { const { mime, bytes } = dataUrlToBytes(m.dataUrl); blobs.push({ name: m.name, blob: new Blob([bytes as BlobPart], { type: mime }) }); } catch { /* checked by parsePack already */ } }
@@ -1351,7 +1411,7 @@ export class Store {
       const to = decks.get(card.source)!;
       if (to === null) { delCards.push(card.id); this.cards.delete(card.id); this.tombstones["c:" + card.id] = now; const sibs = byNid.get(card.nid) ?? []; if (sibs.every((x) => !this.cards.has(x.id)) && this.notes.has(card.nid)) { delNotes.push(card.nid); this.notes.delete(card.nid); this.tombstones["n:" + card.nid] = now; } dropped++; continue; }
       if (to === card.source) continue;
-      const m = { ...card, source: to, mod: now }; this.cards.set(card.id, m); changedCards.set(card.id, m); moved++;
+      const m = stampCard(card, { ...card, source: to }, now, ["d"]); this.cards.set(card.id, m); changedCards.set(card.id, m); moved++;
     }
     // 3. tags
     let untagged = 0;
@@ -1388,14 +1448,14 @@ export class Store {
       const fields = [...n.fields]; let diff = false;
       for (const [k, v] of Object.entries(e.fields)) { const i = Number(k); if (Number.isInteger(i) && i >= 0 && i < fields.length && fields[i] !== v) { fields[i] = v; diff = true; } }
       // A single note can be sent to another deck (all its cards go; review history stays).
-      if (e.deck) for (const card of byNid.get(e.id) ?? []) { const cur = changedCards.get(card.id) ?? this.cards.get(card.id); if (cur && cur.source !== e.deck) { const m = { ...cur, source: e.deck, mod: now }; this.cards.set(card.id, m); changedCards.set(card.id, m); moved++; } }
+      if (e.deck) for (const card of byNid.get(e.id) ?? []) { const cur = changedCards.get(card.id) ?? this.cards.get(card.id); if (cur && cur.source !== e.deck) { const m = stampCard(cur, { ...cur, source: e.deck }, now, ["d"]); this.cards.set(card.id, m); changedCards.set(card.id, m); moved++; } }
       if (!diff && !e.tags.length) continue;
       touchNote(e.id, (x) => { x.fields = fields; x.edited = now; for (const t of e.tags) if (!x.tags.includes(t)) x.tags.push(t); });
       if (diff) edited++;
     }
     // 5. suspend (e.g. notes the deck's author removed in Anki): history kept, reversible from the Library.
     let suspended = 0;
-    for (const id of suspendIds) for (const card of byNid.get(id) ?? []) { const cur = changedCards.get(card.id) ?? this.cards.get(card.id); if (cur && !cur.suspended) { const m = { ...cur, suspended: true, mod: now }; this.cards.set(card.id, m); changedCards.set(card.id, m); suspended++; } }
+    for (const id of suspendIds) for (const card of byNid.get(id) ?? []) { const cur = changedCards.get(card.id) ?? this.cards.get(card.id); if (cur && !cur.suspended) { const m = stampCard(cur, { ...cur, suspended: true }, now, ["u"]); this.cards.set(card.id, m); changedCards.set(card.id, m); suspended++; } }
     // Remember where Anki decks belong, so later imports land new cards in the right category by themselves.
     const learned = Object.fromEntries([...decks].filter(([, v]) => typeof v === "string")) as Record<string, string>;
     if (Object.keys(learned).length) await this.saveSettings({ deckMap: { ...this.settings.deckMap, ...learned } });
@@ -2056,7 +2116,7 @@ export class Store {
   private get askDays() { return (this.settings.retireAskYears ?? 5) * 365.25; }
   private get autoDays() { const y = this.settings.retireAutoYears ?? 20; return y > 0 ? y * 365.25 : Infinity; }
   /** Days from the last review to the next one (0 for cards not in review). */
-  intervalDays(c: Card) { return c.state === "review" && c.lastReview ? (c.due - c.lastReview) / 86400000 : 0; }
+  intervalDays(c: Card) { return c.state === "review" && c.lastReview && !this.notes.get(c.nid)?.read ? (c.due - c.lastReview) / 86400000 : 0; } // a page that was read (2.0) is parked far away, not mastered: never offered for retiring
   /** Cards whose next review is beyond the "offer" line (and under the automatic line), not kept, not paused. */
   masteryCandidates(): Card[] {
     const out: Card[] = [];
@@ -2376,6 +2436,7 @@ export class Store {
     const m = mergeInto(keep, keepCards, drop, dropCards, now);
     this.notes.set(keepId, m.note); for (const c of m.cards) this.cards.set(c.id, c);
     this.notes.delete(dropId); for (const c of dropCards) this.cards.delete(c.id);
+    this.dropUndo(new Set([...dropCards, ...keepCards].map((c) => c.id))); // 2.1: an answer given just before the merge can't be "undone" onto cards the merge changed
     this.tombstones["n:" + dropId] = now;
     this.mergeLog = [{ at: now, keep: keepId, dropped: [drop], cards: dropCards, keepBefore: keep, keepCardsBefore: keepCards }, ...this.mergeLog].slice(0, 200);
     await this.persist("merging the cards", (async () => {
@@ -2395,13 +2456,17 @@ export class Store {
   async undoMerge(at: number) {
     const e = this.mergeLog.find((x) => x.at === at); if (!e) return;
     const now = stamp();
-    this.notes.set(e.keep, { ...e.keepBefore, modified: now }); for (const c of e.keepCardsBefore) this.cards.set(c.id, { ...c, mod: now });
+    // 2.1: the kept note and its cards go back to how they were before the merge only if nothing has touched them since. Undoing
+    // an old merge used to rewind the kept card to that day (two weeks of reviews gone, a later edit of its text reverted).
+    const keepNow = this.notes.get(e.keep); const keptBack: string[] = [];
+    if (keepNow && keepNow.modified === e.at) this.notes.set(e.keep, { ...e.keepBefore, modified: now });
+    for (const c of e.keepCardsBefore) { const cur = this.cards.get(c.id); if (cur && (cur.mod ?? 0) === e.at) { this.cards.set(c.id, { ...c, mod: now }); keptBack.push(c.id); } }
     for (const n of e.dropped) { this.notes.set(n.id, { ...n, modified: now }); delete this.tombstones["n:" + n.id]; }
     for (const c of e.cards) this.cards.set(c.id, { ...c, mod: now });
     this.mergeLog = this.mergeLog.filter((x) => x.at !== at);
     await this.persist("undoing the merge", (async () => {
-      await db.putMany("notes", [this.notes.get(e.keep)!, ...e.dropped.map((n) => this.notes.get(n.id)!)]);
-      await db.putMany("cards", [...e.keepCardsBefore, ...e.cards].map((c) => this.cards.get(c.id)!));
+      await db.putMany("notes", [this.notes.get(e.keep), ...e.dropped.map((n) => this.notes.get(n.id))].filter((n): n is Note => !!n));
+      await db.putMany("cards", [...keptBack, ...e.cards.map((c) => c.id)].map((id) => this.cards.get(id)).filter((c): c is Card => !!c));
       await db.setMeta("tombstones", this.tombstones); await db.setMeta("mergeLog2", this.mergeLog);
     })());
     this.bump(); this.touch();
@@ -2427,14 +2492,17 @@ export class Store {
    *  review or flag only recounts, which is a walk over flat arrays. */
   tree(view: View = "decks"): TreeNode {
     const cached = this.treeCache.get(view);
-    if (cached && cached.v === this.dataVersion) return cached.tree;
+    // 2.1: the counts also depend on the time. The cache is good until the next card falls due (it was kept until the next change
+    // of data, so the deck rows showed old "due" numbers after a pause or overnight, and "Study" was greyed on a deck that had fallen due).
+    if (cached && cached.v === this.dataVersion && Date.now() < cached.until) return cached.tree;
     let sh = this.treeShape(view);
-    const now = stamp();
+    const now = Date.now(); let until = Infinity;
     const count = (node: TreeNode, c: Card) => {
       node.total++;
       if (c.suspended) { node.suspended++; return; }
       if (c.state === "new") node.newCount++;
-      else if (c.due <= now) { node.due++; if (c.state === "review") node.reviewDue = (node.reviewDue ?? 0) + 1; else node.learningDue = (node.learningDue ?? 0) + 1; }
+      else if (c.due > now) { if (c.due < until) until = c.due; }
+      else { node.due++; if (c.state === "review") node.reviewDue = (node.reviewDue ?? 0) + 1; else node.learningDue = (node.learningDue ?? 0) + 1; }
       if (c.state === "learning" || c.state === "relearning") node.learning++;
       if (c.reps > 0) node.reviewed++;
     };
@@ -2451,7 +2519,7 @@ export class Store {
       this.shapes.delete(view === "smart" ? "decks" : view); sh = this.treeShape(view);
     }
     for (const j of sh.order) nodes[sh.parent[j]].children.push(nodes[j]); // `order` is sorted by name, so children come out sorted
-    this.treeCache.set(view, { v: this.dataVersion, tree: nodes[0] });
+    this.treeCache.set(view, { v: this.dataVersion, tree: nodes[0], until });
     return nodes[0];
   }
 
@@ -2579,7 +2647,7 @@ export class Store {
   /** Linked notes' review cards that are not due yet become due now (a fact behind something just missed). */
   async pullForward(nids: string[]): Promise<number> {
     const now = stamp(); const out: Card[] = []; const by = this.cardsByNote();
-    for (const nid of nids.slice(0, 12)) for (const c of by.get(nid) ?? []) if (!c.suspended && c.state === "review" && c.due > now) out.push({ ...c, due: now, mod: now });
+    for (const nid of nids.slice(0, 12)) for (const c of by.get(nid) ?? []) if (!c.suspended && c.state === "review" && c.due > now) out.push(stampSchedule(c, { ...c, due: now }, now));
     if (!out.length) return 0; for (const c of out) this.cards.set(c.id, c); this.dueByDay = null; await this.persist("bringing linked cards forward", db.putMany("cards", out)); this.bump(); this.touch(); return out.length;
   }
   /** The deck whose save file a card uses: its story's root, else its top-level deck. */
@@ -2660,7 +2728,7 @@ export class Store {
     // 2.0.7 Play in order: a deck's whole stream, note by note in its sequence, a batch at a time (Study asks for the next
     // batch when one runs out). No cap, no waits, no turns; siblings come one after the other in card order.
     const playFresh: Card[] = [];
-    for (const l of play.values()) { const t = Store.orderedTaker(l, (a, b) => compareLines(this.notes.get(a.nid), this.notes.get(b.nid)) || a.ord - b.ord || a.created - b.created);
+    for (const l of play.values()) { const t = Store.orderedTaker(l, (a, b) => compareLines(this.notes.get(a.nid), this.notes.get(b.nid)) || a.ord - b.ord || a.created - b.created, Store.NEW_BATCH); // 2.1: the picker keeps a whole batch (with its default of 32, the 33rd card sorted every new card left in the deck, on every queue)
       for (let k = 0; k < Store.NEW_BATCH && t.left() > 0; k++) { const c = t.take(); playFresh.push(c); seenNotes.add(c.nid); } }
     let fresh: Card[] = [];
     const firstN = lists.filter((l) => l.first).length;
@@ -2729,9 +2797,9 @@ export class Store {
   static capStart(caps: Map<string, number>, p: string): number { const v = caps.get(p); if (v !== undefined) return v; return p.startsWith("§") ? Number(p.slice(1, p.indexOf("§", 1))) : 0; }
   static NEW_BATCH = 100; static NO_LIMIT = 9999;
   /** No new-card limit right now: the setting is at "no limit", or Keep going was pressed today (this device). */
-  newUnlimited(now = Date.now()): boolean { if (this.settings.newPerDay >= Store.NO_LIMIT) return true; try { return localStorage.getItem("yuzu-keep-going") === this.isoToday(new Date(now)); } catch { return false; } }
+  newUnlimited(now = Date.now()): boolean { if (this.settings.newPerDay >= Store.NO_LIMIT) return true; try { return localStorage.getItem("yuzu-keep-going") === String(this.dayStart(now)); } catch { return false; } } // 2.1: the study day (it ended at midnight, and one pressed after midnight covered the next day too)
   /** Keep going: no new-card limit for the rest of today on this device. */
-  keepGoing(now = Date.now()) { try { localStorage.setItem("yuzu-keep-going", this.isoToday(new Date(now))); } catch { /* fine */ } this.treeCache.clear(); this.bump(); }
+  keepGoing(now = Date.now()) { try { localStorage.setItem("yuzu-keep-going", String(this.dayStart(now))); } catch { /* fine */ } this.treeCache.clear(); this.bump(); }
   /** "No limits" (2.0.3): new cards without a daily limit, no cap on reviews, and every deck's own caps cleared in one go. Returns an undo. */
   async setNoLimits(on: boolean): Promise<() => Promise<void>> {
     const prev = { newPerDay: this.settings.newPerDay, maxReviewsPerDay: this.settings.maxReviewsPerDay, deckOpts: this.settings.deckOpts };
@@ -2860,11 +2928,14 @@ export class Store {
   lineOrder(root: string, bySubdeck = false): { nids: string[]; pos: Map<string, number>; deck: Map<string, string> } {
     const o = this.optsFor(root).opts; const playing = o.playInOrder === true && !bySubdeck; const by = playing ? "play" : `${bySubdeck ? "subdeck" : o.orderBy ?? "line"}|${o.orderField ?? ""}`;
     const hit = this.lineCache.get(root); if (hit && hit.sv === this.structureVersion && hit.by === by) return hit;
-    const deck = new Map<string, string>(); for (const c of this.cardsIn(root, "decks")) { const d = deck.get(c.nid); if (d === undefined || comparePaths(c.source, d) < 0) deck.set(c.nid, c.source); }
+    const deck = new Map<string, string>(); const stream = playing && this.playRoot(root) === root; // (the deck that is played in order itself, not a story under it that only inherits the option)
+    for (const c of this.cardsIn(root, "decks")) { if (stream && (c.suspended || this.playRoot(c.source) !== root)) continue; // 2.1: "line N of M" counts what the stream really plays (not paused notes, not a deck that opted out)
+      const d = deck.get(c.nid); if (d === undefined || comparePaths(c.source, d) < 0) deck.set(c.nid, c.source); }
     const nc = playing ? compareLines : this.noteOrder(root);
     const nids = [...deck.keys()].sort((a, b) => (!playing && (bySubdeck || o.orderBy === "subdeck") ? comparePaths(deck.get(a)!, deck.get(b)!) : 0) || nc(this.notes.get(a), this.notes.get(b)));
     const pos = new Map<string, number>(); nids.forEach((id, i) => pos.set(id, i));
-    const out = { sv: this.structureVersion, by, nids, pos, deck }; if (this.lineCache.size > 12) this.lineCache.clear(); this.lineCache.set(root, out); return out;
+    const out = { sv: this.structureVersion, by, nids, pos, deck }; if (this.lineCache.size > 12 && !this.lineCache.has(root)) { const oldest = this.lineCache.keys().next().value; if (oldest !== undefined) this.lineCache.delete(oldest); } // 2.1: the oldest one goes, not all of them (the 66k-line play order was rebuilt each time)
+    this.lineCache.delete(root); this.lineCache.set(root, out); return out;
   }
   /** Where a card's note sits in its ordered deck ("line 12 of 340") and the line before it (when the deck shows it). */
   lineOf(card: Card): { n: number; total: number; root: string; prev: Note | null; prevs: Note[]; showNo: boolean } | null {
@@ -2976,7 +3047,7 @@ export class Store {
     if (!due.length) return null;
     due.sort((a, b) => a.stability - b.stability); // most fragile first: they stay soonest
     const before = due.map((c) => ({ ...c })); const per = Math.ceil(due.length / days); const out: Card[] = [];
-    due.forEach((c, i) => { const k = Math.floor(i / per); out.push({ ...c, due: day0 + k * DAY + 60000, mod: now }); });
+    due.forEach((c, i) => { const k = Math.floor(i / per); out.push(stampSchedule(c, { ...c, due: day0 + k * DAY + 60000 }, now)); });
     for (const c of out) this.cards.set(c.id, c); this.dueByDay = null;
     await this.persist("postponing", db.putMany("cards", out)); this.bump(); this.touch();
     return { moved: out.length, undo: async () => { const t = stamp(); const back = before.map((c) => ({ ...c, mod: t })); for (const c of back) this.cards.set(c.id, c); this.dueByDay = null; await this.persist("undoing", db.putMany("cards", back)); this.bump(); this.touch(); } };
@@ -3029,7 +3100,7 @@ export class Store {
     this.undoStack = [...this.undoStack.slice(-19), { reviewId: review.id, card }];
     // The next card shows at once: the save runs in the background (the database applies writes in the order they're
     // made, and a failed save still raises the red banner). `flushWrites()` waits for it where that matters.
-    this.pendingWrite = this.persist("saving the review", Promise.all([db.putOne("cards", next), db.putOne("reviews", review), db.setMeta("undoStack", this.undoStack)]));
+    this.pendingWrite = this.persist("saving the review", db.putAnswer(next, review, this.undoStack).catch((e) => { this.keepForRetry(next.id, review.id); throw e; })); // 2.1: one transaction; a failed one is kept and retried
     const mbsFresh = this.mbsCache?.v === this.dataVersion;
     this.bump(); this.touch();
     if (mbsFresh && this.mbsCache) { this.masteryAfterAnswer(card, next, review, now); this.mbsCache.v = this.dataVersion; }
@@ -3157,8 +3228,8 @@ export class Store {
       if (c.ord !== 0) continue; const n = this.notes.get(c.nid); if (!n || n.ntid !== ntid) continue;
       if (!c.source.startsWith("Languages")) continue; // packs share note types ("Yuzu Basic") with medical cards: those never get a reverse
       const id = `${c.nid}-r${revOrd}`; const existing = this.cards.get(id);
-      if (on) { if (existing) { if (existing.suspended) out.push({ ...existing, suspended: false, mod: now }); } else out.push({ id, nid: c.nid, ord: revOrd, state: "new", suspended: false, flag: 0, due: now, stability: 0, difficulty: 0, reps: 0, lapses: 0, lastReview: 0, step: 0, created: now, mod: now, source: c.source }); }
-      else if (existing && !existing.suspended) out.push({ ...existing, suspended: true, mod: now });
+      if (on) { if (existing) { if (existing.suspended) out.push(stampCard(existing, { ...existing, suspended: false }, now, ["u"])); } else out.push({ id, nid: c.nid, ord: revOrd, state: "new", suspended: false, flag: 0, due: now, stability: 0, difficulty: 0, reps: 0, lapses: 0, lastReview: 0, step: 0, created: now, mod: now, source: c.source }); }
+      else if (existing && !existing.suspended) out.push(stampCard(existing, { ...existing, suspended: true }, now, ["u"]));
     }
     for (const c of out) this.cards.set(c.id, c);
     await this.persist("updating reverse cards", db.putMany("cards", out));
@@ -3171,7 +3242,7 @@ export class Store {
     to = normPath(to); if (!from || !to || from === to) return 0;
     const re = (p: string) => (p === from || p.startsWith(from + "::") ? to + p.slice(from.length) : p);
     const now = stamp(); const out: Card[] = []; const was: [string, string][] = [];
-    for (const c of this.cards.values()) if (c.source === from || c.source.startsWith(from + "::")) { out.push({ ...c, source: re(c.source), mod: now }); was.push([c.id, c.source]); }
+    for (const c of this.cards.values()) if (c.source === from || c.source.startsWith(from + "::")) { out.push(stampCard(c, { ...c, source: re(c.source) }, now, ["d"])); /* 2.1: stamped as a deck change, so a review of the same card on another device and this move both survive the sync */ was.push([c.id, c.source]); }
     for (const c of out) this.cards.set(c.id, c);
     const s = this.settings; const before = { pins: s.pins, smart: s.smart, deadlines: s.deadlines, bosses: s.bosses, deckOpts: s.deckOpts, deckStyles: s.deckStyles };
     const pins = s.pins.map((p) => (p.view === "decks" && re(p.path) !== p.path ? { ...p, path: re(p.path) } : p));
@@ -3202,7 +3273,7 @@ export class Store {
   async undoRename(): Promise<number> {
     const r = this.lastRename; if (!r) return 0; this.lastRename = null;
     const now = stamp(); const out: Card[] = [];
-    for (const [id, src] of r.was) { const c = this.cards.get(id); if (c) out.push({ ...c, source: src, mod: now }); }
+    for (const [id, src] of r.was) { const c = this.cards.get(id); if (c) out.push(stampCard(c, { ...c, source: src }, now, ["d"])); }
     for (const c of out) this.cards.set(c.id, c);
     await this.persist("undoing the rename", db.putMany("cards", out));
     const gone = <T,>(old: Record<string, T | null> | undefined, cur: Record<string, T | null> | undefined) => { const o: Record<string, T | null> = { ...(old ?? {}) }; for (const k of Object.keys(cur ?? {})) if (!(k in o)) o[k] = null; return o; }; // keys the rename made are cleared, so the undo syncs too
@@ -3256,11 +3327,21 @@ export class Store {
     const now = stamp(); const out: Card[] = [];
     for (const [cid, list] of by) {
       const c = this.cards.get(cid); if (!c || c.state === "new") continue;
-      const r = replay(c, list.sort((a, b) => a.ts - b.ts), this.settings.scheduler.w, this.settings.scheduler.desiredRetention);
-      // Only cards whose schedule really moved get a new edit time (so a re-tune never overrides another device's newer reviews).
-      if (Math.abs(r.due - c.due) < 3600000 && Math.abs(r.stability - c.stability) < 1e-3 && Math.abs(r.difficulty - c.difficulty) < 1e-3) continue;
+      // 2.1: the log alone doesn't describe every card. A page that was read is parked on purpose (readonce.ts), so it stays parked.
+      if (this.notes.get(c.nid)?.read) continue;
+      list.sort((a, b) => a.ts - b.ts);
+      // A Reset shows in the log as a later review made from "new": what came before it no longer describes this card.
+      let from = 0; for (let i = list.length - 1; i > 0; i--) if (list[i].state === "new") { from = i; break; }
+      const r = replay(c, from ? list.slice(from) : list, this.settings.scheduler.w, this.settings.scheduler.desiredRetention);
       if ((c.mod ?? 0) > (r.lastReview ?? 0) && c.lastReview > r.lastReview) continue; // has a review this replay doesn't know yet
-      out.push({ ...r, suspended: c.suspended, flag: c.flag, source: c.source, mod: now });
+      // The memory (stability, difficulty) always follows the new weights. The date follows only for a card that is in review on
+      // both sides and wasn't given its date by hand (Set due date, postpone, bring forward): a card still in its learning steps
+      // keeps its step and its minutes, and a hand-set date stays where it was put.
+      const keepDate = c.state !== "review" || r.state !== "review" || handScheduled(c);
+      const next: Card = keepDate ? { ...c, stability: r.stability, difficulty: r.difficulty } : { ...c, stability: r.stability, difficulty: r.difficulty, due: r.due };
+      // Only cards whose schedule really moved get a new edit time (so a re-tune never overrides another device's newer reviews).
+      if (Math.abs(next.due - c.due) < 3600000 && Math.abs(next.stability - c.stability) < 1e-3 && Math.abs(next.difficulty - c.difficulty) < 1e-3) continue;
+      out.push(handScheduled(c) ? stampSchedule(c, next, now) : { ...next, mod: now });
     }
     for (const c of out) this.cards.set(c.id, c);
     await this.persist("rescheduling cards", db.putMany("cards", out));
@@ -3331,7 +3412,11 @@ export class Store {
     const u = this.undoStack[this.undoStack.length - 1];
     if (!last || !u || u.reviewId !== last.id || last.ts < Date.now() - 10 * 60000) return null;
     const now = stamp();
-    const prev = { ...u.card, mod: now };
+    // 2.1: only the scheduling goes back. The card as it is now keeps its deck, pause and star: a rename, a move or an import
+    // between the answer and the undo used to be undone with it (and a card whose note had gone came back without one).
+    const cur = this.cards.get(u.card.id);
+    if (!cur || !this.notes.has(cur.nid)) { this.undoStack = this.undoStack.slice(0, -1); return null; }
+    const prev: Card = { ...cur, state: u.card.state, due: u.card.due, stability: u.card.stability, difficulty: u.card.difficulty, reps: u.card.reps, lapses: u.card.lapses, lastReview: u.card.lastReview, step: u.card.step, mod: now };
     this.cards.set(prev.id, prev);
     this.reviews.pop(); this.undoStack = this.undoStack.slice(0, -1);
     this.tombstones["r:" + last.id] = now;
@@ -3441,18 +3526,21 @@ export class Store {
     if (Array.isArray(data.notes)) data.notes = data.notes.map((x: Note) => cleanNote(x).note); if (Array.isArray(data.cards)) data.cards = data.cards.map((x: Card) => cleanCardSource(x)); // wrongly typed values must not reach the screens
     const n = mergeNotes(this.notes, data.notes ?? [], this.tombstones); const c = mergeCards(this.cards, data.cards ?? [], this.tombstones);
     const known = new Set(this.reviews.map((r) => r.id));
-    const m = mergeReviews(this.reviews, data.reviews ?? []); this.reviews = m.list;
+    const m = mergeReviews(this.reviews, data.reviews ?? [], this.tombstones); this.reviews = m.list; // 2.1: a review that was undone stays undone
     onProgress?.("Saving", 0.3);
     if (nts.length) await db.putMany("notetypes", nts);
     await db.putMany("notes", (data.notes ?? []).filter((x: Note) => this.notes.get(x.id) === x), 1000);
     await db.putMany("cards", (data.cards ?? []).filter((x: Card) => this.cards.get(x.id) === x), 2000);
-    await db.putMany("reviews", (data.reviews ?? []).filter((r: Review) => !known.has(r.id)), 5000);
+    await db.putMany("reviews", (data.reviews ?? []).filter((r: Review) => !known.has(r.id) && !("r:" + r.id in this.tombstones)), 5000);
     let settings = 0;
     if (data.settings && typeof data.settings === "object") {
-      const from = withoutDeviceFields(data.settings) as Partial<Settings>; const before = JSON.stringify(this.settings);
-      if (from.scheduler) from.scheduler = { ...this.settings.scheduler, ...from.scheduler, w: toFsrs6((from.scheduler as any).w ?? this.settings.scheduler.w) };
-      if (from.google) from.google = { ...this.settings.google, ...from.google };
-      await this.saveSettings(from); setActiveWeights(this.settings.scheduler.w);
+      // 2.1: settings merge the way cards do (the later change of each setting wins). They used to be replaced by the file's, which
+      // wiped newer story flags, deck options (Play in order), explanations and "No limits" when an older backup was merged in.
+      const before = JSON.stringify(this.settings); const merged = mergeSettings(this.settings, data.settings as any);
+      if (merged.changed.length) {
+        const next = sanitizeSettings(merged.settings, DEFAULT_SETTINGS); next.scheduler = { ...next.scheduler, w: toFsrs6(next.scheduler.w) };
+        this.settings = next; setActiveWeights(this.settings.scheduler.w); await this.persist("saving settings", db.setMeta("settings", this.settings));
+      }
       if (JSON.stringify(this.settings) !== before) settings = 1;
     }
     this.rota = this.settings.google?.rota ?? {}; this.rebuildShiftWeights(); this.treeCache.clear(); this.dueByDay = null;

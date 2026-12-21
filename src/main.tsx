@@ -35,6 +35,7 @@ const remember = (where: string, e: unknown) => {
 window.addEventListener("error", (e) => remember("error", e.error ?? e.message));
 window.addEventListener("unhandledrejection", (e) => remember("promise", e.reason));
 
+let askedUpdate = false; // this page's own Update button was pressed
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   window.addEventListener("load", async () => {
     try {
@@ -42,7 +43,7 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
       const notify = () => {
         const w = reg.waiting;
         if (!w) return;
-        window.dispatchEvent(new CustomEvent("yuzu:update", { detail: () => { w.postMessage({ type: "SKIP_WAITING" }); } }));
+        window.dispatchEvent(new CustomEvent("yuzu:update", { detail: () => { askedUpdate = true; w.postMessage({ type: "SKIP_WAITING" }); } }));
       };
       if (reg.waiting) notify();
       reg.addEventListener("updatefound", () => {
@@ -53,8 +54,12 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
       // under the user while they are importing, and lose the import).
       const hadController = !!navigator.serviceWorker.controller;
       let reloading = false;
-      // (an import or other long job still running waits: the reload comes once it ends)
-      navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController && !reloading) { reloading = true; whenIdle(() => location.reload()); } });
+      // (an import or other long job still running waits: the reload comes once it ends; 2.1: so does the last answer's save,
+      // and a page opened with a hard reload, which has no controller, still reloads when its own Update button was pressed)
+      navigator.serviceWorker.addEventListener("controllerchange", () => { if ((hadController || askedUpdate) && !reloading) { reloading = true; whenIdle(() => { void Promise.resolve(store.flushWrites()).catch(() => {}).then(() => location.reload()); }); } });
+      // 2.1: a window left open for days never looked for a new version. Look when it comes back into view, at most once an hour.
+      let lookedAt = Date.now();
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - lookedAt > 3600000) { lookedAt = Date.now(); reg.update().catch(() => {}); } });
     } catch (e) { console.warn("sw", e); }
   });
 }

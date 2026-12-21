@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Payload } from "../lib/engine/payload";
 import type { EngineResult } from "./Engines";
-import { toDrill, gradeFrom, bestDiff, tokens, huntTargets, fixOk, gridAsk, gridExpected, sequenceMisses, pairRounds, MARK_WORD, type Dictate, type Transform, type Hunt, type Grid, type Sequence, type Pairs, type Produce, type Say, type WordDiff } from "../lib/engine/drills";
+import { toDrill, gradeFrom, bestDiff, spokenDiff, tokens, huntTargets, fixOk, gridAsk, gridExpected, sequenceMisses, pairRounds, MARK_WORD, type Dictate, type Transform, type Hunt, type Grid, type Sequence, type Pairs, type Produce, type Say, type WordDiff } from "../lib/engine/drills";
 import { checkTyped } from "../lib/typed";
 import { speak, canSpeak } from "../lib/voice";
 import { shuffled } from "../lib/mcq";
@@ -162,7 +162,7 @@ function GridDrill({ d, lang, done, seed, mature, onDone }: Inner<Grid>) {
 function SequenceDrill({ d, lang, done, seed, onDone }: Inner<Sequence>) {
   const pool = useMemo(() => shuffled([...d.items, ...d.decoys], seed + ":seq"), [d, seed]); const [picked, setPicked] = useState<string[]>([]); const [miss, setMiss] = useState<number | null>(null);
   const add = (x: string) => { if (miss !== null || picked.includes(x)) return; setPicked([...picked, x]); };
-  const check = () => { if (picked.length < d.items.length || miss !== null) return; const m = sequenceMisses(picked, d); setMiss(m); onDone({ grade: gradeFrom(m, d.items.length), right: m === 0, log: "order: " + picked.map((p) => pool.indexOf(p) + 1).join(",") }); };
+  const check = () => { if (picked.length < d.items.length || miss !== null) return; const m = sequenceMisses(picked, d); setMiss(m); onDone({ grade: gradeFrom(m, Math.max(1, d.items.length - 1)), right: m === 0, log: "order: " + picked.map((p) => pool.indexOf(p) + 1).join(",") }); };
   useKeys(!done && miss === null, (e) => { const n = Number(e.key); if (n >= 1 && n <= pool.length) { add(pool[n - 1]); return true; } if (e.key === "Backspace") { setPicked(picked.slice(0, -1)); return true; } if (e.key === "Enter" && picked.length >= d.items.length) { check(); return true; } return false; });
   const show = done || miss !== null;
   return <div className="game drill" {...keepInside} data-testid="drill-sequence">
@@ -178,7 +178,7 @@ function SequenceDrill({ d, lang, done, seed, onDone }: Inner<Sequence>) {
     {show && <>
       <ol className="dr-seq-right" lang={lang}>{d.items.map((x, i) => { const at = picked.indexOf(x); return <li key={x} className={at === i ? "ok" : at >= 0 ? "moved" : "missing"}>{x}{at >= 0 && at !== i ? <small> (you put it {at + 1}.)</small> : at < 0 && miss !== null ? <small> (left out)</small> : null}</li>; })}</ol>
       {picked.filter((x) => d.decoys.includes(x)).map((x) => <p key={x} className="small dr-decoy"><del>{x}</del> doesn't belong here.</p>)}
-      {miss !== null && <Score grade={gradeFrom(miss, d.items.length)} />}
+      {miss !== null && <Score grade={gradeFrom(miss, Math.max(1, d.items.length - 1))} />}
       {d.why && <p className="dr-why">{d.why}</p>}
     </>}
   </div>;
@@ -229,16 +229,19 @@ function ProduceDrill({ d, lang, done, onDone, onSend }: Inner<Produce>) {
 
 // ------------------------------------------------------------------ say
 const recognizer = (): any => (typeof window !== "undefined" ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition : null);
-function hear(lang: string, ms = 9000): Promise<string | null> {
-  return new Promise((resolve) => { const R = recognizer(); if (!R) return resolve(null); let done = false; const r = new R(); const end = (t: string | null) => { if (done) return; done = true; clearTimeout(timer); try { r.abort?.(); } catch { /* fine */ } resolve(t); };
-    r.lang = lang; r.interimResults = false; r.maxAlternatives = 3; r.onresult = (e: any) => { const alts = [...e.results[0]].map((a: any) => String(a.transcript)); end(alts[0] ?? null); }; r.onerror = () => end(null); r.onend = () => end(null);
+function hear(lang: string, ms = 9000, onStop?: (stop: () => void) => void): Promise<string[] | null> {
+  return new Promise((resolve) => { const R = recognizer(); if (!R) return resolve(null); let done = false; const r = new R(); const end = (t: string[] | null) => { if (done) return; done = true; clearTimeout(timer); try { r.abort?.(); } catch { /* fine */ } resolve(t); };
+    r.lang = lang; r.interimResults = false; r.maxAlternatives = 3; r.onresult = (e: any) => { const alts = [...e.results[0]].map((a: any) => String(a.transcript)).filter((t) => t.trim()); end(alts.length ? alts : null); }; r.onerror = () => end(null); r.onend = () => end(null);
+    onStop?.(() => end(null)); // 2.1: the card moved on: stop listening
     const timer = setTimeout(() => end(null), ms); try { r.start(); } catch { end(null); } });
 }
 function SayDrill({ d, lang, done, onDone }: Inner<Say>) {
   const [state, setState] = useState<"idle" | "listening" | "heard" | "failed">("idle"); const [heard, setHeard] = useState<(WordDiff & { answer: string; said: string }) | null>(null);
   const canHear = !!recognizer() && !!lang;
-  const go = async () => { setState("listening"); const t = await hear(lang!); if (!t) { setState("failed"); return; } const r = bestDiff(t, [d.text, ...d.accept]); setHeard({ ...r, said: t }); setState("heard");
-    onDone({ grade: gradeFrom(r.misses, r.total), right: r.misses === 0, log: "said: " + t.slice(0, 200) }); };
+  const live = useRef(true); const stop = useRef<(() => void) | null>(null); useEffect(() => { live.current = true; return () => { live.current = false; stop.current?.(); }; }, []);
+  // 2.1: the best of what the recogniser offers counts, and capitals or a hyphen heard as a space are not slips when speaking
+  const go = async () => { setState("listening"); const alts = await hear(lang!, 9000, (s) => { stop.current = s; }); stop.current = null; if (!live.current) return; if (!alts) { setState("failed"); return; } const r = spokenDiff(alts, [d.text, ...d.accept]); setHeard(r); setState("heard");
+    onDone({ grade: gradeFrom(r.misses, r.total), right: r.misses === 0, log: "said: " + r.said.slice(0, 200) }); };
   const self = (ok: boolean) => onDone({ grade: ok ? 3 : 1, right: ok, log: ok ? "said it (own judgement)" : "not yet (own judgement)" });
   return <div className="game drill" {...keepInside} data-testid="drill-say">
     <Head kind="Say it" task={done ? undefined : "Read it aloud"} />

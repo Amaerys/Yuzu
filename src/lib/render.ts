@@ -31,7 +31,7 @@ function applyCloze(text: string, ord: number, side: "q" | "a"): string {
   const n = ord + 1;
   return text.replace(clozeRe, (_, spec, body, hint) => {
     if (gapHas(spec, n)) {
-      if (side === "q") return `<span class="cloze" data-cloze="${n}">[${hint ? escapeHtml(hint) : "..."}]</span>`;
+      if (side === "q") return `<span class="cloze" data-cloze="${n}">[${hint ? hint : "..."}]</span>`; // 2.1: a hint keeps its formatting, as in Anki (it showed raw <b> tags and &nbsp;); the card's sanitiser cleans it like the rest
       return `<span class="cloze" data-cloze="${n}">${body}</span>`;
     }
     return side === "q" ? body : `<span class="cloze-inactive">${body}</span>`;
@@ -53,12 +53,12 @@ function renderTemplate(tmpl: string, ctx: RenderCtx, side: "q" | "a", frontHtml
   // Conditionals (innermost first, repeat until stable).
   let out = tmpl;
   const condRe = /\{\{([#^])([^}]+)\}\}([\s\S]*?)\{\{\/\2\}\}/;
-  for (let i = 0; i < 50; i++) {
+  for (let i = 0; i < 500; i++) { // 2.1: big templates have more than 50 conditionals (the rest showed as {{#Field}} text)
     const m = out.match(condRe);
     if (!m) break;
     const [whole, kind, name, body] = m;
     const show = kind === "#" ? nonEmpty(name.trim()) : !nonEmpty(name.trim());
-    out = out.replace(whole, show ? body : "");
+    out = out.replace(whole, () => (show ? body : "")); // (a function: "$&" in a template's text is text)
   }
   out = out.replace(/\{\{([^}]+)\}\}/g, (whole, rawName: string) => {
     const name = rawName.trim();
@@ -84,10 +84,12 @@ function renderTemplate(tmpl: string, ctx: RenderCtx, side: "q" | "a", frontHtml
   return out;
 }
 
+/** A file name as written in a card: percent-decoded when it can be ("B%C3%A4r.png"), left as it is when it can't ("SpO2 90%.png" used to stop the card from drawing). */
+const fileName = (src: string) => { try { return decodeURIComponent(src); } catch { return src; } };
 export function rewriteMedia(html: string, resolve?: (name: string) => string | null): string {
   let out = html.replace(/<img([^>]*?)\ssrc=["']([^"']+)["']/gi, (whole, attrs, src) => {
     if (/^(https?:|data:|blob:)/i.test(src)) return whole;
-    const url = resolve?.(decodeURIComponent(src)) ?? resolve?.(src);
+    const url = resolve?.(fileName(src)) ?? resolve?.(src);
     if (url) return `<img${attrs} src="${url}"`;
     return `<img${attrs} data-missing="${escapeHtml(src)}" alt="" class="missing-media" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Crect width='120' height='60' rx='8' fill='%23222'/%3E%3Ctext x='60' y='35' font-size='11' fill='%23888' text-anchor='middle' font-family='sans-serif'%3Eimage not loaded%3C/text%3E%3C/svg%3E"`;
   });
@@ -101,7 +103,7 @@ export function rewriteMedia(html: string, resolve?: (name: string) => string | 
   // <audio src="x.mp3"> written into fields or templates.
   out = out.replace(/<(audio|source|video)([^>]*?)\ssrc=["']([^"']+)["']/gi, (whole, tag, attrs, src) => {
     if (/^(https?:|data:|blob:)/i.test(src)) return whole;
-    const url = resolve?.(decodeURIComponent(src)) ?? resolve?.(src);
+    const url = resolve?.(fileName(src)) ?? resolve?.(src);
     return url ? `<${tag}${attrs} src="${url}"` : whole;
   });
   out = out.replace(/<script[\s\S]*?<\/script>/gi, "");

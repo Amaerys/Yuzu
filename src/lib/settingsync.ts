@@ -60,6 +60,18 @@ export function mergeSettings<T extends Obj>(local: T, remote: Obj | null | unde
   const out: Obj = { ...local }; const stamps = ownStamps(local); const changed: string[] = [];
   for (const k of syncedKeys(remote)) {
     const rs = stampOf(remote, k), ls = stampOf(local, k);
+    // 2.1: a story's save file is a set of flags that only grows (a reset writes null for the whole root). Two devices that each
+    // set a flag before they synced both keep theirs: the flags are joined, and a flag both set goes to the later side. Before,
+    // the later device's whole save file replaced the other's, and choices made there were forgotten.
+    if (k.startsWith("deckSave.")) {
+      const r0 = get(remote, k), l0 = get(local, k);
+      if (r0 && l0 && typeof r0 === "object" && typeof l0 === "object" && !Array.isArray(r0) && !Array.isArray(l0)) {
+        const j: Obj = rs > ls ? { ...l0, ...r0 } : { ...r0, ...l0 }; const joined: Obj = {}; for (const f of Object.keys(j).sort()) joined[f] = j[f]; // one order on every device
+        if (!same(joined, l0)) { put(out, k, joined); changed.push(k); }
+        if (rs > ls) stamps[k] = rs;
+        continue;
+      }
+    }
     if (rs <= ls) continue;
     const rv = get(remote, k);
     if (!same(rv, get(local, k))) { put(out, k, clone(rv)); changed.push(k); }
@@ -119,7 +131,7 @@ export function sanitizeSettings<T extends Obj>(s: T, d: Obj): T {
   for (const k of ["reader", "storySaid", "readerMarks", "readerWords"]) { const v = o[k]; const out: Record<string, unknown> = {}; if (v && typeof v === "object" && !Array.isArray(v)) for (const [id, e] of Object.entries(v as Record<string, unknown>)) if (id.length <= 200 && (e === null || (e && typeof e === "object" && !Array.isArray(e) && JSON.stringify(e).length <= 1400))) out[id] = e; o[k] = out; }
   const m = obj(o.mastery, d.mastery); o.mastery = { developing: num(m.developing, 1, 36500, d.mastery.developing, false), mastered: num(m.mastered, 1, 36500, d.mastery.mastered, false), durable: num(m.durable, 1, 36500, d.mastery.durable, false) };
   const sc = obj(o.scheduler, d.scheduler); const w = Array.isArray(sc.w) && sc.w.every((x: unknown) => typeof x === "number" && Number.isFinite(x)) ? sc.w : d.scheduler.w;
-  const steps = (v: unknown, dflt: number[]) => (Array.isArray(v) && v.every((x) => typeof x === "number" && Number.isFinite(x) && x > 0) ? v : dflt);
+  const steps = (v: unknown, dflt: number[]) => (Array.isArray(v) && v.length > 0 && v.every((x) => typeof x === "number" && Number.isFinite(x) && x > 0) ? v : dflt); // 2.1: an empty list made a due date NaN
   o.scheduler = { ...sc, w, desiredRetention: num(sc.desiredRetention, 0.7, 0.99, d.scheduler.desiredRetention, false), maximumInterval: num(sc.maximumInterval, 1, 36500, d.scheduler.maximumInterval), learningSteps: steps(sc.learningSteps, d.scheduler.learningSteps), relearningSteps: steps(sc.relearningSteps, d.scheduler.relearningSteps) };
   o.google = { ...d.google, ...obj(o.google, d.google) };
   return o as T;

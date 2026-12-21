@@ -11,6 +11,7 @@ function beat(t: number, o: { p?: boolean; wide?: boolean; qt?: number; tallT?: 
 export const SAMPLE_RATE = 125;
 /** `seconds` of the rhythm at 125 samples a second. `rate` overrides the rhythm's usual rate (beats a minute). */
 export function strip(rhythm: string, seconds = 6, rate?: number, seed = "yuzu"): number[] {
+  rate = rate !== undefined && Number.isFinite(rate) && rate > 0 ? Math.min(300, Math.max(20, rate)) : undefined; // 2.1: a negative or endless rate never ends the loop below
   const r = rng(rhythm + seed); const n = Math.round(seconds * SAMPLE_RATE); const out = new Array<number>(n).fill(0); const kind = Object.hasOwn(RHYTHMS, rhythm) ? rhythm : "sinus";
   const wander = (i: number) => 0.03 * Math.sin((2 * Math.PI * i) / (SAMPLE_RATE * 3.7));
   if (kind === "asys") { for (let i = 0; i < n; i++) out[i] = wander(i) * 0.8 + (r() - 0.5) * 0.012; return out; }

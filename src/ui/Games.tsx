@@ -14,7 +14,7 @@ export function OrderGame({ answers, decoys, seed, done, onDone }: { answers: st
   const need = sentenceTiles(answers[0] ?? "").length;
   const [row, setRow] = useState<number[]>([]); const [res, setRes] = useState<boolean | null>(null);
   useEffect(() => { setRow([]); setRes(null); }, [seed]);
-  const built = row.map((i) => tiles.find((x) => x.i === i)!.t);
+  const built = row.map((i) => tiles.find((x) => x.i === i)?.t ?? ""); // (never throws on a row left from another card)
   const check = () => { if (done || !row.length) return; const ok = orderRight(built, answers); setRes(ok); onDone(ok); };
   // keys: 1–9 take the tile with that number, Backspace returns the last one, Enter checks
   const keyRef = useRef<(e: KeyboardEvent) => void>(() => {});
@@ -22,7 +22,7 @@ export function OrderGame({ answers, decoys, seed, done, onDone }: { answers: st
     if (done || e.ctrlKey || e.metaKey || e.altKey || document.querySelector(".sheet-backdrop, [role=dialog]")) return; const t = e.target as HTMLElement | null; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
     const left = tiles.filter((x) => !row.includes(x.i));
     if (/^[1-9]$/.test(e.key) && left[Number(e.key) - 1]) { e.preventDefault(); e.stopImmediatePropagation(); setRow((r) => [...r, left[Number(e.key) - 1].i]); }
-    else if (e.key === "Backspace" && row.length) { e.preventDefault(); e.stopImmediatePropagation(); setRow((r) => r.slice(0, -1)); }
+    else if (e.key === "Backspace") { e.preventDefault(); e.stopImmediatePropagation(); setRow((r) => r.slice(0, -1)); } // 2.1: also on an empty row (one Backspace too many used to undo the previous card's answer)
     else if (e.key === "Enter" && row.length) { e.preventDefault(); e.stopImmediatePropagation(); check(); }
   };
   useEffect(() => { const h = (e: KeyboardEvent) => keyRef.current(e); window.addEventListener("keydown", h, true); return () => window.removeEventListener("keydown", h, true); }, []);

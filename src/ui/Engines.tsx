@@ -18,7 +18,10 @@ interface PanelProps { payload: Payload; /** changes with every review, so rolls
 import { useKeys, keepInside } from "./panelkit";
 
 export default function EnginePanel(p: PanelProps) {
-  const made = useMemo(() => { const k = p.payload.kind; return k === "scene" ? { scene: toScene(p.payload.data) } : k === "spot" ? { spot: toSpot(p.payload.data) } : k === "bench" ? { bench: toBench(p.payload.data) } : {}; }, [p.payload]);
+  const made = useMemo((): { scene?: ReturnType<typeof toScene>; spot?: ReturnType<typeof toSpot>; bench?: ReturnType<typeof toBench> } => { const k = p.payload.kind;
+    try { return k === "scene" ? { scene: toScene(p.payload.data) } : k === "spot" ? { spot: toSpot(p.payload.data) } : k === "bench" ? { bench: toBench(p.payload.data) } : {}; }
+    catch (e) { console.error("card data not playable", e); return {}; } // 2.1: broken data (a null target, a null input) shows the card as an ordinary card, not the error screen
+  }, [p.payload]);
   const none = !made.scene && !made.spot && !made.bench; useEffect(() => { if (none) p.onNone?.(); }, [none]);
   if (made.scene) return <SceneGame {...p} scene={made.scene} />;
   if (made.spot) return <SpotGame {...p} spot={made.spot} />;
@@ -54,14 +57,14 @@ function SceneGame({ scene: written, seed, done, clock, frontText, onDone }: Pan
   const pick = (i: number) => { if (told) return; const next = pickOne(scene, play, i); if (next === play) return; setPlay(next); if (next.results.length > play.results.length) setTold(true); };
   const toggle = (i: number) => { if (told) return; setTicked((t) => (t.includes(i) ? t.filter((x) => x !== i) : st.kind === "multi" && st.limit && t.length >= st.limit ? t : [...t, i])); };
   const check = () => { if (told || st.kind === "pick") return; setPlay(checkSet(scene, play, ticked)); setTold(true); };
-  const judge = told && st.kind !== "pick" ? judgeSet(st, ticked) : null; const tried = told ? (res?.picked ?? []) : play.tries.map((k) => st.opts[k].t);
+  const judge = told && st.kind !== "pick" ? judgeSet(st, ticked) : null; const tried = told ? (res?.picked ?? []) : play.tries.map((k) => st.opts[k]?.t ?? "");
   const state = (o: SStep["opts"][number], i: number): string => {
     if (st.kind === "pick") { const wasTried = tried.includes(o.t); if (told) return o.ok ? " right" : wasTried ? " wrong" : " idle"; return wasTried ? " wrong" : ""; }
     if (!told) return ticked.includes(i) ? " on" : ""; return o.ok ? (ticked.includes(i) ? " right" : " missed") : ticked.includes(i) ? (o.harm || o.lethal ? " wrong" : " extra") : " idle";
   };
   const showWhy = (o: SStep["opts"][number], i: number) => (st.kind === "pick" ? tried.includes(o.t) || (told && o.ok) : told && (o.ok || ticked.includes(i)));
   useKeys(!ended && !done && !!real, (e) => {
-    if (e.key === "Enter" || e.key === " ") { if (told) { cont(); return true; } if (st.kind === "recall" && !listed) { setListed(true); return true; } if (st.kind !== "pick") { check(); return true; } return true; }
+    if (e.key === "Enter" || e.key === " ") { if (told) { cont(); return true; } if (st.kind === "recall" && !listed) { setListed(true); return true; } if (st.kind === "multi" && !ticked.length) return true; /* 2.1: nothing ticked yet: the key does nothing (it used to count the step as missed) */ if (st.kind !== "pick") { check(); return true; } return true; }
     if (/^[1-9]$/.test(e.key) && !told) { const i = Number(e.key) - 1; if (!st.opts[i] || (st.kind === "recall" && !listed)) return true; st.kind === "pick" ? pick(i) : toggle(i); return true; }
     return false;
   });
@@ -204,7 +207,7 @@ export function EcgView({ rhythm, rate, label = true, seed }: { rhythm: string; 
     <path d={d} className="ecg-line" /></svg></div>;
 }
 /** A strip written on the card as { rhythm, rate } (data-yuzu="ecg"). `side` hides the name until the card is flipped. */
-export function EcgCard({ payload, back }: { payload: Payload; back: boolean }) { const d = payload.data as any; const r = typeof d?.rhythm === "string" ? d.rhythm : "sinus"; return <div><EcgView rhythm={r} rate={Number(d?.rate) || undefined} />{back && d?.name !== false && <p className="small muted" style={{ margin: "4px 0 0" }}>{RHYTHMS[r] ?? r}</p>}</div>; }
+export function EcgCard({ payload, back }: { payload: Payload; back: boolean }) { const d = payload.data as any; const r = typeof d?.rhythm === "string" ? d.rhythm : "sinus"; return <div><EcgView rhythm={r} rate={Number(d?.rate) > 0 && Number.isFinite(Number(d?.rate)) ? Number(d.rate) : undefined} />{back && d?.name !== false && <p className="small muted" style={{ margin: "4px 0 0" }}>{RHYTHMS[r] ?? r}</p>}</div>; }
 
 // ---------------------------------------------------------------- listening
 let ctx: AudioContext | null = null; let node: AudioBufferSourceNode | null = null; let onStop: (() => void) | null = null;

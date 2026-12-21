@@ -20,8 +20,10 @@ export function samplesFrom(reviews: Review[]): Sample[] {
   const out: Sample[] = [];
   for (const list of by.values()) {
     list.sort((a, b) => a.ts - b.ts);
+    // 2.1: a card that was reset starts again in the log with a review made from "new"; only its life since then is one memory
+    let from = 0; for (let i = list.length - 1; i > 0; i--) if (list[i].state === "new") { from = i; break; }
     let lastDay = 0; const seq: Sample["seq"] = [];
-    for (const r of list) {
+    for (const r of from ? list.slice(from) : list) {
       const elapsedDays = lastDay ? (r.ts - lastDay) / DAY : 0;
       seq.push({ rating: r.rating, elapsedDays });
       if (elapsedDays >= 1 || r.rating >= 3) lastDay = r.ts; else lastDay = lastDay || r.ts;

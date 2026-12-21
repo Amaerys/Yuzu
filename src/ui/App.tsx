@@ -5,7 +5,7 @@ import { copyReport } from "../lib/report";
 import { Component, Suspense, lazy, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { store, type View } from "../lib/store";
 import { Today } from "./Today";
-import { Study, loadSession, type StudyScope } from "./Study";
+import { Study, loadSession, clearSavedSession, type StudyScope } from "./Study";
 import { IconToday, IconLibrary, IconProgress, IconSettings, YuzuMark } from "./icons";
 import { Boss } from "./Boss";
 import { startGamepad } from "../lib/gamepad";
@@ -37,6 +37,11 @@ const TAB_HINTS: Record<Tab, string> = {
 
 /** Wipe caches and the service worker, then reload: fixes a broken update without touching the data. */
 export async function repairApp() {
+  // 2.1: repairing throws away the copy of the app kept on this device, so it needs the internet to fetch a fresh one. Offline it
+  // used to leave Yuzu unable to open at all until the device was online again.
+  try { const r = await fetch("./index.html?repair=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw new Error(String(r.status)); }
+  catch { alert("Repair needs the internet: it downloads a fresh copy of Yuzu. You are offline (or the site can't be reached), so nothing was changed. Your cards are safe."); return; }
+  try { await store.flushWrites(); } catch { /* reload anyway */ }
   try { const regs = await navigator.serviceWorker?.getRegistrations?.() ?? []; await Promise.all(regs.map((r) => r.unregister())); } catch { /* ignore */ }
   try { const keys = await caches.keys(); await Promise.all(keys.map((k) => caches.delete(k))); } catch { /* ignore */ }
   location.reload();
@@ -52,7 +57,8 @@ async function downloadBackup() {
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null };
   static getDerivedStateFromError(error: Error) { return { error }; }
-  componentDidCatch(error: Error) { logError("render", error); import("../lib/db").then((db) => db.setMeta("lastError", { at: Date.now(), where: "render", message: error.message, stack: error.stack }).catch(() => {})); }
+  componentDidCatch(error: Error) { clearSavedSession(); // 2.1: a card that can't be drawn was reopened by every reload for up to 6 hours
+    logError("render", error); import("../lib/db").then((db) => db.setMeta("lastError", { at: Date.now(), where: "render", message: error.message, stack: error.stack }).catch(() => {})); }
   render() {
     if (!this.state.error) return this.props.children;
     return (
@@ -62,7 +68,8 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
           <p className="small">Yuzu hit an error while drawing the screen. Your cards and reviews are safe in the database; this only affects the display.</p>
           <pre className="small muted" style={{ whiteSpace: "pre-wrap", userSelect: "text" }}>{this.state.error.message}</pre>
           <div className="row" style={{ marginTop: 10 }}>
-            <button className="btn primary grow" onClick={() => location.reload()}>Reload</button>
+            <button className="btn primary grow" autoFocus onClick={() => this.setState({ error: null })}>Back to Today</button>
+            <button className="btn grow" onClick={() => location.reload()}>Reload</button>
             {store.loaded && <button className="btn grow" onClick={downloadBackup}>Download backup</button>}
           </div>
           <button className="btn block" style={{ marginTop: 10 }} onClick={repairApp}>Repair app (clear cached version and reload)</button>
@@ -118,8 +125,8 @@ function AppInner() {
   useEffect(() => { startGamepad(); warmScreens(); }, []);
   useEffect(() => {
     const tabs: Tab[] = ["today", "library", "read", "progress", "settings"];
-    const onTab = (e: Event) => { if (study || document.querySelector(".sheet-backdrop, [role=dialog]")) return; /* not behind a sheet */ const d = (e as CustomEvent).detail as number; setInbox(false); setTab((t) => tabs[(tabs.indexOf(t) + d + tabs.length) % tabs.length]); };
-    const onStudy = () => { if (!study && store.loaded && !document.querySelector(".sheet-backdrop, [role=dialog]")) startStudy(""); };
+    const onTab = (e: Event) => { if (study || document.querySelector(".sheet-backdrop, [role=dialog], .rd-view")) return; /* not behind a sheet */ const d = (e as CustomEvent).detail as number; setInbox(false); setTab((t) => tabs[(tabs.indexOf(t) + d + tabs.length) % tabs.length]); };
+    const onStudy = () => { if (!study && store.loaded && !document.querySelector(".sheet-backdrop, [role=dialog], .rd-view")) startStudy(""); }; // 2.1: not behind an open book
     const onKeys = () => setKeysOpen(true);
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null; if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -137,13 +144,13 @@ function AppInner() {
         e.preventDefault(); const r = holder.getBoundingClientRect(); holder.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: r.left + Math.min(40, r.width / 2), clientY: r.bottom - 4 })); return;
       }
       if (e.key === "?") { e.preventDefault(); if (!document.querySelector('[role=dialog][aria-label="Controls"]')) setKeysOpen(true); return; } // on top of any sheet; Esc unwinds one at a time
-      if (study || document.querySelector(".sheet-backdrop, [role=dialog]")) return;
+      if (study || document.querySelector(".sheet-backdrop, [role=dialog], .rd-view")) return; // 2.1: an open book keeps its own keys (S, G, L and W used to act behind it)
       const k = e.key.toLowerCase(); const go = (x: Tab) => { e.preventDefault(); setInbox(false); setTab(x); };
       if (k === "t") go("today"); else if (k === "l") go("library"); else if (k === "p") go("progress"); else if (k === "s") go("settings");
       else if (k === "/") { e.preventDefault(); const q = document.querySelector<HTMLInputElement>('input[type=search], input[placeholder^="Search"]'); if (q) q.focus(); else { setTab("library"); setTimeout(() => document.querySelector<HTMLInputElement>('input[type=search], input[placeholder^="Search"]')?.focus(), 80); } }
       else if (k === "n" || k === "c" || k === "w") { e.preventDefault(); setTab("today"); store.openOnToday(k === "n" ? "add" : k === "c" ? "capture" : "workload"); }
       else if (k === "g") { e.preventDefault(); startStudy(""); }
-      else if (e.key === "Enter" && tab === "today" && (!t || t === document.body || !!t.closest("nav.tabs"))) { e.preventDefault(); startStudy(""); }
+      else if (e.key === "Enter" && tab === "today" && (!t || t === document.body || !!t.closest('nav.tabs [aria-current="page"]'))) { e.preventDefault(); startStudy(""); } // 2.1: Enter on another tab's button opens that tab
     };
     window.addEventListener("keydown", onKey); window.addEventListener("yuzu-tab", onTab); window.addEventListener("yuzu-study", onStudy); window.addEventListener("yuzu-keys", onKeys);
     return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("yuzu-tab", onTab); window.removeEventListener("yuzu-study", onStudy); window.removeEventListener("yuzu-keys", onKeys); };

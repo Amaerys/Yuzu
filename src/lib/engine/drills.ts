@@ -55,14 +55,15 @@ export function toDrill(kind: string, raw: unknown): Drill | null {
 // ------------------------------------------------------------------ the grade
 /** No misses → Easy, one → Good, more → Hard; more wrong than right (or given up) → Again. Misses can be halves (a capital letter). */
 export function gradeFrom(misses: number, parts = 1): Rating {
-  if (misses <= 0) return 4; if (misses <= 1) return 3; if (parts > 0 && misses / parts > 0.5) return 1; return 2;
+  // 2.1: "more wrong than right" is tested before "one slip": the only word of a one-word answer typed wrong used to earn Good
+  if (misses <= 0) return 4; if (parts > 0 && misses / parts > 0.5) return 1; if (misses <= 1) return 3; return 2;
 }
 
 // ------------------------------------------------------------------ words and the word-by-word check
 export interface Tok { text: string; word: boolean }
 /** Words and the marks between them, in order (so the text can be shown again with marks). */
 export function tokens(text: string): Tok[] {
-  const out: Tok[] = []; for (const m of text.matchAll(/([\p{L}\p{N}][\p{L}\p{N}'’\-.,]*[\p{L}\p{N}]|[\p{L}\p{N}])|(\s+)|([^\s\p{L}\p{N}]+)/gu)) {
+  const out: Tok[] = []; for (const m of text.normalize("NFC").matchAll(/([\p{L}\p{N}][\p{L}\p{N}'’ʼ´`\-.,]*[\p{L}\p{N}]|[\p{L}\p{N}])|(\s+)|([^\s\p{L}\p{N}]+)/gu)) { // 2.1: an ö typed as o + ¨ is one letter; ´ and ` count as an apostrophe
     if (m[1]) out.push({ text: m[1], word: true }); else if (m[2]) out.push({ text: " ", word: false }); else out.push({ text: m[3], word: false });
   }
   return out;
@@ -74,15 +75,18 @@ const asc = (w: string) => w.replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/
 export type WordMark = "ok" | "case" | "umlaut" | "typo" | "wrong" | "missing" | "extra";
 const MISS: Record<WordMark, number> = { ok: 0, case: 0.5, umlaut: 1, typo: 1, wrong: 1, missing: 1, extra: 1 };
 function compare(got: string, want: string): WordMark {
-  const g = got.normalize("NFC"), w = want.normalize("NFC");
-  if (g === w || asc(g) === asc(w)) return "ok"; // ae / oe / ue / ss typed for ä / ö / ü / ß
-  if (g.toLowerCase() === w.toLowerCase() || asc(g).toLowerCase() === asc(w).toLowerCase()) return "case";
+  const g = got.normalize("NFC").replace(/[’ʼ´`]/g, "'"), w = want.normalize("NFC").replace(/[’ʼ´`]/g, "'");
+  // ae / oe / ue / ss typed for ä / ö / ü / ß is right. 2.1: only that way round. "daß" for "dass", "muß" for "muss" or "Feür" for
+  // "Feuer" used to pass as right with nothing marked.
+  if (g === w || g === asc(w)) return "ok";
+  if (g.toLowerCase() === w.toLowerCase() || g.toLowerCase() === asc(w).toLowerCase()) return "case";
   if (fold(g) === fold(w)) return "umlaut";
   if (w.length >= 4 && lev(fold(g), fold(w)) === 1) return "typo";
   if (/^\d/.test(g) || /^\d/.test(w)) return numberWord(g) === numberWord(w) ? "ok" : "wrong";
   return "wrong";
 }
-const NUM: Record<string, string> = { null: "0", eins: "1", ein: "1", eine: "1", zwei: "2", drei: "3", vier: "4", "fünf": "5", sechs: "6", sieben: "7", acht: "8", neun: "9", zehn: "10", zero: "0", one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", ten: "10" };
+const NUM: Record<string, string> = { null: "0", eins: "1", ein: "1", eine: "1", zwei: "2", drei: "3", vier: "4", "fünf": "5", sechs: "6", sieben: "7", acht: "8", neun: "9", zehn: "10",
+  elf: "11", "zwölf": "12", dreizehn: "13", vierzehn: "14", "fünfzehn": "15", sechzehn: "16", siebzehn: "17", achtzehn: "18", neunzehn: "19", zwanzig: "20", "dreißig": "30", vierzig: "40", "fünfzig": "50", sechzig: "60", siebzig: "70", achtzig: "80", neunzig: "90", hundert: "100", tausend: "1000", zero: "0", one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", ten: "10" };
 const numberWord = (w: string) => NUM[w.toLowerCase()] ?? w.replace(",", ".");
 export interface DiffPart { mark: WordMark; want?: string; got?: string; focus?: boolean }
 export interface WordDiff { parts: DiffPart[]; misses: number; /** words of the target */ total: number }
@@ -133,7 +137,10 @@ export function rng(seed: string): () => number { let h = 1779033703 ^ seed.leng
 /** Which cells to blank: all, a fixed list, or N at random (two more once the card is well known). */
 export function gridAsk(g: Grid, seed: string, mature = false): string[] {
   const all: string[] = []; g.cells.forEach((r, i) => r.forEach((c, j) => { if (c.trim()) all.push(i + "," + j); }));
-  if (g.ask === "all") return all; if (Array.isArray(g.ask)) { const ok = g.ask.filter((k) => all.includes(k)); return ok.length ? ok : all; }
+  const byPlace = (x: string, y: string) => { const [a1, a2] = x.split(",").map(Number), [b1, b2] = y.split(",").map(Number); return a1 - b1 || a2 - b2; };
+  // 2.1: a list comes back in table order whatever order the deck wrote it in (Enter moves box to box in that order; a list
+  // written out of order made Enter stay in the same box, or check the whole table from the first box)
+  if (g.ask === "all") return all; if (Array.isArray(g.ask)) { const ok = [...new Set(g.ask.filter((k) => all.includes(k)))].sort(byPlace); return ok.length ? ok : all; }
   const n = Math.min(all.length, g.ask.random + (mature ? 2 : 0)); const r = rng(seed); const pool = [...all];
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   return pool.slice(0, n).sort((x, y) => { const [a1, a2] = x.split(",").map(Number), [b1, b2] = y.split(",").map(Number); return a1 - b1 || a2 - b2; });
@@ -154,4 +161,17 @@ export function pairRounds(p: Pairs, seed: string): { set: string[]; word: strin
   const r = rng(seed); const out: { set: string[]; word: string }[] = [];
   for (let i = 0; i < p.rounds; i++) { const set = p.sets[Math.floor(r() * p.sets.length)]; out.push({ set, word: set[Math.floor(r() * set.length)] }); }
   return out;
+}
+
+// ------------------------------------------------------------------ said aloud (2.1)
+/** What a speech recogniser heard, against the sentence: the best of its alternatives, with what speech can't get wrong left
+ *  out of the count (capital letters, and a hyphen heard as a space: "58 jährigen" for "58-jährigen"). */
+export function spokenDiff(heard: string[], answers: string[]): WordDiff & { answer: string; said: string } {
+  const flat = (s: string) => s.replace(/[-‐‑–]/g, " "); let best: (WordDiff & { answer: string; said: string }) | null = null;
+  for (const said of heard.filter((h) => h && h.trim()).slice(0, 5)) for (const ans of answers) {
+    const d = wordDiff(flat(said), flat(ans)); const parts = d.parts.map((p) => (p.mark === "case" ? { ...p, mark: "ok" as WordMark } : p));
+    const misses = parts.reduce((n, p) => n + (p.mark === "ok" ? 0 : 1), 0);
+    if (!best || misses < best.misses) best = { parts, misses, total: d.total, answer: ans, said };
+  }
+  return best ?? { parts: [], misses: 1, total: 1, answer: answers[0] ?? "", said: heard[0] ?? "" };
 }

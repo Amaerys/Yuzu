@@ -64,7 +64,7 @@ export function heart(syn: Record<string, any>, seconds = 8, piece: "bell" | "di
 }
 /** Lung: two or three breaths. base "ves" (soft, breathing in longer and louder) or "bron" (harsh, both phases, a pause between). */
 export function lung(syn: Record<string, any>, seconds = 9, piece: "bell" | "diaph" = "diaph"): Float32Array {
-  const buf = new Float32Array(Math.round(seconds * RATE)); const r = rng(40112233); const amp = num(syn.amp, 0.6); const bron = syn.base === "bron"; const Ti = num(syn.Ti, 1.5), Te = num(syn.Te, 2.0), pause = 0.45;
+  const buf = new Float32Array(Math.round(seconds * RATE)); const r = rng(40112233); const amp = num(syn.amp, 0.6); const bron = syn.base === "bron"; const Ti = Math.min(6, Math.max(0.3, num(syn.Ti, 1.5))), Te = Math.min(6, Math.max(0.3, num(syn.Te, 2.0))), pause = 0.45; // 2.1: within what a breath can be (a negative time never ended the loop)
   for (let t0 = 0.2; t0 < seconds; t0 += Ti + Te + pause) { const tE = t0 + Ti + (bron ? 0.18 : 0.04);
     if (bron) { noise(buf, t0, Ti, 520, 0.45, amp * 0.5, bump(0.45), r); noise(buf, tE, Te * 0.9, 480, 0.45, amp * 0.55, bump(0.3), r); }
     else { noise(buf, t0, Ti, 210, 0.5, amp * 0.5, bump(0.55), r); noise(buf, tE, Te * 0.45, 170, 0.5, amp * 0.2, fall, r); }

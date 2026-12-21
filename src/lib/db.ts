@@ -47,6 +47,9 @@ export function openDb(): Promise<IDBDatabase> {
       if (!hideHooked && typeof document !== "undefined") { hideHooked = true; document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && journalRows !== 0) foldJournals().catch(() => {}); }); }
       // Another tab opened a newer schema: close so it can upgrade, then reload this tab.
       req.result.onversionchange = () => { req.result.close(); dbp = null; if (typeof location !== "undefined") location.reload(); };
+      // 2.1: the browser closed the connection by itself (a disk error, site data cleared in another window). The next write
+      // opens a new one; before, every later save failed until the app was reloaded.
+      req.result.onclose = () => { dbp = null; };
       migrate(req.result).then(() => resolve(req.result), reject);
     };
     req.onerror = () => reject(req.error);
@@ -60,7 +63,11 @@ export function openDb(): Promise<IDBDatabase> {
 function tx(db: IDBDatabase, store: string, mode: IDBTransactionMode) {
   return db.transaction(store, mode).objectStore(store);
 }
-const done = (t: IDBTransaction) => new Promise<void>((res, rej) => { t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); });
+const done = (t: IDBTransaction) => new Promise<void>((res, rej) => { t.oncomplete = () => res(); t.onerror = (ev) => rej(t.error ?? (ev?.target as IDBRequest | null)?.error ?? new Error("The save failed")); t.onabort = () => rej(t.error ?? new Error("The save was interrupted")); });
+/** Forget the open connection, so the next read or write opens a new one (after a save failed on a connection that is closing). */
+export function dropConnection() { dbp = null; }
+/** The time a stored note or card last changed (cards: mod, notes: modified). */
+const changedAt = (r: unknown) => Number((r as { mod?: number; modified?: number } | undefined)?.mod ?? (r as { modified?: number } | undefined)?.modified ?? 0) || 0;
 const req = <T,>(r: IDBRequest<T>) => new Promise<T>((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 
 /** Move rows written by version 1 (one row per note/card) into buckets, once. */
@@ -82,15 +89,24 @@ async function putBuckets(db: IDBDatabase, bstore: string, puts: { id: string }[
   const keys = [...groups.keys()]; const step = 32;
   for (let i = 0; i < keys.length; i += step) {
     const t = db.transaction(jstore ? [bstore, jstore] : bstore, "readwrite"); const os = t.objectStore(bstore); const js = jstore ? t.objectStore(jstore) : null;
-    await Promise.all(keys.slice(i, i + step).map(async (b) => {
-      const { puts, dels } = groups.get(b)!;
-      if (js) { for (const v of puts) js.delete(v.id); for (const k of dels) js.delete(k); } // the bucket copy is now the newest
-      const existing = fresh ? undefined : (await req(os.get(b)) as Bucket | undefined);
-      const m = new Map<string, { id: string }>(existing?.rows.map((r) => [r.id, r]) ?? []);
-      for (const v of puts) m.set(v.id, v);
-      for (const k of dels) m.delete(k);
-      os.put({ b, rows: [...m.values()] } as Bucket);
-    }));
+    try {
+      // 2.1: a journal row can be NEWER than what is being written: a big write (a sync pull, a re-tune of the scheduler) is
+      // built first and saved over several transactions, and an answer given meanwhile lands in the journal. Its row used to be
+      // deleted and the older copy written, so that answer was lost on the next start. Now the newer copy goes into the bucket.
+      const waiting = js ? new Set(await req(js.getAllKeys()) as string[]) : null;
+      await Promise.all(keys.slice(i, i + step).map(async (b) => {
+        const { puts, dels } = groups.get(b)!; const newer = new Map<string, { id: string }>();
+        if (js && waiting) {
+          await Promise.all(puts.filter((v) => waiting.has(v.id)).map(async (v) => { const j = await req(js.get(v.id)) as { id: string } | undefined; if (j && changedAt(j) > changedAt(v)) newer.set(v.id, j); }));
+          for (const v of puts) if (waiting.has(v.id)) js.delete(v.id); for (const k of dels) if (waiting.has(k)) js.delete(k); // the bucket copy is now the newest
+        }
+        const existing = fresh ? undefined : (await req(os.get(b)) as Bucket | undefined);
+        const m = new Map<string, { id: string }>(existing?.rows.map((r) => [r.id, r]) ?? []);
+        for (const v of puts) m.set(v.id, newer.get(v.id) ?? v);
+        for (const k of dels) m.delete(k);
+        os.put({ b, rows: [...m.values()] } as Bucket);
+      }));
+    } catch (e) { try { t.abort(); } catch { /* already over */ } throw e; } // nothing half-done: the journal deletes go with the bucket writes or not at all
     await done(t);
     onProgress?.(Math.min(1, (i + step) / keys.length));
   }
@@ -152,6 +168,13 @@ export async function putOne(store: StoreName, value: unknown): Promise<void> {
   const t = db.transaction(store, "readwrite");
   t.objectStore(store).put(value);
   await done(t);
+}
+/** One answer, all or nothing (2.1): the card, its review and the undo list in a single transaction. They used to be three, so a
+ *  tab killed in between could keep the card without its review, or the review without the card. */
+export async function putAnswer(card: Card, review: Review, undoStack: unknown): Promise<void> {
+  const db = await openDb(); const t = db.transaction([JOURNAL.cards!, "reviews", "meta"], "readwrite");
+  t.objectStore(JOURNAL.cards!).put(card); t.objectStore("reviews").put(review); t.objectStore("meta").put({ key: "undoStack", value: undoStack });
+  await done(t); journalRows = Math.max(journalRows, 0) + 1; if (journalRows >= FOLD_AT) foldSoon();
 }
 export async function putMany(store: StoreName, values: unknown[], batch = 2000, onProgress?: (frac: number) => void): Promise<void> {
   const db = await openDb();

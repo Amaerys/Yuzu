@@ -28,7 +28,8 @@ export function htmlText(html: string, opts: TextOpts = {}): string {
     if (!m[2]) continue; // a comment
     const close = m[1] === "/"; const tag = m[2].toLowerCase(); const attrs = m[3] ?? ""; const selfClosing = /\/\s*$/.test(attrs) || VOID.has(tag);
     if (skip) { if (tag === skip.tag && !selfClosing) skip.depth += close ? -1 : 1; if (skip.depth <= 0) { skip = null; out += " "; } continue; }
-    if (!close && !selfClosing && (DROP.has(tag) || /\shidden\b(?!-)/i.test(attrs) || /aria-hidden=["']?true/i.test(attrs) || (opts.skipLabels && /\sdata-yuzu-nosay\b/i.test(attrs)))) { skip = { tag, depth: 1 }; continue; }
+    const bare = attrs.includes("hidden") || attrs.includes("nosay") ? attrs.replace(/"[^"]*"|'[^']*'/g, '""') : attrs; // 2.1: the attribute itself, not the word inside a value (style="overflow: hidden" dropped the whole element's text)
+    if (!close && !selfClosing && (DROP.has(tag) || /\shidden\b(?!-)/i.test(bare) || /aria-hidden=["']?true/i.test(attrs) || (opts.skipLabels && /\sdata-yuzu-nosay\b/i.test(bare)))) { skip = { tag, depth: 1 }; continue; }
     if (tag === "img" || tag === "input") continue;
     if (selfClosing) { if (tag === "br" || tag === "hr") out += MARK; continue; }
     if (!close) { const flex = /display\s*:\s*(inline-)?(flex|grid)/i.test(attrs); const block = BLOCK.has(tag) || flex || /display\s*:\s*(block|list-item|table)/i.test(attrs) || !!open[open.length - 1]?.[2]; open.push([tag, block, flex]); out += block ? MARK : ""; continue; } // the items of a flex or grid row are blocks too
