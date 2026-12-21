@@ -11,7 +11,7 @@ export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, __VERSIO
 const NOTES: Record<string, [string, string][]> = {
   "2.3": [
     ["A note's two cards, apart", "In Play in order, a note's second card now comes about five lines after its first instead of straight after it, so you have to recall the answer. A deck option turns it off."],
-    ["Sync first?", "When you start studying and your other device has synced since this one last did, Yuzu asks once whether to sync first, so you don't get cards you already did there. Turn it off in Settings, Sync settings."],
+    ["Ask to sync first", "When you start studying and your other device has synced since this one last did, Yuzu asks once whether to sync first, so you don't get cards you already did there. Turn it off in Settings, Sync settings."],
     ["Read with the controller", "The shoulder buttons and triggers turn pages in books, PDFs and stories, the left stick scrolls, Y opens the contents and Menu lists everything else."],
     ["Search in Settings", "Type a word like dark, voice, limit or backup in the box at the top, and Yuzu takes you to that setting and opens its section. The / key jumps to the box."],
   ],
