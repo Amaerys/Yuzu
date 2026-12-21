@@ -78,7 +78,7 @@ export function Boss({ path, view, name, onExit }: { path: string; view: View; n
         {rendered && <Paper card={card} html={show ? rendered.back : rendered.front} side={show ? "back" : "front"} css={rendered.css} dark={store.settings.nightCards} />}
       </div>
       {!show ? <div className="show-bar"><button className="btn primary block" onClick={() => setShow(true)}>Show answer</button></div>
-        : <div className="answer-bar"><button className="again" onClick={() => grade(false)}>Missed</button><button className="good" onClick={() => grade(true)}>Got it</button></div>}
+        : <div className="answer-bar two"><button className="again" onClick={() => grade(false)}>Missed</button><button className="good" onClick={() => grade(true)}>Got it</button></div>}
     </div>
   );
 }

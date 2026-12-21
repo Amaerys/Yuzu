@@ -6,6 +6,7 @@ import { htmlText } from "./htmltext";
 import type { Note, Notetype } from "./model";
 import { plainField, VOCAB_NT } from "./typed";
 import { fillClozes } from "./cloze";
+import { orderAnswers } from "./games";
 
 export { fillClozes }; // ("{{c1::Hund::animal}}" → "Hund"; lib/cloze.ts)
 
@@ -27,6 +28,10 @@ export function lineText(note: Note, nt: Notetype | undefined, opts: { lang?: st
     return ex ? `${word}. ${ex}` : word;
   }
   if (nt?.kind === "cloze") return plain(fillClozes(note.fields[0] ?? ""));
+  // 2.1: a "build the sentence" note's line is its first accepted sentence (not every accepted order run together, and not the
+  // instruction); a "match the pairs" note's is its prompt (not the list of pairs)
+  if (nt?.id === "yuzu-order") return plain(orderAnswers(note.fields[1] ?? "")[0] ?? "");
+  if (nt?.id === "yuzu-match") return plain(note.fields[0] ?? "");
   const re = LANG_FIELD[(opts.lang ?? "").slice(0, 2).toLowerCase()];
   const names = nt?.fields ?? [];
   let i = re ? names.findIndex((n) => re.test(n.trim())) : -1;

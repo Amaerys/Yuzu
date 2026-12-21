@@ -10,7 +10,14 @@ export function Whiteboard({ target, onClose }: { target: HTMLElement | null; on
   const cv = useRef<HTMLCanvasElement>(null); const strokes = useRef<Stroke[]>([]); const cur = useRef<Stroke | null>(null);
   const [ink, setInk] = useState(0); const [thick, setThick] = useState(3); const [, setN] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(() => target?.getBoundingClientRect() ?? null);
-  useEffect(() => { const f = () => setRect(target?.getBoundingClientRect() ?? null); f(); addEventListener("resize", f); return () => removeEventListener("resize", f); }, [target]);
+  // 2.1: the layer follows the card when it scrolls or changes size (flipping to a longer answer), not only when the window is
+  // resized: before, the drawing stayed where it was while the card moved under it.
+  useEffect(() => {
+    const f = () => { const r = target?.getBoundingClientRect() ?? null; setRect((old) => (old && r && old.left === r.left && old.top === r.top && old.width === r.width && old.height === r.height ? old : r)); };
+    f(); addEventListener("resize", f); addEventListener("scroll", f, { capture: true, passive: true });
+    const ro = typeof ResizeObserver !== "undefined" && target ? new ResizeObserver(f) : null; if (ro && target) ro.observe(target);
+    return () => { removeEventListener("resize", f); removeEventListener("scroll", f, { capture: true } as EventListenerOptions); ro?.disconnect(); };
+  }, [target]);
   const draw = () => {
     const c = cv.current; if (!c) return; const g = c.getContext("2d")!; const dpr = devicePixelRatio || 1;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, c.width, c.height); g.lineCap = "round"; g.lineJoin = "round";
@@ -21,7 +28,8 @@ export function Whiteboard({ target, onClose }: { target: HTMLElement | null; on
     }
   };
   useEffect(() => { const c = cv.current; if (!c || !rect) return; const dpr = devicePixelRatio || 1; c.width = Math.round(rect.width * dpr); c.height = Math.round(rect.height * dpr); draw(); }, [rect?.width, rect?.height]);
-  const at = (e: React.PointerEvent): Pt => { const b = cv.current!.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top, e.pointerType === "pen" ? Math.max(0.1, e.pressure || 0.5) : 0.5]; };
+  // 2.1: the pointer is mapped through the layer's real size on screen, so the line stays under the pen when the page is zoomed
+  const at = (e: React.PointerEvent): Pt => { const c = cv.current!; const b = c.getBoundingClientRect(); const dpr = devicePixelRatio || 1; const kx = b.width ? c.width / dpr / b.width : 1, ky = b.height ? c.height / dpr / b.height : 1; return [(e.clientX - b.left) * kx, (e.clientY - b.top) * ky, e.pointerType === "pen" ? Math.max(0.1, e.pressure || 0.5) : 0.5]; };
   const stop = (e: React.SyntheticEvent) => e.stopPropagation();
   const undo = () => { strokes.current.pop(); draw(); setN((n) => n + 1); };
   const clear = () => { strokes.current = []; draw(); setN((n) => n + 1); };

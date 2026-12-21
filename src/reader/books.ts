@@ -13,7 +13,9 @@ function open(): Promise<IDBDatabase> {
   });
 }
 function tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  return open().then((db) => new Promise<T>((res, rej) => { const t = db.transaction(STORE, mode); const q = fn(t.objectStore(STORE)); t.oncomplete = () => { db.close(); res(q.result); }; t.onerror = () => { db.close(); rej(t.error); }; }));
+  return open().then((db) => new Promise<T>((res, rej) => { const t = db.transaction(STORE, mode); const q = fn(t.objectStore(STORE)); t.oncomplete = () => { db.close(); res(q.result); }; t.onerror = () => { db.close(); rej(t.error); };
+    /* 2.1: a stopped transaction (storage full, the tab losing the database) used to leave the caller waiting for ever */
+    t.onabort = () => { db.close(); rej(t.error ?? new Error("The book could not be saved on this device")); }; }));
 }
 /** FNV-1a, enough to tell two files apart by name and size. */
 export function hashId(s: string): string { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); }
@@ -70,6 +72,13 @@ export function loadLocal(): Local {
 export function saveLocal(patch: Partial<Local>) { const cur = loadLocal(); try { localStorage.setItem(KEY, JSON.stringify({ ...cur, ...patch })); } catch { /* storage full: the place is simply not remembered */ } }
 /** Save a book's highlights; the ones taken away are remembered so the other devices drop them too. */
 export function saveMarksFor(id: string, next: Mark[]) { const l = loadLocal(); const gone = { ...l.gone }; const keep = new Set(next.map((m) => m.id)); for (const m of l.marks[id] ?? []) if (!keep.has(m.id)) gone[id + "|" + m.id] = Date.now(); saveLocal({ marks: { ...l.marks, [id]: next }, gone }); }
+/** 2.1: add ONE highlight to what is stored now. The reader used to write back the list it had loaded when the book was opened,
+ *  so highlights that arrived from another device in the meantime were taken for removed and deleted everywhere. Returns the book's list. */
+export function addMarkFor(id: string, mark: Mark): Mark[] { const l = loadLocal(); const next = [...(l.marks[id] ?? []).filter((m) => m.id !== mark.id), mark]; saveLocal({ marks: { ...l.marks, [id]: next } }); return next; }
+/** 2.1: take ONE highlight away (remembered, so the other devices drop it too). Returns the book's list. */
+export function removeMarkFor(id: string, markId: string): Mark[] { const l = loadLocal(); const next = (l.marks[id] ?? []).filter((m) => m.id !== markId); saveLocal({ marks: { ...l.marks, [id]: next }, gone: { ...l.gone, [id + "|" + markId]: Date.now() } }); return next; }
+/** 2.1: save a word. One that was cleared earlier is no longer held back by its old "removed" note. */
+export function addWord(w: string, s: string, from: string): void { const l = loadLocal(); const gone = { ...l.gone }; delete gone["w|" + w]; saveLocal({ words: l.words.some((x) => x.w === w) ? l.words : [...l.words, { w, s: s.slice(0, 240), from, at: Date.now() }], gone }); }
 export function saveWords(next: Local["words"]) { const l = loadLocal(); const gone = { ...l.gone }; const keep = new Set(next.map((w) => w.w)); for (const w of l.words) if (!keep.has(w.w)) gone["w|" + w.w] = Date.now(); saveLocal({ words: next, gone }); }
 /** Reader settings as plain text (Sumatra's "advanced settings" idea): one `name = value` per line, # for comments. */
 export function prefsToText(p: Prefs): string {

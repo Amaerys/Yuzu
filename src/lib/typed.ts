@@ -95,7 +95,7 @@ export function checkTyped(typed: string, exp: Expected): TypedVerdict {
   const ft = fold(stripArticle(typed));
   for (const a of exp.accept) {
     const fa = fold(stripArticle(a)); if (!fa) continue;
-    if (ft === fa) return { ok: false, near: "check the umlauts / accents" };
+    if (ft === fa) return { ok: false, near: fold(typed) === fold(a) ? "check the umlauts / accents" : "check the article or its ending (der, den, dem…)" }; // 2.1: "dem Mann" for "den Mann" isn't an umlaut slip
     if (fa.length >= 4 && lev(ft, fa) === 1) return { ok: false, near: "one letter off — check the spelling" };
   }
   return { ok: false };

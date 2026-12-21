@@ -60,7 +60,9 @@ fs.writeFileSync(path.join(dist, "index.html"), html);
 
 const version = `${pkg.version}-${hash(Buffer.concat([js, css]))}`;
 const fonts = fs.existsSync(path.join(dist, "fonts")) ? fs.readdirSync(path.join(dist, "fonts")).map((f) => `./fonts/${f}`) : [];
-const precache = ["./", "./index.html", "./manifest.webmanifest", `./assets/${jsName}`, `./assets/${cssName}`, ...partFiles, ...icons, ...fonts];
+// 2.1: the PDF worker is kept with the app too. It used to be stored only after a PDF was first opened, and every update threw that
+// copy away, so PDFs would not open offline until one had been opened online again.
+const precache = ["./", "./index.html", "./manifest.webmanifest", `./assets/${jsName}`, `./assets/${cssName}`, "./assets/pdf.worker.min.mjs", ...partFiles, ...icons, ...fonts];
 let sw = fs.readFileSync(path.join(root, "src/sw.js"), "utf8")
   .replace("__VERSION__", version).replace("__PRECACHE__", JSON.stringify(precache));
 fs.writeFileSync(path.join(dist, "sw.js"), sw);

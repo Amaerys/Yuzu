@@ -10,7 +10,7 @@ import { normWord } from "../lib/lexicon";
 import { whoIsWho, type Who } from "../lib/whoswho";
 import { stories } from "../lib/story";
 import { SayIt, canRecord } from "./SayIt";
-import { codexView, type CodexEntry } from "../lib/codex";
+import { codexView, codexFor } from "../lib/codex";
 import { sanitizeHtml } from "../lib/sanitize";
 
 interface Seen { nid: string; deck: string; de: string; en: string; html: string }
@@ -19,7 +19,7 @@ const strip = (html: string) => htmlText(html.replace(/<(small|span)\b[^>]*>/gi,
 /** The lines of a story already seen, in story order. */
 function seenLines(root: string): Seen[] {
   const lang = deckLang(store.settings.deckOpts ?? {}, root); const deckOf = new Map<string, string>(); const seen = new Set<string>();
-  for (const c of store.cardsIn(root, "decks")) { if (!deckOf.has(c.nid)) deckOf.set(c.nid, c.source); if (c.state !== "new" || c.reps > 0) seen.add(c.nid); }
+  for (const c of store.cardsIn(root, "decks")) { if (!deckOf.has(c.nid)) deckOf.set(c.nid, c.source); if (c.state !== "new") seen.add(c.nid); }
   const out: Seen[] = [];
   for (const nid of store.lineOrder(root, true).nids) {
     if (!seen.has(nid)) continue; const n = store.notes.get(nid); if (!n) continue; const nt = store.notetypes.get(n.ntid);
@@ -42,7 +42,7 @@ export function StoryExtras({ root, deck, mode, onClose }: { root: string; deck?
           <button className="btn" autoFocus onClick={onClose}>Close</button>
         </div>
         <span className="door-k">{title}</span>
-        {!lines.length && !(tab === "who" && store.settings.codex?.[root]?.length) ? <p className="small muted">Nothing seen yet. Study a few story lines first; both pages fill in as you read.</p>
+        {!lines.length && !(tab === "who" && codexFor(store.settings.codex, root).length) ? <p className="small muted">Nothing seen yet. Study a few story lines first; both pages fill in as you read.</p>
           : tab === "listen" ? <Listen root={root} lines={lines} start={deck} /> : <WhoPage root={root} lines={lines} />}
       </div>
     </div>
@@ -104,7 +104,7 @@ function WhoPage({ root, lines }: { root: string; lines: Seen[] }) {
   const s = stories().find((x) => x.root === root);
   const said: { deck: string; t: string }[] = [];
   for (const [nid, v] of Object.entries(store.settings.storySaid ?? {})) { if (!v) continue; const src = store.cardsOfNote(nid)[0]?.source; if (src && (src === root || src.startsWith(root + "::"))) said.push({ deck: src, t: v.t }); }
-  const flags = Object.entries(store.settings.deckSave?.[root] ?? {}).filter(([, v]) => v !== "" && v !== "0");
+  const flags = Object.entries(store.deckFlags(root)).filter(([, v]) => v !== "" && v !== "0");
   const kindName: Record<string, string> = { person: "People", place: "Places", thing: "Things" };
   const row = (w: Who) => (
     <li key={w.name} className="who-row">
@@ -127,8 +127,10 @@ function WhoPage({ root, lines }: { root: string; lines: Seen[] }) {
 
 /** The story's codex (2.0), when its deck file has one: entries open as you read; the rest show as "???". */
 function Codex({ root }: { root: string }) {
-  const entries = store.settings.codex?.[root] as CodexEntry[] | null | undefined;
-  const view = useMemo(() => { if (!entries?.length) return []; const seen = (nid: string) => store.cardsOfNote(nid).some((c) => c.reps > 0 || c.state !== "new"); return codexView(entries, seen, store.settings.deckSave?.[root] ?? {}); }, [entries, root]);
+  // 2.1: found along the path (the story, then the decks above it), with the flags of the story's own save file
+  const all = store.settings.codex; const save = store.settings.deckSave;
+  const entries = useMemo(() => codexFor(all, root), [all, root]);
+  const view = useMemo(() => { if (!entries.length) return []; const seen = (nid: string) => store.cardsOfNote(nid).some((c) => c.state !== "new"); return codexView(entries, seen, store.deckFlags(root)); }, [entries, root, save]);
   const [open, setOpen] = useState<string | null>(null);
   if (!view.length) return null;
   const names: Record<string, string> = { person: "People", place: "Places", thing: "Things", thread: "Open threads", concept: "Ideas", other: "More" };

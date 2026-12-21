@@ -3,6 +3,7 @@
 // tablet both survive; something removed on one device is removed on the others. Book files stay on each device (the
 // same file added on two devices has the same id, so everything matches up).
 import { store } from "../lib/store";
+import { stampOf } from "../lib/settingsync";
 import { loadLocal, saveLocal, type Mark, type Place } from "./books";
 
 const KEEP_PLACES = 80, KEEP_MARKS = 400, KEEP_WORDS = 400;
@@ -25,7 +26,8 @@ export function pullPlaces(): boolean {
   }
   let words = [...local.words];
   for (const [w, r0] of Object.entries(st.readerWords ?? {})) { const r = r0 as WordEntry | null; const at = words.findIndex((x) => x.w === w);
-    if (r === null) { if (at >= 0) { words.splice(at, 1); changed = true; } continue; }
+    // 2.1: a word saved here AFTER it was cleared stays (it used to be taken away again at the next sync, for good)
+    if (r === null) { if (at >= 0 && words[at].at <= stampOf(st, "readerWords." + w)) { words.splice(at, 1); changed = true; } continue; }
     if (!r || typeof r !== "object" || typeof r.at !== "number") continue;
     if ((local.gone["w|" + w] ?? 0) >= r.at) continue;
     if (at < 0) { words.push({ w, s: String(r.s ?? ""), from: String(r.from ?? ""), at: r.at }); changed = true; } }
@@ -43,8 +45,10 @@ export async function pushPlaces(): Promise<void> {
     for (const key of Object.keys(local.gone)) if (!key.startsWith("w|") && remote[key]) { next[key] = null; ch = true; }
     if (ch) { const live = Object.entries(next).filter(([, v]) => v).sort((a, b) => b[1]!.at - a[1]!.at); for (const [k] of live.slice(KEEP_MARKS)) delete next[k]; patch.readerMarks = next; } }
   { const remote = (st.readerWords ?? {}) as Record<string, WordEntry | null>; const next = { ...remote }; let ch = false;
-    for (const w of local.words) { if (remote[w.w] === undefined) { next[w.w] = { s: w.s.slice(0, 300), from: w.from.slice(0, 120), at: w.at }; ch = true; } }
-    for (const key of Object.keys(local.gone)) if (key.startsWith("w|") && remote[key.slice(2)]) { next[key.slice(2)] = null; ch = true; }
+    // 2.1: a word saved again after it was cleared goes out over the old removal; a word that is saved now is never sent as removed
+    const have = new Set(local.words.map((w) => w.w));
+    for (const w of local.words) { const r = remote[w.w]; if (r === undefined || (r === null && w.at > stampOf(st, "readerWords." + w.w))) { next[w.w] = { s: w.s.slice(0, 300), from: w.from.slice(0, 120), at: w.at }; ch = true; } }
+    for (const key of Object.keys(local.gone)) if (key.startsWith("w|") && remote[key.slice(2)] && !have.has(key.slice(2))) { next[key.slice(2)] = null; ch = true; }
     if (ch) { const live = Object.entries(next).filter(([, v]) => v).sort((a, b) => b[1]!.at - a[1]!.at); for (const [k] of live.slice(KEEP_WORDS)) delete next[k]; patch.readerWords = next; } }
   if (Object.keys(patch).length) await store.saveSettings(patch as any);
 }

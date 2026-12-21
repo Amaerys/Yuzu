@@ -14,6 +14,8 @@ const META = new Set(["updatedAt", "stamps"]);
 const NESTED = new Set(["google", "deckOpts", "deckStyles", "loopDone", "reader", "storySaid", "readerMarks", "readerWords", "deckSave", "explains", "codex"]);
 /** The fallback stamp for fields never stamped individually (settings saved before per-field stamps). */
 const BASE = "*";
+/** Stamp-only key: when a story's save file (deckSave.<root>) last lost a flag. It is not a setting; it travels with the stamps. */
+const CUT = "deckSaveCut.";
 
 export type Stamps = Record<string, number>;
 type Obj = Record<string, any>;
@@ -48,6 +50,14 @@ function ownStamps(s: Obj): Stamps { return s?.stamps ? { ...s.stamps } : { [BAS
 export function stampChanges<T extends Obj>(prev: T, next: T, t: number, only?: string[]): T {
   const stamps = ownStamps(prev); let changed = false; const look = only ? new Set(only) : null;
   for (const k of syncedKeys(next)) { if (look && !look.has(k.split(".")[0])) continue; if (!same(get(prev, k), get(next, k))) { stamps[k] = t; changed = true; } }
+  // 2.1: a story's save file that lost a flag (a restart, undoing a choice) remembers when. Two devices join their flags only
+  // while they agree on that moment (see mergeSettings); otherwise a flag taken away would come back from the other device.
+  if ((!look || look.has("deckSave")) && prev?.deckSave && typeof prev.deckSave === "object") {
+    for (const root of Object.keys(prev.deckSave)) {
+      const p = prev.deckSave[root], n = next?.deckSave?.[root];
+      if (p && typeof p === "object" && (!n || typeof n !== "object" || Object.keys(p).some((f) => !(f in n)))) stamps[CUT + root] = t;
+    }
+  }
   return { ...next, stamps, updatedAt: changed ? Math.max(t, Number(prev.updatedAt) || 0) : Number(prev.updatedAt) || 0 };
 }
 
@@ -60,6 +70,24 @@ export function mergeSettings<T extends Obj>(local: T, remote: Obj | null | unde
   const out: Obj = { ...local }; const stamps = ownStamps(local); const changed: string[] = [];
   for (const k of syncedKeys(remote)) {
     const rs = stampOf(remote, k), ls = stampOf(local, k);
+    // 2.1: a story's save file is a set of flags that only grows (a reset writes null for the whole root). Two devices that each
+    // set a flag before they synced both keep theirs: the flags are joined, and a flag both set goes to the later side. Before,
+    // the later device's whole save file replaced the other's, and choices made there were forgotten.
+    if (k.startsWith("deckSave.")) {
+      const r0 = get(remote, k), l0 = get(local, k);
+      const cut = CUT + k.slice(9); const rc = Number(remote?.stamps?.[cut]) || 0, lc = Number(local?.stamps?.[cut]) || 0;
+      if (rc !== lc) {
+        // One side restarted the story or took a choice back since the other knew: that side's save file stands whole.
+        if (rc > lc) { if (!same(r0, l0)) { put(out, k, clone(r0)); changed.push(k); } stamps[k] = Math.max(rs, ls); stamps[cut] = rc; }
+        continue;
+      }
+      if (r0 && l0 && typeof r0 === "object" && typeof l0 === "object" && !Array.isArray(r0) && !Array.isArray(l0)) {
+        const j: Obj = rs > ls ? { ...l0, ...r0 } : { ...r0, ...l0 }; const joined: Obj = {}; for (const f of Object.keys(j).sort()) joined[f] = j[f]; // one order on every device
+        if (!same(joined, l0)) { put(out, k, joined); changed.push(k); }
+        if (rs > ls) stamps[k] = rs;
+        continue;
+      }
+    }
     if (rs <= ls) continue;
     const rv = get(remote, k);
     if (!same(rv, get(local, k))) { put(out, k, clone(rv)); changed.push(k); }
@@ -110,6 +138,16 @@ export function sanitizeSettings<T extends Obj>(s: T, d: Obj): T {
   for (const k of ["pins", "smart", "deadlines", "hiddenFields", "applied"]) o[k] = arr(o[k], d[k]);
   for (const k of ["bosses", "deckMap"]) o[k] = obj(o[k], d[k]);
   o.deckOpts = cleanDeckOpts(o.deckOpts); o.deckStyles = cleanDeckStyles(o.deckStyles);
+  // 2.1: the limits that were set before "No limits" was ticked (unticking puts them back). Anything else here is dropped.
+  if (o.limitsBefore !== undefined) {
+    const b = o.limitsBefore as Obj | null; let out: Obj | null = null;
+    if (b && typeof b === "object" && !Array.isArray(b)) {
+      out = { newPerDay: num(b.newPerDay, 0, 9998, 20), maxReviewsPerDay: num(b.maxReviewsPerDay, 0, 99999, 0) }; const decks: Obj = {};
+      if (b.decks && typeof b.decks === "object" && !Array.isArray(b.decks)) for (const [p, v] of Object.entries(b.decks as Obj).slice(0, 2000)) { if (!p || p.length > 400 || !v || typeof v !== "object") continue; const e: Obj = {}; for (const k of ["newPerDay", "newPerChapter"]) if (typeof v[k] === "number" && Number.isFinite(v[k])) e[k] = Math.max(0, Math.min(9998, Math.round(v[k]))); if (Object.keys(e).length) decks[p] = e; }
+      out.decks = decks;
+    }
+    o.limitsBefore = out;
+  }
   // 1.15: story save files (deck root → a few short flags) and explain-it answers (note id → text), kept within bounds
   if (o.deckSave !== undefined) { const out: Obj = {}; if (o.deckSave && typeof o.deckSave === "object" && !Array.isArray(o.deckSave)) for (const [root, v] of Object.entries(o.deckSave as Obj).slice(0, 500)) { if (v === null) { out[root] = null; continue; } if (!v || typeof v !== "object" || Array.isArray(v) || root.length > 400) continue; const f: Obj = {}; for (const [k, x] of Object.entries(v as Obj).slice(0, 200)) if (/^[\w.-]{1,40}$/.test(k) && (typeof x === "string" || typeof x === "number")) f[k] = String(x).slice(0, 80); out[root] = f; } o.deckSave = out; }
   if (o.explains !== undefined) { const out: Obj = {}; if (o.explains && typeof o.explains === "object" && !Array.isArray(o.explains)) for (const [nid, v] of Object.entries(o.explains as Obj).slice(0, 5000)) { if (v === null) { out[nid] = null; continue; } const t = (v as Obj)?.t; if (typeof t === "string" && t.trim()) out[nid] = { t: t.slice(0, 4000), at: Number((v as Obj).at) || 0 }; } o.explains = out; }
@@ -119,7 +157,7 @@ export function sanitizeSettings<T extends Obj>(s: T, d: Obj): T {
   for (const k of ["reader", "storySaid", "readerMarks", "readerWords"]) { const v = o[k]; const out: Record<string, unknown> = {}; if (v && typeof v === "object" && !Array.isArray(v)) for (const [id, e] of Object.entries(v as Record<string, unknown>)) if (id.length <= 200 && (e === null || (e && typeof e === "object" && !Array.isArray(e) && JSON.stringify(e).length <= 1400))) out[id] = e; o[k] = out; }
   const m = obj(o.mastery, d.mastery); o.mastery = { developing: num(m.developing, 1, 36500, d.mastery.developing, false), mastered: num(m.mastered, 1, 36500, d.mastery.mastered, false), durable: num(m.durable, 1, 36500, d.mastery.durable, false) };
   const sc = obj(o.scheduler, d.scheduler); const w = Array.isArray(sc.w) && sc.w.every((x: unknown) => typeof x === "number" && Number.isFinite(x)) ? sc.w : d.scheduler.w;
-  const steps = (v: unknown, dflt: number[]) => (Array.isArray(v) && v.every((x) => typeof x === "number" && Number.isFinite(x) && x > 0) ? v : dflt);
+  const steps = (v: unknown, dflt: number[]) => (Array.isArray(v) && v.length > 0 && v.every((x) => typeof x === "number" && Number.isFinite(x) && x > 0) ? v : dflt); // 2.1: an empty list made a due date NaN
   o.scheduler = { ...sc, w, desiredRetention: num(sc.desiredRetention, 0.7, 0.99, d.scheduler.desiredRetention, false), maximumInterval: num(sc.maximumInterval, 1, 36500, d.scheduler.maximumInterval), learningSteps: steps(sc.learningSteps, d.scheduler.learningSteps), relearningSteps: steps(sc.relearningSteps, d.scheduler.relearningSteps) };
   o.google = { ...d.google, ...obj(o.google, d.google) };
   return o as T;

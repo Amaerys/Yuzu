@@ -305,7 +305,7 @@ export class DriveSync {
   /** Copy every file of the current manifest into a backup folder (Drive copies server-side: nothing is uploaded). The manifest goes last, so a folder holding one is complete. */
   async snapshot(name: string, progress?: Progress): Promise<{ files: number; rev: string | null } | null> {
     const m = await this.pullManifest({ fresh: true }); if (!m) return null; const listing = this.listing!;
-    const dest = await ensureFolders([...PATHS.backups, name], this.cache); for (const f of await listFiles({ parent: dest })) await deleteFile(f.id); // a half-finished earlier try
+    const dest = await ensureFolders([...PATHS.backups, name], this.cache); for (const f of await listFiles({ parent: dest, all: true })) await deleteFile(f.id); // a half-finished earlier try (all of it, not the first 100 files)
     const real = Object.keys(m.files).map((p) => m.stored?.[p] ?? p.replace(/\//g, "__")); let n = 0;
     await pool([...real], 4, async (r) => { const f = listing.get(r); if (!f) throw new SyncError(`${r} is missing on Drive, backup stopped`, "other"); await copyFile(f.id, dest, r, f.props); n++; progress?.(`Backing up ${n} of ${real.length} files`); });
     const mf = listing.get("manifest.json")!; await copyFile(mf.id, dest, "manifest.json", mf.props);

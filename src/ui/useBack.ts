@@ -43,7 +43,10 @@ export function useBack(open: boolean, onClose: () => void) {
     install();
     const entry: Entry = { id: ++seq, close: () => closeRef.current(), popped: false };
     stack.push(entry);
-    history.pushState({ yuzu: entry.id }, "");
+    // 2.1: after a reload with an overlay open, the page still sits on that overlay's old history step. The first overlay
+    // opened afterwards takes that step over, so Back doesn't need one extra, dead press later.
+    const stale = stack.length === 1 && pendingBack === 0 && ignorePops === 0 && !!history.state && (history.state as { yuzu?: unknown }).yuzu != null;
+    if (stale) history.replaceState({ yuzu: entry.id }, ""); else history.pushState({ yuzu: entry.id }, "");
     return () => {
       const i = stack.indexOf(entry); if (i >= 0) stack.splice(i, 1);
       if (!entry.popped) dropEntry();

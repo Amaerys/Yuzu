@@ -33,6 +33,9 @@ export function checkHealth(notes: Iterable<Note>, cardsOf: (nid: string) => Car
       const l = media.get(name); if (!l) media.set(name, [n.id]); else if (l[l.length - 1] !== n.id) l.push(n.id);
     }
   }
-  const dupes = [...byKey.values()].filter((g) => g.length > 1).map((g) => [...g].sort((a, b) => strengthOf(cards.get(b) ?? []) - strengthOf(cards.get(a) ?? [])));
+  // 2.1: the copy that is kept is one you can still study (a card that isn't paused), then the one with the most history. Before, a
+  // paused copy with more old reviews won, and the copy in your study order was the one removed.
+  const live = (id: string) => ((cards.get(id) ?? []).some((c) => !c.suspended) ? 1 : 0);
+  const dupes = [...byKey.values()].filter((g) => g.length > 1).map((g) => [...g].sort((a, b) => live(b) - live(a) || strengthOf(cards.get(b) ?? []) - strengthOf(cards.get(a) ?? [])));
   return { notes: nn, cards: nc, dupes, empty, media: [...media].map(([name, ns]) => ({ name, notes: ns })).sort((a, b) => b.notes.length - a.notes.length) };
 }
