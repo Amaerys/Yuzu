@@ -153,7 +153,7 @@ export interface Settings {
   smart: SmartDeck[];
   /** Exam countdowns (synced): a date and the part of the collection it covers. */
   deadlines: Deadline[];
-  sync: { owner: string; repo: string; token: string; auto: boolean; /** where the collection syncs: Google Drive (the hub) or a GitHub repository (the old way) */ backend?: "drive" | "github" };
+  sync: { owner: string; repo: string; token: string; auto: boolean; /** where the collection syncs: Google Drive (the hub) or a GitHub repository (the old way) */ backend?: "drive" | "github"; /** 2.3: before a study session, ask to sync first when another device has synced since (false: never ask; this device's own choice) */ ask?: boolean };
   /** Google (synced): the shared Cloud project's client ID, the shift rules, and what to do with Drive and Calendar. */
   google: { clientId: string; /** shifts (Citrus's plan, the rota files) make light days */ shiftDays: boolean; /** Drive keeps the master copy of the media */ driveMedia: boolean; /** your name as written in the department schedule */ rotaName: string; /** months read from the Rotas folder: "2026-11" → day → code */ rota: Record<string, Record<string, string>> };
 }
@@ -323,16 +323,20 @@ export class Store {
   /** Bumped when notes or cards are added, removed, edited (notes: fields or tags) or moved (cards: deck, note) — not on
    *  reviews, flags or pauses. The Library's tree structure and search index are keyed on it. */
   structureVersion = 0;
+  /** 2.3: bumped when a card is paused or un-paused. A deck's line order leaves paused cards out, and where a note's later cards
+   *  are played is worked out from it, so both are keyed on this too (the tree and the search index are not: they don't care). */
+  pauseVersion = 0;
+  private sameCard = (a: Card, b: Card): boolean => { if (!!a.suspended !== !!b.suspended) this.pauseVersion++; return a.source === b.source && a.nid === b.nid; };
   private watchMap<V>(m: Map<string, V>, same: (a: V, b: V) => boolean): WatchedMap<V> {
     const w = m instanceof WatchedMap ? (m as WatchedMap<V>) : (() => { const x = new WatchedMap<V>(); for (const [k, v] of m) x.set(k, v); return x; })();
     w.same = same; w.onChange = () => { this.structureVersion++; }; this.structureVersion++; return w;
   }
   private _notes = this.watchMap(new Map<string, Note>(), (a, b) => a === b);
-  private _cards = this.watchMap(new Map<string, Card>(), (a, b) => a.source === b.source && a.nid === b.nid);
+  private _cards = this.watchMap(new Map<string, Card>(), this.sameCard);
   get notes(): RevMap<string, Note> { return this._notes; }
   set notes(m: Map<string, Note>) { this._notes = this.watchMap(m, (a, b) => a === b); }
   get cards(): Map<string, Card> { return this._cards; }
-  set cards(m: Map<string, Card>) { this._cards = this.watchMap(m, (a, b) => a.source === b.source && a.nid === b.nid); }
+  set cards(m: Map<string, Card>) { this._cards = this.watchMap(m, this.sameCard); }
   tombstones: Record<string, number> = {};
   /** 2.2: where this store writes. The real database, except in the throw-away copy that previews an import (previewImports):
    *  there every write is dropped, so a dry run can never reach the disk. Only the import path goes through it. */
@@ -753,6 +757,22 @@ export class Store {
     this.syncTimer = setTimeout(() => { this.syncTimer = null; if (isBusy()) { whenIdle(() => this.scheduleSync(4000)); return; } this.sync("auto").catch(() => {}); }, delay);
   }
   private setSync(state: SyncStatus["state"], message: string) { this.syncStatus = { state, message, at: Date.now() }; this.uiBump(); }
+  /**
+   * 2.3: one cheap look at what the other devices left, for the question before a study session (behind.ts decides when to look).
+   * GitHub: the manifest file alone, one request. Drive: the changes feed this device reads anyway, one request, kept for the
+   * sync that follows; only when the feed says the collection moved (or cannot tell), the folder listing and the manifest too.
+   * `seen`: the manifest time this device's last sync ended on. "same": nothing new as far as the feed knows. Null: nothing there yet.
+   */
+  async peekRemote(signal?: AbortSignal): Promise<{ updatedAt: number; device?: string; seen: number } | "same" | null> {
+    const seen = await db.getMeta<number>("syncSeenAt", 0);
+    if (this.syncBackend() === "drive") {
+      if (!Object.keys(this.gcache).length) this.gcache = await db.getMeta<Record<string, string>>("gcache", {});
+      if (!seen || !this.gcache[PATHS.collection.join("/")]) return "same"; // never synced here: the first sync is not this question's business (and no folder is made for a look)
+      const w = await this.driveWatch(4000); if (!w.collection) return "same";
+      const m = await new DriveSync(this.gcache, this.settings.deviceName || "device", this.manifestMemo).pullManifest(); return m ? { updatedAt: m.updatedAt, device: m.device, seen } : null;
+    }
+    const s = this.settings.sync; const m = await new GitHubSync({ owner: s.owner, repo: s.repo, token: s.token }).peekManifest(signal); return m ? { ...m, seen } : null;
+  }
 
   private pausedUntil = 0; private manifestMemo: { rev?: string; m?: any } = {};
   private pulledAway = new Map<string, Card[]>();
@@ -3322,7 +3342,9 @@ export class Store {
     // picked in one pass that looks each card's note up once: the comparison looked two notes up for every card of the deck
     let runNid: string | undefined; let runNote: Note | undefined; /* (a note's cards sit side by side: one look-up for them) */
     const noteOnce = (c: Card) => { if (c.nid !== runNid) { runNid = c.nid; runNote = this.notes.get(c.nid); } return runNote; };
-    for (const l of play.values()) { for (const c of Store.firstInLine(l, noteOnce, Store.NEW_BATCH)) { playFresh.push(c); seenNotes.add(c.nid); } }
+    // 2.3: with "Space out a note's cards" (on unless the deck turns it off) a note's later cards come a few lines on; a deck
+    // where nothing moves takes the 2.2.1 path below unchanged
+    for (const [root, l] of play) { for (const c of this.firstSpaced(root, l, Store.NEW_BATCH) ?? Store.firstInLine(l, noteOnce, Store.NEW_BATCH)) { playFresh.push(c); seenNotes.add(c.nid); } }
     let fresh: Card[] = [];
     const firstN = lists.filter((l) => l.first).length;
     let freeTaken = 0;
@@ -3525,11 +3547,14 @@ export class Store {
   }
   /** The fields of the notes in a deck (for "order by a field"), most common first. */
   deckFields(root: string): string[] { const n = new Map<string, number>(); let k = 0; for (const c of this.cardsIn(root, "decks")) { if (++k > 3000) break; const nt = this.notetypes.get(this.notes.get(c.nid)?.ntid ?? ""); for (const f of nt?.fields ?? []) n.set(f, (n.get(f) ?? 0) + 1); } return [...n].sort((a, b) => b[1] - a[1]).map((x) => x[0]); }
-  private lineCache = new Map<string, { sv: number; by: unknown; nids: string[]; pos: Map<string, number>; deck: Map<string, string> }>();
+  private lineCache = new Map<string, { sv: number; pv: number; by: unknown; nids: string[]; pos: Map<string, number>; deck: Map<string, string> }>();
+  // (2.3: which subdecks opt in or out of Play in order is part of the key: a deck option does not move the structure version, and the order now decides where a note's later cards go)
+  private playSigMemo: { map: unknown; by: Map<string, string> } = { map: null, by: new Map() };
+  private playSig(root: string): string { const map = this.settings.deckOpts ?? {}; if (this.playSigMemo.map !== map) this.playSigMemo = { map, by: new Map() }; let g = this.playSigMemo.by.get(root); if (g === undefined) { g = Object.entries(map).filter(([p, o]) => !!o && o.playInOrder !== undefined && p.startsWith(root + "::")).map(([p, o]) => p + "=" + o!.playInOrder).sort().join("\u0001"); this.playSigMemo.by.set(root, g); } return g; }
   /** The notes of an ordered deck in line order (cached per structure version). */
   lineOrder(root: string, bySubdeck = false): { nids: string[]; pos: Map<string, number>; deck: Map<string, string> } {
-    const o = this.optsFor(root).opts; const playing = o.playInOrder === true && !bySubdeck; const by = playing ? "play" : `${bySubdeck ? "subdeck" : o.orderBy ?? "line"}|${o.orderField ?? ""}`;
-    const hit = this.lineCache.get(root); if (hit && hit.sv === this.structureVersion && hit.by === by) return hit;
+    const o = this.optsFor(root).opts; const playing = o.playInOrder === true && !bySubdeck; const by = playing ? "play|" + this.playSig(root) : `${bySubdeck ? "subdeck" : o.orderBy ?? "line"}|${o.orderField ?? ""}`;
+    const hit = this.lineCache.get(root); if (hit && hit.sv === this.structureVersion && hit.pv === this.pauseVersion && hit.by === by) return hit;
     const deck = new Map<string, string>(); const stream = playing && this.playRoot(root) === root; // (the deck that is played in order itself, not a story under it that only inherits the option)
     let runSrc: unknown = NO_RUN; let runIn = false; /* 2.2.1: a deck's play root is asked for once per run of its cards */
     for (const c of this.cardsIn(root, "decks")) { if (stream) { if (c.suspended) continue; if (c.source !== runSrc) { runSrc = c.source; runIn = this.playRoot(c.source) === root; } if (!runIn) continue; } // 2.1: "line N of M" counts what the stream really plays (not paused notes, not a deck that opted out)
@@ -3542,7 +3567,7 @@ export class Store {
     rows.sort((a, b) => (bySub ? comparePaths(a.src, b.src) : 0) || nc(a.note, b.note));
     const nids = rows.map((r) => r.id);
     const pos = new Map<string, number>(); nids.forEach((id, i) => pos.set(id, i));
-    const out = { sv: this.structureVersion, by, nids, pos, deck }; if (this.lineCache.size > 12 && !this.lineCache.has(root)) { const oldest = this.lineCache.keys().next().value; if (oldest !== undefined) this.lineCache.delete(oldest); } // 2.1: the oldest one goes, not all of them (the 66k-line play order was rebuilt each time)
+    const out = { sv: this.structureVersion, pv: this.pauseVersion, by, nids, pos, deck }; if (this.lineCache.size > 12 && !this.lineCache.has(root)) { const oldest = this.lineCache.keys().next().value; if (oldest !== undefined) this.lineCache.delete(oldest); } // 2.1: the oldest one goes, not all of them (the 66k-line play order was rebuilt each time)
     this.lineCache.delete(root); this.lineCache.set(root, out); return out;
   }
   /** Where a card's note sits in its ordered deck ("line 12 of 340") and the line before it (when the deck shows it). */
@@ -3550,7 +3575,8 @@ export class Store {
     const r = this.optsFor(card.source); const pr = this.playRoot(card.source); if (!r.opts.ordered && !r.opts.prevLine && !pr) return null;
     // 2.0.7: in a deck played in order the count is the whole sequence ("line 1,204 of 61,380"); the line before still comes from the story's own order
     let count: { n: number; total: number } | null = null;
-    if (pr) { const po = this.lineOrder(pr); const pi = po.pos.get(card.nid); if (pi !== undefined) count = { n: pi + 1, total: po.nids.length }; }
+    // (2.3: a card that "Space out a note's cards" moved counts as the line it is played at, so the number never steps back)
+    if (pr) { const po = this.lineOrder(pr); const pi = po.pos.get(card.nid); if (pi !== undefined) count = { n: (this.playSpacing(pr)?.slot.get(card.id) ?? pi) + 1, total: po.nids.length }; }
     const root0 = r.at.ordered ?? r.at.prevLine;
     if (!root0 || !r.opts.prevLine) return count && pr ? { ...count, root: pr, prev: null, prevs: [], showNo: r.opts.lineNo !== false } : !root0 ? null : (() => { const o = this.lineOrder(root0); const i = o.pos.get(card.nid); return i === undefined ? null : { n: i + 1, total: o.nids.length, root: root0, prev: null, prevs: [], showNo: r.opts.lineNo !== false }; })();
     const root = root0; const o = this.lineOrder(root); const i = o.pos.get(card.nid); if (i === undefined) return count && pr ? { ...count, root: pr, prev: null, prevs: [], showNo: r.opts.lineNo !== false } : null;
@@ -3615,6 +3641,76 @@ export class Store {
       if (bc.length === n) { const w = bc[n - 1]; if ((compareLines(note, bn[n - 1]) || c.ord - w.ord || c.created - w.created) >= 0) continue; }
       let j = bc.length; while (j > 0 && (compareLines(note, bn[j - 1]) || c.ord - bc[j - 1].ord || c.created - bc[j - 1].created) < 0) j--;
       bc.splice(j, 0, c); bn.splice(j, 0, note); if (bc.length > n) { bc.pop(); bn.pop(); }
+    }
+    return bc;
+  }
+
+  /** 2.3 "Space out a note's cards" (deck option spaceCards, on unless a deck sets it off), for a deck that is played in order:
+   *  where each later card of a note is played. A note's first card keeps its line. Its k-th further card moves k × SIBLING_GAP
+   *  lines on and comes up right after that line's own first card, but never past the last line before the next story chapter
+   *  begins: a chapter still ends with its own cards, so the "Go on / Stop here" question and the chapter's title screen fall
+   *  where they did. Cards that meet at one line go by which further card they are, then by their own line, so two notes at a
+   *  chapter's end take turns (A1 B1 A2 B2) and a chapter of one note keeps the plain order.
+   *  The place depends only on which cards the deck holds, never on what has been studied: it is the same on every device,
+   *  after a reload, and from one batch of the session to the next. Kept per line order (rebuilt with it) and deck options.
+   *  `slot`: card id → the line (0-based) it is played at; `k`: card id → which further card of its note it is (1, 2, …).
+   *  Null when no card moves (no note with two cards, or the option off): the order is then 2.2.1's, by its own code. */
+  static SIBLING_GAP = 5;
+  private spacedCache = new Map<string, { lo: object; opts: unknown; slot: Map<string, number> | null; k: Map<string, number> | null }>();
+  private spacingAsked: { opts: unknown; roots: Map<string, boolean> } = { opts: null, roots: new Map() };
+  playSpacing(root: string): { pos: Map<string, number>; slot: Map<string, number>; k: Map<string, number> } | null {
+    if (this.playRoot(root) !== root) return null;
+    // turned off for the deck and not on again anywhere inside it: nothing to work out, the line order is not even asked for (2.2.1's cost)
+    let w = this.spacingAsked; if (w.opts !== this.settings.deckOpts) w = this.spacingAsked = { opts: this.settings.deckOpts, roots: new Map() };
+    let asked = w.roots.get(root); if (asked === undefined) { asked = this.optsFor(root).opts.spaceCards !== false; if (!asked) for (const [p, o] of Object.entries(this.settings.deckOpts ?? {})) if (o?.spaceCards === true && p.startsWith(root + "::")) { asked = true; break; } w.roots.set(root, asked); }
+    if (!asked) return null;
+    const lo = this.lineOrder(root); const hit = this.spacedCache.get(root);
+    if (hit && hit.lo === lo && hit.opts === this.settings.deckOpts) return hit.slot && hit.k ? { pos: lo.pos, slot: hit.slot, k: hit.k } : null;
+    // the notes with more than one card in the stream (the cards lineOrder counts: not paused, in a deck that plays with this one)
+    const first = new Map<string, Card>(); const more = new Map<string, Card[]>(); let runSrc: unknown = NO_RUN; let runIn = false;
+    for (const c of this.cardsIn(root, "decks")) {
+      if (c.suspended) continue; if (c.source !== runSrc) { runSrc = c.source; runIn = this.playRoot(c.source) === root; } if (!runIn) continue;
+      const f = first.get(c.nid); if (f === undefined) first.set(c.nid, c); else { const l = more.get(c.nid); if (l) l.push(c); else more.set(c.nid, [f, c]); }
+    }
+    let slot: Map<string, number> | null = null, k: Map<string, number> | null = null;
+    if (more.size) {
+      const n = lo.nids.length; let end: Int32Array | null = null; const wants = new Map<string, boolean>();
+      // the last line of the story chapter each line is in: a line whose deck is a story chapter other than the one running begins the next
+      const ends = () => {
+        const e = new Int32Array(n); const isStory = new Map<string, boolean>(); const starts: number[] = []; let cur: string | null = null;
+        for (let i = 0; i < n; i++) { const d = lo.deck.get(lo.nids[i]) ?? ""; let st = isStory.get(d); if (st === undefined) { st = this.storyKindOf(d) !== null; isStory.set(d, st); } if (st && d !== cur) { if (i > 0) starts.push(i); cur = d; } }
+        let s = 0, next = starts.length ? starts[0] : n; for (let i = 0; i < n; i++) { if (i === next) { s++; next = s < starts.length ? starts[s] : n; } e[i] = next - 1; }
+        return e;
+      };
+      for (const [nid, cards] of more) {
+        const line = lo.pos.get(nid); if (line === undefined) continue;
+        cards.sort((a, b) => a.ord - b.ord || a.created - b.created || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+        for (let j = 1; j < cards.length; j++) {
+          const c = cards[j]; let on = wants.get(c.source); if (on === undefined) { on = this.optsFor(c.source).opts.spaceCards !== false; wants.set(c.source, on); } if (!on) continue;
+          end ??= ends(); (slot ??= new Map()).set(c.id, Math.min(line + j * Store.SIBLING_GAP, end[line])); (k ??= new Map()).set(c.id, j);
+        }
+      }
+    }
+    if (this.spacedCache.size > 12 && !this.spacedCache.has(root)) { const oldest = this.spacedCache.keys().next().value; if (oldest !== undefined) this.spacedCache.delete(oldest); }
+    this.spacedCache.delete(root); this.spacedCache.set(root, { lo, opts: this.settings.deckOpts, slot, k });
+    return slot && k ? { pos: lo.pos, slot, k } : null;
+  }
+  /** The line (0-based) of its play-in-order deck at which a card is played, or null outside such a deck. */
+  playLine(card: Card): number | null { const pr = this.playRoot(card.source); if (!pr) return null; const pi = this.lineOrder(pr).pos.get(card.nid); return pi === undefined ? null : (this.playSpacing(pr)?.slot.get(card.id) ?? pi); }
+  /** 2.3: the first `n` cards of a play list in spaced order: the line played at, then which further card of its note, then its own
+   *  line, card number and age (for cards that were not moved this is 2.2.1's order: line, card number, age). One pass, like
+   *  firstInLine. Null when nothing in this deck moves. A card whose note the kept line order doesn't know (a note un-paused
+   *  since: pauses don't rebuild it) has the order rebuilt once. */
+  private firstSpaced(root: string, list: Card[], n: number, again = false): Card[] | null {
+    const sp = this.playSpacing(root); if (!sp || n <= 0) return null;
+    const { pos, slot, k } = sp; const bc: Card[] = []; const bs: number[] = []; const bl: number[] = [];
+    for (let i = 0; i < list.length; i++) {
+      const c = list[i]; const line = pos.get(c.nid);
+      if (line === undefined) { if (again) return null; this.lineCache.delete(root); return this.firstSpaced(root, list, n, true); }
+      const sl = slot.get(c.id); const s = sl === undefined ? line * 64 : sl * 64 + Math.min(63, k.get(c.id) ?? 1);
+      if (bc.length === n) { const w = bc[n - 1]; if ((s - bs[n - 1] || line - bl[n - 1] || c.ord - w.ord || c.created - w.created) >= 0) continue; }
+      let j = bc.length; while (j > 0 && (s - bs[j - 1] || line - bl[j - 1] || c.ord - bc[j - 1].ord || c.created - bc[j - 1].created) < 0) j--;
+      bc.splice(j, 0, c); bs.splice(j, 0, s); bl.splice(j, 0, line); if (bc.length > n) { bc.pop(); bs.pop(); bl.pop(); }
     }
     return bc;
   }

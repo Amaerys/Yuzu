@@ -66,9 +66,12 @@ export interface DeckOpts {
   /** 2.2 "Stop at the end of a chapter": before the first line of a story chapter that hasn't been begun, the session asks
    *  "Go on" or "Stop here" instead of running straight on. Off unless set. */
   stopAtChapter?: boolean;
+  /** 2.3 "Space out a note's cards": in a deck that is played in order, the second (third…) card of a note comes a few
+   *  lines after the one before it instead of straight after, inside its story chapter. On unless set to false. */
+  spaceCards?: boolean;
 }
 export type DeckOptsMap = Record<string, DeckOpts | null>;
-export const OPT_KEYS = ["ordered", "newPerDay", "look", "prevLine", "lang", "readAloud", "tapWord", "orderBy", "prevLines", "readPace", "lineNo", "art", "orderField", "priority", "sayIt", "typeAnswer", "listen", "story", "tint", "reward", "unlockAfter", "clock", "ladder", "side", "playInOrder", "stopAtChapter"] as const;
+export const OPT_KEYS = ["ordered", "newPerDay", "look", "prevLine", "lang", "readAloud", "tapWord", "orderBy", "prevLines", "readPace", "lineNo", "art", "orderField", "priority", "sayIt", "typeAnswer", "listen", "story", "tint", "reward", "unlockAfter", "clock", "ladder", "side", "playInOrder", "stopAtChapter", "spaceCards"] as const;
 export type OptKey = (typeof OPT_KEYS)[number];
 
 /** A deck's look, shared by all its cards instead of repeated in every card (and so in every file): CSS, and fonts kept as media. */
@@ -112,6 +115,7 @@ export function cleanDeckOpts(v: unknown): DeckOptsMap {
     if (typeof x.side === "boolean") d.side = x.side;
     if (typeof x.playInOrder === "boolean") d.playInOrder = x.playInOrder;
     if (typeof x.stopAtChapter === "boolean") d.stopAtChapter = x.stopAtChapter;
+    if (typeof x.spaceCards === "boolean") d.spaceCards = x.spaceCards;
     out[path] = d;
   }
   return out;

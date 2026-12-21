@@ -239,6 +239,16 @@ export class GitHubSync {
     return new Uint8Array(await res.arrayBuffer());
   }
 
+  /** 2.3 (the look before a study session, behind.ts): who synced last and when, from the manifest alone. One request, no
+   *  retries, never from the browser's cache (GitHub lets answers be reused for a minute). Null: the repository holds no sync yet. */
+  async peekManifest(signal?: AbortSignal): Promise<{ updatedAt: number; device?: string } | null> {
+    const res = await this.fetchImpl(`${this.base}/contents/manifest.json?ref=${this.branch}`, { headers: this.headers({ Accept: "application/vnd.github.raw+json" }), cache: "no-store", signal });
+    if (res.status === 404 || res.status === 409) return null;
+    if (!res.ok) throw await this.explain(res, "look at the last sync");
+    const m = JSON.parse(await res.text());
+    return m && typeof m === "object" && Number.isFinite(m.updatedAt) ? { updatedAt: m.updatedAt, device: typeof m.device === "string" ? m.device : undefined } : null;
+  }
+
   async pullManifest(): Promise<Manifest | null> {
     const ref = await this.api(`/git/ref/heads/${this.branch}`);
     this.seenHead = ref?.object?.sha ?? null;
@@ -423,7 +433,7 @@ export class GitHubSync {
     if (!headSha || (this.seenHead && headSha !== this.seenHead)) return false; // someone else is syncing; try another time
     const treeSha = (await this.api(`/git/commits/${headSha}`, {}, "read the last commit"))?.tree?.sha; if (!treeSha) return false;
     const manifestText = await this.readFile("manifest.json"); if (!manifestText) return false;
-    const m = JSON.parse(manifestText) as Manifest; m.commits = 0; m.updatedAt = Date.now();
+    const m = JSON.parse(manifestText) as Manifest; m.commits = 0;
     const mblob = await this.api("/git/blobs", { method: "POST", body: JSON.stringify({ content: utf8ToBase64(JSON.stringify(m)), encoding: "base64" }) }, "upload the manifest");
     const newTree = await this.api("/git/trees", { method: "POST", body: JSON.stringify({ base_tree: treeSha, tree: [{ path: "manifest.json", mode: "100644", type: "blob", sha: mblob.sha }] }) }, "build the commit");
     const commit = await this.api("/git/commits", { method: "POST", body: JSON.stringify({ message: `Yuzu: history compacted from ${device || "device"}`, tree: newTree.sha, parents: [] }) }, "create the commit");

@@ -31,7 +31,7 @@ test("the option is kept by the cleaner and inherited by the decks under it", ()
 
 test("one stream by sequence then card order, across every subdeck; caps, waits, unlock rules and story-first don't hold", () => {
   const s = store({
-    "G::M": { playInOrder: true, newPerDay: 2 },
+    "G::M": { playInOrder: true, newPerDay: 2, spaceCards: false }, // (2.3 moves a note's second card a few lines on: test/v230-spacing.test.ts; this test is about the stream)
     "G::M::Geschichte": { story: "story", newPerDay: 1, newPerChapter: 1 },
     "G::M::Drills": { unlockAfter: "G::M::Geschichte", priority: true },
     "G::M::Side": { side: true, newPerDay: 1 },

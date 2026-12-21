@@ -12,11 +12,15 @@ import { pullPlaces, pushPlaces } from "./placesync";
 import { addFiles, getBook, listBooks, loadLocal, saveLocal, addMarkFor, removeMarkFor, addWord, saveWords, removeBook, touchBook, hashId, prefsFromText, prefsToText, DEFAULT_PREFS, type BookInfo, type Prefs, type Mark } from "./books";
 import { epubDoc, htmlDoc, textDoc, type Doc } from "./docs";
 import { listStories, storyDoc, lineBack, spoilerSafe, type StoryInfo } from "./story";
+import { screenStep, turnTarget, type Turn } from "./paging";
+import type { ReadMsg } from "../lib/gamepad";
 
 const PdfView = lazy(() => import("./PdfView"));
 type Open = { kind: "doc"; doc: Doc; hidden?: number; root?: string } | { kind: "pdf"; book: BookInfo; blob: Blob };
 const pctOf = (id: string) => Math.round(loadLocal().places[id]?.pct ?? 0);
 const today = () => new Date().toISOString().slice(0, 10);
+/** When a page key last turned a page (a held key is throttled). */
+let keyTurnAt = 0;
 /** Seconds spent in the reader per day (this device); Today shows the minutes. */
 export function readingSeconds(day = today()): number { try { return JSON.parse(localStorage.getItem("yuzu-reader-time") || "{}")[day] ?? 0; } catch { return 0; } }
 function addReading(sec: number) { try { const all = JSON.parse(localStorage.getItem("yuzu-reader-time") || "{}"); const d = today(); all[d] = (all[d] ?? 0) + sec; const keep = Object.keys(all).sort().slice(-60); localStorage.setItem("yuzu-reader-time", JSON.stringify(Object.fromEntries(keep.map((k) => [k, all[k]])))); } catch { /* not counted */ } }
@@ -145,7 +149,14 @@ function FlowView({ doc, hidden, onClose, onShowAll, onStudy, syncTick = 0 }: { 
   }, [doc.id]);
   const lastY = useRef(0); const raf = useRef(0);
   const onScroll = () => { const sc = scroller.current; if (!sc) return; const y = sc.scrollTop; if (Math.abs(y - lastY.current) > 24) { if (y > lastY.current && y > 80 && !panel) setBar(false); lastY.current = y; } setBubble(null); cancelAnimationFrame(raf.current); raf.current = requestAnimationFrame(measure); };
-  const page = (dir: number) => { const sc = scroller.current; if (sc) sc.scrollBy({ top: dir * (sc.clientHeight - 48), behavior: prefs.mode === "pages" ? "auto" : "smooth" }); };
+  // 2.3: a page turn made while the one before still glides counts from where that one ends (three quick presses, or a held pad
+  // button, used to come out as one page and two bits); `instant`: a held button's repeats jump, so each page stands still to be read.
+  const lastTurn = useRef<Turn | null>(null);
+  const page = (dir: number, instant = false) => {
+    const sc = scroller.current; if (!sc) return; const now = performance.now(), top = sc.scrollTop;
+    const target = turnTarget(top, lastTurn.current, now, dir, screenStep(sc.clientHeight, 48), sc.scrollHeight - sc.clientHeight);
+    lastTurn.current = { from: top, target, at: now }; sc.scrollTo({ top: target, behavior: instant || prefs.mode === "pages" ? "auto" : "smooth" });
+  };
   const go = (i: number) => { setPanel(null); const jump = () => { const el = secEl(i); if (el && scroller.current) scroller.current.scrollTop = el.offsetTop; }; if (i >= shown) { setShown(Math.min(doc.sections.length, i + 2)); requestAnimationFrame(() => requestAnimationFrame(jump)); } else jump(); };
 
   // ---- highlights -----------------------------------------------------------------------------------------------------
@@ -233,18 +244,21 @@ function FlowView({ doc, hidden, onClose, onShowAll, onStudy, syncTick = 0 }: { 
     { k: prefs.mode === "pages" ? "Scroll continuously" : "Turn page by page", key: "c", run: () => setPrefs({ mode: prefs.mode === "pages" ? "scroll" : "pages" }) },
     { k: "Bigger text", key: "+", run: () => setPrefs({ size: Math.min(40, prefs.size + 1) }) }, { k: "Smaller text", key: "-", run: () => setPrefs({ size: Math.max(12, prefs.size - 1) }) },
     { k: "Go to the beginning", key: "Home", run: () => { if (scroller.current) scroller.current.scrollTop = 0; } }, { k: "Go to the end", key: "End", run: () => { const sc = scroller.current; if (sc) sc.scrollTop = sc.scrollHeight; } },
-    ...(onStudy ? [{ k: "Study this deck's cards", key: "", run: onStudy }] : []), ...(onShowAll && hidden ? [{ k: "Show the lines I have not studied yet", key: "", run: onShowAll }] : []),
+    ...(onStudy ? [{ k: "Study this deck's cards", key: "", run: onStudy }] : []), ...(onShowAll && hidden ? [{ k: "Show the lines I have not studied yet", key: "", run: async () => { if (await confirmSheet({ title: "Show the whole text?", sub: "Lines you have not studied yet will be shown. In a story this gives away what happens next." })) onShowAll(); } }] : []),
     { k: "Full screen", key: "f", run: () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); } }, { k: "Close the book", key: "Esc", run: onClose },
     ...doc.sections.map((s, i) => ({ k: "Go to: " + s.title, key: "", run: () => go(i) })),
   ], [prefs, speakingOn, doc, hidden]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement; const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
+      if (document.querySelector(".sheet-backdrop")) return; // a sheet over the book (Keys, a question) has the keys
       if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (bubble) setBubble(null); else if (panel) setPanel(null); else onClose(); return; }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPanel("cmd"); return; }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") { e.preventDefault(); setPanel("find"); return; }
       if (e.key === "F3" || (panel === "find" && e.key === "Enter")) { e.preventDefault(); step(e.shiftKey ? -1 : 1); return; }
       if (typing || e.ctrlKey || e.metaKey || e.altKey) return; const sc = scroller.current; if (!sc) return; let used = true;
+      // (2.3: a held page key turns at the pad's calm rate; each repeat used to be a whole page, twenty-five a second)
+      if (["n", "PageDown", " ", "ArrowRight", "p", "PageUp", "ArrowLeft"].includes(e.key)) { const t = performance.now(); if (e.repeat && t - keyTurnAt < 340) { e.preventDefault(); return; } keyTurnAt = t; }
       switch (e.key) {
         case "j": case "ArrowDown": sc.scrollBy({ top: 60 }); break; case "k": case "ArrowUp": sc.scrollBy({ top: -60 }); break;
         case "n": case "PageDown": case " ": case "ArrowRight": page(e.shiftKey && e.key === " " ? -1 : 1); break; case "p": case "PageUp": case "ArrowLeft": page(-1); break;
@@ -256,7 +270,14 @@ function FlowView({ doc, hidden, onClose, onShowAll, onStudy, syncTick = 0 }: { 
       }
       if (used) { e.preventDefault(); e.stopPropagation(); }
     };
-    window.addEventListener("keydown", onKey, true); return () => window.removeEventListener("keydown", onKey, true);
+    // 2.3: the gamepad (lib/gamepad.ts) says what its buttons mean here; it stays quiet while a panel or the find box is open
+    const onPad = (e: Event) => {
+      const d = ((e as CustomEvent<ReadMsg>).detail ?? {}) as ReadMsg; const sc = scroller.current; if (!sc) return;
+      if (d.page) page(d.page, !!d.repeat); else if (d.step) sc.scrollBy({ top: d.step * 60 }); else if (d.by) sc.scrollTop += d.by;
+      else if (d.cmd === "toc") setPanel("toc"); else if (d.cmd === "aloud") listen(); else if (d.cmd === "all") setPanel("cmd");
+    };
+    window.addEventListener("keydown", onKey, true); window.addEventListener("yuzu-read", onPad);
+    return () => { window.removeEventListener("keydown", onKey, true); window.removeEventListener("yuzu-read", onPad); };
   });
 
   const paper = PAPER[prefs.paper]; const style = { "--rd-size": prefs.size + "px", "--rd-lead": String(prefs.lead), "--rd-width": prefs.width + "px", "--rd-font": FONT[prefs.font], ...(prefs.bg || paper ? { "--rd-bg": prefs.bg ?? paper![0] } : {}), ...(prefs.fg || paper ? { "--rd-fg": prefs.fg ?? paper![1] } : {}), ...(prefs.hi ? { "--rd-hi": prefs.hi } : {}) } as React.CSSProperties;
@@ -265,11 +286,11 @@ function FlowView({ doc, hidden, onClose, onShowAll, onStudy, syncTick = 0 }: { 
       <header className="rd-top">
         <button className="rd-ib" onClick={onClose} aria-label="Close the book">‹</button>
         <div className="rd-title"><b>{doc.title}</b><span className="small muted">{doc.sections[sec]?.title} · {Math.round(pct)}%</span></div>
-        <button className="rd-ib" onClick={() => setPanel(panel === "toc" ? null : "toc")} aria-label="Contents" data-hint="Contents|Chapters of this text (T)">☰</button>
+        <button className="rd-ib" onClick={() => setPanel(panel === "toc" ? null : "toc")} aria-label="Contents" data-hint="Contents|Chapters of this text (T · gamepad Y)">☰</button>
         <button className="rd-ib" onClick={() => setPanel(panel === "find" ? null : "find")} aria-label="Find" data-hint="Find|Find a word in this text (Ctrl+F)">⌕</button>
-        <button className={"rd-ib" + (speakingOn ? " on" : "")} onClick={listen} aria-label={speakingOn ? "Stop listening" : "Listen"} data-hint="Listen|Reads aloud from the top of the screen (L)">{speakingOn ? "■" : "▶"}</button>
+        <button className={"rd-ib" + (speakingOn ? " on" : "")} onClick={listen} aria-label={speakingOn ? "Stop listening" : "Listen"} data-hint="Listen|Reads aloud from the top of the screen (L · gamepad X)">{speakingOn ? "■" : "▶"}</button>
         <button className="rd-ib" onClick={() => setPanel(panel === "look" ? null : "look")} aria-label="Look" data-hint="Look|Text size, colours, margins (A)">Aa</button>
-        <button className="rd-ib" onClick={() => setPanel("cmd")} aria-label="All commands" data-hint="Commands|Everything the reader can do (Ctrl+K)">⋯</button>
+        <button className="rd-ib" onClick={() => setPanel("cmd")} aria-label="All commands" data-hint="Commands|Everything the reader can do (Ctrl+K · gamepad Menu). Gamepad: RB / LB turn the page, the stick scrolls.">⋯</button>
       </header>
       <div className="rd-progress"><i style={{ width: pct + "%" }} /></div>
       <div className="rd-scroll" ref={scroller} onScroll={onScroll} onClick={onClick} onPointerDown={onPointerDown} tabIndex={-1}>

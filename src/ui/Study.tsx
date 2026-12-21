@@ -614,7 +614,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const deckOpts = store.settings.deckOpts;
   const lineInfo = useMemo(() => (card ? store.lineOf(card) : null), [card?.id, rev, deckOpts]);
   // 2.2: in a deck played in order, where this line sits between A1 and C1 (lib/levels.ts reads the sequence once and keeps it)
-  const levelBar = useMemo(() => { if (!card) return null; const pr = store.playRoot(card.source); if (!pr) return null; const order = store.lineOrder(pr); const pos = order.pos.get(card.nid); const m = pos === undefined ? null : levelsOf(order, (id) => store.notes.get(id)); return m ? levelBarAt(m, pos!) : null; }, [card?.id, rev, deckOpts]);
+  const levelBar = useMemo(() => { if (!card) return null; const pr = store.playRoot(card.source); if (!pr) return null; const order = store.lineOrder(pr); const pos = store.playLine(card) ?? undefined; /* 2.3: the line the card is played at (a note's second card comes a few lines on) */ const m = pos === undefined ? null : levelsOf(order, (id) => store.notes.get(id)); return m ? levelBarAt(m, pos!) : null; }, [card?.id, rev, deckOpts]);
   const lang = card ? store.langFor(card.source) : null;
   const dOpts = card ? store.optsFor(card.source).opts : {};
   const readMode = dOpts.readAloud ?? "button";

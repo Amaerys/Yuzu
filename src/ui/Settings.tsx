@@ -4,6 +4,7 @@ import { LoopSettings } from "./LoopReview";
 import { readErrors, clearErrors } from "../lib/errlog";
 import { copyReport } from "../lib/report";
 import { LangSettings } from "./LangSettings";
+import { SettingSearch } from "./SettingSearch";
 import { useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { busyStart, isBusy, onBusyChange } from "../lib/busywork";
 import { IconBrush, IconCap, IconCards, IconCloud, IconHelp } from "./icons";
@@ -284,6 +285,8 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
   const [ui, setUiState] = useState(uiMode()); const [size, setSizeState] = useState(textSize());
   // Groups start closed (an overview first), but the ones you opened stay open for this session, across tabs and reloads.
   const root = useRef<HTMLDivElement>(null);
+  // 2.3: while something is typed in the search box the page below is put aside (it stays in the page: the search reads it)
+  const [searching, setSearching] = useState(false);
   useEffect(() => {
     const el = root.current; if (!el) return;
     let open: string[] = []; try { open = JSON.parse(sessionStorage.getItem("yuzu-settings-open") || "[]"); } catch { /* fine */ }
@@ -304,8 +307,9 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
         <div className="field"><label>Token</label><div className="row"><input className="grow" type={showToken ? "text" : "password"} defaultValue={sy.token} autoCapitalize="none" onBlur={(e) => setSync({ token: e.target.value.trim() })} placeholder="github_pat_…" /><button className="btn" onClick={() => setShowToken(!showToken)}>{showToken ? "Hide" : "Show"}</button></div></div>
   </>);
   return (
-    <div className="screen" ref={root}>
+    <div className={"screen" + (searching && !isBusy() ? " set-searching" : "")} ref={root}>
       <div className="set-top"><h1>Settings</h1><SyncTop /></div>
+      <SettingSearch root={root} onActive={setSearching} />
       <JumpRow />
       <div className="settings-cols">
       <div className="settings-col">
@@ -738,6 +742,7 @@ function GoogleSection({ githubForm }: { githubForm: ReactNode }) {
     <details className="section" id="s-google"><summary>Sync settings <span className="small muted">{signed ? `Google Drive${store.googleEmail() ? " · " + store.googleEmail() : ""}` : drive || !ghReady ? "Google not connected" : "GitHub"}</span></summary>
       <div className="card-box">
         <label className="row small" style={{ margin: 0 }}><input type="checkbox" checked={sy.auto} onChange={(e) => setSync({ auto: e.target.checked })} /> Sync by itself after changes</label>
+        <label className="row small" style={{ margin: "10px 0 0" }} data-hint="Sync first?|When you start a study session and another device has synced since this one last did, Yuzu asks once whether to sync first. One small request per session; never when offline or right after a sync."><input type="checkbox" checked={sy.ask !== false} onChange={(e) => setSync({ ask: e.target.checked })} /> Before studying, ask to sync first when another device is ahead</label>
         <label className="row small" style={{ margin: "10px 0 0" }}><input type="checkbox" checked={g.driveMedia} onChange={(e) => setG({ driveMedia: e.target.checked })} /> Pictures and sounds sync through Drive</label>
         {ds && g.driveMedia && <p className="small muted" style={{ margin: "4px 0 0 24px" }}>{ds.onDrive.toLocaleString()} on Drive{ds.complete ? "" : " (still listing)"} · {ds.toUpload.toLocaleString()} to send · {ds.toDownload.toLocaleString()} to fetch{ds.downBytes ? ` (${(ds.downBytes / 1048576).toFixed(0)} MB)` : ""}</p>}
         <label className="row small" style={{ margin: "12px 0 0" }}><input type="checkbox" checked={g.shiftDays} onChange={(e) => setG({ shiftDays: e.target.checked })} /> My shifts make light days</label>
@@ -900,7 +905,7 @@ function ReminderSettings() {
 const GROUPS: [string, string][] = [["s-look", "Look"], ["s-study", "Studying"], ["s-lang", "Language and voice"], ["s-exam", "Exams"], ["s-remind", "Reminders"], ["s-import", "Import"], ["s-claude", "Claude"], ["s-media", "Media"], ["s-google", "Sync"], ["s-data", "Backups"], ["s-diag", "Diagnostics"]];
 function JumpRow({ hide = [] }: { hide?: string[] }) {
   const go = (id: string) => { const d = document.getElementById(id) as HTMLDetailsElement | null; if (!d) return; d.open = true; d.scrollIntoView({ block: "start", behavior: "smooth" }); };
-  return <nav className="jump-row" aria-label="Settings groups">{GROUPS.filter(([id]) => !hide.includes(id)).map(([id, l]) => <button key={id} className="chip" data-to={id} onClick={() => go(id)}>{l}</button>)}<button className="chip" data-hint="Controls|Every keyboard key, mouse action and gamepad button (also ? or View on a pad)." onClick={() => window.dispatchEvent(new CustomEvent("yuzu-keys"))}>Controls ⌨</button></nav>;
+  return <nav className="jump-row" aria-label="Settings groups">{GROUPS.filter(([id]) => !hide.includes(id)).map(([id, l]) => <button key={id} className="chip" data-to={id} onClick={() => go(id)}>{l}</button>)}<button className="chip" data-set="Keyboard and gamepad controls|controller gamepad pad joystick steam deck keys keyboard shortcuts buttons mouse" data-hint="Controls|Every keyboard key, mouse action and gamepad button (also ? or View on a pad)." onClick={() => window.dispatchEvent(new CustomEvent("yuzu-keys"))}>Controls ⌨</button></nav>;
 }
 
 /** Sketchy fields and tags: removed on the user's call (12/11/2026); a copy stays on this device to put them back. */

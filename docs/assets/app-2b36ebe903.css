@@ -1642,3 +1642,45 @@ details.section > summary button.where:disabled { opacity: .7; cursor: default; 
 .chapter-card .ch-btns { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 4px; }
 .chapter-card .ch-btns .btn { min-width: 132px; min-height: 44px; }
 .chapter-card.stop-card .ch-text { margin-bottom: 6px; }
+
+/* ---- zz-v23-settings.css */
+/* 2.3: search in Settings */
+.set-search { margin: 0 0 6px; scroll-margin-top: 8px; }
+.set-search .field { margin: 0; }
+/* 16px: a phone does not zoom the page when the box takes the focus */
+.set-search-box { width: 100%; min-height: 44px; font: inherit; font-size: 16px; }
+.set-search-box::-webkit-search-cancel-button { cursor: pointer; }
+/* while something is typed the page waits behind the results (it stays in the page, so its rows can be read and found) */
+.screen.set-searching > .jump-row, .screen.set-searching > .settings-cols { display: none; }
+.set-results { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 0; }
+.set-count { margin: 0 0 2px; }
+.set-hit { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; text-align: left; padding: 8px 12px; background: var(--ink-2, var(--ink)); border: 2px solid var(--line-soft); color: var(--text); font: inherit; cursor: pointer; }
+.set-hit:hover, .set-hit:focus-visible, .set-hit.pad-focus { border-color: var(--orange); }
+.set-hit:active { transform: translateY(1px); }
+.set-hit-main { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.set-hit-main b { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.set-hit-main > .small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-family: var(--sans); }
+.set-hit-val { flex: none; max-width: 40%; padding: 3px 8px; border: 2px solid var(--line-soft); color: var(--muted); font-family: var(--sans); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.set-hit-val.on { color: var(--leaf, var(--text)); border-color: color-mix(in srgb, var(--leaf, var(--line)) 55%, transparent); }
+.set-near { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
+.set-near .chip { min-height: 40px; cursor: pointer; }
+:root:is([data-ui="clean"], [data-ui="paper"]) :is(.set-hit, .set-hit-val) { border-radius: var(--r-s, 8px); }
+/* on a phone the keyboard takes the lower half: room to scroll the last results above it */
+@media (pointer: coarse) { .screen.set-searching .set-results { padding-bottom: 46vh; } }
+/* the setting that was chosen: marked for a moment */
+.set-found { outline: 3px solid var(--orange); outline-offset: 4px; animation: set-found 2.6s ease-out 1; scroll-margin: 90px 0; }
+summary.set-found { outline-offset: -3px; }
+@keyframes set-found { 0%, 55% { background-color: color-mix(in srgb, var(--orange) 20%, transparent); } 100% { background-color: transparent; } }
+:root[data-effects="off"] .set-found { animation: none; }
+@media (prefers-reduced-motion: reduce) { .set-found { animation: none; } }
+
+/* ---- zz-v23-synccheck.css */
+/* 2.3: "Sync first?" before a study session (ui/SyncGate.tsx). */
+.sync-gate .sync-gate-line { margin: 4px 0 6px; font-size: 1.05rem; }
+.sync-gate .sync-gate-sub { margin: 0 0 14px; }
+.sync-gate .sync-gate-btns { gap: 10px; flex-wrap: wrap; }
+.sync-gate .sync-gate-btns .btn { min-height: 48px; }
+.sync-gate .sync-gate-keys { margin: 12px 0 0; }
+@media (pointer: coarse) { .sync-gate .sync-gate-keys { display: none; } }
+/* the line while the look is under way: above the tab bar, never over a button */
+.toast.sync-gate-look { pointer-events: none; }

@@ -9,6 +9,12 @@ export function whatsNewDue(hasCards: boolean): boolean {
 export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, __VERSION__); } catch { /* fine */ } };
 
 const NOTES: Record<string, [string, string][]> = {
+  "2.3": [
+    ["A note's two cards, apart", "In Play in order, a note's second card now comes about five lines after its first instead of straight after it, so you have to recall the answer. A deck option turns it off."],
+    ["Sync first?", "When you start studying and your other device has synced since this one last did, Yuzu asks once whether to sync first, so you don't get cards you already did there. Turn it off in Settings, Sync settings."],
+    ["Read with the controller", "The shoulder buttons and triggers turn pages in books, PDFs and stories, the left stick scrolls, Y opens the contents and Menu lists everything else."],
+    ["Search in Settings", "Type a word like dark, voice, limit or backup in the box at the top, and Yuzu takes you to that setting and opens its section. The / key jumps to the box."],
+  ],
   "2.2": [
     ["Later", "Press 0 (RB on a controller) to put a card at the end of the session without grading it."],
     ["Where you are, A1 to C1", "In a deck played in order, a bar beside the line counter shows your level and how far along you are."],

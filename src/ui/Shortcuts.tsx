@@ -2,11 +2,15 @@
 import { Sheet } from "./kit";
 
 const ROWS: [string, [string, string, string][]][] = [
-  ["Anywhere", [["Today · Library · Progress · Settings", "T · L · P · S", "LB / RB"], ["Start studying everything", "G · Enter on Today", "Menu"], ["Search (Today, Library; elsewhere it opens Library)", "/", "—"], ["Write a card · Capture", "N · C", "—"], ["Why so many reviews?", "W", "—"],
+  ["Anywhere", [["Today · Library · Progress · Settings", "T · L · P · S", "LB / RB"], ["Start studying everything", "G · Enter on Today", "Menu"], ["Search (Today, Library, Settings; elsewhere it opens Library)", "/", "—"], ["Write a card · Capture", "N · C", "—"], ["Why so many reviews?", "W", "—"],
     ["Move between buttons · press", "Tab / Shift+Tab · Enter", "D-pad or stick · A"], ["Change a slider or a dropdown", "← / →", "D-pad ← / → (A lists a dropdown's choices)"],
     ["Menu of a deck, category or card row (what holding opens)", "Right-click · M · Shift+F10", "Y"], ["Back / close", "Esc", "B"], ["Leave a text box (a search box empties first)", "Esc", "B"],
     ["Type (Steam Deck)", "—", "Steam + X opens the on-screen keyboard"], ["Undo outside studying", "the Undo button on the message", "D-pad to it · A"], ["This list (also in Settings → Controls)", "?", "View"]]],
   ["Studying", [["Show the answer", "Space", "A"], ["Again · Hard · Good · Easy", "1 · 2 · 3 · 4", "D-pad ← ↓ → ↑"], ["Good (after the answer)", "Space / Enter", "A"], ["Back to the last card (undo)", "U · Backspace · Ctrl+Z", "X"], ["Read the next sentence · the same again (slower)", "S · A", "—"], ["Star the card · tag it", "F · T", "—"], ["Card info", "I", "Y"], ["Card menu", "M · right-click the card", "Menu"], ["Later: the card goes to the end of the session, ungraded", "0", "RB"], ["End of a chapter (when the deck stops there): go on · stop here", "Space / Enter · Esc / S", "A · B"], ["First-letter hint", "H", "—"], ["Replay sound", "R", "—"], ["Pick an option (multiple choice)", "1–5 · ↑↓ then Enter", "D-pad ↑↓ choose · A confirm"], ["Card menu: move · press · close", "↑↓ · Enter · Esc", "D-pad · A · B"], ["Drill cards: hear again · slower · pick · take the last back · check", "R · Shift+R · 1–9 · Backspace · Enter", "D-pad moves through the buttons · A presses"], ["A page to read once: go on", "Space / Enter", "A"]]],
+  // 2.3: reading with the pad
+  ["Reading (a book, a PDF or a story open)", [["Next page", "Space · N · Page Down · →", "RB · right trigger · A · D-pad → (hold: keeps turning)"], ["Previous page", "Shift+Space · P · Page Up · ←", "LB · left trigger · D-pad ← (hold: keeps turning)"],
+    ["Scroll a few lines", "↑ ↓ · J K", "D-pad ↑ ↓ (hold: keeps scrolling) · left stick, faster the further you push"], ["Contents", "T", "Y"], ["Listen from here (PDF: the page pictures)", "L (PDF: S)", "X"], ["Everything the reader can do", "Ctrl+K", "Menu"],
+    ["Find · look · highlights", "Ctrl+F · A · H", "Menu, then pick it"], ["Close a panel, then the book", "Esc", "B"], ["In a panel or the find box", "Tab · Enter · Esc", "D-pad moves · A presses · B closes"]]],
 ];
 
 export function ShortcutsSheet({ onClose }: { onClose: () => void }) {

@@ -5,9 +5,53 @@
 //           card menu open, a sheet open or typing a hook: the D-pad moves between its buttons, A presses, B closes it
 //   Else:   D-pad / left stick move between buttons · A press · B back · Y the focused row's hold menu · LB / RB previous / next tab
 //           Menu start studying · View shortcuts. On a slider ← / → change its value; on a dropdown ← / → step through it, A lists it.
+//   Reading (a book, PDF or story open, 2.3): RB / RT / A / D-pad → next page · LB / LT / D-pad ← previous page (held: they repeat)
+//           D-pad ↑↓ a few lines (held: it keeps scrolling) · left stick ↑↓ scrolls, faster the further it is pushed · Y contents
+//           X listen (PDF: pages) · Menu all commands · B back. With a panel, the find box or a sheet open the pad works that as before.
 import { pickSheet, snackbar } from "../ui/kit";
-const A = 0, B = 1, X = 2, Y = 3, LB = 4, RB = 5, VIEW = 8, MENU = 9, UP = 12, DOWN = 13, LEFT = 14, RIGHT = 15;
+const A = 0, B = 1, X = 2, Y = 3, LB = 4, RB = 5, LT = 6, RT = 7, VIEW = 8, MENU = 9, UP = 12, DOWN = 13, LEFT = 14, RIGHT = 15;
 let running = false; let prev: boolean[] = []; let stickAt = 0;
+
+// ---- 2.3: reading with the pad ---------------------------------------------------------------------------------------------
+/** What a pad button does while a book is open. `page`: one page on or back · `step`: a few lines · `cmd`: something the reader opens. */
+export type ReadAct = { page: 1 | -1 } | { step: 1 | -1 } | { cmd: "toc" | "aloud" | "all" };
+/** What the open book is told (the event "yuzu-read"): a `ReadAct`, `repeat` when a held button turns the page again, or `by` pixels to scroll. */
+export type ReadMsg = { page?: 1 | -1; repeat?: boolean; step?: 1 | -1; by?: number; cmd?: "toc" | "aloud" | "all" };
+/** The pad button's meaning in an open book; null for the buttons that keep their usual meaning there (B back, View shortcuts). */
+export function readerAct(b: number): ReadAct | null {
+  switch (b) {
+    case RB: case RT: case RIGHT: case A: return { page: 1 };
+    case LB: case LT: case LEFT: return { page: -1 };
+    case DOWN: return { step: 1 }; case UP: return { step: -1 };
+    case Y: return { cmd: "toc" }; case X: return { cmd: "aloud" }; case MENU: return { cmd: "all" };
+    default: return null;
+  }
+}
+/** A held page button turns again after a short wait, then at a calm, even rate (a page has to be seen before the next one comes). */
+export const HOLD_FIRST_MS = 480, HOLD_EVERY_MS = 340;
+export function holdRepeats(heldMs: number, sinceLastMs: number): boolean { return heldMs >= HOLD_FIRST_MS && sinceLastMs >= HOLD_EVERY_MS; }
+/** A held D-pad ↑ / ↓ scrolls on after its first step: pixels for `dtMs` of holding (0 until the hold is long enough to be meant). */
+export const HOLD_SCROLL_MS = 260, DPAD_SPEED = 720;
+export function dpadScroll(heldMs: number, dtMs: number): number { return heldMs < HOLD_SCROLL_MS ? 0 : (DPAD_SPEED * Math.min(50, Math.max(0, dtMs))) / 1000; }
+/** The left stick scrolls the page: nothing inside the dead zone, slowly just past it, up to `STICK_SPEED` pixels a second at the end. Signed pixels for `dtMs`. */
+export const STICK_DEAD = 0.18, STICK_SPEED = 1700;
+export function stickScroll(ay: number, dtMs: number): number {
+  const m = Math.abs(ay); if (!(m > STICK_DEAD)) return 0; const k = Math.min(1, (m - STICK_DEAD) / (1 - STICK_DEAD));
+  return (Math.sign(ay) * STICK_SPEED * k * k * Math.min(50, Math.max(0, dtMs))) / 1000;
+}
+/** The stick pushed clearly sideways (not while it scrolls) turns the page: 1, -1 or 0. */
+export function stickPage(ax: number, ay: number): 1 | -1 | 0 { return Math.abs(ax) > 0.8 && Math.abs(ax) > 2 * Math.abs(ay) ? (ax > 0 ? 1 : -1) : 0; }
+/** A trigger counts as pressed from half way down (a finger resting on it turns no page). */
+export const pressedNow = (i: number, btn: { pressed: boolean; value: number }) => (i === LT || i === RT ? btn.value > 0.5 : btn.pressed);
+/** A book, PDF or story is open in the reader (and no study session is over it). */
+const reading = () => !!document.querySelector(".rd-view") && !document.querySelector(".study");
+/** Something is open over the page being read, or a box is being typed in: the pad works that, as it always did. */
+const overBook = (active: Element | null) => !!document.querySelector(".sheet-backdrop, [role=dialog], .rd-find") || isText(active) || active?.tagName === "SELECT";
+let pagedAt = 0;
+const tellReader = (m: ReadMsg) => { if (m.page) pagedAt = performance.now(); window.dispatchEvent(new CustomEvent<ReadMsg>("yuzu-read", { detail: m })); };
+let downAt: number[] = [], repAt: number[] = [], lastT = 0, carry = 0, stickTurnAt = 0, stickHeldAt = 0;
+/** Scroll the open book by a fraction of a pixel at a time: whole pixels go out, the rest is carried to the next frame. */
+function scrollBook(px: number) { if (performance.now() - pagedAt < 450) { carry = 0; return; } /* a page turn is still gliding: a pixel written now would cut it short */ carry += px; const whole = Math.trunc(carry); if (whole) { carry -= whole; tellReader({ by: whole }); } }
 // Held weakly: a strong reference kept the whole screen it was on alive after that screen closed.
 let lastFocusRef: WeakRef<HTMLElement> | null = null;
 const lastFocusEl = () => lastFocusRef?.deref() ?? null;
@@ -75,6 +119,13 @@ function move(dir: 1 | -1, list = focusables()) {
 function press(b: number) {
   window.dispatchEvent(new CustomEvent("yuzu-pad", { detail: b }));
   const active = document.activeElement as HTMLElement | null;
+  // 2.3: a book is open. The shoulder buttons, the triggers, A and D-pad ← → turn its pages, D-pad ↑ ↓ move a few lines; with a
+  // panel, the find box or a sheet over it the pad works that instead (and the shoulder buttons then do nothing: they neither turn
+  // the page behind the panel nor leave the book for another tab).
+  if (reading()) {
+    if (!overBook(active)) { const act = readerAct(b); if (act) { tellReader(act); return; } }
+    else if (b === LB || b === RB || b === LT || b === RT) return;
+  }
   // Over study, a sheet, the card menu or the hook box being written takes the pad (it moves between their buttons).
   const open = !!document.querySelector(".sheet-backdrop, [role=dialog], .study [role=menu]");
   // 2.2: RB = Later also while a drill's own box has the focus (on the Deck it takes the focus by itself): the box lets go and
@@ -121,17 +172,37 @@ function press(b: number) {
 function loop() {
   const pads = navigator.getGamepads?.() ?? []; const gp = [...pads].find((p) => p && p.connected);
   if (!gp) { running = false; return; }
-  const now = gp.buttons.map((x) => x.pressed);
-  for (let i = 0; i < now.length; i++) if (now[i] && !prev[i]) press(i);
+  const now = gp.buttons.map((x, i) => pressedNow(i, x));
+  const t = performance.now(); const dt = lastT ? t - lastT : 16; lastT = t;
+  const [ax, ay] = [gp.axes[0] ?? 0, gp.axes[1] ?? 0];
+  // 2.3: in an open book a held page button turns again at a calm rate, a held D-pad ↑ / ↓ keeps scrolling, and the stick scrolls
+  // (looked up only while something is held or pushed: an idle pad costs nothing)
+  const busy = now.some(Boolean) || Math.abs(ax) > STICK_DEAD || Math.abs(ay) > STICK_DEAD;
+  const inBook = busy && reading() && !overBook(document.activeElement);
+  for (let i = 0; i < now.length; i++) {
+    if (now[i] && !prev[i]) { downAt[i] = t; repAt[i] = t; press(i); }
+    else if (now[i] && inBook && i !== A) {
+      const act = readerAct(i);
+      if (act && "page" in act) { if (holdRepeats(t - (downAt[i] ?? t), t - (repAt[i] ?? t))) { repAt[i] = t; tellReader({ page: act.page, repeat: true }); } }
+      else if (act && "step" in act) scrollBook(act.step * dpadScroll(t - (downAt[i] ?? t), dt));
+    }
+  }
   prev = now;
-  // the left stick works like the d-pad, repeating while held
-  const [ax, ay] = [gp.axes[0] ?? 0, gp.axes[1] ?? 0]; const t = performance.now();
-  if ((Math.abs(ax) > 0.6 || Math.abs(ay) > 0.6) && t - stickAt > 260) { stickAt = t; press(Math.abs(ax) > Math.abs(ay) ? (ax > 0 ? RIGHT : LEFT) : ay > 0 ? DOWN : UP); }
+  if (!stickPage(ax, ay)) stickHeldAt = 0; // let go (or the book left): the next sideways push is a first turn again
+  if (inBook) {
+    scrollBook(stickScroll(ay, dt));
+    const side = stickPage(ax, ay);
+    if (!side) stickHeldAt = 0;
+    else if (!stickHeldAt) { stickHeldAt = t; stickTurnAt = t; tellReader({ page: side }); }
+    else if (holdRepeats(t - stickHeldAt, t - stickTurnAt)) { stickTurnAt = t; tellReader({ page: side, repeat: true }); }
+  }
+  // elsewhere the left stick works like the d-pad, repeating while held
+  else if ((Math.abs(ax) > 0.6 || Math.abs(ay) > 0.6) && t - stickAt > 260) { stickAt = t; press(Math.abs(ax) > Math.abs(ay) ? (ax > 0 ? RIGHT : LEFT) : ay > 0 ? DOWN : UP); }
   requestAnimationFrame(loop);
 }
 export function startGamepad() {
   if (typeof window === "undefined" || !("getGamepads" in navigator)) return;
-  const go = () => { if (!running) { running = true; prev = []; requestAnimationFrame(loop); } };
+  const go = () => { if (!running) { running = true; prev = []; downAt = []; repAt = []; lastT = 0; carry = 0; stickHeldAt = 0; requestAnimationFrame(loop); } };
   window.addEventListener("gamepadconnected", go);
   if ([...(navigator.getGamepads?.() ?? [])].some(Boolean)) go();
   const clear = () => { lastFocusEl()?.classList.remove("pad-focus"); lastFocusRef = null; };

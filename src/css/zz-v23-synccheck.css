@@ -1,0 +1,9 @@
+/* 2.3: "Sync first?" before a study session (ui/SyncGate.tsx). */
+.sync-gate .sync-gate-line { margin: 4px 0 6px; font-size: 1.05rem; }
+.sync-gate .sync-gate-sub { margin: 0 0 14px; }
+.sync-gate .sync-gate-btns { gap: 10px; flex-wrap: wrap; }
+.sync-gate .sync-gate-btns .btn { min-height: 48px; }
+.sync-gate .sync-gate-keys { margin: 12px 0 0; }
+@media (pointer: coarse) { .sync-gate .sync-gate-keys { display: none; } }
+/* the line while the look is under way: above the tab bar, never over a button */
+.toast.sync-gate-look { pointer-events: none; }

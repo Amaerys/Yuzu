@@ -11,6 +11,8 @@ import { snackbar } from "../ui/kit";
 import { useBack } from "../ui/useBack";
 import { hashId, loadLocal, saveLocal, addMarkFor, removeMarkFor, addWord, touchBook, type BookInfo, type Mark, type Prefs } from "./books";
 import { LookPanel, Palette } from "./Reader";
+import { screenStep, turnTarget, type Turn } from "./paging";
+import type { ReadMsg } from "../lib/gamepad";
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL("./assets/pdf.worker.min.mjs", document.baseURI).href;
 type Pdf = Awaited<ReturnType<typeof pdfjs.getDocument>["promise"]>;
@@ -18,6 +20,8 @@ interface Outline { title: string; page: number; depth: number }
 type Panel = null | "toc" | "look" | "find" | "cmd" | "marks" | "thumbs";
 const today = () => new Date().toISOString().slice(0, 10);
 
+/** When a page key last turned a page (a held key is throttled). */
+let keyTurnAt = 0;
 export default function PdfView({ book, blob, onClose, syncTick = 0 }: { book: BookInfo; blob: Blob; onClose: () => void; /** goes up when highlights arrived from another device */ syncTick?: number }) {
   const [pdf, setPdf] = useState<Pdf | null>(null); const [error, setError] = useState("");
   const [size, setSize] = useState<{ w: number; h: number }[]>([]);          // page sizes at scale 1 (points)
@@ -116,7 +120,14 @@ export default function PdfView({ book, blob, onClose, syncTick = 0 }: { book: B
     do { j += by; } while (pages[j] && Math.abs(pages[j].offsetTop - top) < 2);
     if (pages[j]) goPage(j + 1);
   };
-  const turn = (d: number) => { const sc = scroller.current; if (!sc) return; if (prefs.pdfFit === "page") stepPage(d); else sc.scrollBy({ top: d * (sc.clientHeight - 60), behavior: "smooth" }); };
+  // 2.3: fitted to the width, a turn made while the one before still glides counts from where that one ends, and a held pad
+  // button's repeats jump (see paging.ts); fitted to the page, a turn is the next row of pages as before.
+  const lastTurn = useRef<Turn | null>(null);
+  const turn = (d: number, instant = false) => {
+    const sc = scroller.current; if (!sc) return; if (prefs.pdfFit === "page") { stepPage(d); return; }
+    const now = performance.now(), top = sc.scrollTop; const target = turnTarget(top, lastTurn.current, now, d, screenStep(sc.clientHeight, 60), sc.scrollHeight - sc.clientHeight);
+    lastTurn.current = { from: top, target, at: now }; sc.scrollTo({ top: target, behavior: instant ? "auto" : "smooth" });
+  };
 
   // ---- highlights, word meaning, cards --------------------------------------------------------------------------------------------
   const paintMarks = (i: number, layer: HTMLElement) => {
@@ -182,11 +193,14 @@ export default function PdfView({ book, blob, onClose, syncTick = 0 }: { book: B
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement; const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
+      if (document.querySelector(".sheet-backdrop")) return; // a sheet over the book (Keys, a question) has the keys
       if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (bubble) setBubble(null); else if (panel) setPanel(null); else onClose(); return; }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPanel("cmd"); return; }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") { e.preventDefault(); setPanel("find"); return; }
       if (e.key === "F3" || (panel === "find" && e.key === "Enter")) { e.preventDefault(); step(e.shiftKey ? -1 : 1); return; }
       if (typing || e.ctrlKey || e.metaKey || e.altKey) return; const sc = scroller.current; if (!sc) return; let used = true;
+      // (2.3: a held page key turns at the pad's calm rate; each repeat used to be a whole page, twenty-five a second)
+      if (["n", "PageDown", " ", "ArrowRight", "p", "PageUp", "ArrowLeft"].includes(e.key)) { const t = performance.now(); if (e.repeat && t - keyTurnAt < 340) { e.preventDefault(); return; } keyTurnAt = t; }
       switch (e.key) {
         case "j": case "ArrowDown": sc.scrollBy({ top: 80 }); break; case "k": case "ArrowUp": sc.scrollBy({ top: -80 }); break;
         case " ": turn(e.shiftKey ? -1 : 1); break; case "n": case "PageDown": case "ArrowRight": stepPage(1); break; case "p": case "PageUp": case "ArrowLeft": stepPage(-1); break;
@@ -198,7 +212,14 @@ export default function PdfView({ book, blob, onClose, syncTick = 0 }: { book: B
       }
       if (used) { e.preventDefault(); e.stopPropagation(); }
     };
-    window.addEventListener("keydown", onKey, true); return () => window.removeEventListener("keydown", onKey, true);
+    // 2.3: the gamepad (lib/gamepad.ts): shoulder buttons and triggers turn the page, the stick scrolls, Y contents, X the page pictures
+    const onPad = (e: Event) => {
+      const d = ((e as CustomEvent<ReadMsg>).detail ?? {}) as ReadMsg; const sc = scroller.current; if (!sc) return;
+      if (d.page) turn(d.page, !!d.repeat); else if (d.step) sc.scrollBy({ top: d.step * 80 }); else if (d.by) sc.scrollTop += d.by;
+      else if (d.cmd === "toc") setPanel("toc"); else if (d.cmd === "aloud") setPanel("thumbs"); else if (d.cmd === "all") setPanel("cmd");
+    };
+    window.addEventListener("keydown", onKey, true); window.addEventListener("yuzu-read", onPad);
+    return () => { window.removeEventListener("keydown", onKey, true); window.removeEventListener("yuzu-read", onPad); };
   });
   // pinch and Ctrl+wheel zoom
   useEffect(() => { const sc = scroller.current; if (!sc) return; const onWheel = (e: WheelEvent) => { if (!e.ctrlKey) return; e.preventDefault(); setZoom((z) => Math.min(5, Math.max(0.3, z * (e.deltaY < 0 ? 1.1 : 1 / 1.1)))); }; sc.addEventListener("wheel", onWheel, { passive: false }); return () => sc.removeEventListener("wheel", onWheel); }, [pdf]);
@@ -209,11 +230,11 @@ export default function PdfView({ book, blob, onClose, syncTick = 0 }: { book: B
       <header className="rd-top">
         <button className="rd-ib" onClick={onClose} aria-label="Close the book">‹</button>
         <div className="rd-title"><b>{book.title}</b><span className="small muted">{size.length ? `page ${pageNo} of ${size.length}` : "opening…"}{zoom !== 1 ? ` · ${Math.round(zoom * 100)}%` : ""}</span></div>
-        <button className="rd-ib" onClick={() => setPanel(panel === "toc" ? null : "toc")} aria-label="Contents" data-hint="Contents|The book's chapters (T)">☰</button>
-        <button className="rd-ib" onClick={() => setPanel(panel === "thumbs" ? null : "thumbs")} aria-label="Pages" data-hint="Pages|Small pictures of every page (S)">▦</button>
+        <button className="rd-ib" onClick={() => setPanel(panel === "toc" ? null : "toc")} aria-label="Contents" data-hint="Contents|The book's chapters (T · gamepad Y)">☰</button>
+        <button className="rd-ib" onClick={() => setPanel(panel === "thumbs" ? null : "thumbs")} aria-label="Pages" data-hint="Pages|Small pictures of every page (S · gamepad X)">▦</button>
         <button className="rd-ib" onClick={() => setPanel(panel === "find" ? null : "find")} aria-label="Find" data-hint="Find|Find a word in this book (Ctrl+F)">⌕</button>
         <button className="rd-ib" onClick={() => setPanel(panel === "look" ? null : "look")} aria-label="Look" data-hint="Look|Fit and colours (A)">Aa</button>
-        <button className="rd-ib" onClick={() => setPanel("cmd")} aria-label="All commands" data-hint="Commands|Everything the reader can do (Ctrl+K)">⋯</button>
+        <button className="rd-ib" onClick={() => setPanel("cmd")} aria-label="All commands" data-hint="Commands|Everything the reader can do (Ctrl+K · gamepad Menu). Gamepad: RB / LB turn the page, the stick scrolls.">⋯</button>
       </header>
       <div className="rd-progress"><i style={{ width: (size.length ? (pageNo / size.length) * 100 : 0) + "%" }} /></div>
       <div className="rd-scroll" ref={scroller} onScroll={onScroll} onClick={onClick} tabIndex={-1}>

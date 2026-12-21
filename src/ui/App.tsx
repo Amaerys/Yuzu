@@ -2,7 +2,8 @@ import { isBusy, onBusyChange, whenIdle } from "../lib/busywork";
 import { logError } from "../lib/errlog";
 import { WhatsNew, whatsNewDue } from "./WhatsNew";
 import { copyReport } from "../lib/report";
-import { Component, Suspense, lazy, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Component, Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useStudyGate, studyLookWanted } from "./SyncGate";
 import { store, type View } from "../lib/store";
 import { Today } from "./Today";
 import { Study, loadSession, clearSavedSession, type StudyScope } from "./Study";
@@ -104,8 +105,15 @@ function AppInner() {
   const [tab, setTab] = useState<Tab>("today");
   // A session interrupted by a reload comes back where it was.
   const [study, setStudy] = useState<(StudyScope & { boss?: string }) | null>(() => { const r = loadSession(); return r ? { ...r.scope, path: r.scope.path, resume: r } : null; });
-  const startStudy = (path: string, view: View = "decks", extra: Partial<StudyScope> = {}) => setStudy({ path, view, ...extra });
-  const startBoss = (path: string, view: View, name: string) => setStudy({ path, view, boss: name });
+  // 2.3: a session is looked at first (SyncGate: one cheap look at the other device, a question only when it is ahead). With
+  // nothing to look at the session opens in the same tick, as before. A fixed list (a drill, missed cards) and practice open directly.
+  const gate = useStudyGate<StudyScope>((scope, fresh) => { if (fresh && scope.resume) { clearSavedSession(); const { resume: _old, ...rest } = scope; void _old; setStudy(rest); } else setStudy(scope); });
+  const startStudy = (path: string, view: View = "decks", extra: Partial<StudyScope> = {}) => { const scope: StudyScope = { path, view, ...extra }; if (scope.preset || scope.practice) { gate.cancel(); setStudy(scope); } else gate.start(scope); };
+  // (a session a reload brought back with nothing answered in it yet is a start like any other)
+  const resumeSeen = useRef(false); const resumeWaits = useRef<StudyScope | null>(null);
+  if (store.loaded && !resumeSeen.current) { resumeSeen.current = true; const r = study?.resume; if (study && study.boss === undefined && r && !r.fixed && !r.done && !r.results.length && studyLookWanted()) { resumeWaits.current = study; setStudy(null); } }
+  useEffect(() => { const s = resumeWaits.current; if (s) { resumeWaits.current = null; gate.start(s); } });
+  const startBoss = (path: string, view: View, name: string) => { gate.cancel(); setStudy({ path, view, boss: name }); };
   const [update, setUpdate] = useState<(() => void) | null>(null);
   const busyNow = useSyncExternalStore(onBusyChange, isBusy, isBusy); // an import running: the update waits for it
   const [inbox, setInbox] = useState(false);
@@ -217,7 +225,8 @@ function AppInner() {
       </main>
       {store.saveError && <div className="toast row" role="alert" style={{ borderColor: "var(--again)" }}>Changes are not being saved ({store.saveError}). <button className="btn" style={{ minHeight: 32, padding: "4px 12px" }} onClick={downloadBackup}>Back up now</button></div>}
       {update && <div className="toast row" role="status">{busyNow ? "New version ready: it installs once the import finishes" : "New version ready"} <button className="btn primary" style={{ minHeight: 32, padding: "4px 12px" }} disabled={busyNow} onClick={() => whenIdle(update)}>Update</button></div>}
-      <TabSwipe enabled={!study && !inbox && (() => { try { return localStorage.getItem("yuzu-tabswipe") !== "0"; } catch { return true; } })()} onSwipe={(d) => { const order: Tab[] = ["today", "library", "read", "progress", "settings"]; const i = order.indexOf(tab) + d; if (i < 0 || i >= order.length || document.querySelector(".sheet-backdrop, [role=dialog]")) return; setTab(order[i]); }} />
+      {gate.node}
+      <TabSwipe enabled={!study && !inbox &&(() => { try { return localStorage.getItem("yuzu-tabswipe") !== "0"; } catch { return true; } })()} onSwipe={(d) => { const order: Tab[] = ["today", "library", "read", "progress", "settings"]; const i = order.indexOf(tab) + d; if (i < 0 || i >= order.length || document.querySelector(".sheet-backdrop, [role=dialog]")) return; setTab(order[i]); }} />
       <nav className="tabs" aria-label="Sections">
         {([["today", "Today", <IconToday />], ["library", "Library", <IconLibrary />], ["read", "Read", <IconRead />], ["progress", "Progress", <IconProgress />], ["settings", "Settings", <IconSettings />]] as const).map(([k, label, icon]) => (
           <button key={k} className={"tab" + (tab === k ? " active" : "")} aria-current={tab === k ? "page" : undefined} data-hint={TAB_HINTS[k]} onClick={() => { if (tab !== k) window.scrollTo(0, 0); setTab(k); setInbox(false); }}>{icon}{label}</button>

@@ -292,7 +292,7 @@ function world(seed = 11): Store {
   const r = rng(seed); const s = new Store(); (s as any).touch = () => {}; (s as any).scheduleSync = () => {}; s.loaded = true;
   s.notetypes.set(CLOZE.id, CLOZE); s.notetypes.set(BASIC.id, BASIC);
   s.settings = { ...s.settings, newPerDay: 20, rollover: 4, burySiblings: true, maxReviewsPerDay: 0, storyFirst: true, dueOrder: "forgotten", sync: { ...s.settings.sync, auto: false },
-    deckOpts: { [PLAY]: { playInOrder: true }, [PLAY + "::Frei"]: { playInOrder: false }, "Medizin::Fälle": { ordered: true }, "Medizin::Kurs": { ordered: true, orderBy: "subdeck" }, "Medizin::Knapp": { newPerDay: 3 }, "Medizin::Offen": { newPerDay: 9999 } } as any };
+    deckOpts: { [PLAY]: { playInOrder: true, spaceCards: false /* 2.3: these checks compare with 2.2.0's order; the spaced order has its own in v230-spacing */ }, [PLAY + "::Frei"]: { playInOrder: false }, "Medizin::Fälle": { ordered: true }, "Medizin::Kurs": { ordered: true, orderBy: "subdeck" }, "Medizin::Knapp": { newPerDay: 3 }, "Medizin::Offen": { newPerDay: 9999 } } as any };
   const reviews: Review[] = []; const late: Card[] = []; let k = 0;
   const decks: [string, number, "cloze" | "basic"][] = [];
   for (let c = 1; c <= 12; c++) decks.push([`${PLAY}::A1::Kapitel ${c}`, 110, "cloze"]);
