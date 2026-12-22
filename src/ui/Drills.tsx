@@ -12,7 +12,7 @@ import { store } from "../lib/store";
 import { playSounds, stopSounds } from "./sound";
 import { useKeys, keepInside } from "./panelkit";
 
-export interface DrillProps { payload: Payload; seed: string; done: boolean; mature?: boolean; /** the deck's language, when the card names none */ lang?: string | null; onDone: (r: EngineResult) => void; onNone?: () => void; /** a written answer the card wants sent to Claude (like explain-it) */ onSend?: (text: string) => void }
+export interface DrillProps { payload: Payload; seed: string; done: boolean; mature?: boolean; /** the deck's language, when the card names none */ lang?: string | null; onDone: (r: EngineResult) => void; onNone?: () => void; /** a written answer the card wants sent to Claude (like explain-it) */ onSend?: (text: string) => void; /** 2.4: what was typed and what was wanted (a sentence, or one box of a table), for the endings tracker */ onTyped?: (typed: string, want: string) => void }
 const fine = () => typeof matchMedia === "function" && matchMedia("(pointer: fine)").matches;
 const WORD: Record<number, string> = { 1: "Again", 2: "Hard", 3: "Good", 4: "Easy" };
 
@@ -62,13 +62,13 @@ function TypeLine({ value, onChange, onEnter, placeholder, lang, label, disabled
 }
 
 // ------------------------------------------------------------------ dictate
-function DictateDrill({ d, lang, done, onDone }: Inner<Dictate>) {
+function DictateDrill({ d, lang, done, onDone, onTyped }: Inner<Dictate>) {
   const [typed, setTyped] = useState(""); const [plays, setPlays] = useState(0); const [res, setRes] = useState<(WordDiff & { answer: string }) | null>(null); const [gave, setGave] = useState(false);
   const file = d.sound ? store.mediaUrl(d.sound.replace(/^\[sound:|\]$/g, "")) : null;
   const play = (slow = false) => { setPlays((n) => n + 1); if (file) { playSounds([file]); return; } if (lang) void speak(d.text, lang, slow, d.speed); };
   // (the new card can arrive while the last one still shows its answer: wait for the front)
   useEffect(() => { if (done || plays) return; const t = setTimeout(() => play(), 350); return () => { clearTimeout(t); stopSounds(); }; }, [done]);
-  const check = () => { if (!typed.trim() || res) return; const r = bestDiff(typed, [d.text, ...d.accept], d.focus); setRes(r); const g = gradeFrom(r.misses, r.total); onDone({ grade: g, right: r.misses === 0, log: "dictation: " + typed.slice(0, 200) }); };
+  const check = () => { if (!typed.trim() || res) return; const r = bestDiff(typed, [d.text, ...d.accept], d.focus); setRes(r); if (r.misses > 0) onTyped?.(typed, r.answer); const g = gradeFrom(r.misses, r.total); onDone({ grade: g, right: r.misses === 0, log: "dictation: " + typed.slice(0, 200) }); };
   const giveUp = () => { setGave(true); onDone({ grade: 1, right: false, log: "dictation: gave up" }); };
   useKeys(!done, (e) => { if (e.key === "r" || e.key === "R") { play(e.key === "R"); return true; } return false; });
   if (done) return <div className="game drill" {...keepInside} data-testid="drill-dictate">
@@ -88,10 +88,10 @@ function DictateDrill({ d, lang, done, onDone }: Inner<Dictate>) {
 }
 
 // ------------------------------------------------------------------ transform
-function TransformDrill({ d, lang, done, onDone }: Inner<Transform>) {
+function TransformDrill({ d, lang, done, onDone, onTyped }: Inner<Transform>) {
   const [typed, setTyped] = useState(""); const [hint, setHint] = useState(false); const [res, setRes] = useState<ReturnType<typeof rewriteDiff> | null>(null);
   // 2.2.1: a commas / capitals / spelling task is checked on just that, and the sentence typed back unchanged is never right (lib/engine/drills.ts rewriteDiff)
-  const check = () => { if (!typed.trim() || res) return; const r = rewriteDiff(typed, d.src, d.answers); setRes(r); const g = rewriteGrade(r); onDone({ grade: hint ? Math.min(3, g) as 1 | 2 | 3 : g, right: r.misses === 0, log: "rewrote: " + typed.slice(0, 200) }); };
+  const check = () => { if (!typed.trim() || res) return; const r = rewriteDiff(typed, d.src, d.answers); setRes(r); if (r.misses > 0 && r.answer) onTyped?.(typed, r.answer); const g = rewriteGrade(r); onDone({ grade: hint ? Math.min(3, g) as 1 | 2 | 3 : g, right: r.misses === 0, log: "rewrote: " + typed.slice(0, 200) }); };
   return <div className="game drill" {...keepInside} data-testid="drill-transform">
     <Head kind="Rewrite" task={d.task} />
     <Line text={d.src} lang={lang} big />
@@ -136,10 +136,10 @@ function HuntDrill({ d, lang, done, onDone }: Inner<Hunt>) {
 }
 
 // ------------------------------------------------------------------ grid
-function GridDrill({ d, lang, done, seed, mature, onDone }: Inner<Grid>) {
+function GridDrill({ d, lang, done, seed, mature, onDone, onTyped }: Inner<Grid>) {
   const ask = useMemo(() => gridAsk(d, seed, mature), [d, seed, mature]); const [vals, setVals] = useState<Record<string, string>>({}); const [res, setRes] = useState<Record<string, boolean> | null>(null);
   const ref = useRef<HTMLTableElement>(null);
-  const check = () => { if (res) return; const r: Record<string, boolean> = {}; for (const k of ask) r[k] = !!vals[k]?.trim() && checkTyped(vals[k], gridExpected(d, k)).ok; setRes(r);
+  const check = () => { if (res) return; const r: Record<string, boolean> = {}; for (const k of ask) { r[k] = !!vals[k]?.trim() && checkTyped(vals[k], gridExpected(d, k)).ok; if (!r[k] && vals[k]?.trim()) { const [i, j] = k.split(",").map(Number); const want = d.cells[i]?.[j]; if (want) onTyped?.(vals[k], want); } } setRes(r);
     const miss = ask.filter((k) => !r[k]).length; onDone({ grade: gradeFrom(miss, ask.length), right: miss === 0, log: `grid: ${ask.length - miss} of ${ask.length}` }); };
   const next = (k: string) => { const i = ask.indexOf(k); const inputs = ref.current?.querySelectorAll<HTMLInputElement>("input"); if (i === ask.length - 1) check(); else inputs?.[i + 1]?.focus(); };
   const show = done || !!res;

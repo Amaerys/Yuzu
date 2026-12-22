@@ -47,8 +47,22 @@ export const SKIN_CSS = `
 .card .word, .card .german, .card .front-word, .card #word { font-size: 1.35em !important; font-weight: 700; }
 `;
 
-/** Center a card whose visible text is short (single words, vocabulary) — long text reads better left-aligned. */
+/** Center a card whose visible text is short (single words, vocabulary) — long text reads better left-aligned.
+ *  2.4: not a card that carries something to play (a drill, a scene…). Its front is one short instruction, so it was centred and
+ *  enlarged, while its back (longer) and the exercise under it are left-aligned: the card flipped its layout between the sides. */
 export function isShortCard(html: string): boolean {
+  if (carriesExercise(html)) return false;
   const text = html.replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
   return text.length > 0 && text.length <= 48 && !/<(table|ul|ol|img)\b/i.test(html);
+}
+/** The hidden element of a playable card (lib/engine/payload.ts): data-yuzu="kind", or one of the older data-yuzu-<kind> forms.
+ *  "accept" only lists more right answers (no exercise), and data-yuzu-say / -nosay / -set / -if / -who are markup, not payloads. */
+const OLD_KINDS = new Set(["case", "sim", "scene", "lab", "model", "bench", "listen", "ecg", "explain", "faces", "spot"]);
+export function carriesExercise(html: string): boolean {
+  if (!html.includes("data-yuzu")) return false;
+  for (const m of html.matchAll(/\sdata-yuzu(?:-([a-z]+))?=(?:"([^"]*)"|'([^']*)')/gi)) {
+    const suffix = (m[1] ?? "").toLowerCase();
+    if (suffix ? OLD_KINDS.has(suffix) : (m[2] ?? m[3] ?? "").trim().toLowerCase() !== "accept" && (m[2] ?? m[3] ?? "").trim() !== "") return true;
+  }
+  return false;
 }

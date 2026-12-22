@@ -1,10 +1,12 @@
 /* Drills (2.0): dictation, rewrite, find the mistake, tables, order, sound pairs, write it, say it. On the card's paper, in its colours. */
-.game.drill { max-width: 68ch; margin: 12px auto 0; text-align: left; }
+.game.drill { max-width: 68ch; margin: 12px 0 0; text-align: left; }
 .dr-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--paper-edge); }
 .dr-kind { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
 .dr-task { font-size: 16.5px; line-height: 1.35; }
 .dr-line { margin: 4px 0 10px; line-height: 1.5; font-size: 17px; }
-.dr-line.big { font-size: 19px; font-weight: 600; }
+/* 2.4: "big" here means a bigger sentence. The app's .big (the pixel face for large numbers, styles.css) matched it too, so the
+   German sentence of Rewrite and Say it was drawn in the 5x7 pixel face. It keeps the drill's own face in every style. */
+.game.drill .dr-line.big { font-family: inherit; font-size: 19px; line-height: 1.5; font-weight: 600; letter-spacing: 0; font-variant-numeric: normal; -webkit-font-smoothing: auto; font-smooth: auto; }
 .dr-say { margin-left: 6px; font-size: 14px; vertical-align: 2px; background: none; border: 0; cursor: pointer; padding: 2px 4px; border-radius: 6px; }
 .dr-say:focus-visible { outline: 3px solid var(--yuzu, #E8620C); outline-offset: 2px; }
 .dr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; }
@@ -17,7 +19,7 @@
 .dr-en { margin: 8px 0 0; font-style: italic; opacity: .85; }
 .dr-answers { margin-top: 8px; }
 .dr-score { margin: 10px 0 0; font-size: 14.5px; }
-.dr-score.g4 b, .dr-score.g3 b { color: #4f8a2b; } .dr-score.g2 b { color: #b7791f; } .dr-score.g1 b { color: #c2412d; }
+.dr-score.g4 b, .dr-score.g3 b { color: #4e6e2a; } .dr-score.g2 b { color: #8a5a0c; } .dr-score.g1 b { color: #a33a22; } /* 2.4: as .typed-res (wp08.css); light twins for dark cards are there too */
 /* a sentence marked word by word */
 .dr-marked { line-height: 2.1; font-size: 17.5px; margin: 4px 0; }
 .dr-w { display: inline; }
@@ -61,7 +63,7 @@
 .dr-piece:disabled { opacity: .35; cursor: default; }
 .dr-piece:focus-visible { outline: 3px solid var(--yuzu, #E8620C); outline-offset: 2px; }
 .dr-seq-right { margin: 0; padding-left: 1.6em; display: grid; gap: 6px; line-height: 1.4; }
-.dr-seq-right li.ok::marker { color: #4f8a2b; font-weight: 800; }
+.dr-seq-right li.ok::marker { color: #4e6e2a; font-weight: 800; }
 .dr-seq-right li.moved { text-decoration: underline wavy rgba(217,164,65,.9); text-underline-offset: 4px; }
 .dr-seq-right li.missing { opacity: .7; }
 .dr-decoy { margin: 6px 0 0; }
@@ -71,7 +73,7 @@
 .dr-pair.ok { border-color: #4f8a2b; box-shadow: inset 0 0 0 2px #4f8a2b; }
 .dr-pair.no { border-color: #c2412d; box-shadow: inset 0 0 0 2px #c2412d; }
 .dr-pairs-res { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
-.dr-pairs-res li.ok b { color: #4f8a2b; } .dr-pairs-res li.no b { color: #c2412d; }
+.dr-pairs-res li.ok b { color: #4e6e2a; } .dr-pairs-res li.no b { color: #a33a22; }
 /* write it yourself */
 .dr-text { width: 100%; min-height: 110px; resize: vertical; line-height: 1.45; }
 .dr-mine, .dr-model { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; border: 2px solid rgba(127,127,127,.4); }

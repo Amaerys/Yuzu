@@ -71,12 +71,12 @@ try {
     await p.locator("#lib-cards button.chip:has-text('Select')").click(); await p.locator("#lib-cards button.chip:has-text('All ')").click(); await p.waitForTimeout(200);
     const bar = await p.evaluate(() => { const b = document.querySelector(".bulk-bar") as HTMLElement; const btns = [...b.querySelectorAll<HTMLElement>(".btn")]; const tops = new Set(btns.map((x) => Math.round(x.getBoundingClientRect().top)));
       return { labels: btns.map((x) => x.textContent), rows: tops.size, minH: Math.min(...btns.map((x) => x.getBoundingClientRect().height)), h: Math.round(b.getBoundingClientRect().height), count: b.querySelector(".small")?.textContent }; });
-    ok(`${tag} 03-12: the bulk bar is one row of Study · Pause · Flag · Tag · More…, each at least 44 px`, bar.labels.join() === "Study,Pause,Flag,Tag,More…" && bar.rows === 1 && bar.minH >= 44 && bar.h <= 110 && bar.count === "190 cards selected", JSON.stringify(bar));
+    ok(`${tag} 03-12: the bulk bar is one row of Study · Pause · Star · Tag · More…, each at least 44 px`, bar.labels.join() === "Study,Pause,Star,Tag,More…" && bar.rows === 1 && bar.minH >= 44 && bar.h <= 110 && bar.count === "190 cards selected", JSON.stringify(bar));
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/f-${tag}-bulk.png` });
     await p.locator(".bulk-bar >> text=More…").click(); await p.waitForTimeout(200);
     const more = await p.locator(".kit-sheet .kit-item").allInnerTexts();
-    ok(`${tag} 03-12: More… holds the rest (Unpause, Unflag, Move, System, Specialty, Needs improving, Delete)`, ["Unpause", "Unflag", "Move to a category…", "Set system…", "Set specialty…", "Needs improving…", "Delete…"].every((l) => more.some((m) => m.trim() === l)), JSON.stringify(more));
-    await p.locator(".kit-sheet >> text=Unflag").click(); await p.waitForTimeout(200);
+    ok(`${tag} 03-12: More… holds the rest (Unpause, Unstar, Move, System, Specialty, Needs improving, Delete)`, ["Unpause", "Unstar", "Move to a category…", "Set system…", "Set specialty…", "Needs improving…", "Delete…"].every((l) => more.some((m) => m.trim() === l)), JSON.stringify(more));
+    await p.locator(".kit-sheet >> text=Unstar").click(); await p.waitForTimeout(200);
     ok(`${tag} …a More… action runs and the sheet closes`, (await p.locator(".kit-sheet").count()) === 0);
     // Settings: the order select fits its field; Break dates are two labelled rows
     await p.evaluate(() => ([...document.querySelectorAll<HTMLElement>("nav.tabs .tab")].find((b) => /Settings/.test(b.textContent ?? "")))?.click()); await p.waitForTimeout(300); await openAll(p);

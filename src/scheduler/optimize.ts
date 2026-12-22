@@ -99,11 +99,26 @@ export function lossPart(w: number[], F: FlatSamples, a: number, b: number, acc:
 export interface FitResult { w: number[]; before: number; after: number; n: number; iterations: number }
 
 /** Fit weights starting from `start` (default FSRS-6). Needs enough data; returns the start weights otherwise. */
-export async function fit(reviews: Review[], start0: number[] = DEFAULT_W, opts: { iterations?: number; minSamples?: number; onProgress?: (i: number, loss: number) => void; yieldEvery?: number; maxCards?: number } = {}): Promise<FitResult> {
+export async function fit(reviews: Review[], start0: number[] = DEFAULT_W, opts: FitOpts = {}): Promise<FitResult> {
   // At most ~6,000 cards' histories (picked evenly, so the fit stays representative): enough for stable weights and
   // keeps every pass short, so a phone with a million reviews never freezes. The loop yields to the UI often.
   let samples = samplesFrom(reviews); const MAX = opts.maxCards ?? 6000;
   if (samples.length > MAX) { const step = samples.length / MAX; samples = Array.from({ length: MAX }, (_, i) => samples[Math.floor(i * step)]); }
+  return fitSamples(samples, start0, opts);
+}
+export interface FitOpts { iterations?: number; minSamples?: number; onProgress?: (i: number, loss: number) => void; yieldEvery?: number; maxCards?: number;
+  /** 2.4: pull toward the published defaults (see PRIOR_SD), times this strength. Off when absent. */ prior?: number }
+/** 2.4: how far a weight may plausibly sit from its published default, as a share of that default (never under 0.05 in absolute
+ *  terms). The pull is a Gaussian prior around the defaults: with few reviews it holds the weights that the data cannot see (the
+ *  ones that decide gaps of months, when the longest gap in the log is a week); with many reviews it fades (it is divided by
+ *  their number). Chosen from the simulations in test/v240-tuning.test.ts, not taken from the reference optimiser. */
+export const PRIOR_SD = 0.35;
+function priorPenalty(w: number[], strength: number, n: number): number {
+  let z = 0; for (const k of FIT) { const d = DEFAULT_W[k]; const sd = Math.max(0.05, Math.abs(d) * PRIOR_SD); const x = (w[k] - d) / sd; z += x * x; }
+  return (strength / (2 * Math.max(1, n))) * z;
+}
+/** The fit itself, over histories already grouped (fit() and fitChecked() share it). */
+async function fitSamples(samples: Sample[], start0: number[], opts: FitOpts): Promise<FitResult> {
   const start = toFsrs6(start0);
   const base = logLoss(start, samples);
   const iterations = opts.iterations ?? 120, minSamples = opts.minSamples ?? 400;
@@ -113,13 +128,16 @@ export async function fit(reviews: Review[], start0: number[] = DEFAULT_W, opts:
   // short, some 2,300 times, and a pass over long histories could not pause at all); the numbers are the same.
   const F = flattenSamples(samples); const clock = () => (typeof performance !== "undefined" ? performance.now() : Date.now()); let sliceFrom = clock();
   const breathe = async () => { if (opts.yieldEvery && clock() - sliceFrom >= 12) { await new Promise((r) => setTimeout(r, 0)); sliceFrom = clock(); } };
-  const lossOf = async (ws: number[]): Promise<number> => {
+  const rawLoss = async (ws: number[]): Promise<number> => {
     const acc = { loss: 0, n: 0 };
     if (!F.plain) { const l = logLoss(ws, samples).loss; await breathe(); return l; }
     if (!opts.yieldEvery) lossPart(ws, F, 0, F.count, acc);
     else for (let a = 0; a < F.count; a += 256) { lossPart(ws, F, a, Math.min(F.count, a + 256), acc); await breathe(); }
     return acc.n ? acc.loss / acc.n : 0;
   };
+  // (without a prior this is rawLoss itself, number for number: the 2.2.1 results stand)
+  const lossOf = opts.prior ? async (ws: number[]) => (await rawLoss(ws)) + priorPenalty(ws, opts.prior!, base.n) : rawLoss;
+  if (opts.prior) best = base.loss + priorPenalty(start, opts.prior, base.n);
   // Adam on the day-scale parameters (FIT), numerical gradients.
   const m = new Array(21).fill(0), v = new Array(21).fill(0); const b1 = 0.9, b2 = 0.999, eps = 1e-8;
   let lr = 0.05;
@@ -145,7 +163,72 @@ export async function fit(reviews: Review[], start0: number[] = DEFAULT_W, opts:
     opts.onProgress?.(it, f1);
     await breathe(); // keep the UI responsive
   }
-  return { w: bestW, before: base.loss, after: best, n: base.n, iterations };
+  return { w: bestW, before: base.loss, after: opts.prior ? logLoss(bestW, samples).loss : best, n: base.n, iterations };
+}
+
+// ---- 2.4: a fit that is checked before it is believed -------------------------------------------------------------------
+// The plain fit above scores itself on the reviews it was fitted to. With a week or two of history the longest gap in the log
+// is a few days, the weights that decide gaps of months are fitted to noise, and the fit still "gains" on its own data: a
+// simulated learner whose memory is exactly the defaults came out with interval ladders from 2 → 3 → 3 → 3 days to
+// 3 → 38 → 496 → 6,442 (true: 2 → 11 → 46 → 163). So: one card in five is set aside and never shown to the fit; the fit is
+// pulled toward the published defaults as long as the evidence is thin; and it is accepted only when it predicts the cards it
+// never saw better than the weights in use, and its ladder stays within a stated factor of theirs.
+
+/** The gaps a card answered Good each time gets at 90% (first Good, a second ten minutes later, then each review on its day). */
+export function goodLadder(w0: number[], steps = 4): number[] {
+  const w = toFsrs6(w0); let c = { stability: 0, difficulty: 0, reps: 0 }; const out: number[] = [];
+  let m = updateMemory(w, c, 3, 0); c = { stability: m.stability, difficulty: m.difficulty, reps: 1 }; m = updateMemory(w, c, 3, 0.007); c = { stability: m.stability, difficulty: m.difficulty, reps: 2 };
+  const decay = -(w[20] ?? 0.5), factor = Math.pow(0.9, 1 / decay) - 1;
+  for (let i = 0; i < steps; i++) { const iv = Math.min(36500, Math.max(1, Math.round((c.stability / factor) * (Math.pow(0.9, 1 / decay) - 1)))); out.push(iv); m = updateMemory(w, c, 3, iv); c = { stability: m.stability, difficulty: m.difficulty, reps: c.reps + 1 }; }
+  return out;
+}
+/** What the log holds for a fit: scored reviews (made a day or more after an earlier one), the days it spans, and how many of
+ *  the scored reviews came after a gap of three weeks or more (the only evidence there is about long gaps). */
+export function fitEvidence(reviews: Review[]): { scored: number; days: number; long: number } {
+  let scored = 0, long = 0, first = Infinity, last = -Infinity;
+  for (const r of reviews) { if (r.ts < first) first = r.ts; if (r.ts > last) last = r.ts; }
+  for (const s of samplesFrom(reviews)) for (let i = 1; i < s.seq.length; i++) if (s.seq[i].elapsedDays >= 1) { scored++; if (s.seq[i].elapsedDays >= LONG_GAP_DAYS) long++; }
+  return { scored, days: last > first ? (last - first) / DAY : 0, long };
+}
+export const LONG_GAP_DAYS = 21;
+/** What a fit made by itself waits for (a fit he asks for needs only MANUAL_MIN scored reviews, and is checked the same way). */
+export const AUTO_GATE = { scored: 5000, days: 60, long: 300 } as const;
+export const MANUAL_MIN = 1000;
+/** A fit is kept when it predicts the set-aside cards at least this much better (share of the log-loss)… */
+export const HELD_GAIN = 0.005;
+/** …and no step of its Good ladder is more than this factor away from the same step with the weights in use. */
+export const LADDER_FACTOR = 4;
+/** How hard the fit is pulled toward the defaults (1 = a plain Gaussian prior of PRIOR_SD; 10 held the simulated ladders within
+ *  a factor of 1.5 of the truth at the automatic gate, and still let a learner who really differs be followed). */
+export const PRIOR_STRENGTH = 10;
+
+export interface CheckedFit extends FitResult {
+  /** the log-loss on the cards set aside, with the weights in use and with the fitted ones, and how many reviews that is */
+  held: { before: number; after: number; n: number };
+  ok: boolean;
+  /** why it was not kept: too few reviews; no better on the cards it never saw; or a ladder too far from the one in use */
+  why?: "few" | "no gain" | "wild";
+  ladder: { before: number[]; after: number[] };
+}
+/** Fit on four cards in five, score on the fifth. `w` is the start weights unless `ok`. */
+export async function fitChecked(reviews: Review[], start0: number[] = DEFAULT_W, opts: FitOpts & { minHeld?: number; minScored?: number } = {}): Promise<CheckedFit> {
+  let samples = samplesFrom(reviews); const MAX = opts.maxCards ?? 6000;
+  if (samples.length > MAX) { const step = samples.length / MAX; samples = Array.from({ length: MAX }, (_, i) => samples[Math.floor(i * step)]); }
+  const train: Sample[] = [], test: Sample[] = []; samples.forEach((s, i) => (i % 5 === 4 ? test : train).push(s));
+  const start = toFsrs6(start0); const hb = logLoss(start, test); const before = goodLadder(start);
+  // Too little to fit and check: say so before any work (a fit he asks for needs MANUAL_MIN scored reviews in all, 150 of them set aside).
+  const tb = logLoss(start, train);
+  if (tb.n + hb.n < (opts.minScored ?? MANUAL_MIN) || hb.n < (opts.minHeld ?? 150)) return { w: start, before: tb.loss, after: tb.loss, n: tb.n, iterations: 0, ok: false, why: "few", held: { before: hb.loss, after: hb.loss, n: hb.n }, ladder: { before, after: before } };
+  const res = await fitSamples(train, start, { ...opts, prior: opts.prior ?? PRIOR_STRENGTH });
+  const none = (why: CheckedFit["why"], held = { before: hb.loss, after: hb.loss, n: hb.n }): CheckedFit => ({ ...res, w: start, ok: false, why, held, ladder: { before, after: before } });
+  if (res.iterations === 0 || hb.n < (opts.minHeld ?? 150)) return none("few");
+  const ha = logLoss(res.w, test); const held = { before: hb.loss, after: ha.loss, n: hb.n }; const after = goodLadder(res.w);
+  if (!(hb.loss > 0) || 1 - ha.loss / hb.loss < HELD_GAIN) return { ...none("no gain", held), ladder: { before, after } };
+  // (measured against the timing in use and against the published one: a device that carries an early, collapsed fit from 2.3.1
+  // would otherwise refuse every sound fit for being "more than fourfold away" from its own bad one)
+  const std = goodLadder(DEFAULT_W); const far = (ref: number[]) => after.some((x, i) => x > ref[i] * LADDER_FACTOR || x < ref[i] / LADDER_FACTOR);
+  if (far(before) && far(std)) return { ...none("wild", held), ladder: { before, after } };
+  return { ...res, ok: true, held, ladder: { before, after } };
 }
 
 /** Observed vs predicted recall, bucketed by predicted retrievability. For the calibration chart. */

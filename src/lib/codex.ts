@@ -2,13 +2,14 @@
 // medicine deck's concepts met so far, a programming deck's glossary, a language deck's grammar map. Locked entries show
 // as "???". Written by a curation file's top-level "codex": { root, entries: [...] } and kept with the settings (it syncs).
 import { flagTest } from "./engine/flags";
+import { unknownKeys } from "./deckopts";
 
 export type CodexKind = "person" | "place" | "thing" | "thread" | "concept" | "other";
 export interface CodexEntry { id: string; kind: CodexKind; title: string; body: string; unlock: string; update?: { unlock: string; body: string }[]; img?: string }
 const KINDS: CodexKind[] = ["person", "place", "thing", "thread", "concept", "other"];
 const UNLOCK = /^(always|note:[^\s]{1,200}|flag:.{1,300})$/;
 
-/** Kept within bounds: 300 entries a deck, 4,000 characters a text, 8 updates an entry. Unknown parts are dropped. */
+/** Kept within bounds: 300 entries a deck, 4,000 characters a text, 8 updates an entry. */
 export function cleanCodex(v: unknown): CodexEntry[] {
   const out: CodexEntry[] = []; if (!Array.isArray(v)) return out; const seen = new Set<string>();
   for (const e0 of v.slice(0, 300)) {
@@ -19,7 +20,7 @@ export function cleanCodex(v: unknown): CodexEntry[] {
     const body = typeof e.body === "string" ? e.body.slice(0, 4000) : "";
     const update = Array.isArray(e.update) ? e.update.filter((u): u is Record<string, unknown> => !!u && typeof u === "object").map((u) => ({ unlock: typeof u.unlock === "string" && UNLOCK.test(u.unlock.trim()) ? u.unlock.trim() : "", body: typeof u.body === "string" ? u.body.slice(0, 4000) : "" })).filter((u) => u.unlock && u.body).slice(0, 8) : [];
     const img = typeof e.img === "string" && e.img.trim() && e.img.length <= 400 ? e.img.trim() : undefined;
-    out.push({ id, kind: KINDS.includes(e.kind as CodexKind) ? (e.kind as CodexKind) : "other", title, body, unlock, ...(update.length ? { update } : {}), ...(img ? { img } : {}) });
+    out.push({ ...unknownKeys(e, ["id", "kind", "title", "body", "unlock", "update", "img"], 4000, 10), id, kind: KINDS.includes(e.kind as CodexKind) ? (e.kind as CodexKind) : "other", title, body, unlock, ...(update.length ? { update } : {}), ...(img ? { img } : {}) }); // (2.4: a part this Yuzu has no name for is kept as it came)
   }
   return out;
 }

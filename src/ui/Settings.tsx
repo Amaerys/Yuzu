@@ -12,6 +12,8 @@ import { fmtDate, fmtDateTime, fmtTime } from "../lib/dates";
 import { store, type ImportPreview } from "../lib/store";
 import { ImproveSection, improveRoute } from "./Improve";
 import { Slider, snackbar, DateField, confirmSheet, ActionSheet , pref, setPref } from "./kit";
+import { TimingTune } from "./TimingTune";
+import { NewerYuzuLine } from "./NewerYuzu";
 import { retentionTradeoff } from "../scheduler/optimize";
 import { importAnki } from "../import/anki";
 import { inflateRaw, zstd } from "../lib/decompress";
@@ -309,6 +311,7 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
   return (
     <div className={"screen" + (searching && !isBusy() ? " set-searching" : "")} ref={root}>
       <div className="set-top"><h1>Settings</h1><SyncTop /></div>
+      <NewerYuzuLine where="settings" />
       <SettingSearch root={root} onActive={setSearching} />
       <JumpRow />
       <div className="settings-cols">
@@ -372,10 +375,8 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
             <option value="shuffle">Shuffled</option>
           </select><span className="small muted">{({ forgotten: "Lowest recall probability first. ", rescue: "Highest recall probability first — best for clearing a backlog. ", due: "Oldest due date first. ", shuffle: "In random order. " } as Record<string, string>)[s.dueOrder] ?? ""}Cards are also spread across systems so neighbours differ.</span></div>
         <RetentionSlider />
-        <div className="field"><label>Scheduler weights</label>
-          <div className="row"><button className="btn grow" disabled={!!store.fitting} onClick={async () => { setFitMsg("Fitting…"); setFitMsg(await store.optimizeScheduler()); }}>{store.fitting ? `Fitting… ${Math.round(store.fitting.progress * 100)}%` : "Tune to my history"}</button></div>
-          <p className="small muted" style={{ marginBottom: 0 }}>{fitMsg || (s.fit ? `FSRS-6, fitted ${fmtDate(s.fit.at)} on ${s.fit.n.toLocaleString()} reviews (error ${s.fit.before.toFixed(3)} → ${s.fit.after.toFixed(3)}). Re-runs automatically every ~1000 reviews.` : "Default FSRS-6 weights. Tuning to your history runs automatically once you have ~400 spaced reviews.")}</p>
-        </div>
+        {/* 2.4: whose timing is in use, Tune to my history and Back to default timing (TimingTune.tsx); nothing there moves a card without saying so first */}
+        <TimingTune />
         </fieldset>
         <fieldset className="set-group"><legend>Light days and breaks</legend>
         <EasyDays />
@@ -386,16 +387,16 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
         </fieldset>
         <fieldset className="set-group"><legend>Session</legend>
         <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={store.settings.storyFirst !== false} onChange={(e) => store.saveSettings({ storyFirst: e.target.checked })} data-testid="opt-storyfirst" /> Stories open the session: today's new story lines come first, before the cards that are due</label>
-        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={s.autoGrade ?? true} onChange={(e) => store.saveSettings({ autoGrade: e.target.checked })} /> Game cards grade themselves (right = Good, wrong = Again)</label>
+        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={s.autoGrade ?? true} onChange={(e) => store.saveSettings({ autoGrade: e.target.checked })} /> Played cards grade themselves (the Next button shows the grade earned)</label>
         <div className="row small" style={{ margin: "8px 0", gap: 8, flexWrap: "wrap" }}><span className="grow">A break reminder during a session</span>
           <div className="seg" role="radiogroup" aria-label="Break reminder">{[0, 20, 30, 45].map((m) => <button key={m} role="radio" aria-checked={(s.timebox ?? 0) === m} className={(s.timebox ?? 0) === m ? "on" : ""} onClick={() => store.saveSettings({ timebox: m })} data-testid={"timebox-" + m}>{m ? `${m} min` : "Off"}</button>)}</div></div>
         <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={s.planScreen} onChange={(e) => store.saveSettings({ planScreen: e.target.checked })} /> Ask how long before a session (off: start straight away)</label>
         <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={s.showStreak} onChange={(e) => store.saveSettings({ showStreak: e.target.checked })} /> Show the day streak</label>
-        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={s.burySiblings} onChange={(e) => store.saveSettings({ burySiblings: e.target.checked })} /> Bury siblings (don't show two cards of one note in a session)</label>
+        <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={s.burySiblings} onChange={(e) => store.saveSettings({ burySiblings: e.target.checked })} /> Bury siblings (when one card of a note is in today's session, the note's other due cards wait for another day)</label>
         </fieldset>
         <fieldset className="set-group"><legend>Hard and mastered cards</legend>
         <div className="row small" style={{ margin: "10px 0 4px" }}><span className="grow">A card forgotten {s.leechThreshold} times</span></div>
-        <div className="seg" role="radiogroup" aria-label="Leech action">{([["claude", "Send to Claude"], ["pause", "Pause it"], ["ask", "Ask me"]] as const).map(([k, l]) => <button key={k} role="radio" aria-checked={s.leechAction === k} className={s.leechAction === k ? "on" : ""} onClick={() => store.saveSettings({ leechAction: k })}>{l}</button>)}</div>
+        <div className="seg" role="radiogroup" aria-label="Leech action">{([["claude", "Mark it to improve"], ["pause", "Pause it"], ["ask", "Ask me"]] as const).map(([k, l]) => <button key={k} role="radio" aria-checked={s.leechAction === k} className={s.leechAction === k ? "on" : ""} onClick={() => store.saveSettings({ leechAction: k })}>{l}</button>)}</div>
         <p className="small muted" style={{ margin: "-6px 0 8px" }}>{s.leechAction === "claude" ? `It's marked “Needs improving”. ${improveRoute()}` : s.leechAction === "pause" ? "It's suspended until you look at it (Library → Leeches)." : "A sheet asks what went wrong each time."}</p>
         <Slider label="Offer to retire as mastered when reviews are more than this apart" value={s.retireAskYears ?? 5} min={1} max={10} format={(v) => `${v} y`} onCommit={(v) => store.saveSettings({ retireAskYears: v, ...((s.retireAutoYears ?? 20) && (s.retireAutoYears ?? 20) <= v ? { retireAutoYears: 0 } : {}) })} sub="Those cards are listed in Progress → Mastered for you to decide." />
         <Slider label="Retire automatically when reviews are more than this apart" value={s.retireAutoYears ?? 20} min={0} max={30} step={5} format={(v) => (v ? `${v} y` : "never")} sub={`Must be above the offer line (${s.retireAskYears ?? 5} y). Retired cards are deleted and kept in the Mastered log.`}
@@ -528,7 +529,7 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
         </div>}
         <SafetyRow />
         <SketchyRow />
-        <div className="small muted">{store.notes.size.toLocaleString()} notes · {store.cards.size.toLocaleString()} cards · {store.reviews.length.toLocaleString()} reviews on this device. A quick backup holds only what cannot be rebuilt (reviews, scheduling, settings, your hooks; about 1 MB); the full one includes every card's text.</div>
+        <div className="small muted">{store.notes.size.toLocaleString()} notes · {store.cards.size.toLocaleString()} cards · {store.reviews.length.toLocaleString()} reviews on this device. A quick backup holds only what cannot be rebuilt (reviews, scheduling, settings, your hooks; about 1 MB); the full one adds every card's text and the note types. Neither file holds pictures or sounds (save those with the media file, in Media), or the books and PDFs on the Read shelf (those files stay on this device only: keep your own copies).</div>
         <div className="row" style={{ marginTop: 10 }}>
           <button className="btn grow" disabled={dataBusy} onClick={async () => { if (dataLock.current) return; dataLock.current = true; setDataBusy(true); try { const blob = await store.backupBlob(true); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `yuzu-quick-${dmy()}.json`; try { localStorage.setItem("yuzu-last-backup", String(Date.now())); } catch { /* fine */ } a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); } catch (err: any) { setDataMsg("Backup failed: " + (err?.message ?? String(err))); } finally { dataLock.current = false; setDataBusy(false); } }}>Quick backup</button>
           <FullBackupButton />
@@ -593,7 +594,7 @@ function ProblemLog() {
     <div className="row" style={{ gap: 8, alignItems: "center" }}><b className="grow">{errs.length ? `${errs.length} problem${errs.length === 1 ? "" : "s"} logged` : "No problems logged"}</b>{errs.length > 0 && <button className="chip" onClick={() => { clearErrors(); setErrs([]); }}>Clear</button>}</div>
     {errs.length > 0 && <ul className="muted" style={{ maxHeight: 180, overflow: "auto", paddingLeft: 18, margin: "6px 0" }}>{errs.slice(0, 10).map((e) => <li key={e.at}>{fmtDateTime(e.at)} · {e.where}: {e.message}</li>)}</ul>}
     <div className="field" style={{ marginTop: 6 }}><label htmlFor="diag-what">What were you doing? (optional)</label><input id="diag-what" value={what} onChange={(e) => setWhat(e.target.value)} placeholder="e.g. answered a choice card and it moved on by itself" /></div>
-    <button className="btn primary block" onClick={async () => { const r = await copyReport(what.trim()); snackbar(r === "copied" ? "Report copied: paste it to Claude" : "Report saved as a file: send it to Claude"); }}>Copy a report for Claude</button>
+    <button className="btn primary block" onClick={async () => { const r = await copyReport(what.trim()); snackbar(r === "copied" ? "Report copied: paste it wherever you ask for help" : "Report saved as a file: send it wherever you ask for help"); }}>Copy a report</button>
     <p className="muted" style={{ margin: "4px 0 0" }}>It holds the version, browser, screen, storage, counts, settings, speed and these problems. No card text.</p>
     {speedLine() && <p className="muted" data-testid="speed-line" style={{ margin: "4px 0 0" }}>Speed on this device: {speedLine()}.</p>}
   </div>;

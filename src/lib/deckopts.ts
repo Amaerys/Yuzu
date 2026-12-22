@@ -79,14 +79,32 @@ export interface DeckStyle { css: string; /** the pack it came with */ from?: st
 export type DeckStylesMap = Record<string, DeckStyle | null>;
 export const DECK_CSS_MAX = 64 * 1024;
 
-/** Keep what another device, a backup or a pack wrote within what the app can use. */
+/**
+ * 2.4: the keys of `src` this Yuzu has no name for (another device on a newer Yuzu wrote them, or a backup did): carried through
+ * as they are, so this device never strips what a newer one set when it saves and syncs the same object. Bounded so that nothing
+ * can grow without limit: plain JSON values only, at most `maxKeys` keys, each at most `maxLen` characters as text. In key order.
+ */
+export function unknownKeys(src: Record<string, unknown>, known: readonly string[], maxLen = 200_000, maxKeys = 40): Record<string, unknown> {
+  const out: Record<string, unknown> = {}; let n = 0;
+  for (const k of Object.keys(src).sort()) {
+    if (known.includes(k) || k === "__proto__" || k === "constructor" || !k || k.length > 80) continue;
+    const v = src[k]; if (v === undefined || typeof v === "function" || typeof v === "symbol") continue;
+    let j: string | undefined; try { j = JSON.stringify(v); } catch { continue; }
+    if (j === undefined || j.length > maxLen) continue;
+    out[k] = v; if (++n >= maxKeys) break;
+  }
+  return out;
+}
+const OPT_KNOWN: readonly string[] = [...OPT_KEYS, "newPerChapter"];
+
+/** Keep what another device, a backup or a pack wrote within what the app can use. (2.4: an option this Yuzu does not know is kept as it came.) */
 export function cleanDeckOpts(v: unknown): DeckOptsMap {
   const out: DeckOptsMap = {}; if (!v || typeof v !== "object" || Array.isArray(v)) return out;
   for (const [path, o] of Object.entries(v as Record<string, unknown>)) {
     if (!path || path.length > 400) continue;
     if (o === null) { out[path] = null; continue; }
     if (!o || typeof o !== "object" || Array.isArray(o)) continue;
-    const x = o as Record<string, unknown>; const d: DeckOpts = {};
+    const x = o as Record<string, unknown>; const d: DeckOpts = { ...unknownKeys(x, OPT_KNOWN) };
     if (typeof x.ordered === "boolean") d.ordered = x.ordered;
     if (typeof x.newPerDay === "number" && Number.isFinite(x.newPerDay)) d.newPerDay = Math.max(0, Math.min(9999, Math.round(x.newPerDay)));
     if (typeof x.newPerChapter === "number" && Number.isFinite(x.newPerChapter)) d.newPerChapter = Math.max(0, Math.min(9999, Math.round(x.newPerChapter)));
@@ -127,7 +145,7 @@ export function cleanDeckStyles(v: unknown): DeckStylesMap {
     if (o === null) { out[path] = null; continue; }
     const x = o as Record<string, unknown>;
     if (!x || typeof x !== "object" || typeof x.css !== "string" || x.css.length > DECK_CSS_MAX) continue;
-    out[path] = { css: x.css, at: Number(x.at) || 0, ...(typeof x.from === "string" ? { from: x.from } : {}) };
+    out[path] = { ...unknownKeys(x, ["css", "at", "from"]), css: x.css, at: Number(x.at) || 0, ...(typeof x.from === "string" ? { from: x.from } : {}) };
   }
   return out;
 }

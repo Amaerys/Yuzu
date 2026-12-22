@@ -29,8 +29,14 @@
 .kit-hint[data-side] { max-width: 280px; }
 
 /* The card menu: under the ⋯ of the study column (not at the window edge), and never taller than the window */
-.menu { max-height: calc(100dvh - 16px); overflow: auto; }
-@media (min-width: 900px) { .menu { right: max(10px, calc((100vw - 900px) / 2 + 10px)); } }
+.menu { max-height: calc(100dvh - 72px - var(--safe-t, 0px)); overflow: auto; }
+/* 2.4: the column is 900px wide, 1240 or 1500 on the big monitor (zz-story.css), and the session list takes --hist-w on its left
+   (zz-history.css). The rule assumed 900px in the middle of the window, so on the monitor the menu opened far from its button. */
+.study { --study-col: 900px; --study-hist: 0px; }
+@media (min-width: 1200px) { .study.with-hist { --study-hist: var(--hist-w, 0px); } }
+@media (min-width: 1700px) and (min-height: 900px) { .study { --study-col: 1240px; } }
+@media (min-width: 2300px) and (min-height: 1200px) { .study { --study-col: 1500px; } }
+@media (min-width: 900px) { .menu { right: max(10px, calc((100% - var(--study-hist, 0px) - var(--study-col, 900px)) / 2 + 10px)); } }
 
 /* Tall desktop screens: the answer buttons sit right under the card instead of at the far bottom edge */
 @media (min-width: 900px) and (min-height: 1100px) {
@@ -39,6 +45,5 @@
 }
 
 /* Wide desktop screens: the card text grows with the screen (and still follows the Text size setting, which zooms the
-   study body around it), so it reads from a desk at a 27" monitor. */
-@media (min-width: 1700px) and (min-height: 900px) { .study .study-body .card-host { zoom: 1.15; } }
-@media (min-width: 2300px) and (min-height: 1200px) { .study .study-body .card-host { zoom: 1.3; } }
+   study body around it), so it reads from a desk at a 27" monitor. The numbers are in zz-story.css ("the 27-inch monitor":
+   1.35 and 1.6); the 1.15 and 1.3 that stood here were overridden by them and are gone (2.4). */

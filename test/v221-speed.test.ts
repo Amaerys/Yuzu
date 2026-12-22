@@ -187,6 +187,7 @@ function oldRebuildOut(this: any, now: number): Card[] {
       const c = this.cards.get(cid); if (!c || c.state === "new") continue;
       // 2.1: the log alone doesn't describe every card. A page that was read is parked on purpose (readonce.ts), so it stays parked.
       if (this.notes.get(c.nid)?.read) continue;
+      if (c.reps > list.length) continue; // (2.4's one new rule, added to this 2.2.0 body: a card with more repetitions than its log holds had its memory handed over, and stays as it is)
       list.sort((a, b) => a.ts - b.ts);
       // A Reset shows in the log as a later review made from "new": what came before it no longer describes this card.
       let from = 0; for (let i = list.length - 1; i > 0; i--) if (list[i].state === "new") { from = i; break; }

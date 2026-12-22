@@ -7,7 +7,7 @@
 // from uploading at once (written, then read back: ours or not).
 import { HUB_ROOT, DRIVE, GoogleError, ensureFolders, findFolders, listFiles, downloadBytes, putFile, deleteFile, copyFile, gjson, fileMeta, rangeSupported, type DriveFile } from "./google";
 import { mimeFor } from "../import/media";
-import { SyncError, gzip, gunzip, GZIP_ABOVE, sameDevice, pool, filesToWrite, type Manifest, type SyncSnapshot, type Progress } from "./sync";
+import { SyncError, gzip, gunzip, GZIP_ABOVE, sameDevice, pool, filesToWrite, knownFile, carriedOver, isNewerFormat, DATA_FORMAT, NEWER_YUZU, NEWER_BACKUP, type Manifest, type SyncSnapshot, type Progress } from "./sync";
 
 export const PATHS = { media: [HUB_ROOT, "Yuzu", "media"], collection: [HUB_ROOT, "Yuzu", "collection"], inbox: [HUB_ROOT, "Yuzu", "collection", "inbox"], hub: [HUB_ROOT, "hub", "yuzu"], plan: [HUB_ROOT, "hub", "scheduler"], planCitrus: [HUB_ROOT, "hub", "citrus"], rotas: [HUB_ROOT, "Rotas"], rotasOrange: ["Citrus Maxima", "Rotas"], backups: [HUB_ROOT, "Yuzu", "backups"], outbox: [HUB_ROOT, "Yuzu", "collection", "outbox"], claude: [HUB_ROOT, "Yuzu", "claude"] };
 export interface DriveEntry { id: string; s: number; o?: number; m?: string } // o: offset inside a bundle (absent for a loose file), m: type
@@ -248,7 +248,7 @@ export class DriveSync {
     let n = 0; try { for (const d of this.dupes.splice(0)) { try { await deleteFile(d.id); n++; } catch { /* next time */ } } } finally { await this.unlock(); } return n;
   }
   async pullChanged(manifest: Manifest, known: Record<string, string>, progress?: Progress): Promise<Partial<SyncSnapshot> & { files: Record<string, string> }> {
-    const changed = Object.entries(manifest.files).filter(([p, h]) => known[p] !== h);
+    const changed = Object.entries(manifest.files).filter(([p, h]) => known[p] !== h && knownFile(p)); // (2.4: a file a newer Yuzu added is left where it is)
     const out: Partial<SyncSnapshot> & { files: Record<string, string> } = { files: {} }; const parsed: [string, any][] = []; let done = 0; const queue = [...changed];
     await pool(queue, 4, async ([p]) => { const t = await this.readText(p, manifest.stored); if (t != null) { try { parsed.push([p, JSON.parse(t)]); } catch { throw new SyncError(`${p} on Drive is corrupt; sync stopped without changing anything`, "other"); } } done++; progress?.(`Downloading ${done} of ${changed.length} changed files`); });
     for (const [p, data] of parsed) {
@@ -263,10 +263,13 @@ export class DriveSync {
   async push(hashes: Record<string, string>, make: (path: string) => string, remote: Manifest | null, device: string, progress?: Progress, counts?: Manifest["counts"]): Promise<{ manifest: Manifest; commit: string | null; pushed: number; bytes: number }> {
     const listing = this.listing ?? (await this.list());
     const toWrite = await filesToWrite(hashes, make, remote); /* 2.2.1: a stale hash from the cache is put right before anything is written */
-    const stored: Record<string, string> = { ...(remote?.stored ?? {}) }; for (const p of Object.keys(stored)) if (!(p in hashes)) delete stored[p];
-    const toDelete = remote ? Object.keys(remote.files).filter((p) => !(p in hashes)).map((p) => remote.stored?.[p] ?? p) : [];
+    // 2.4: never on top of a newer Yuzu's data; what this Yuzu has no name for (manifest fields, files) is carried over and never deleted.
+    if (isNewerFormat(remote)) throw new SyncError(NEWER_YUZU, "newer");
+    const over = carriedOver(remote);
+    const stored: Record<string, string> = { ...(remote?.stored ?? {}) }; for (const p of Object.keys(stored)) if (!(p in hashes) && !(p in over.files)) delete stored[p];
+    const toDelete = remote ? Object.keys(remote.files).filter((p) => !(p in hashes) && knownFile(p)).map((p) => remote.stored?.[p] ?? p) : [];
     const rev = `${Date.now().toString(36)}.${Math.random().toString(36).slice(2, 8)}`;
-    const manifest: Manifest & { rev: string } = { version: 1, files: hashes, updatedAt: Date.now(), device, stored, counts, commits: 0, rev };
+    const manifest: Manifest & { rev: string } = { ...over.extra, version: 1, format: DATA_FORMAT, files: { ...over.files, ...hashes }, updatedAt: Date.now(), device, stored, counts, commits: 0, rev };
     if (!toWrite.length && !toDelete.length) return { manifest: remote ?? manifest, commit: null, pushed: 0, bytes: 0 };
     // Another device synced since our pull? Its manifest carries a different revision.
     // (one metadata read: the manifest's modified time is what was seen at the pull, else its revision is re-read)
@@ -431,6 +434,7 @@ export async function pruneBackups(cache: Record<string, string>, days = 7, week
 /** Read a whole backup as a snapshot (the same shape a sync pull returns). */
 export async function readBackup(cache: Record<string, string>, name: string, progress?: Progress) {
   const r = new DriveSync(cache, "restore", {}, [...PATHS.backups, name]); const m = await r.pullManifest(); if (!m) throw new SyncError("That backup has no manifest", "other");
+  if (isNewerFormat(m)) throw new SyncError(NEWER_BACKUP, "newer"); // 2.4: a backup a newer Yuzu made is not read by an older one
   return { manifest: m, snap: await r.pullChanged(m, {}, progress) };
 }
 export function todayName(d = new Date()): string { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }

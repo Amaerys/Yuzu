@@ -4,7 +4,7 @@ import { cleanCodex } from "./codex";
 // where it syncs) never travel. Settings written by older Yuzu versions carry only one `updatedAt` for the whole object:
 // they still merge, as if every field had changed at that time (which is what those versions meant).
 
-import { cleanDeckOpts, cleanDeckStyles } from "./deckopts";
+import { cleanDeckOpts, cleanDeckStyles, unknownKeys } from "./deckopts";
 
 /** Settings that belong to this phone, tablet or computer: never sent, never taken from another device or from a backup file. */
 export const DEVICE_ONLY = ["sync", "deviceName", "nightCards", "swipe", "typeAnswers", "mediaDownload", "theme", "sfx", "autoplay", "cardStyle", "cardArt", "todayLayout"] as const;
@@ -136,6 +136,11 @@ const arr = (v: unknown, dflt: any[]) => (Array.isArray(v) ? v : dflt);
 const obj = (v: unknown, dflt: Obj): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : dflt);
 
 /**
+ * 2.4: a setting, deck option or entry field this Yuzu has no name for is kept exactly as it came (unknownKeys), so a device on an
+ * older Yuzu no longer strips what a newer one added when it saves and syncs. What is still put back to a default here is a value
+ * this Yuzu cannot work with in a place it does know (an unknown choice, a number out of range): a release that adds such a value
+ * raises DATA_FORMAT (sync.ts), and an older device then stops before it reads the settings at all.
+ *
  * Keep settings inside what the app can work with, whatever wrote them (a slider, a backup file, another device, an old version):
  * no negative new-card limits, no goal of 0, no 100-year intervals from a target recall of 0.
  */
@@ -167,20 +172,20 @@ export function sanitizeSettings<T extends Obj>(s: T, d: Obj): T {
   if (o.limitsBefore !== undefined) {
     const b = o.limitsBefore as Obj | null; let out: Obj | null = null;
     if (b && typeof b === "object" && !Array.isArray(b)) {
-      out = { newPerDay: num(b.newPerDay, 0, 9998, 20), maxReviewsPerDay: num(b.maxReviewsPerDay, 0, 99999, 0) }; const decks: Obj = {};
-      if (b.decks && typeof b.decks === "object" && !Array.isArray(b.decks)) for (const [p, v] of Object.entries(b.decks as Obj).slice(0, 2000)) { if (!p || p.length > 400 || !v || typeof v !== "object") continue; const e: Obj = {}; for (const k of ["newPerDay", "newPerChapter"]) if (typeof v[k] === "number" && Number.isFinite(v[k])) e[k] = Math.max(0, Math.min(9998, Math.round(v[k]))); if (Object.keys(e).length) decks[p] = e; }
+      out = { ...unknownKeys(b, ["newPerDay", "maxReviewsPerDay", "decks"]), newPerDay: num(b.newPerDay, 0, 9998, 20), maxReviewsPerDay: num(b.maxReviewsPerDay, 0, 99999, 0) }; const decks: Obj = {}; // (2.4: what a newer Yuzu added is kept)
+      if (b.decks && typeof b.decks === "object" && !Array.isArray(b.decks)) for (const [p, v] of Object.entries(b.decks as Obj).slice(0, 2000)) { if (!p || p.length > 400 || !v || typeof v !== "object") continue; const e: Obj = { ...unknownKeys(v, ["newPerDay", "newPerChapter"], 400, 10) }; for (const k of ["newPerDay", "newPerChapter"]) if (typeof v[k] === "number" && Number.isFinite(v[k])) e[k] = Math.max(0, Math.min(9998, Math.round(v[k]))); if (Object.keys(e).length) decks[p] = e; }
       out.decks = decks;
     }
     o.limitsBefore = out;
   }
   // 1.15: story save files (deck root → a few short flags) and explain-it answers (note id → text), kept within bounds
   if (o.deckSave !== undefined) { const out: Obj = {}; if (o.deckSave && typeof o.deckSave === "object" && !Array.isArray(o.deckSave)) for (const [root, v] of Object.entries(o.deckSave as Obj).slice(0, 500)) { if (v === null) { out[root] = null; continue; } if (!v || typeof v !== "object" || Array.isArray(v) || root.length > 400) continue; const f: Obj = {}; for (const [k, x] of Object.entries(v as Obj).slice(0, 200)) if (/^[\w.-]{1,40}$/.test(k) && (typeof x === "string" || typeof x === "number")) f[k] = String(x).slice(0, 80); out[root] = f; } o.deckSave = out; }
-  if (o.explains !== undefined) { const out: Obj = {}; if (o.explains && typeof o.explains === "object" && !Array.isArray(o.explains)) for (const [nid, v] of Object.entries(o.explains as Obj).slice(0, 5000)) { if (v === null) { out[nid] = null; continue; } const t = (v as Obj)?.t; if (typeof t === "string" && t.trim()) out[nid] = { t: t.slice(0, 4000), at: Number((v as Obj).at) || 0 }; } o.explains = out; }
+  if (o.explains !== undefined) { const out: Obj = {}; if (o.explains && typeof o.explains === "object" && !Array.isArray(o.explains)) for (const [nid, v] of Object.entries(o.explains as Obj).slice(0, 5000)) { if (v === null) { out[nid] = null; continue; } const t = (v as Obj)?.t; if (typeof t === "string" && t.trim()) out[nid] = { ...unknownKeys(v as Obj, ["t", "at"], 400, 10), t: t.slice(0, 4000), at: Number((v as Obj).at) || 0 }; } o.explains = out; }
   // 2.0: story codexes (deck root → entries), kept within bounds
   if (o.codex !== undefined) { const out: Obj = {}; if (o.codex && typeof o.codex === "object" && !Array.isArray(o.codex)) for (const [root, v] of Object.entries(o.codex as Obj).slice(0, 50)) { if (!root || root.length > 400) continue; out[root] = v === null ? null : cleanCodex(v); } o.codex = out; }
   // 1.13: where each book was left (one stamped entry per book), and what was answered at a story's choice cards.
   for (const k of ["reader", "storySaid", "readerMarks", "readerWords"]) { const v = o[k]; const out: Record<string, unknown> = {}; if (v && typeof v === "object" && !Array.isArray(v)) for (const [id, e] of Object.entries(v as Record<string, unknown>)) if (id.length <= 200 && (e === null || (e && typeof e === "object" && !Array.isArray(e) && JSON.stringify(e).length <= 1400))) out[id] = e; o[k] = out; }
-  const m = obj(o.mastery, d.mastery); o.mastery = { developing: num(m.developing, 1, 36500, d.mastery.developing, false), mastered: num(m.mastered, 1, 36500, d.mastery.mastered, false), durable: num(m.durable, 1, 36500, d.mastery.durable, false) };
+  const m = obj(o.mastery, d.mastery); o.mastery = { ...unknownKeys(m, ["developing", "mastered", "durable"], 400, 10), developing: num(m.developing, 1, 36500, d.mastery.developing, false), mastered: num(m.mastered, 1, 36500, d.mastery.mastered, false), durable: num(m.durable, 1, 36500, d.mastery.durable, false) };
   const sc = obj(o.scheduler, d.scheduler); const w = Array.isArray(sc.w) && sc.w.every((x: unknown) => typeof x === "number" && Number.isFinite(x)) ? sc.w : d.scheduler.w;
   const steps = (v: unknown, dflt: number[]) => (Array.isArray(v) && v.length > 0 && v.every((x) => typeof x === "number" && Number.isFinite(x) && x > 0) ? v : dflt); // 2.1: an empty list made a due date NaN
   o.scheduler = { ...sc, w, desiredRetention: num(sc.desiredRetention, 0.7, 0.99, d.scheduler.desiredRetention, false), maximumInterval: num(sc.maximumInterval, 1, 36500, d.scheduler.maximumInterval), learningSteps: steps(sc.learningSteps, d.scheduler.learningSteps), relearningSteps: steps(sc.relearningSteps, d.scheduler.relearningSteps) };

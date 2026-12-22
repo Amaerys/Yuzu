@@ -9,6 +9,15 @@ export function whatsNewDue(hasCards: boolean): boolean {
 export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, __VERSION__); } catch { /* fine */ } };
 
 const NOTES: Record<string, [string, string][]> = {
+  "2.4": [
+    ["Controller, steadier", "After you pick an option, A goes on. A never flips a card you have not answered, the D-pad picks on two-way cards, and the tip line says what each button does on each kind of card."],
+    ["Grades you meant", "A typed answer marked wrong now suggests Again, not Good. Holding Good or Again no longer does something extra: both extras are plain items in the card menu."],
+    ["Story pages read aloud", "The Read button and L work on story pages at once. The Story door goes on in your deck's order, and a chapter's title card leads with the chapter's name."],
+    ["Your timing stays put", "Yuzu no longer re-dates your cards by itself. Settings, Daily study says whether your timing is the standard one or fitted to you, and Tune and Back to default timing show what would move before anything does."],
+    ["Two devices, safer", "A device with an older Yuzu no longer drops what a newer one saved. When a device has to be updated before it syncs, it says so."],
+    ["Clearer cards", "Drill sentences use the reading type, input boxes are dark on dark cards, the card menu opens under its button, and Today sits in the middle of a wide screen."],
+    ["Works without Claude", "Wording no longer points to Claude where nothing is set up. Offline, cards that speak use a voice kept on this device."],
+  ],
   "2.3": [
     ["A note's two cards, apart", "In Play in order, a note's second card now comes about five lines after its first instead of straight after it, so you have to recall the answer. A deck option turns it off."],
     ["Ask to sync first", "When you start studying and your other device has synced since this one last did, Yuzu asks once whether to sync first, so you don't get cards you already did there. Turn it off in Settings, Sync settings."],

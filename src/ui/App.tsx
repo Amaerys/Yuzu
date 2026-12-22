@@ -129,6 +129,8 @@ function AppInner() {
   // Keyboard everywhere (study has its own keys), the gamepad, and the "?" list of both.
   const [keysOpen, setKeysOpen] = useState(false);
   const [news, setNews] = useState(false); useEffect(() => { if (store.loaded && whatsNewDue(store.cards.size > 0)) setNews(true); }, [store.loaded]);
+  // 2.4: a line to hear with no voice able to read it (offline, and only online voices on this device): said once, in words.
+  useEffect(() => { const f = (e: Event) => { const lang = String((e as CustomEvent).detail?.lang ?? ""); const de = /^de\b/i.test(lang); snackbar(typeof navigator !== "undefined" && navigator.onLine === false ? `No sound: you are offline and this device has no ${de ? "German " : ""}voice of its own. Cards still work; type or read instead.` : `No sound: the online voice did not start and this device has no ${de ? "German " : ""}voice of its own.`); }; window.addEventListener("yuzu-voice-silent", f); return () => window.removeEventListener("yuzu-voice-silent", f); }, []);
   const [, swipePref] = useState(0); useEffect(() => { const f = () => swipePref((n) => n + 1); window.addEventListener("yuzu-tabswipe", f); return () => window.removeEventListener("yuzu-tabswipe", f); }, []);
   useEffect(() => { startGamepad(); warmScreens(); }, []);
   useEffect(() => {
@@ -154,7 +156,7 @@ function AppInner() {
       if (e.key === "?") { e.preventDefault(); if (!document.querySelector('[role=dialog][aria-label="Controls"]')) setKeysOpen(true); return; } // on top of any sheet; Esc unwinds one at a time
       if (study || document.querySelector(".sheet-backdrop, [role=dialog], .rd-view")) return; // 2.1: an open book keeps its own keys (S, G, L and W used to act behind it)
       const k = e.key.toLowerCase(); const go = (x: Tab) => { e.preventDefault(); setInbox(false); setTab(x); };
-      if (k === "t") go("today"); else if (k === "l") go("library"); else if (k === "p") go("progress"); else if (k === "s") go("settings");
+      if (k === "t") go("today"); else if (k === "l") go("library"); else if (k === "r") go("read"); else if (k === "p") go("progress"); else if (k === "s") go("settings"); // 2.4: R opens Read (free outside a study session and an open book, which keep their own R)
       else if (k === "/") { e.preventDefault(); const q = document.querySelector<HTMLInputElement>('input[type=search], input[placeholder^="Search"]'); if (q) q.focus(); else { setTab("library"); setTimeout(() => document.querySelector<HTMLInputElement>('input[type=search], input[placeholder^="Search"]')?.focus(), 80); } }
       else if (k === "n" || k === "c" || k === "w") { e.preventDefault(); setTab("today"); store.openOnToday(k === "n" ? "add" : k === "c" ? "capture" : "workload"); }
       else if (k === "g") { e.preventDefault(); startStudy(""); }

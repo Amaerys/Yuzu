@@ -1,5 +1,5 @@
 /* Playable cards (1.15): scenes, pictures, benches, listening, rhythm strips. They sit on the card's paper and use its colours. */
-.game.scene, .game.bench, .game.spot, .game.listen, .game.explain { max-width: 68ch; text-align: left; margin-left: auto; margin-right: auto; }
+.game.scene, .game.bench, .game.spot, .game.listen, .game.explain { max-width: 68ch; text-align: left; margin-left: 0; margin-right: 0; }
 .sc-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 2px solid var(--paper-edge); }
 .sc-head b { font-size: 17px; }
 .sc-stem { margin: 0 0 10px; white-space: pre-line; line-height: 1.45; }

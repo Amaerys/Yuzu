@@ -14,8 +14,46 @@ import { fmtDateTime } from "./dates";
 import { observe } from "./clock";
 
 export interface SyncConfig { owner: string; repo: string; token: string; branch?: string }
+/**
+ * 2.4: THE DATA-FORMAT NUMBER. One number for everything a sync or a backup file holds; the manifest (GitHub and Drive) and every
+ * backup file carry the highest one their writer knows (`format`; a file without it was written by format 1).
+ *
+ * A device that meets a HIGHER number than its own pushes nothing, deletes nothing remote and merges nothing: it keeps studying
+ * on what it holds and says "Your other device has a newer Yuzu. Update Yuzu here, then sync." A backup with a higher number is refused.
+ *
+ * RAISE IT BY ONE, in the same release, whenever an older Yuzu reading the new data could misread or damage it:
+ *  - an existing choice setting, card state, review grade or deck option gets a NEW VALUE (an older cleaner puts its default back);
+ *  - the MEANING or SHAPE of an existing field, map entry or file changes (same key, different content);
+ *  - a file moves, is split differently (other shard counts) or is renamed; a card or note gains a state older code would mishandle.
+ * DO NOT raise it for a NEW key (in settings, deck options, a card, a note, a note type, the manifest, a tombstone-like map) or for a
+ * NEW file: from 2.4 on every cleaner, merge and push carries keys and files it does not know through untouched, so those are safe,
+ * WITHIN BOUNDS: at most 40 unknown keys per object, key names up to 80 characters, values up to 200,000 characters as JSON (4,000 in
+ * codex entries, 400 in mastery, explain entries and the saved limits). A new key that can be larger than that needs a format raise too.
+ * (Releases before 2.4 know no format number and strip what they do not know: see test/v240-skew.test.ts for what that still costs.)
+ */
+export const DATA_FORMAT = 1;
+export const NEWER_YUZU = "Your other device has a newer Yuzu. Update Yuzu here, then sync.";
+export const NEWER_BACKUP = "This backup was made by a newer Yuzu. Update Yuzu here, then restore it.";
+/** The format a manifest or a backup file was written in (1 when it says nothing: everything before 2.4). */
+export function formatOf(x: unknown): number { const f = (x as { format?: unknown } | null | undefined)?.format; return typeof f === "number" && Number.isFinite(f) && f >= 1 ? Math.floor(f) : 1; }
+export const isNewerFormat = (x: unknown): boolean => formatOf(x) > DATA_FORMAT;
+/** The files this Yuzu writes into a collection. A manifest entry outside these belongs to a Yuzu that knows more: it is never downloaded, replaced or deleted here, and stays listed in the manifest this device writes. */
+export function knownFile(p: string): boolean {
+  return /^(notetypes|settings|media|mastery|improve|hooks|tombstones)\.json$/.test(p) || p === "media/index.json" || /^wants\/[^/]+\.json$/.test(p) || /^(notes|cards)\/\d+\.json$/.test(p) || /^reviews\/\d{4}-\d{2}\.json$/.test(p);
+}
+const MANIFEST_KEYS = new Set(["version", "format", "files", "updatedAt", "device", "stored", "counts", "commits", "rev"]);
+/** What a push carries over from the manifest it replaces: the fields this Yuzu has no name for, and the files it does not write. */
+export function carriedOver(remote: Manifest | null): { extra: Record<string, unknown>; files: Record<string, string>; stored: Record<string, string> } {
+  const extra: Record<string, unknown> = {}, files: Record<string, string> = {}, stored: Record<string, string> = {};
+  if (!remote) return { extra, files, stored };
+  for (const [k, v] of Object.entries(remote as unknown as Record<string, unknown>)) if (!MANIFEST_KEYS.has(k)) extra[k] = v;
+  for (const [p, h] of Object.entries(remote.files ?? {})) if (!knownFile(p)) { files[p] = h; if (remote.stored?.[p]) stored[p] = remote.stored[p]; }
+  return { extra, files, stored };
+}
 export interface Manifest {
   version: 1; files: Record<string, string>; updatedAt: number; device?: string;
+  /** 2.4: the data format the writer knew (see DATA_FORMAT). */
+  format?: number;
   /** logical path → stored path, for gzip-compressed files */
   stored?: Record<string, string>;
   /** record counts at the time of writing, so a device can verify it holds the same collection */
@@ -83,7 +121,7 @@ function utf8ToBase64(s: string): string {
 }
 
 export class SyncError extends Error {
-  constructor(message: string, public kind: "auth" | "notfound" | "conflict" | "network" | "ratelimit" | "busy" | "server" | "other" = "other", public resumeAt?: number) { super(message); }
+  constructor(message: string, public kind: "auth" | "notfound" | "conflict" | "network" | "ratelimit" | "busy" | "server" | "newer" | "other" = "other", public resumeAt?: number) { super(message); }
 }
 
 /** Cache of shard fingerprints: path → { fp (fingerprint of the records), hash of the JSON }. The JSON itself is not kept. */
@@ -241,12 +279,12 @@ export class GitHubSync {
 
   /** 2.3 (the look before a study session, behind.ts): who synced last and when, from the manifest alone. One request, no
    *  retries, never from the browser's cache (GitHub lets answers be reused for a minute). Null: the repository holds no sync yet. */
-  async peekManifest(signal?: AbortSignal): Promise<{ updatedAt: number; device?: string } | null> {
+  async peekManifest(signal?: AbortSignal): Promise<{ updatedAt: number; device?: string; format?: number } | null> {
     const res = await this.fetchImpl(`${this.base}/contents/manifest.json?ref=${this.branch}`, { headers: this.headers({ Accept: "application/vnd.github.raw+json" }), cache: "no-store", signal });
     if (res.status === 404 || res.status === 409) return null;
     if (!res.ok) throw await this.explain(res, "look at the last sync");
     const m = JSON.parse(await res.text());
-    return m && typeof m === "object" && Number.isFinite(m.updatedAt) ? { updatedAt: m.updatedAt, device: typeof m.device === "string" ? m.device : undefined } : null;
+    return m && typeof m === "object" && Number.isFinite(m.updatedAt) ? { updatedAt: m.updatedAt, device: typeof m.device === "string" ? m.device : undefined, format: formatOf(m) } : null;
   }
 
   async pullManifest(): Promise<Manifest | null> {
@@ -284,8 +322,8 @@ export class GitHubSync {
     const media = snap.media ?? {};
     if (Object.keys(media).length) await emit("media.json", "m2:" + Object.keys(media).sort().join(","), () => stable(media));
     if (snap.mastery && (snap.mastery.log.length || Object.keys(snap.mastery.kept).length)) await emit("mastery.json", `m2:${snap.mastery.log.length}:${Object.keys(snap.mastery.kept).length}:${snap.mastery.log.reduce((a, b) => a + b.at, 0)}:${Object.values(snap.mastery.kept).reduce((a, b) => a + b, 0)}`, () => stable({ ...snap.mastery, log: [...snap.mastery!.log].sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)) }));
-    if (snap.improve && Object.keys(snap.improve).length) await emit("improve.json", `i2:${Object.keys(snap.improve).length}:${Object.values(snap.improve).reduce((a, b) => a + b.m, 0)}`, () => stable(snap.improve));
-    if (snap.hooks && Object.keys(snap.hooks).length) await emit("hooks.json", "h2:" + Object.keys(snap.hooks).length + ":" + Object.values(snap.hooks).reduce((a, b) => a + b.m, 0), () => stable(snap.hooks));
+    if (snap.improve && Object.keys(snap.improve).length) await emit("improve.json", `i2:${Object.keys(snap.improve).length}:${Object.values(snap.improve).reduce((a, b) => a + (Number((b as any)?.m) || 0), 0)}:${h32(stable(Object.values(snap.improve).filter((b) => typeof (b as any)?.m !== "number")))}`, () => stable(snap.improve));
+    if (snap.hooks && Object.keys(snap.hooks).length) await emit("hooks.json", "h2:" + Object.keys(snap.hooks).length + ":" + Object.values(snap.hooks).reduce((a, b) => a + (Number((b as any)?.m) || 0), 0) + ":" + h32(stable(Object.values(snap.hooks).filter((b) => typeof (b as any)?.m !== "number"))), () => stable(snap.hooks));
     if (snap.mediaIndex && Object.keys(snap.mediaIndex).length) await emit("media/index.json", "i2:" + Object.keys(snap.mediaIndex).length + ":" + Object.values(snap.mediaIndex).reduce((a, b) => a + b.s, 0), () => stable(snap.mediaIndex));
     for (const w of Object.values(snap.mediaWants ?? {})) await emit(wantPath(w.id ?? w.device), `w${w.at}:${w.total}:${w.missing.length}`, () => JSON.stringify(w));
     const tombs = snap.tombstones ?? {};
@@ -318,7 +356,7 @@ export class GitHubSync {
 
   /** Download every remote file whose hash differs from `known` and return the parsed remote snapshot parts. */
   async pullChanged(manifest: Manifest, known: Record<string, string>, progress?: Progress): Promise<Partial<SyncSnapshot> & { files: Record<string, string> }> {
-    const changed = Object.entries(manifest.files).filter(([p, h]) => known[p] !== h);
+    const changed = Object.entries(manifest.files).filter(([p, h]) => known[p] !== h && knownFile(p)); // (2.4: a file a newer Yuzu added is left where it is)
     const out: Partial<SyncSnapshot> & { files: Record<string, string> } = { files: {} };
     let doneCount = 0;
     const parsed: [string, any][] = [];
@@ -365,12 +403,16 @@ export class GitHubSync {
 
   /** Commit the given files (only those whose hash differs from the remote manifest). Returns the new manifest. */
   async push(hashes: Record<string, string>, make: (path: string) => string, remote: Manifest | null, device: string, progress?: Progress, counts?: Manifest["counts"], blobs: { path: string; bytes: Uint8Array }[] = []): Promise<{ manifest: Manifest; commit: string | null; pushed: number; bytes: number }> {
+    // 2.4: never on top of a newer Yuzu's data (the store stops before this; here is the last line of defence).
+    if (isNewerFormat(remote)) throw new SyncError(NEWER_YUZU, "newer");
     const toWrite = await filesToWrite(hashes, make, remote);
+    // 2.4: what this Yuzu has no name for (manifest fields, files) is carried over as it is, and never deleted.
+    const over = carriedOver(remote);
     const stored: Record<string, string> = { ...(remote?.stored ?? {}) };
-    for (const p of Object.keys(stored)) if (!(p in hashes)) delete stored[p];
+    for (const p of Object.keys(stored)) if (!(p in hashes) && !(p in over.files)) delete stored[p];
     const realOf = (p: string) => stored[p] ?? p;
-    const toDelete = remote ? Object.keys(remote.files).filter((p) => !(p in hashes)).map((p) => remote.stored?.[p] ?? p) : [];
-    const manifest: Manifest = { version: 1, files: hashes, updatedAt: Date.now(), device, stored, counts, commits: (remote?.commits ?? 0) + 1 };
+    const toDelete = remote ? Object.keys(remote.files).filter((p) => !(p in hashes) && knownFile(p)).map((p) => remote.stored?.[p] ?? p) : [];
+    const manifest: Manifest = { ...over.extra, version: 1, format: DATA_FORMAT, files: { ...over.files, ...hashes }, updatedAt: Date.now(), device, stored, counts, commits: (remote?.commits ?? 0) + 1 };
     if (!toWrite.length && !toDelete.length && !blobs.length) return { manifest: remote ?? manifest, commit: null, pushed: 0, bytes: 0 };
     const baseCommit = await this.head();
     if (this.seenHead !== undefined && this.seenHead !== null && baseCommit !== this.seenHead) throw new SyncError("Another device synced in the meantime", "conflict");
@@ -433,7 +475,7 @@ export class GitHubSync {
     if (!headSha || (this.seenHead && headSha !== this.seenHead)) return false; // someone else is syncing; try another time
     const treeSha = (await this.api(`/git/commits/${headSha}`, {}, "read the last commit"))?.tree?.sha; if (!treeSha) return false;
     const manifestText = await this.readFile("manifest.json"); if (!manifestText) return false;
-    const m = JSON.parse(manifestText) as Manifest; m.commits = 0;
+    const m = JSON.parse(manifestText) as Manifest; if (isNewerFormat(m)) return false; /* 2.4: a newer Yuzu's history is not this one's to rewrite */ m.commits = 0;
     const mblob = await this.api("/git/blobs", { method: "POST", body: JSON.stringify({ content: utf8ToBase64(JSON.stringify(m)), encoding: "base64" }) }, "upload the manifest");
     const newTree = await this.api("/git/trees", { method: "POST", body: JSON.stringify({ base_tree: treeSha, tree: [{ path: "manifest.json", mode: "100644", type: "blob", sha: mblob.sha }] }) }, "build the commit");
     const commit = await this.api("/git/commits", { method: "POST", body: JSON.stringify({ message: `Yuzu: history compacted from ${device || "device"}`, tree: newTree.sha, parents: [] }) }, "create the commit");
@@ -477,7 +519,19 @@ export const COMPACT_EVERY = 300;
 
 /** Union of tombstones (later deletion time wins). */
 export function mergeTombstones(local: Record<string, number>, remote: Record<string, number>): Record<string, number> {
-  const out = { ...local }; for (const [k, t] of Object.entries(remote)) if ((out[k] ?? -1) < t) out[k] = t; return out;
+  // (2.4: an entry that is not a time can only come from a newer Yuzu: it is kept as it came)
+  const out = { ...local }; for (const [k, t] of Object.entries(remote)) { if (typeof t !== "number") { out[k] = t; continue; } if (typeof out[k] !== "number" || out[k] < t) out[k] = t; } return out;
+}
+/** Maps whose entries carry their own change time `m` (improve marks, personal hooks): the later entry wins, whole. 2.4: an entry
+ *  without a time (only a newer Yuzu can have written one) is taken as it came, so it is not dropped on the way through this device. */
+export function mergeStamped<T extends { m: number }>(local: Record<string, T>, remote: Record<string, T>): { merged: Record<string, T>; changed: boolean } {
+  let changed = false; const merged = { ...local };
+  for (const [k, v] of Object.entries(remote ?? {})) {
+    const rm = (v as { m?: unknown } | null)?.m;
+    if (typeof rm !== "number") { if (JSON.stringify(merged[k]) !== JSON.stringify(v)) { merged[k] = v; changed = true; } continue; }
+    if ((merged[k]?.m ?? -1) < rm) { merged[k] = v; changed = true; }
+  }
+  return { merged, changed };
 }
 /** FNV-1a in base 36: the short fingerprint a part stamp keeps of the value it stamped. */
 export function h32(s: string): string { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); }

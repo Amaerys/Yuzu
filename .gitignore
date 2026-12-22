@@ -3,3 +3,5 @@ test/e2e/shots/
 *.sqlite
 .dev.vars
 .wrangler/
+# his own deck's cards, used by one test file when present
+test/fixtures/v8-samples.json

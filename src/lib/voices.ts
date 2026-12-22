@@ -30,11 +30,22 @@ export function voicesFor(lang: string): SpeechSynthesisVoice[] {
 /** The voice the user picked for a language on this device ("" = Yuzu picks the best one). */
 export const pickedVoice = (lang: string) => get("yuzu-voice-" + prefix(lang)) ?? "";
 export function pickVoice(lang: string, name: string) { put("yuzu-voice-" + prefix(lang), name || null); }
-/** The voice that reads `lang`: the user's pick if the device still has it, else the best one there is. */
+/** A voice that is fetched from the internet as it speaks (Edge's "Online (Natural)" voices, Chrome's "Google Deutsch"). */
+export const onlineVoice = (v: SpeechSynthesisVoice | undefined | null) => !!v && (v.localService === false || /\bonline\b/i.test(v.name));
+/** The best voice for `lang` that is kept on the device (works with no connection), if there is one. */
+export function localVoiceFor(lang: string): SpeechSynthesisVoice | undefined { return voicesFor(lang).find((v) => !onlineVoice(v)); }
+const offline = () => { try { return typeof navigator !== "undefined" && navigator.onLine === false; } catch { return false; } };
+/** The voice that reads `lang`: the user's pick if the device still has it, else the best one there is.
+ *  2.4: with no connection, a voice kept on the device goes first: an online voice says nothing then, and hear-it cards were silent. */
 export function voiceFor(lang: string): SpeechSynthesisVoice | undefined {
   const list = voicesFor(lang); const want = pickedVoice(lang);
-  return (want && list.find((v) => v.name === want)) || list[0];
+  const usual = (want && list.find((v) => v.name === want)) || list[0];
+  if (usual && offline() && onlineVoice(usual)) return localVoiceFor(lang) ?? usual;
+  return usual;
 }
+let toldSilent = false;
+/** Say once (per start of the app) that nothing can be heard: the screens listen for "yuzu-voice-silent". */
+export function tellSilent(lang: string): void { if (toldSilent) return; toldSilent = true; try { window.dispatchEvent(new CustomEvent("yuzu-voice-silent", { detail: { lang } })); } catch { /* no window: nothing to tell */ } }
 /** Reading speed, 0.6 to 1.4 (1 = the voice's normal pace), this device only. */
 export function voiceSpeed(): number { const v = Number(get("yuzu-voice-speed")); return Number.isFinite(v) && v >= 0.5 && v <= 1.5 ? v : 1; }
 export function setVoiceSpeed(v: number) { put("yuzu-voice-speed", String(Math.round(v * 100) / 100)); }

@@ -43,7 +43,9 @@
 .typed-res .chip.ok { background: rgba(127,163,74,.2); color: #4e6e2a; }
 .typed-res .chip.near { background: rgba(232,160,40,.2); color: #8a5a0c; }
 .typed-res .chip.no { background: rgba(214,90,60,.18); color: #a33a22; }
-.slate .typed-res .chip.ok { color: #b6d68a; } .slate .typed-res .chip.near { color: #f2c46b; } .slate .typed-res .chip.no { color: #f29a82; }
+.slate .typed-res .chip.ok, .slate .dr-score.g4 b, .slate .dr-score.g3 b, .slate .dr-pairs-res li.ok b, .slate .dr-seq-right li.ok::marker { color: #b6d68a; }
+.slate .typed-res .chip.near, .slate .dr-score.g2 b { color: #f2c46b; }
+.slate .typed-res .chip.no, .slate .dr-score.g1 b, .slate .dr-pairs-res li.no b { color: #f29a82; }
 
 /* The session summary: what the toasts said (goal, matured, leeches) */
 .session-events { margin: 14px auto 0; max-width: 420px; text-align: left; padding: 8px 12px; border: 2px solid var(--line-soft); display: grid; gap: 4px; }

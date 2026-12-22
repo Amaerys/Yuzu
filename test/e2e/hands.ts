@@ -111,12 +111,12 @@ try {
   // ---- surprise (confident error) at the end of a session
   await page.evaluate(async () => { const y = (window as any).yuzu; const D = 86400000; const c = [...y.cards.values()][600]; y.cards.set(c.id, { ...c, state: "review", reps: 6, stability: 80, difficulty: 4, lastReview: Date.now() - 2 * D, due: Date.now() - 1000 }); await y.setFlag(c.id, 0); (window as any).__sure = c.id; });
   await page.evaluate(() => document.querySelectorAll("nav.tabs button")[1].dispatchEvent(new MouseEvent("click", { bubbles: true })));
-  await page.click("nav.tabs >> text=Library"); await page.click("button.chip:has-text('Flagged')").catch(() => {});
+  await page.click("nav.tabs >> text=Library"); await page.click("button.chip:has-text('Starred')").catch(() => {});
   await page.evaluate(() => { const y = (window as any).yuzu; return y; });
   // study just that card through a preset (Library: preview → Study)
   await page.evaluate(async () => { const y = (window as any).yuzu; await y.setFlag((window as any).__sure, 1); });
   await page.click("nav.tabs >> text=Today"); await page.click("nav.tabs >> text=Library"); await page.waitForTimeout(300);
-  await page.click("button.chip:has-text('Flagged')"); await page.waitForTimeout(300); await page.click("button:has-text('Study these')"); await page.waitForTimeout(400);
+  await page.click("button.chip:has-text('Starred')"); await page.waitForTimeout(300); await page.click("button:has-text('Study these')"); await page.waitForTimeout(400);
   await page.click("text=Show answer"); await page.click(".answer-bar .again"); await page.waitForTimeout(300);
   // the missed card returns in learning; finish the session
   for (let i = 0; i < 4 && (await page.locator("text=Show answer").count()); i++) { await page.click("text=Show answer"); await page.click(".answer-bar .good"); await page.waitForTimeout(200); }
@@ -126,7 +126,7 @@ try {
 
   // ---- Library: hold a category and a card
   await page.click("nav.tabs >> text=Library"); await page.waitForTimeout(300);
-  if (await page.locator("button.chip.orange:has-text('Flagged')").count()) await page.click("button.chip.orange:has-text('Flagged')");
+  if (await page.locator("button.chip.orange:has-text('Starred')").count()) await page.click("button.chip.orange:has-text('Starred')");
   await hold(page, ".tree-row"); ok("hold a category → its actions", await page.locator(".kit-sheet:has-text('Boss fight'), .kit-sheet:has-text('Pin to Today'), .kit-sheet:has-text('Unpin')").count() === 1);
   await page.keyboard.press("Escape"); await page.waitForTimeout(200);
   await page.click("text=/Show cards in/"); await page.waitForTimeout(300);

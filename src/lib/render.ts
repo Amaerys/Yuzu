@@ -26,6 +26,12 @@ function fieldMap(ctx: RenderCtx): Record<string, string> {
 }
 
 function stripHtml(s: string): string { return s.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " "); }
+/** Tags out for a one-line preview, with a space where one element ends and another begins: the end of a block, a line break, or
+ *  two elements side by side (a label's parts). stripHtml alone read "DiktatKapitel 01b · Das KöhlerfeuerThrough the smoke" in the
+ *  Library. A block's opening tag counts too (text, then a paragraph). A word with markup inside it (Kranken<b>haus</b>, d<u>em</u> Arzt) stays whole. (stripHtml itself is left as it is: the
+ *  {{text:Field}} filter and the tts text use it, and they must not gain spaces.) */
+const BLOCK_END = /<br\s*\/?>|<\/?(?:p|div|li|tr|td|th|h[1-6]|ul|ol|dl|dd|dt|table|thead|tbody|blockquote|section|article|header|footer|pre|figure|figcaption|summary|details|hr)\b[^>]*>|<\/[a-z][a-z0-9]*\s*>(?=\s*<[a-z])/gi;
+function previewText(s: string): string { return stripHtml(s.replace(BLOCK_END, (m) => m + " ")).replace(/\s+/g, " "); }
 
 function applyCloze(text: string, ord: number, side: "q" | "a"): string {
   const n = ord + 1;
@@ -152,7 +158,7 @@ export function renderCard(ctx: RenderCtx): { front: string; back: string; css: 
 /** Plain-text preview of a note (first non-empty field), for lists and duplicate detection. */
 export function noteTitle(note: Note, nt?: Notetype): string {
   for (const f of note.fields) {
-    const t = stripHtml(f.replace(clozeRe, (_, __, body) => body).replace(/\[sound:[^\]]+\]/g, "")).trim();
+    const t = previewText(f.replace(clozeRe, (_, __, body) => body).replace(/\[sound:[^\]]+\]/g, "")).trim();
     if (t) return t.length > 140 ? t.slice(0, 140) + "…" : t;
   }
   return nt?.name ? `(${nt.name}, empty)` : "(empty)";

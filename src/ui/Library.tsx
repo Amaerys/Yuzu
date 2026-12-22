@@ -26,9 +26,12 @@ import { isHousekeepingTag } from "../lib/search";
 
 let overMemo: { ids: string[]; set: Set<string> } | null = null;
 const overSet = () => { const ids = store.overfilled(); if (overMemo?.ids !== ids) overMemo = { ids, set: new Set(ids) }; return overMemo.set; };
+/** 2.4: goes up when the overfilled list changes (a large collection is measured in the background and the answer arrives a moment later). */
+let overGen = 0; let overGenIds: string[] | null = null;
+const overTick = () => { const ids = store.overfilled(); if (ids !== overGenIds) { overGenIds = ids; overGen++; } return overGen; };
 const FILTER_HINT: Record<string, string> = {
-  flagged: "Starred|Cards you starred (or flagged) while studying or here.", improve: "To improve|Cards marked “Needs improving” — send them to Claude from Settings → Cards to improve.",
-  overfilled: "Overfilled|Answers with too much on one card (long text or 6+ list items). One fact per card sticks better (Wozniak's minimum-information rule). Select them → Needs improving → Claude splits them.",
+  flagged: "Starred|Cards you starred while studying or here.", improve: "To improve|Cards marked “Needs improving” — send them to Claude from Settings → Cards to improve.",
+  overfilled: "Overfilled|Answers with too much on one card (over 700 characters or 8 or more list items). One fact per card sticks better (Wozniak's minimum-information rule). Open one to split or shorten it yourself, or select them → Needs improving to hand them to Claude.",
   leech: "Leeches|Cards you keep forgetting after learning them.", check: "Check due|Cards whose fact was last checked against its source (a guideline, a book) more than a year ago. Select them → Needs improving → Claude re-checks them.", suspended: "Paused|Kept with their history but never shown until unpaused.",
 };
 /** A card whose fact was last checked against its source over a year ago (Note.meta.checked, "2025-11" or "2025-11-03"). */
@@ -68,7 +71,7 @@ function Preview({ card: card0, onClose, onStudy, onTag, docked }: { card: Card;
   const mark = store.improveFor(note.id);
   if (sub === "edit") return <NoteEditor card={card} onClose={() => setSub(null)} onTag={onTag} />;
   if (sub === "improve") return <ImproveSheet nids={[note.id]} onClose={() => setSub(null)} />;
-  const head = <>{card.flag ? <span className="chip orange">flagged</span> : null}{mark ? <span className="chip orange">to improve</span> : null}<span className="chip">{card.suspended ? "paused" : card.state}</span></>;
+  const head = <>{card.flag ? <span className="chip orange">starred</span> : null}{mark ? <span className="chip orange">to improve</span> : null}<span className="chip">{card.suspended ? "paused" : card.state}</span></>;
   const wrap = (children: ReactNode) => docked // a wide screen: beside the list instead of over it
     ? <aside className="lib-dock" aria-label="Preview"><div className="row" style={{ marginBottom: 8 }}><b className="grow">Preview</b>{head}<button className="icon-btn" aria-label="Close preview" onClick={onClose}><IconClose /></button></div>{children}</aside>
     : <Sheet title="Preview" closeLabel="Close preview" onClose={onClose} head={head}>{children}</Sheet>;
@@ -82,7 +85,7 @@ function Preview({ card: card0, onClose, onStudy, onTag, docked }: { card: Card;
         <button className="btn grow" onClick={() => setSub("improve")}>{mark ? "Change improve mark" : "Needs improving"}</button>
       </div>
       <div className="row" style={{ flexWrap: "wrap", gap: 6, marginTop: 6 }}>
-        <button className="btn grow" onClick={() => store.setFlag(card.id, card.flag ? 0 : 1)}>{card.flag ? "Unflag" : "Flag"}</button>
+        <button className="btn grow" onClick={() => store.setFlag(card.id, card.flag ? 0 : 1)}>{card.flag ? "Unstar" : "Star"}</button>
         <button className="btn grow" onClick={() => store.setSuspended(card.id, !card.suspended)}>{card.suspended ? "Unpause" : "Pause"}</button>
         <button className="btn danger grow" onClick={async () => { const n = store.cardsOfNote(note.id).length; if (!(await confirmSheet({ title: n > 1 ? `Delete this note and its ${n} cards?` : "Delete this card?", sub: "Review history goes too. You can undo right after.", yes: "Delete" }))) return; await store.deleteNotes([note.id]); onClose(); snackbar("Deleted", () => { store.undoDelete(); }); }}>Delete</button>
       </div>
@@ -229,7 +232,8 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
   }, [scopeCards, cardsOn, q, scores, sortBy, only, v]);
   const groupOf = (c: Card) => { const g = matches.all.filter((x) => x.nid === c.nid); return g.length ? g : [c]; };
   const matchedCards = () => scores ? matches.all.map((c) => ({ c, k: -scores.get(c.nid)! })).sort((a, b) => a.k - b.k).map((x) => x.c) : matches.all;
-  const filterCounts = useMemo(() => memoOn(scopeCards, "filters", () => { const k = { flagged: 0, improve: 0, suspended: 0, leech: 0, overfilled: 0, check: 0 }; const checkN = new Set<string>(); const over = overSet(); const overN = new Set<string>(); const notes = { improve: new Set<string>(), leech: new Set<string>() }; for (const c of scopeCards) { if (c.flag) k.flagged++; if (c.suspended) k.suspended++; if (store.improveFor(c.nid)) notes.improve.add(c.nid); if (store.noteFor(c)?.tags.includes("leech")) notes.leech.add(c.nid); if (over.has(c.nid)) overN.add(c.nid); if (checkDue(store.noteFor(c)?.meta?.checked)) checkN.add(c.nid); } k.overfilled = overN.size; k.check = checkN.size; k.improve = notes.improve.size; k.leech = notes.leech.size; return k; }), [scopeCards]);
+  const og = overTick();
+  const filterCounts = useMemo(() => memoOn(scopeCards, "filters" + og, () => { const k = { flagged: 0, improve: 0, suspended: 0, leech: 0, overfilled: 0, check: 0 }; const checkN = new Set<string>(); const over = overSet(); const overN = new Set<string>(); const notes = { improve: new Set<string>(), leech: new Set<string>() }; for (const c of scopeCards) { if (c.flag) k.flagged++; if (c.suspended) k.suspended++; if (store.improveFor(c.nid)) notes.improve.add(c.nid); if (store.noteFor(c)?.tags.includes("leech")) notes.leech.add(c.nid); if (over.has(c.nid)) overN.add(c.nid); if (checkDue(store.noteFor(c)?.meta?.checked)) checkN.add(c.nid); } k.overfilled = overN.size; k.check = checkN.size; k.improve = notes.improve.size; k.leech = notes.leech.size; return k; }), [scopeCards, og]);
   // The card list grows as you scroll (300 at a time) so a 90k-card deck opens at once and every card is still reachable.
   // 2.1: back to the first 300 only when what is listed changes (deck, search, filter, order), not every time a card is saved or a sync lands.
   const [shown, setShown] = useState(PAGE); useEffect(() => setShown(PAGE), [path, view, q, only, sortBy, cardsOn]);
@@ -308,7 +312,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
     { label: "Edit", onClick: () => setEditCard(card) },
     { label: "Card info", onClick: () => setInfoCard(card) },
     { label: n && store.improveFor(n.id) ? "Change improve mark" : "Needs improving…", onClick: () => n && setImproveFor([n.id]) },
-    { label: card.flag ? "Unflag" : "Flag", onClick: () => store.setFlag(card.id, card.flag ? 0 : 1) },
+    { label: card.flag ? "Unstar" : "Star", onClick: () => store.setFlag(card.id, card.flag ? 0 : 1) },
     { label: card.suspended ? "Unpause" : "Pause", onClick: async () => { await store.setSuspended(card.id, !card.suspended); snackbar(card.suspended ? "Unpaused" : "Paused", () => store.setSuspended(card.id, card.suspended)); } },
     { label: "Select", onClick: () => { setSelecting(true); setSelected(new Set(groupOf(card).map((x) => x.id))); } },
     { label: "Delete", danger: true, onClick: async () => { if (!n) return; const k = store.cardsOfNote(n.id).length; if (!(await confirmSheet({ title: k > 1 ? `Delete this note and its ${k} cards?` : "Delete this card?", sub: "Review history goes too. You can undo right after.", yes: "Delete" }))) return; await store.deleteNotes([n.id]); snackbar("Deleted", () => { store.undoDelete(); }); } },
@@ -320,7 +324,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
   const doBulk = async (action: Parameters<typeof store.bulk>[1]) => {
     const n = await store.bulk([...selected], action); setSelected(new Set()); setSelecting(false); if (!n) return;
     const cards = `${n.toLocaleString()} card${n === 1 ? "" : "s"}`;
-    const said = action.source ? `Moved ${cards} to ${action.source.replace(/::/g, " › ")}` : action.addTag ? `Tagged ${cards} “${action.addTag}”` : action.suspended !== undefined ? `${action.suspended ? "Paused" : "Unpaused"} ${cards}` : action.flag !== undefined ? (action.flag ? `Flagged ${cards}` : `Took the flag off ${cards}`) : `Changed ${cards}`;
+    const said = action.source ? `Moved ${cards} to ${action.source.replace(/::/g, " › ")}` : action.addTag ? `Tagged ${cards} “${action.addTag}”` : action.suspended !== undefined ? `${action.suspended ? "Paused" : "Unpaused"} ${cards}` : action.flag !== undefined ? (action.flag ? `Starred ${cards}` : `Took the star off ${cards}`) : `Changed ${cards}`;
     offerUndo(said, async () => { await store.undoBulkEdit(); });
   };
   const title = view === "smart" ? (smart?.name ?? "Smart decks") : node!.name;
@@ -381,7 +385,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
           </div>
           <div className="field"><input type="search" aria-label="Search cards and tags" placeholder="Search cards and tags here" title="Searches every field and the tags. tag:x searches tags only; #… or auto::… also searches housekeeping tags." value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape" && query) { e.preventDefault(); setQuery(""); } /* 2.1: Esc clears the search first; a second Esc goes back */ }} /></div>
           <div className="row" style={{ flexWrap: "wrap", gap: 6, margin: "-4px 0 10px" }}>
-            {([["flagged", "Flagged"], ["improve", "To improve"], ["overfilled", "Overfilled"], ["leech", "Leeches"], ["check", "Check due"], ["suspended", "Paused"]] as const).filter(([k]) => filterCounts[k] > 0 || only === k).map(([k, label]) => (
+            {([["flagged", "Starred"], ["improve", "To improve"], ["overfilled", "Overfilled"], ["leech", "Leeches"], ["check", "Check due"], ["suspended", "Paused"]] as const).filter(([k]) => filterCounts[k] > 0 || only === k).map(([k, label]) => (
               <button key={k} data-hint={FILTER_HINT[k]} className={"chip" + (only === k ? " orange" : "")} disabled={!filterCounts[k] && only !== k} onClick={() => setOnly(only === k ? null : k)}>{label} · {filterCounts[k].toLocaleString()}</button>))}
           </div>
           <div className={panes ? "lib-panes" : undefined}><div className="lib-pane-a">
@@ -412,14 +416,14 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
             <>
               <div className="row" id="lib-cards" style={{ marginTop: panes ? 0 : 18 }}>
                 <h2 className="grow list-head" style={{ margin: 0 }} aria-live="polite">{q && !scores ? "Searching…" : <>{matches.rows.length === matches.cards ? `${matches.cards.toLocaleString()} card${matches.cards === 1 ? "" : "s"}` : <>{matches.rows.length.toLocaleString()} notes <span className="small muted" style={{ whiteSpace: "nowrap" }}>· {matches.cards.toLocaleString()} cards</span></>}{matches.rows.length > 300 ? ", first 300 shown" : ""}{searching ? " · searching…" : ""}</>}</h2>
-                {matches.rows.length > 0 && !selecting && <button className="chip orange" onClick={() => { const pool = matchedCards(); onStudy(path, view, { preset: pool.filter((c) => only === "suspended" || !c.suspended).slice(0, 500), title: only ? { flagged: "Flagged cards", improve: "Cards to improve", leech: "Leeches", suspended: "Paused cards", overfilled: "Overfilled cards", check: "Cards to re-check" }[only] : `“${query}”` }); }}><IconPlay /> Study these</button>}
+                {matches.rows.length > 0 && !selecting && <button className="chip orange" onClick={() => { const pool = matchedCards(); onStudy(path, view, { preset: pool.filter((c) => only === "suspended" || !c.suspended).slice(0, 500), title: only ? { flagged: "Starred cards", improve: "Cards to improve", leech: "Leeches", suspended: "Paused cards", overfilled: "Overfilled cards", check: "Cards to re-check" }[only] : `“${query}”` }); }}><IconPlay /> Study these</button>}
                 <select className="chip" value={sortBy} onChange={(e) => setSort(e.target.value as any)} aria-label="Sort">{scores && <option value="best">best match</option>}<option value="due">by due</option><option value="new">newest</option><option value="state">by state</option><option value="deck">by deck</option></select>
                 <button className="chip" onClick={() => { setSelecting(!selecting); setSelected(new Set()); }}>{selecting ? "Cancel" : "Select"}</button>
                 {selecting && <button className="chip" onClick={() => setSelected(new Set(matchedCards().map((c) => c.id)))}>All {matches.cards.toLocaleString()} card{matches.cards === 1 ? "" : "s"}</button>}
               </div>
               {list.map((r) => (
                 <HoldRow key={r.card.id} className="list-row lazy-row" style={{ width: "100%", textAlign: "left" }} onHold={() => cardSheet(r.card, r.title)} swipe={selecting ? undefined : {
-                  right: { label: r.card.flag ? "Unflag" : "Flag", run: () => { const c = r.card, was = c.flag; store.setFlag(c.id, was ? 0 : 1); snackbar(was ? "Flag removed" : "Flagged", () => store.setFlag(c.id, was)); } },
+                  right: { label: r.card.flag ? "Unstar" : "Star", run: () => { const c = r.card, was = c.flag; store.setFlag(c.id, was ? 0 : 1); snackbar(was ? "Star removed" : "Starred", () => store.setFlag(c.id, was)); } },
                   left: { label: r.card.suspended ? "Unpause" : "Pause", tone: "warn", run: async () => { const c = r.card, was = c.suspended; await store.setSuspended(c.id, !was); snackbar(was ? "Unpaused" : "Paused", () => store.setSuspended(c.id, was)); } } }} onTap={() => { if (selecting) { const s = new Set(selected); const on = !s.has(r.card.id); for (const c of groupOf(r.card)) on ? s.add(c.id) : s.delete(c.id); setSelected(s); } else setPreview(r.card); }}>
                   {selecting && <input type="checkbox" readOnly checked={selected.has(r.card.id)} />}
                   <span className="t">{r.title}<div className="small muted" style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{r.card.source.split("::").slice(-2).join(" › ")}</div></span><span className={"chip " + (r.state === "new" ? "" : "orange")}>{r.state}</span>
@@ -436,11 +440,11 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
           <span className="small">{selected.size.toLocaleString()} card{selected.size === 1 ? "" : "s"} selected</span>
           <button className="btn primary" onClick={() => { const cards = [...selected].map((id) => store.cards.get(id)!).filter(Boolean); setSelecting(false); setSelected(new Set()); onStudy(path, view, { preset: cards, title: `${cards.length} selected` }); }}>Study</button>
           <button className="btn" onClick={() => doBulk({ suspended: true })}>Pause</button>
-          <button className="btn" onClick={() => doBulk({ flag: 1 })}>Flag</button>
+          <button className="btn" onClick={() => doBulk({ flag: 1 })}>Star</button>
           <button className="btn" onClick={() => setTagTo("")}>Tag</button>
           <button className="btn" aria-haspopup="dialog" onClick={() => setSheet({ title: `${selected.size.toLocaleString()} selected`, items: [ /* 03-12: the rest of the bulk actions, so the bar stays one row */
             { label: "Unpause", onClick: () => doBulk({ suspended: false }) },
-            { label: "Unflag", onClick: () => doBulk({ flag: 0 }) },
+            { label: "Unstar", onClick: () => doBulk({ flag: 0 }) },
             { label: "Move to a category…", onClick: () => setMoveTo("") },
             { label: "Set system…", onClick: () => setClassify("System") },
             { label: "Set specialty…", onClick: () => setClassify("Specialty") },

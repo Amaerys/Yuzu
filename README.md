@@ -1,12 +1,37 @@
 # Yuzu
 
-Spaced repetition for medicine. A progressive web app: install it on Android, iPhone, tablet or desktop from the browser.
+Flashcards with spaced repetition (FSRS), for any subject: languages, medicine, story decks that are played line by line. A progressive web app: open it in the browser and install it on Android, iPhone, a tablet or a desktop. It keeps everything on the device and works offline; sync and the two server helpers below are optional.
 
 - `src/` — source (React + TypeScript, no framework beyond that)
-- `docs/` — built app. Cloudflare (Worker citrus-yuzu, settings in `wrangler.jsonc`) puts it live at yuzu.citrusgrove.dev on every push to main.
+- `docs/` — the built app, plain static files. The owner's copy is served by Cloudflare (Worker citrus-yuzu, settings in `wrangler.jsonc`) at yuzu.citrusgrove.dev on every push to main.
+- `worker/` — two optional server helpers under `/api/` (see "Host it yourself")
 - `test/` — unit tests (`npm test`) and browser tests (`npm run e2e`)
 
-Build: `npm run build`. Imports Anki `.colpkg` / `.apkg` files (media-free) with full review history, scheduled with FSRS.
+Build: `npm run build`. Imports Yuzu deck files (`.json`) and Anki `.colpkg` / `.apkg` files (media-free) with full review history.
+
+## Back up
+Everything is in Settings › Backups and data. No account is needed.
+- **Quick backup** saves one small file with what cannot be rebuilt: your reviews, each card's schedule, your settings and your hooks.
+- **Full backup** saves that plus the text of every card. Use this one before a new device, a browser reset or clearing site data.
+- Neither file holds pictures or sounds. Save those with **Save media file** in Settings › Images and sounds.
+- Books and PDFs on the Read shelf are in no backup and do not sync. Keep your own copies of those files.
+- With Google Drive or GitHub connected (Settings › Sync settings), cards, progress and settings are also copied there at every sync. A file you saved yourself is still the safest copy.
+
+## Restore on a new device
+1. Open Yuzu in the browser of the new device and install it if you like.
+2. If you sync: Settings › Sync settings, connect the same Google account (or GitHub repository) and press Sync. Cards, progress and settings come back.
+3. If you do not sync: Settings › Backups and data › **Restore backup** and pick your full backup file. It is merged with whatever is on the device; nothing is deleted. A quick backup alone brings back progress only, so import your deck files first (Settings › Import), then restore it.
+4. Pictures and sounds: Settings › Images and sounds, choose the media file you saved.
+5. Books and PDFs: add them to the Read shelf again from your own copies.
+
+## Host it yourself
+The app is the `docs/` folder and nothing else. Copy that folder to any web host that serves static files over https (Cloudflare Pages, Netlify, GitHub Pages, a folder on your own server) and open its address. https is needed for installing the app and for offline use. No build step and no database are needed; each person's cards stay in their own browser.
+
+Two things are answered by a small server (`worker/`, a Cloudflare Worker) and are optional. Without them the app still studies, imports, backs up and syncs:
+- `/api/google…` keeps a device signed in to Google. Without it, Google's sign-in lasts about an hour and Drive sync then asks for one tap. Details below.
+- `/api/grade` is the "Check with AI" button on typed answers. It is off until switched on in Settings › Language and voice. Without the endpoint or its key (`ANTHROPIC_API_KEY`) the button says the AI check isn't working; every card still grades as usual.
+
+One more thing depends on the address: Google only signs in on addresses listed in the Google client (see below). On your own address, make your own Google client and enter its id in Yuzu under Settings › Sync settings › Client ID (advanced), or sync through GitHub, which works from any address.
 
 ## Development
 - `npm run check` — type check (libs and UI), unit tests, build, browser e2e (phone + desktop) and the two-device sync e2e through a fake GitHub.

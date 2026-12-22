@@ -2,14 +2,16 @@
 // A deck can mark them itself: <span data-yuzu-who="person|place|thing" data-yuzu-name="Faust">Faustens</span>.
 // Without marks Yuzu looks for names: capitalised words that come up 3 times or more, are never written small, seldom follow
 // an article or a possessive, and are not words your vocab cards teach. That finds most names and a few ordinary nouns.
+import { htmlText } from "./htmltext";
 export type WhoKind = "person" | "place" | "thing" | "name";
-export interface WhoLine { deck: string; html: string; text: string }
+export interface WhoLine { deck: string; html: string; text: string; /** false: an exercise, not a line of the story: marked names in it count, no names are guessed from it (2.4) */ guess?: boolean }
 export interface Who { name: string; kind: WhoKind; n: number; first: { deck: string; line: string }; last: { deck: string; line: string } }
 
 const DET = new Set("der die das den dem des ein eine einen einem einer eines kein keine keinen keinem keiner keines mein meine meinen meinem meiner meines dein deine deinen deinem deiner deines sein seine seinen seinem seiner seines ihr ihre ihren ihrem ihrer ihres unser unsere unseren unserem unserer euer eure euren eurem eurer jeder jede jedes jeden jedem dieser diese dieses diesen diesem jener jene jenes welche welcher welches manche solche im am zum zur vom beim ins ans aufs alle viele wenige zwei drei vier fünf zehn hundert".split(" "));
 const SUFFIX = /(ung|heit|keit|schaft|nis|tion|tät|ismus|ment|enz|anz|ik|ie|ei|ling|tum|ur)$/;
 const STOP = /^[.!?:;„“"»«–—(]$/;
 const plain = (html: string) => html.replace(/<small[^>]*>[\s\S]*?<\/small>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&[a-z]+;/g, " ").replace(/\{\{c\d+::([^}]*?)(::[^}]*)?\}\}/g, "$1");
+const labelFree = (html: string) => htmlText(html.replace(/<small[^>]*>[\s\S]*?<\/small>/gi, " ").replace(/\{\{c\d+::([^}]*?)(::[^}]*)?\}\}/g, "$1"), { skipLabels: true }) || plain(html);
 const snippet = (text: string, name: string) => {
   const parts = text.split(/(?<=[.!?])\s+/); const s = parts.find((p) => p.includes(name)) ?? text; const t = s.replace(/\s+/g, " ").trim();
   return t.length > 150 ? t.slice(0, 147).trimEnd() + "…" : t;
@@ -25,8 +27,9 @@ export function whoIsWho(lines: WhoLine[], known: (word: string) => boolean): Wh
   for (const l of lines) {
     const text = l.text || plain(l.html);
     for (const m of l.html.matchAll(/<[^>]*data-yuzu-who=["'](person|place|thing)["'][^>]*>([^<]*)</gi)) {
-      const named = /data-yuzu-name=["']([^"']+)["']/i.exec(m[0])?.[1]; const name = (named ?? m[2]).trim(); if (name) note(marked, name, m[1].toLowerCase() as WhoKind, l, text.includes(m[2]) ? text : plain(l.html));
+      const named = /data-yuzu-name=["']([^"']+)["']/i.exec(m[0])?.[1]; const name = (named ?? m[2]).trim(); if (name) note(marked, name, m[1].toLowerCase() as WhoKind, l, text.includes(m[2]) ? text : labelFree(l.html)); // (2.4: without the page's label: "✠ Kapitel 01b · Das Köhlerfeuer Der Alte …" was the snippet)
     }
+    if (l.guess === false) continue;
     const toks = text.match(/[\p{L}-]+|[.!?:;„“"»«–—(]/gu) ?? [];
     toks.forEach((w, i) => {
       if (/^\p{Ll}/u.test(w)) { small.add(w.toLowerCase()); return; }

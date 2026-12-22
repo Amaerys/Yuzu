@@ -11,9 +11,10 @@ import { whoIsWho, type Who } from "../lib/whoswho";
 import { stories } from "../lib/story";
 import { SayIt, canRecord } from "./SayIt";
 import { codexView, codexFor } from "../lib/codex";
+import { isNarrative } from "../lib/narrative";
 import { sanitizeHtml } from "../lib/sanitize";
 
-interface Seen { nid: string; deck: string; de: string; en: string; html: string }
+interface Seen { nid: string; deck: string; de: string; en: string; html: string; /** a line of the story (not an exercise's instruction or a quiz question) */ story: boolean }
 const strip = (html: string) => htmlText(html.replace(/<(small|span)\b[^>]*>/gi, " "), { skipLabels: true });
 
 /** The lines of a story already seen, in story order. */
@@ -24,7 +25,7 @@ function seenLines(root: string): Seen[] {
   for (const nid of store.lineOrder(root, true).nids) {
     if (!seen.has(nid)) continue; const n = store.notes.get(nid); if (!n) continue; const nt = store.notetypes.get(n.ntid);
     const de = lineText(n, nt, { lang }).replace(/\[tts:[^\]]*\]/g, "").trim(); if (!de) continue;
-    out.push({ nid, deck: deckOf.get(nid) ?? root, de, en: nt?.kind === "cloze" ? strip(n.fields[1] ?? "").slice(0, 240) : "", html: n.fields.join(" ") });
+    out.push({ nid, deck: deckOf.get(nid) ?? root, de, en: nt?.kind === "cloze" ? strip(n.fields[1] ?? "").slice(0, 240) : "", html: n.fields.join(" "), story: isNarrative(n, nt) });
   }
   return out;
 }
@@ -33,6 +34,8 @@ const chapterName = (root: string, deck: string) => (deck === root ? root.split(
 export function StoryExtras({ root, deck, mode, onClose }: { root: string; deck?: string; mode: "listen" | "who"; onClose: () => void }) {
   const [tab, setTab] = useState(mode);
   const lines = useMemo(() => seenLines(root), [root]);
+  // 2.4: Listen reads the story: its pages and sentences, not the instruction of every exercise between them
+  const told = useMemo(() => lines.filter((l) => l.story), [lines]);
   const title = root.split("::").pop();
   return (
     <div className="story-gate" role="dialog" aria-label={tab === "listen" ? "Listen to the story" : "Who's who"} onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}>
@@ -43,7 +46,7 @@ export function StoryExtras({ root, deck, mode, onClose }: { root: string; deck?
         </div>
         <span className="door-k">{title}</span>
         {!lines.length && !(tab === "who" && codexFor(store.settings.codex, root).length) ? <p className="small muted">Nothing seen yet. Study a few story lines first; both pages fill in as you read.</p>
-          : tab === "listen" ? <Listen root={root} lines={lines} start={deck} /> : <WhoPage root={root} lines={lines} />}
+          : tab === "listen" ? (told.length ? <Listen root={root} lines={told} start={deck} /> : <p className="small muted">No story lines seen yet. Listen fills in as you read the story.</p>) : <WhoPage root={root} lines={lines} />}
       </div>
     </div>
   );
@@ -96,11 +99,13 @@ function Listen({ root, lines, start }: { root: string; lines: Seen[]; start?: s
 function WhoPage({ root, lines }: { root: string; lines: Seen[] }) {
   const hideKey = "yuzu-notname-" + root; const [hidden, setHidden] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(hideKey) ?? "[]"); } catch { return []; } });
   const who = useMemo<Who[]>(() => {
-    const lex = store.lexicon(); return whoIsWho(lines.map((l) => ({ deck: l.deck, html: l.html, text: l.de })), (w) => lex.has(normWord(w)));
+    const lex = store.lexicon(); return whoIsWho(lines.map((l) => ({ deck: l.deck, html: l.html, text: l.de, guess: l.story })), (w) => lex.has(normWord(w)));
   }, [lines]);
   const hide = (name: string) => { const next = [...hidden, name]; setHidden(next); try { localStorage.setItem(hideKey, JSON.stringify(next)); } catch { /* fine */ } };
   const shown = who.filter((w) => !hidden.includes(w.name));
   const marked = shown.filter((w) => w.kind !== "name"); const found = shown.filter((w) => w.kind === "name");
+  // 2.4: a deck that marks its people and places is the list; Yuzu's own guesses ("Kapitel 10×, Abend, Guten") stay folded away
+  const [guesses, setGuesses] = useState(false); const showFound = found.length > 0 && (marked.length === 0 || guesses);
   const s = stories().find((x) => x.root === root);
   const said: { deck: string; t: string }[] = [];
   for (const [nid, v] of Object.entries(store.settings.storySaid ?? {})) { if (!v) continue; const src = store.cardsOfNote(nid)[0]?.source; if (src && (src === root || src.startsWith(root + "::"))) said.push({ deck: src, t: v.t }); }
@@ -117,7 +122,8 @@ function WhoPage({ root, lines }: { root: string; lines: Seen[] }) {
       <Codex root={root} />
       <p className="small muted">From the {lines.length.toLocaleString()} lines you've seen{s ? ` of ${s.total.toLocaleString()}` : ""}. Nothing from further on.</p>
       {(["person", "place", "thing"] as const).map((k) => { const ws = marked.filter((w) => w.kind === k); return ws.length ? <section key={k}><h3>{kindName[k]}</h3><ol className="who-list">{ws.map(row)}</ol></section> : null; })}
-      {found.length > 0 && <section><h3>Names that come up</h3><p className="small muted">Found by Yuzu: capitalised words that keep coming back and aren't on your vocab cards. A few may be ordinary words; tap Not a name to drop one.</p><ol className="who-list">{found.slice(0, 60).map(row)}</ol></section>}
+      {showFound && <section><h3>Names that come up</h3><p className="small muted">Found by Yuzu: capitalised words that keep coming back and aren't on your vocab cards. A few may be ordinary words; tap Not a name to drop one.</p><ol className="who-list">{found.slice(0, 60).map(row)}</ol></section>}
+      {found.length > 0 && marked.length > 0 && !guesses && <button className="link-btn small" data-testid="who-guesses" onClick={() => setGuesses(true)}>Show {found.length.toLocaleString()} more {found.length === 1 ? "name" : "names"} Yuzu guessed</button>}
       {said.length > 0 && <section><h3>Your choices</h3><ol className="who-list">{said.map((v, k) => <li key={k} className="who-row"><span>“{v.t}”</span><span className="small muted">{chapterName(root, v.deck)}</span></li>)}</ol></section>}
       {flags.length > 0 && <section><h3>What the story remembers</h3><ul className="who-list">{flags.map(([k, v]) => <li key={k} className="who-row"><span>{k.replace(/[_-]+/g, " ")}</span><span className="small muted">{v === "1" ? "yes" : v.replace(/[_-]+/g, " ")}</span></li>)}</ul></section>}
       {hidden.length > 0 && <button className="link-btn small" onClick={() => { setHidden([]); try { localStorage.removeItem(hideKey); } catch { /* fine */ } }}>Show the {hidden.length} hidden</button>}
@@ -139,10 +145,11 @@ function Codex({ root }: { root: string }) {
   return (
     <section className="codex" data-testid="codex">
       <h3>Codex <span className="small muted">{opened} of {view.length} found</span></h3>
-      {(["person", "place", "thing", "thread", "concept", "other"] as const).map((k) => { const es = view.filter((e) => e.kind === k); return es.length ? <div key={k} className="codex-kind"><h4>{names[k]}</h4><ul className="codex-list">{es.map((e) => e.open
+      {(["person", "place", "thing", "thread", "concept", "other"] as const).map((k) => { const all = view.filter((e) => e.kind === k); const es = all.filter((e) => e.open); /* 2.4: the found ones, and how many of the kind there are; one "???" tile per entry not found yet was 193 tiles at chapter 2 */ return all.length ? <div key={k} className="codex-kind"><h4>{names[k]} <span className="small muted" data-testid="codex-count">{es.length} of {all.length}</span></h4>{es.length > 0 && <ul className="codex-list">{es.map((e) => e.open
         ? <li key={e.id} className={"codex-e" + (open === e.id ? " on" : "")}><button className="codex-t" aria-expanded={open === e.id} onClick={() => setOpen(open === e.id ? null : e.id)}>{img(e.img) && <img src={img(e.img)!} alt="" loading="lazy" />}<b>{e.title}</b>{e.bodies.length > 1 && <span className="chip small">{e.bodies.length - 1} new</span>}</button>
           {open === e.id && <div className="codex-b">{e.bodies.map((b, i) => <div key={i} dangerouslySetInnerHTML={{ __html: sanitizeHtml(b) }} />)}</div>}</li>
-        : <li key={e.id} className="codex-e locked" aria-label="Not found yet"><span className="codex-t"><b>???</b></span></li>)}</ul></div> : null; })}
+        : null)}</ul>}</div> : null; })}
+      {opened < view.length && <p className="small muted" data-testid="codex-more">{(view.length - opened).toLocaleString()} more to find as you read.</p>}
     </section>
   );
 }

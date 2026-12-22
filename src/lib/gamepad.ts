@@ -110,7 +110,10 @@ function focusables(): HTMLElement[] {
 function move(dir: 1 | -1, list = focusables()) {
   if (!list.length) return;
   const cur = document.activeElement as HTMLElement | null; let i = cur ? list.indexOf(cur) : -1;
-  i = i < 0 ? (dir > 0 ? 0 : list.length - 1) : (i + dir + list.length) % list.length; // wraps at either end
+  // 2.4: with nothing in focus the pad starts at the button a screen marks as its main one (the end of a session: Keep going or
+  // Done; the first A used to land on ✕, and a second A then left)
+  const first = i < 0 ? list.findIndex((el) => el.hasAttribute("data-pad-first")) : -1;
+  i = first >= 0 ? first : i < 0 ? (dir > 0 ? 0 : list.length - 1) : (i + dir + list.length) % list.length; // wraps at either end
   const el = list[i]; document.documentElement.dataset.nav = "keys"; lastFocusEl()?.classList.remove("pad-focus"); el.classList.add("pad-focus"); lastFocusRef = new WeakRef(el);
   try { (el as any).focus({ focusVisible: true, preventScroll: true }); } catch { el.focus(); }
   el.scrollIntoView({ block: "nearest", behavior: document.documentElement.dataset.effects === "off" ? "auto" : "smooth" }); // "Animations off" is honoured here too
@@ -136,13 +139,19 @@ function press(b: number) {
   }
   const overlay = open || (!!active && active.tagName === "TEXTAREA");
   if (studying() && !overlay) {
+    if (document.querySelector("[data-testid=chapter-card]")) { key(b === B ? "Escape" : " "); return; }
     if (active?.tagName === "INPUT" && !active.closest(".game")) active.blur(); // the typed-answer box: the pad answers the card, not the box (a drill's own boxes keep the focus: the D-pad walks on from them)
     const opts = [...document.querySelectorAll<HTMLElement>(".study .mcq-opt:not([disabled])")];
     if (opts.length) { // multiple choice, front: move a highlight, A confirms; ← → do nothing (no instant wrong pick)
       if (b === UP || b === DOWN) { move(b === DOWN ? 1 : -1, opts); return; }
-      if (b === LEFT || b === RIGHT) return;
-      if (b === A && active && opts.includes(active)) { active.click(); return; }
+      // 2.4: a two-way card shows ← and → on its sides: the D-pad's ← → pick them, as the arrow keys do (they did nothing)
+      if (b === LEFT || b === RIGHT) { if (opts.length === 2 && document.querySelector(".study .mcq.duel")) key(b === LEFT ? "ArrowLeft" : "ArrowRight"); return; }
+      // 2.4: A with no option highlighted yet highlights the first one. It used to flip the card unanswered, and a second A then saved a grade.
+      if (b === A) { if (active && opts.includes(active)) active.click(); else move(1, opts); return; }
     }
+    // (options hidden until the answer was said, "Harder as you learn": A shows them)
+    const ladder = !opts.length && (b === A || b === UP || b === DOWN || b === LEFT || b === RIGHT) ? document.querySelector<HTMLElement>(".study .mcq [data-testid=ladder-show]") : null;
+    if (ladder) { if (b === A) ladder.click(); return; }
     // 2.1: a card that is played (build the sentence, match the pairs, put in order, a table, find the mistake…): the D-pad walks
     // its buttons and boxes and A presses the one in focus. Before, the D-pad sent 1–4 (which only took the first four tiles)
     // and A flipped the card unplayed. With nothing in the panel focused yet, A still shows the answer.
@@ -152,7 +161,12 @@ function press(b: number) {
       if (list.length && (b === UP || b === LEFT)) { move(-1, list); return; }
       if (list.length && (b === DOWN || b === RIGHT)) { move(1, list); return; }
       if (b === A && active && panel.contains(active) && active !== document.body) { active.click(); if (isText(active)) textTip(active); return; }
+      // 2.4: A with nothing in a drill, the tiles or the pairs in focus yet goes to its first control. It used to skip the exercise
+      // (the answer came up unplayed and counted as Again). A scene, a picture and a bench take A themselves, as before.
+      // (the first control that does the exercise: past its loudspeaker and its Hint link, which the D-pad still reaches)
+      if (b === A && list.length && panel.matches(".drill, .order-game, .match-game")) { const main = list.find((el) => !el.matches(".yz-say, .link-btn")); move(1, main ? [main] : list); return; }
     }
+    if ((b === MENU || b === Y || b === X) && isText(active)) active.blur();
     if (b === A) key(" "); else if (b === B) key("Escape"); else if (b === X) key("z", { ctrlKey: true }); else if (b === Y) key("i"); else if (b === MENU) key("m");
     else if (b === LEFT) key("1"); else if (b === DOWN) key("2"); else if (b === RIGHT) key("3"); else if (b === UP) key("4");
     return;
@@ -166,7 +180,7 @@ function press(b: number) {
   else if (b === X && document.querySelector(".study")) key("z", { ctrlKey: true }); // the end-of-session screen: X still takes back the last answer
   else if (b === Y) { const h = cur?.closest?.("[data-hold]"); if (h) { const r = h.getBoundingClientRect(); h.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: r.left + Math.min(40, r.width / 2), clientY: r.bottom - 4 })); } }
   else if (b === LB || b === RB) window.dispatchEvent(new CustomEvent("yuzu-tab", { detail: b === LB ? -1 : 1 }));
-  else if (b === MENU) { if (studying()) key("m"); else window.dispatchEvent(new CustomEvent("yuzu-study")); } // over study: Menu closes the card menu again
+  else if (b === MENU) { if (studying()) { if (cur && isText(cur) && cur.closest(".game")) cur.blur(); key("m"); } else window.dispatchEvent(new CustomEvent("yuzu-study")); } // over study: Menu closes the card menu again
   else if (b === VIEW) key("?");
 }
 function loop() {

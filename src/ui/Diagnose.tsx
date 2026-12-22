@@ -14,7 +14,7 @@ export function DiagnoseSheet({ onClose }: { onClose: () => void }) {
       // "Tune to my history" changes the scheduler's weights: keep the old ones so the tune can be undone too.
       const w0 = store.settings.scheduler.w, fit0 = store.settings.fit;
       const r = await store.applyFix(c);
-      const undo = r.undo ?? (c.fix?.kind === "tune" && store.settings.scheduler.w !== w0 ? async () => { await store.saveSettings({ scheduler: { ...store.settings.scheduler, w: w0 }, fit: fit0 }); await store.rebuildMemory(); } : undefined);
+      const undo = r.undo ?? (c.fix?.kind === "tune" && store.settings.scheduler.w !== w0 ? async () => { await store.saveSettings({ scheduler: { ...store.settings.scheduler, w: w0 }, fit: fit0 }); /* 2.4: this fix no longer re-dates cards, so its undo has none to put back */ } : undefined);
       setDone((x) => [...x, c.id]); setApplied((x) => [...x, { id: c.id, title: c.fix?.label ?? c.title, message: r.message, undo }]); snackbar(r.message);
     } catch (e: any) { snackbar(e?.message ?? String(e)); } finally { setBusy(null); }
   }

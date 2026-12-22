@@ -2,7 +2,7 @@
 export const RATING_WORDS: Record<string, string[]> = { "1": ["again", "forgot", "wrong", "no", "miss"], "2": ["hard", "difficult"], "3": ["good", "okay", "ok", "right", "yes", "correct", "got it", "next"], "4": ["easy", "perfect"] };
 export const LETTER_WORDS: Record<string, string[]> = { "0": ["a", "alpha", "option a", "first"], "1": ["b", "bravo", "option b", "second"], "2": ["c", "charlie", "option c", "third"], "3": ["d", "delta", "option d", "fourth"], "4": ["e", "echo", "option e", "fifth"] };
 import { htmlText } from "./htmltext";
-import { dress } from "./voices";
+import { dress, localVoiceFor, onlineVoice, tellSilent } from "./voices";
 const w = (): any => (typeof window !== "undefined" ? window : {});
 /** The device can read aloud (hands-free also needs it to listen). */
 export const canSpeak = () => typeof speechSynthesis !== "undefined" && typeof (w().SpeechSynthesisUtterance) === "function";
@@ -20,19 +20,30 @@ export function backOnly(back: string): string { const m = /<hr[^>]*id=["']?answ
 
 let current: SpeechSynthesisUtterance | null = null;
 export function speaking(): boolean { try { return typeof speechSynthesis !== "undefined" && !!current && (speechSynthesis.speaking || speechSynthesis.pending); } catch { return false; } }
-/** Say `text` in `lang` (the device's voice for it); `slow` reads it at a learner's pace. */
+/** Say `text` in `lang` (the device's voice for it); `slow` reads it at a learner's pace.
+ *  2.4: when the voice is an online one and it never starts (no connection, or the voice service fails), the line is said
+ *  once more with a voice kept on the device; with none there, the app is told once so it can say why nothing is heard. */
 export function speak(text: string, lang = "en-US", slow = false, /** a card's own pace on top of the chosen speed (dictation cards ask for 0.85) */ pace?: number): Promise<void> {
+  if (!text || typeof speechSynthesis === "undefined") return Promise.resolve();
+  return say(text, lang, slow, pace).then((r) => {
+    if (r !== "silent") return;
+    const local = localVoiceFor(lang); if (!local) { tellSilent(lang); return; }
+    return say(text, lang, slow, pace, local).then(() => undefined);
+  });
+}
+/** One try. "silent": an online voice that never began and was not cut off by another line. */
+function say(text: string, lang: string, slow: boolean, pace: number | undefined, voice?: SpeechSynthesisVoice): Promise<"done" | "silent"> {
   return new Promise((resolve) => {
-    if (!text || typeof speechSynthesis === "undefined") return resolve();
-    try { speechSynthesis.cancel(); const u = dress(new SpeechSynthesisUtterance(text), lang, slow); if (pace && Number.isFinite(pace)) u.rate = Math.max(0.3, Math.min(2, u.rate * Math.max(0.5, Math.min(1.5, pace)))); // the voice picked for that language (German read with the English voice is wrong practice)
-      let done = false; let watch: ReturnType<typeof setInterval> | undefined; const finish = () => { if (done) return; done = true; clearInterval(watch); if (current === u) current = null; resolve(); };
-      current = u; u.onend = finish; u.onerror = finish; speechSynthesis.speak(u);
+    try { speechSynthesis.cancel(); const u = dress(new SpeechSynthesisUtterance(text), lang, slow); if (voice) u.voice = voice; if (pace && Number.isFinite(pace)) u.rate = Math.max(0.3, Math.min(2, u.rate * Math.max(0.5, Math.min(1.5, pace)))); // the voice picked for that language (German read with the English voice is wrong practice)
+      let done = false; let watch: ReturnType<typeof setInterval> | undefined; let started = false; let cut = false; const online = onlineVoice(u.voice);
+      const finish = () => { if (done) return; done = true; clearInterval(watch); if (current !== u) cut = true; if (current === u) current = null; resolve(online && !started && !cut ? "silent" : "done"); };
+      current = u; u.onstart = () => { started = true; }; u.onend = finish; u.onerror = (e: any) => { if (e?.error === "interrupted" || e?.error === "canceled") cut = true; finish(); }; speechSynthesis.speak(u);
       // Some voices (online ones in Edge or Chrome on Linux) can skip the end event: stop waiting once the voice has gone
       // quiet, when another line replaced this one, or after the longest the line could take.
       const t0 = Date.now(); const cap = 2500 + (text.length * 110) / Math.max(0.3, u.rate || 1); let heard = false;
-      watch = setInterval(() => { let busy = true; try { busy = speechSynthesis.speaking || speechSynthesis.pending; } catch { /* fine */ } if (busy) heard = true;
+      watch = setInterval(() => { let busy = true; let talking = false; try { talking = speechSynthesis.speaking; busy = talking || speechSynthesis.pending; } catch { /* fine */ } if (busy) heard = true; if (talking) started = true; // (a voice that skips its start event is still heard speaking)
         if (current !== u || (!busy && (heard || Date.now() - t0 > 1500)) || Date.now() - t0 > cap) finish(); }, 300);
-    } catch { resolve(); }
+    } catch { resolve("done"); }
   });
 }
 export function stopSpeaking() { try { current = null; if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel(); } catch { /* fine */ } }

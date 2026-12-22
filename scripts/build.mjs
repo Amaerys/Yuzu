@@ -35,8 +35,9 @@ const mainOut = result.outputFiles.find((f) => path.basename(f.path) === "main.j
 const js = mainOut.contents;
 const parts = result.outputFiles.filter((f) => f !== mainOut && f.path.endsWith(".js"));
 for (const f of parts) fs.writeFileSync(path.join(dist, "assets", path.basename(f.path)), f.contents);
-// Small parts are stored with the app for offline use; big ones (PDF) are fetched and cached the first time they are needed.
-const partFiles = parts.filter((f) => f.contents.length < 400 * 1024).map((f) => `./assets/${path.basename(f.path)}`);
+// 2.4: every part is stored with the app for offline use. Only parts under 400 KB were, and two sat a few KB under that line
+// (PdfView 397 KB): the next library update would have made PDFs, or a whole screen, need the network once after every update.
+const partFiles = parts.map((f) => `./assets/${path.basename(f.path)}`);
 // styles.css first, then every src/css/*.css in name order (so separate pieces of work can add styles without editing the same file)
 const cssDir = path.join(root, "src/css");
 const css = Buffer.concat([fs.readFileSync(path.join(root, "src/styles.css")), ...(fs.existsSync(cssDir) ? fs.readdirSync(cssDir).filter((f) => f.endsWith(".css")).sort().map((f) => Buffer.concat([Buffer.from(`\n/* ---- ${f} */\n`), fs.readFileSync(path.join(cssDir, f))])) : [])]);

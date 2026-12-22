@@ -422,7 +422,7 @@ details.how code { font-size: 12px; background: var(--ink-2); padding: 0 4px; }
 :root[data-size="xl"] .answer-bar button small { font-size: 14px; }
 /* "Dark cards" stays a dark card in the light interface (the card's own text colours are for a dark card) */
 :root[data-ui="paper"] .paper.slate { background: #1B1E2D; color: #ECEEF7; border-color: #383E57; }
-:root[data-ui="paper"] .slate :is(.mcq-opt:not(.right):not(.wrong), .typeans) { background: #262A3D; border-color: #383E57; color: #ECEEF7; }
+:root[data-ui="paper"] .slate :is(.mcq-opt:not(.right):not(.wrong), .typeans, .dr-cell, .dr-piece) { background: #262A3D; border-color: #383E57; color: #ECEEF7; }
 
 /* ---- Today: "More for today" fold; Settings: jump row and where-it-lives tags */
 .more-today { margin-top: 10px; }
@@ -573,7 +573,9 @@ details.section > summary .where.mix { border-style: dashed; }
 .typed-res .chip.ok { background: rgba(127,163,74,.2); color: #4e6e2a; }
 .typed-res .chip.near { background: rgba(232,160,40,.2); color: #8a5a0c; }
 .typed-res .chip.no { background: rgba(214,90,60,.18); color: #a33a22; }
-.slate .typed-res .chip.ok { color: #b6d68a; } .slate .typed-res .chip.near { color: #f2c46b; } .slate .typed-res .chip.no { color: #f29a82; }
+.slate .typed-res .chip.ok, .slate .dr-score.g4 b, .slate .dr-score.g3 b, .slate .dr-pairs-res li.ok b, .slate .dr-seq-right li.ok::marker { color: #b6d68a; }
+.slate .typed-res .chip.near, .slate .dr-score.g2 b { color: #f2c46b; }
+.slate .typed-res .chip.no, .slate .dr-score.g1 b, .slate .dr-pairs-res li.no b { color: #f29a82; }
 
 /* The session summary: what the toasts said (goal, matured, leeches) */
 .session-events { margin: 14px auto 0; max-width: 420px; text-align: left; padding: 8px 12px; border: 2px solid var(--line-soft); display: grid; gap: 4px; }
@@ -811,8 +813,14 @@ body:has(.sheet-backdrop) .kit-snack { bottom: auto; top: calc(12px + var(--safe
 .kit-hint[data-side] { max-width: 280px; }
 
 /* The card menu: under the ⋯ of the study column (not at the window edge), and never taller than the window */
-.menu { max-height: calc(100dvh - 16px); overflow: auto; }
-@media (min-width: 900px) { .menu { right: max(10px, calc((100vw - 900px) / 2 + 10px)); } }
+.menu { max-height: calc(100dvh - 72px - var(--safe-t, 0px)); overflow: auto; }
+/* 2.4: the column is 900px wide, 1240 or 1500 on the big monitor (zz-story.css), and the session list takes --hist-w on its left
+   (zz-history.css). The rule assumed 900px in the middle of the window, so on the monitor the menu opened far from its button. */
+.study { --study-col: 900px; --study-hist: 0px; }
+@media (min-width: 1200px) { .study.with-hist { --study-hist: var(--hist-w, 0px); } }
+@media (min-width: 1700px) and (min-height: 900px) { .study { --study-col: 1240px; } }
+@media (min-width: 2300px) and (min-height: 1200px) { .study { --study-col: 1500px; } }
+@media (min-width: 900px) { .menu { right: max(10px, calc((100% - var(--study-hist, 0px) - var(--study-col, 900px)) / 2 + 10px)); } }
 
 /* Tall desktop screens: the answer buttons sit right under the card instead of at the far bottom edge */
 @media (min-width: 900px) and (min-height: 1100px) {
@@ -821,9 +829,8 @@ body:has(.sheet-backdrop) .kit-snack { bottom: auto; top: calc(12px + var(--safe
 }
 
 /* Wide desktop screens: the card text grows with the screen (and still follows the Text size setting, which zooms the
-   study body around it), so it reads from a desk at a 27" monitor. */
-@media (min-width: 1700px) and (min-height: 900px) { .study .study-body .card-host { zoom: 1.15; } }
-@media (min-width: 2300px) and (min-height: 1200px) { .study .study-body .card-host { zoom: 1.3; } }
+   study body around it), so it reads from a desk at a 27" monitor. The numbers are in zz-story.css ("the 27-inch monitor":
+   1.35 and 1.6); the 1.15 and 1.3 that stood here were overridden by them and are gone (2.4). */
 
 /* ---- wp13.css */
 /* WP13 — Today: "all done" and "goal reached" get a small moment. Arcade: a gold rind, a popping ★ and two pixel sparkles
@@ -1039,12 +1046,14 @@ body:has(.sheet-backdrop) .kit-snack { bottom: auto; top: calc(12px + var(--safe
 
 /* ---- zz-drills.css */
 /* Drills (2.0): dictation, rewrite, find the mistake, tables, order, sound pairs, write it, say it. On the card's paper, in its colours. */
-.game.drill { max-width: 68ch; margin: 12px auto 0; text-align: left; }
+.game.drill { max-width: 68ch; margin: 12px 0 0; text-align: left; }
 .dr-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--paper-edge); }
 .dr-kind { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
 .dr-task { font-size: 16.5px; line-height: 1.35; }
 .dr-line { margin: 4px 0 10px; line-height: 1.5; font-size: 17px; }
-.dr-line.big { font-size: 19px; font-weight: 600; }
+/* 2.4: "big" here means a bigger sentence. The app's .big (the pixel face for large numbers, styles.css) matched it too, so the
+   German sentence of Rewrite and Say it was drawn in the 5x7 pixel face. It keeps the drill's own face in every style. */
+.game.drill .dr-line.big { font-family: inherit; font-size: 19px; line-height: 1.5; font-weight: 600; letter-spacing: 0; font-variant-numeric: normal; -webkit-font-smoothing: auto; font-smooth: auto; }
 .dr-say { margin-left: 6px; font-size: 14px; vertical-align: 2px; background: none; border: 0; cursor: pointer; padding: 2px 4px; border-radius: 6px; }
 .dr-say:focus-visible { outline: 3px solid var(--yuzu, #E8620C); outline-offset: 2px; }
 .dr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; }
@@ -1057,7 +1066,7 @@ body:has(.sheet-backdrop) .kit-snack { bottom: auto; top: calc(12px + var(--safe
 .dr-en { margin: 8px 0 0; font-style: italic; opacity: .85; }
 .dr-answers { margin-top: 8px; }
 .dr-score { margin: 10px 0 0; font-size: 14.5px; }
-.dr-score.g4 b, .dr-score.g3 b { color: #4f8a2b; } .dr-score.g2 b { color: #b7791f; } .dr-score.g1 b { color: #c2412d; }
+.dr-score.g4 b, .dr-score.g3 b { color: #4e6e2a; } .dr-score.g2 b { color: #8a5a0c; } .dr-score.g1 b { color: #a33a22; } /* 2.4: as .typed-res (wp08.css); light twins for dark cards are there too */
 /* a sentence marked word by word */
 .dr-marked { line-height: 2.1; font-size: 17.5px; margin: 4px 0; }
 .dr-w { display: inline; }
@@ -1101,7 +1110,7 @@ body:has(.sheet-backdrop) .kit-snack { bottom: auto; top: calc(12px + var(--safe
 .dr-piece:disabled { opacity: .35; cursor: default; }
 .dr-piece:focus-visible { outline: 3px solid var(--yuzu, #E8620C); outline-offset: 2px; }
 .dr-seq-right { margin: 0; padding-left: 1.6em; display: grid; gap: 6px; line-height: 1.4; }
-.dr-seq-right li.ok::marker { color: #4f8a2b; font-weight: 800; }
+.dr-seq-right li.ok::marker { color: #4e6e2a; font-weight: 800; }
 .dr-seq-right li.moved { text-decoration: underline wavy rgba(217,164,65,.9); text-underline-offset: 4px; }
 .dr-seq-right li.missing { opacity: .7; }
 .dr-decoy { margin: 6px 0 0; }
@@ -1111,7 +1120,7 @@ body:has(.sheet-backdrop) .kit-snack { bottom: auto; top: calc(12px + var(--safe
 .dr-pair.ok { border-color: #4f8a2b; box-shadow: inset 0 0 0 2px #4f8a2b; }
 .dr-pair.no { border-color: #c2412d; box-shadow: inset 0 0 0 2px #c2412d; }
 .dr-pairs-res { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
-.dr-pairs-res li.ok b { color: #4f8a2b; } .dr-pairs-res li.no b { color: #c2412d; }
+.dr-pairs-res li.ok b { color: #4e6e2a; } .dr-pairs-res li.no b { color: #a33a22; }
 /* write it yourself */
 .dr-text { width: 100%; min-height: 110px; resize: vertical; line-height: 1.45; }
 .dr-mine, .dr-model { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; border: 2px solid rgba(127,127,127,.4); }
@@ -1138,7 +1147,7 @@ body:has(.sheet-backdrop) .kit-snack { bottom: auto; top: calc(12px + var(--safe
 
 /* ---- zz-engines.css */
 /* Playable cards (1.15): scenes, pictures, benches, listening, rhythm strips. They sit on the card's paper and use its colours. */
-.game.scene, .game.bench, .game.spot, .game.listen, .game.explain { max-width: 68ch; text-align: left; margin-left: auto; margin-right: auto; }
+.game.scene, .game.bench, .game.spot, .game.listen, .game.explain { max-width: 68ch; text-align: left; margin-left: 0; margin-right: 0; }
 .sc-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 2px solid var(--paper-edge); }
 .sc-head b { font-size: 17px; }
 .sc-stem { margin: 0 0 10px; white-space: pre-line; line-height: 1.45; }
@@ -1684,3 +1693,50 @@ summary.set-found { outline-offset: -3px; }
 @media (pointer: coarse) { .sync-gate .sync-gate-keys { display: none; } }
 /* the line while the look is under way: above the tab bar, never over a button */
 .toast.sync-gate-look { pointer-events: none; }
+
+/* ---- zz-v24-look.css */
+/* 2.4: faults the look tester found on the live site (22 Dec 2026). Fixes only; no new look. Related edits made in place:
+   zz-drills.css (the drill's sentence face, left edge, verdict colours), zz-engines.css (left edge), wp08.css (verdict colours on
+   dark cards), wp12.css (the card menu's place; two dead zoom rules), styles.css (Paper style: cells and pieces on the dark card). */
+
+/* ---- Drill boxes on the dark card: table cells and order pieces took the cream paper colours (the other boxes have this twin:
+   .typeans in styles.css, .mcq-opt, .tile) and stood as cream slabs on a near-black card */
+.slate .dr-cell, .slate .dr-piece { background: var(--ink-3); border-color: var(--line); color: var(--text); }
+/* the rules and frames drawn in the paper's edge colour (as .og-row has in zz-games.css) */
+.slate :is(.dr-head, .dr-why, .dr-grid thead th, .sc-head) { border-color: var(--line); }
+
+/* ---- The hole between a drill card's text and its exercise: the card's text area keeps 180px (243px at the big monitor's zoom)
+   so that a plain card is not a sliver, and that was lifted for multiple choice only (wp08.css) */
+.paper > .card-host:has(+ .game) { min-height: 0; }
+
+/* ---- A scene's own prose was the one reading line in a played card without a size: it took the page's 16px, the lines beside it
+   are 17px (.sc-ask, .dr-line), so at the monitor it came out smaller than everything around it */
+.sc-stem { font-size: 17px; }
+
+/* ---- Today on the wide monitor: the column (640px) was centred in the screen and the board (340px) pinned to the screen's right
+   edge, so together they sat about 200px right of centre, with an empty third on the left; the header ran the whole 1480px.
+   The column and the board are one group in the middle now, and the header is as wide as the group. Only when both are there. */
+@media (min-width: 1700px) {
+  .screen:has(> .today-cols.calm):has(> .today-board) { --today-col: 640px; --today-gap: 28px; --today-board: 340px; --today-half: calc((var(--today-col) + var(--today-gap) + var(--today-board)) / 2); }
+  .screen:has(> .today-cols.calm):has(> .today-board) > .today-cols.calm { max-width: var(--today-col); margin-left: calc(50% - var(--today-half)); margin-right: 0; }
+  .screen:has(> .today-cols.calm):has(> .today-board) > .today-board { width: var(--today-board); right: calc(50% - var(--today-half)); }
+  .screen:has(> .today-cols.calm):has(> .today-board) > .brand { max-width: calc(2 * var(--today-half)); margin-left: auto; margin-right: auto; }
+  /* a notice above the column (a pack waiting) is as wide as the column, so the board beside it stays clear */
+  .screen:has(> .today-cols.calm):has(> .today-board) > .card-box { max-width: var(--today-col); margin-left: calc(50% - var(--today-half)); }
+}
+
+/* ---- Paper style: small labels in the accent orange on white were 2.49:1. The darker orange the style already uses for its
+   headings and the active tab (--orange-2: 5.93:1 on white, 5.40:1 on the page) is used for text; fills and borders keep the accent.
+   Not inside the dark card, where the light accent is the readable one. */
+:root[data-ui="paper"] :is(.door-k:not(.story-gate *), .today-board h3, .practice-chip, .left-grew, .study-meta .tag-btn.on, .tb-row:hover:not(:disabled) b) { color: var(--orange-2); }
+:root[data-ui="paper"] .link-btn:not(.slate *, .story-gate *) { color: var(--orange-2); }
+
+/* ---- Text size (Settings): Large and Largest zoom the reading areas and leave the fixed bars where the thumb expects them.
+   The tab labels (11 to 12px) stayed the smallest text on screen at every size; they follow the setting now, as the answer
+   buttons' small lines already do (styles.css). */
+:root:root:root[data-size="large"] .tab { font-size: 13px; line-height: 13px; }
+:root:root:root[data-size="xl"] .tab { font-size: 14px; line-height: 14px; }
+
+/* ---- Scrollbars inside the dark app were the system's light grey ones (the card pane when an answer is taller than the pane,
+   the list of this session's cards, a long sheet) */
+.study-body, .study > .hist, .sheet, .menu { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }

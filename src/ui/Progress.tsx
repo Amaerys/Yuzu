@@ -50,7 +50,7 @@ function Calibration() {
         {[0.5, 1].map((t) => <text key={t} x={pad - 3} y={y(t) + 3} fontSize="10" fill="var(--muted)" textAnchor="end" style={{ fontFamily: "var(--px)" }}>{t * 100}%</text>)}
         {rows.map((r) => { const h = 2 + Math.round(Math.min(4, Math.log10(r.n + 1) * 1.6)); return <rect key={r.bucket} data-hint={`Predicted ${r.bucket}|You remembered ${Math.round(r.observed * 100)}% of ${r.n.toLocaleString()} reviews the scheduler expected ${Math.round(r.predicted * 100)}% for. On the dotted line = it knows your memory.`} x={Math.round(x(r.predicted)) - h} y={Math.round(y(r.observed)) - h} width={h * 2} height={h * 2} fill="var(--orange)" shapeRendering="crispEdges"><title>{r.bucket}: predicted {(r.predicted * 100).toFixed(0)}%, observed {(r.observed * 100).toFixed(0)}% ({r.n} reviews)</title></rect>; })}
       </svg>
-      <div className="small muted">{store.settings.fit ? `FSRS-6 weights fitted ${fmtDate(store.settings.fit.at)} on ${store.settings.fit.n.toLocaleString()} reviews.` : "Using default FSRS-6 weights; tuning to your history runs automatically once there is enough (Settings → Studying)."}</div>
+      <div className="small muted">{store.timingLine()} {store.timing().kind === "default" ? "Yuzu fits it to your history once there is enough of it, for new answers only (Settings, Daily study)." : ""}</div>
     </div>
   );
 }

@@ -4,6 +4,8 @@ import { store } from "./store";
 import { lineText } from "./line";
 import { deckLang, storyKind, storyRootOf } from "./deckopts";
 import type { Note } from "./model";
+import { isNarrative, lastSentences } from "./narrative";
+export { isNarrative, lastSentences } from "./narrative";
 
 /** Part of a story or a course (the deck option "story"; only Mephisto's Geschichte shelf is one by itself). */
 export const isStoryPath = (p: string) => storyKind(store.settings.deckOpts ?? {}, p) !== null;
@@ -11,7 +13,9 @@ export const kindOf = (p: string) => storyKind(store.settings.deckOpts ?? {}, p)
 /** The colours a deck's realm gives the study screen, or null. */
 export const tintOf = (p: string) => store.optsFor(p).opts.tint ?? null;
 export interface Chapter { deck: string; title: string; group: string; lines: number; seen: number; open: boolean }
-export interface StoryNow { root: string; title: string; kind: "story" | "course"; /** when it was last studied */ at: number; chapters: Chapter[]; current: Chapter | null; line: number | null; total: number; seen: number; last: { de: string; en: string }[] }
+export interface StoryNow { root: string; title: string; kind: "story" | "course"; /** when it was last studied */ at: number; chapters: Chapter[]; current: Chapter | null; line: number | null; total: number; seen: number; last: { de: string; en: string }[];
+  /** 2.4: the story sits inside a deck that is played in order: that deck, and where its stream stands (the number the study screen shows) */
+  play?: { root: string; line: number; total: number } }
 
 const last = (p: string) => p.split("::").pop() ?? p;
 /** Every story root: a deck set as a story or a course, or the Mephisto shelf. One root however its chapters were
@@ -26,6 +30,12 @@ export function storyRoots(): string[] {
   rootCache = { key, v }; return v;
 }
 const plain = (html: string) => html.replace(/\[(tts|sound):[^\]]*\]/g, "").replace(/<(small|span|div|br)[^>]*>/gi, " ").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+/** The English a page carries beside its German: its translated paragraphs (`<p class="en">` / `lang="en"`). The word glosses
+ *  under a page are English spans too ("· mound"); they are taken only when the page has no English paragraph or block. */
+const englishOf = (html: string): string => {
+  const pick = (tags: string): string => { const out: string[] = []; const re = new RegExp(`<(${tags})\\b[^>]*(?:class\\s*=\\s*["'][^"']*\\ben\\b[^"']*["']|lang\\s*=\\s*["']en["'])[^>]*>([\\s\\S]*?)<\\/\\1>`, "gi"); for (let m = re.exec(html); m && out.length < 12; m = re.exec(html)) { const t = plain(m[2]); if (t) out.push(t); } return out.join(" "); };
+  return pick("p") || pick("div|blockquote|li") || pick("[a-z][a-z0-9]*");
+};
 let cache: { key: string; v: StoryNow[] } | null = null;
 /** Where each story stands. Cached until the collection or a review changes. */
 export function stories(): StoryNow[] {
@@ -39,13 +49,19 @@ export function stories(): StoryNow[] {
     nids.forEach((id, i) => {
       const deck = deckOf.get(id) ?? root; let ch = by.get(deck);
       if (!ch) { const rel = deck === root ? [] : deck.slice(root.length + 2).split("::"); ch = { deck, title: rel.length ? rel[rel.length - 1] : last(root), group: rel.length > 1 ? rel[0] : "", lines: 0, seen: 0, open: false }; by.set(deck, ch); chapters.push(ch); }
-      ch.lines++; if (seenNote.has(id)) { ch.seen++; seen++; const n = store.notes.get(id); if (n) { lastSeen.push(n); if (lastSeen.length > 3) lastSeen.shift(); } } else if (line === null && freshNote.has(id)) line = i + 1;
+      ch.lines++; if (seenNote.has(id)) { ch.seen++; seen++; const n = store.notes.get(id); /* (2.4: only lines of the story: a drill's instruction or a quiz question is not what happened last) */ if (n && isNarrative(n, store.notetypes.get(n.ntid))) { lastSeen.push(n); if (lastSeen.length > 3) lastSeen.shift(); } } else if (line === null && freshNote.has(id)) line = i + 1;
     });
     // a chapter is open when everything before it has been started (the order new cards come in)
     let prevDone = true; for (const ch of chapters) { ch.open = prevDone || ch.seen > 0; prevDone = prevDone && ch.seen >= ch.lines; }
     const curDeck = line !== null ? deckOf.get(nids[line - 1]) ?? root : null;
-    const lastLines = lastSeen.map((n) => { const nt = store.notetypes.get(n.ntid); return { de: lineText(n, nt, { lang }).replace(/\[tts:[^\]]*\]/g, "").trim().slice(0, 260), en: nt?.kind === "cloze" ? plain(n.fields[1] ?? "").slice(0, 200) : "" }; }).filter((l) => l.de && l.de.length < 260);
-    out.push({ root, title: last(root), kind: kindOf(root) ?? "story", at, chapters, current: curDeck ? by.get(curDeck) ?? null : null, line, total: nids.length, seen, last: lastLines });
+    // 2.4: a long line (one story page in three is 260+ characters) keeps its place in the recap, cut to its last sentences;
+    // it used to be dropped, which left a quiz question as "what happened last". A page's English comes from its own English blocks.
+    const lastLines = lastSeen.map((n) => { const nt = store.notetypes.get(n.ntid); const whole = lineText(n, nt, { lang }).replace(/\[tts:[^\]]*\]/g, "").trim(); const de = lastSentences(whole, 240);
+      const enAll = nt?.kind === "cloze" ? plain(n.fields[1] ?? "") : englishOf(n.fields.join(" ")); return { de, en: de === whole ? enAll.slice(0, 240) : lastSentences(enAll, 240) }; }).filter((l) => l.de);
+    // 2.4: a story inside a deck that is played in order goes on where that deck stands (story and drills together)
+    let play: StoryNow["play"]; const pr = store.playRoot(root);
+    if (pr && line !== null) { const next = store.queue(pr, Date.now(), "decks", "new")[0]; const at2 = next ? store.lineOf(next) : null; if (at2 && at2.root === pr) play = { root: pr, line: at2.n, total: at2.total }; else play = { root: pr, line: 0, total: 0 }; }
+    out.push({ root, title: last(root), kind: kindOf(root) ?? "story", at, chapters, current: curDeck ? by.get(curDeck) ?? null : null, line, total: nids.length, seen, last: lastLines, play });
   }
   cache = { key, v: out }; return out;
 }

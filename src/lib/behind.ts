@@ -11,10 +11,12 @@ export interface BehindStore {
   settings: { deviceName?: string; sync: { ask?: boolean } };
   syncStatus: { state: "idle" | "syncing" | "ok" | "error" | "off"; message: string; at: number };
   syncConfigured(): boolean; syncBackend(): "drive" | "github";
-  peekRemote(signal?: AbortSignal): Promise<{ updatedAt: number; device?: string; seen: number } | "same" | null>;
+  peekRemote(signal?: AbortSignal): Promise<{ updatedAt: number; device?: string; seen: number; newer?: boolean } | "same" | null>;
+  /** 2.4: set while the sync data was last seen written by a newer Yuzu than this one (the store keeps it; see store.newerYuzu). */
+  newerYuzu?: unknown;
   sync(reason?: string): Promise<void>;
 }
-export type Skip = "turned off" | "sync off" | "offline" | "just synced" | "needs a tap" | "import running" | "look failed lately";
+export type Skip = "turned off" | "sync off" | "offline" | "just synced" | "needs a tap" | "import running" | "look failed lately" | "newer Yuzu there";
 export type Look =
   | { state: "skip"; why: Skip }
   /** a sync is running right now: wait for it (waitForSync), then start */
@@ -22,6 +24,9 @@ export type Look =
   | { state: "same" }
   /** another device has synced since this one last did: who (the name that device gave itself) and when, where the remote says */
   | { state: "behind"; device?: string; at?: number }
+  /** 2.4: the other device runs a newer Yuzu (a higher data-format number). Not "behind": syncing first cannot help, this device
+   *  neither pulls nor pushes until it is updated. The session starts on what is here; Today and Settings carry the line that says so. */
+  | { state: "newer" }
   /** the look took too long or failed: the session starts */
   | { state: "unknown"; why: "timeout" | "error" };
 
@@ -40,6 +45,7 @@ const online = () => typeof navigator === "undefined" || (navigator as any).onLi
 export function whyNoLook(store: BehindStore, now = Date.now()): Skip | "syncing" | null {
   if (store.settings.sync.ask === false) return "turned off";
   if (!store.syncConfigured()) return "sync off";
+  if (store.newerYuzu) return "newer Yuzu there"; // 2.4: known already, nothing to ask and nothing to look at before a session
   if (!online()) return "offline";
   if (isBusy()) return "import running";
   const st = store.syncStatus;
@@ -56,6 +62,7 @@ export function whyNoLook(store: BehindStore, now = Date.now()): Skip | "syncing
 export async function lookBehind(store: BehindStore, opts: { timeoutMs?: number; now?: number } = {}): Promise<Look> {
   const now = opts.now ?? Date.now(); const began = Date.now(); const why = whyNoLook(store, now);
   if (why === "syncing") return { state: "syncing" };
+  if (why === "newer Yuzu there") return { state: "newer" };
   if (why) return { state: "skip", why };
   const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -64,6 +71,7 @@ export async function lookBehind(store: BehindStore, opts: { timeoutMs?: number;
     try {
       if (store.syncBackend() === "drive" && !tokenValid() && !(await renewSilently())) return { state: "skip", why: "needs a tap" };
       const r = await store.peekRemote(ctl?.signal);
+      if (r !== "same" && r !== null && r.newer) return { state: "newer" }; // 2.4: its own state, never "behind"
       if (r === "same" || r === null || r.updatedAt === r.seen) return { state: "same" };
       const st = store.syncStatus; if (st.state === "syncing") return { state: "syncing" }; if (st.state === "ok" && st.at >= began) return { state: "same" };
       return { state: "behind", device: r.device, at: r.updatedAt };

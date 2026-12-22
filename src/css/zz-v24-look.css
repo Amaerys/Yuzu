@@ -1,0 +1,45 @@
+/* 2.4: faults the look tester found on the live site (22 Dec 2026). Fixes only; no new look. Related edits made in place:
+   zz-drills.css (the drill's sentence face, left edge, verdict colours), zz-engines.css (left edge), wp08.css (verdict colours on
+   dark cards), wp12.css (the card menu's place; two dead zoom rules), styles.css (Paper style: cells and pieces on the dark card). */
+
+/* ---- Drill boxes on the dark card: table cells and order pieces took the cream paper colours (the other boxes have this twin:
+   .typeans in styles.css, .mcq-opt, .tile) and stood as cream slabs on a near-black card */
+.slate .dr-cell, .slate .dr-piece { background: var(--ink-3); border-color: var(--line); color: var(--text); }
+/* the rules and frames drawn in the paper's edge colour (as .og-row has in zz-games.css) */
+.slate :is(.dr-head, .dr-why, .dr-grid thead th, .sc-head) { border-color: var(--line); }
+
+/* ---- The hole between a drill card's text and its exercise: the card's text area keeps 180px (243px at the big monitor's zoom)
+   so that a plain card is not a sliver, and that was lifted for multiple choice only (wp08.css) */
+.paper > .card-host:has(+ .game) { min-height: 0; }
+
+/* ---- A scene's own prose was the one reading line in a played card without a size: it took the page's 16px, the lines beside it
+   are 17px (.sc-ask, .dr-line), so at the monitor it came out smaller than everything around it */
+.sc-stem { font-size: 17px; }
+
+/* ---- Today on the wide monitor: the column (640px) was centred in the screen and the board (340px) pinned to the screen's right
+   edge, so together they sat about 200px right of centre, with an empty third on the left; the header ran the whole 1480px.
+   The column and the board are one group in the middle now, and the header is as wide as the group. Only when both are there. */
+@media (min-width: 1700px) {
+  .screen:has(> .today-cols.calm):has(> .today-board) { --today-col: 640px; --today-gap: 28px; --today-board: 340px; --today-half: calc((var(--today-col) + var(--today-gap) + var(--today-board)) / 2); }
+  .screen:has(> .today-cols.calm):has(> .today-board) > .today-cols.calm { max-width: var(--today-col); margin-left: calc(50% - var(--today-half)); margin-right: 0; }
+  .screen:has(> .today-cols.calm):has(> .today-board) > .today-board { width: var(--today-board); right: calc(50% - var(--today-half)); }
+  .screen:has(> .today-cols.calm):has(> .today-board) > .brand { max-width: calc(2 * var(--today-half)); margin-left: auto; margin-right: auto; }
+  /* a notice above the column (a pack waiting) is as wide as the column, so the board beside it stays clear */
+  .screen:has(> .today-cols.calm):has(> .today-board) > .card-box { max-width: var(--today-col); margin-left: calc(50% - var(--today-half)); }
+}
+
+/* ---- Paper style: small labels in the accent orange on white were 2.49:1. The darker orange the style already uses for its
+   headings and the active tab (--orange-2: 5.93:1 on white, 5.40:1 on the page) is used for text; fills and borders keep the accent.
+   Not inside the dark card, where the light accent is the readable one. */
+:root[data-ui="paper"] :is(.door-k:not(.story-gate *), .today-board h3, .practice-chip, .left-grew, .study-meta .tag-btn.on, .tb-row:hover:not(:disabled) b) { color: var(--orange-2); }
+:root[data-ui="paper"] .link-btn:not(.slate *, .story-gate *) { color: var(--orange-2); }
+
+/* ---- Text size (Settings): Large and Largest zoom the reading areas and leave the fixed bars where the thumb expects them.
+   The tab labels (11 to 12px) stayed the smallest text on screen at every size; they follow the setting now, as the answer
+   buttons' small lines already do (styles.css). */
+:root:root:root[data-size="large"] .tab { font-size: 13px; line-height: 13px; }
+:root:root:root[data-size="xl"] .tab { font-size: 14px; line-height: 14px; }
+
+/* ---- Scrollbars inside the dark app were the system's light grey ones (the card pane when an answer is taller than the pane,
+   the list of this session's cards, a long sheet) */
+.study-body, .study > .hist, .sheet, .menu { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }

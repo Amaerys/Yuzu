@@ -1,5 +1,5 @@
 // Today's three doors (cards, the story, reading), the short scene before a story session, and the story map.
-import { lazy, Suspense, useMemo, useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { pref, useMedia } from "./kit";
 import { store } from "../lib/store";
 import { currentStory, lastRead, readingMinutesToday, readingStats, stories, type StoryNow } from "../lib/story";
@@ -14,8 +14,8 @@ export function Doors({ ready, mins, onCards, onStory, onRead }: { ready: number
       <button className="door" onClick={onCards} disabled={!ready} data-hint="Study cards|Everything that is ready today, mixed.">
         <span className="door-k">Cards</span><b>{ready ? `${ready.toLocaleString()} ready` : "All done"}</b><span className="small muted">{ready ? `about ${mins} min` : "nothing due right now"}</span>
       </button>
-      <button className="door" onClick={() => (story ? setGate(story) : setMap(true))} disabled={!stories().length} data-hint="Continue the story|The next lines of your story, in order, on their own.">
-        <span className="door-k">Story</span><b>{story ? story.current?.title ?? story.title : stories().length ? "Story finished" : "No story yet"}</b><span className="small muted">{story ? `line ${story.line} of ${story.total}` : stories().length ? "open the map" : "import a story deck"}</span>
+      <button className="door" onClick={() => (story ? setGate(story) : setMap(true))} disabled={!stories().length} data-hint={story?.play ? "Continue the story|Goes on where your deck stands, in its order: the story and the exercises between its chapters." : "Continue the story|The next lines of your story, in order, on their own."}>
+        <span className="door-k">Story</span><b>{story ? story.current?.title ?? story.title : stories().length ? "Story finished" : "No story yet"}</b><span className="small muted">{story ? (story.play && story.play.line > 0 ? `line ${story.play.line.toLocaleString()} of ${story.play.total.toLocaleString()}` : `line ${story.line} of ${story.total}`) : stories().length ? "open the map" : "import a story deck"}</span>
       </button>
       <button className="door" onClick={() => onRead(read?.id)} data-hint="Continue reading|Your books and texts. Opens where you stopped.">
         <span className="door-k">Read</span><b>{read ? read.title : "Open the shelf"}</b><span className="small muted">{read ? `${read.pct}% read` : "books, PDFs, stories"}{readMin ? ` · ${readMin} min today` : ""}</span>
@@ -35,7 +35,8 @@ function StoryGate({ story, onClose, onBegin, onMap, onExtra }: { story: StoryNo
       <div className="story-gate-in">
         <span className="door-k">{ch?.group || story.title}</span>
         <h2>{ch?.title ?? story.title}</h2>
-        <p className="small muted">{first ? "A new chapter begins." : `Line ${story.line} of ${story.total}`} · {ch ? `${ch.seen} of ${ch.lines} lines in this chapter` : ""}</p>
+        <p className="small muted">{first ? "A new chapter begins." : story.play && story.play.line > 0 ? `Line ${story.play.line.toLocaleString()} of ${story.play.total.toLocaleString()}` : `Line ${story.line} of ${story.total}`} · {ch ? `${ch.seen} of ${ch.lines} lines in this chapter` : ""}</p>
+        {story.play && <p className="small muted" data-testid="story-gate-order">Your deck is played in order: this goes on where it stands, exercises included.</p>}
         {story.last.length > 0 && <div className="story-recap"><span className="door-k">Zuletzt</span>{story.last.map((l, i) => <p key={i}>{l.de}{l.en && <small>{l.en}</small>}</p>)}</div>}
         <div className="row"><button className="btn primary grow" autoFocus onClick={onBegin}>{first ? "Begin the chapter" : "Go on"}</button><button className="btn" onClick={onMap}>Map</button><button className="btn" onClick={onClose}>Not now</button></div>
         {story.seen > 0 && <div className="story-extra-links small"><button className="link-btn" onClick={() => onExtra("listen")}>Listen to the chapter</button><button className="link-btn" onClick={() => onExtra("who")}>Who's who</button></div>}
@@ -73,20 +74,16 @@ export function StoryMap({ onClose, onStudy, onExtra }: { onClose: () => void; o
 
 /** The side board on a very wide screen (the 27" monitor): the week ahead, where each story stands, and reading.
  *  Beside Today's main column, never instead of it; phones and tablets never see it. Switch: Settings → Look and sound. */
-export function TodayBoard({ onStudy, onRead }: { onStudy: (root: string) => void; onRead: () => void }) {
-  const wide = useMedia("(min-width: 1700px)"); const v = store.getVersion();
-  const week = useMemo(() => {
-    if (!wide) return null; const day0 = store.dayStart(Date.now()); const out = [0, 0, 0, 0, 0, 0, 0]; let overdue = 0;
-    for (const c of store.cards.values()) { if (c.suspended || c.state === "new") continue; const d = Math.floor((c.due - day0) / 86400000); if (d < 0) overdue++; else if (d < 7) out[d]++; }
-    out[0] += overdue; return out;
-  }, [wide, v, store.structureVersion]);
-  if (!wide || !week || !pref("yuzu-board", true)) return null;
+export function TodayBoard({ onStudy, onRead, week, overdue }: { onStudy: (root: string) => void; onRead: () => void; /** 2.4: Today's own forecast (reviews falling due each day, overdue apart): the board counted learning steps and the backlog into "today", so the two charts on one screen said "today 19" and "today 0" */ week: number[]; overdue: number }) {
+  const wide = useMedia("(min-width: 1700px)"); store.getVersion();
+  if (!wide || !pref("yuzu-board", true)) return null;
   const max = Math.max(1, ...week); const names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]; const today = new Date().getDay();
   const all = stories(); const read = lastRead(); const r = readingStats();
   return (
     <aside className="today-board" data-testid="today-board" aria-label="Board">
       <section><h3>The week ahead</h3>
         <div className="tb-week">{week.map((n, i) => <div key={i} className={i === 0 ? "now" : ""} title={`${n.toLocaleString()} reviews`}><i style={{ height: Math.max(3, Math.round((n / max) * 64)) }} /><b className="num">{n > 999 ? Math.round(n / 100) / 10 + "k" : n}</b><span>{i === 0 ? "today" : names[(today + i) % 7]}</span></div>)}</div>
+        <div className="small muted" style={{ marginTop: 6 }}>Reviews falling due each day.{overdue > 0 ? ` Plus ${overdue.toLocaleString()} overdue, in today's session.` : ""}</div>
       </section>
       {all.length > 0 && <section><h3>{all.some((s) => s.kind === "story") ? "Stories" : "Courses"}</h3>
         {all.slice(0, 4).map((s) => <button key={s.root} className="tb-row" disabled={s.line === null} onClick={() => onStudy(s.root)}>

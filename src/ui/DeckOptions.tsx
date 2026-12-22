@@ -111,7 +111,7 @@ export function DeckOptions({ path, onClose }: { path: string; onClose: () => vo
         <span className="grow"><b>Subject design on these cards</b>{from("art")}<div className="small muted">{store.settings.cardArt === "off" ? "Off on this device (Settings → Look)." : "The body system's drawing in the margin (Settings → Look → Subject designs)."}</div></span></label>}
       {style && style.at === path && <button className="btn block" style={{ marginTop: 6 }} onClick={async () => { await store.saveSettings({ deckStyles: { ...(store.settings.deckStyles ?? {}), [path]: null } }); snackbar("The deck's own look was removed"); }}>Remove the deck's own look</button>}
 
-      {Object.keys(own).length > 0 && <button className="btn block" style={{ marginTop: 10 }} onClick={() => { void store.setDeckOpts(path, Object.fromEntries(Object.keys(own).map((k) => [k, undefined]))); snackbar(`${name}: back to the usual options`); }}>Clear this deck's own options</button>}
+      {Object.keys(own).length > 0 && <button className="btn block" style={{ marginTop: 10 }} data-testid="opt-clear" onClick={() => { const before = { ...own }; /* 2.4: one press used to turn Play in order off for good, with no question and no way back */ void store.setDeckOpts(path, Object.fromEntries(Object.keys(own).map((k) => [k, undefined]))); snackbar(`${name}: back to the usual options`, async () => { await store.setDeckOpts(path, before); }); }}>Clear this deck's own options</button>}
     </Sheet>
   );
 }

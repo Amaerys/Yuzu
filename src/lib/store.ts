@@ -3,7 +3,8 @@ import { holdReloads, whenIdle, isBusy } from "./busywork";
 import type { Card, CardState, Note, Notetype, Rating, Review } from "./model";
 import * as rawDb from "./db";
 import { rate, replay, retrievability, DEFAULT_CONFIG, type SchedulerConfig, DAY, toFsrs6, setActiveWeights } from "../scheduler/fsrs";
-import { fit as fitWeights, calibration as calib } from "../scheduler/optimize";
+import { fitChecked, fitEvidence, AUTO_GATE, MANUAL_MIN, calibration as calib, type CheckedFit } from "../scheduler/optimize";
+import { DEFAULT_W } from "../scheduler/fsrs";
 import type { ImportResult } from "../import/anki";
 import { parsePack, summarizePack, packOrds, countOf, hash as packHash, fieldsBase, buildPackIndex, updatePackIndex, type PackSummary, type PackIndex } from "../import/pack";
 import { cleanNote, cleanCardSource, dataUrlToBytes, normCategory, str, strTags, strList } from "./coerce";
@@ -13,7 +14,7 @@ import { MCQ_ID, parseOptions } from "./mcq";
 import { IO_ID, parseMasks } from "./occlusion";
 import { diagnoseWorkload, type Cause } from "./diagnose";
 import { simulateNewShare, examWhen, type ShareCat } from "./examshare";
-import { fmtDate } from "./dates";
+import { fmtDate, studyDay } from "./dates";
 import { spokenText, backOnly } from "./voice";
 import { SIMILAR_TAG, mergeInto, similarPairs, strength } from "./dupes";
 import { importMedia, mediaRefs, IMG, AUDIO, YUZU_MEDIA_MARK, shrinkImage, mimeFor, forgiving, type MediaEnv, type FolderHandles } from "../import/media";
@@ -28,12 +29,13 @@ import { buildSearchDoc, housekeepingText, parseQuery, scoreDoc } from "./search
 declare const __VERSION__: string;
 import { stampSchedule, handScheduled, h32, putBackCard, mergeCard } from "./sync";
 import { readThrough, cleanRead } from "./readonce";
+import { isNarrative } from "./narrative";
 import { cleanAccept } from "./accept";
 import { markTime } from "./perfmon";
 import { cleanCodex } from "./codex";
 import { splitParts, deckFileName } from "./deckexport";
 import { addError, buildPacket, loopWeek, packetFingerprint, parseReview, reviewRank, actionLabel, type LoopAction, type LoopError, type LoopReview } from "./claudeloop";
-import { GitHubSync, SyncError, COMPACT_EVERY, MEDIA_BATCH_BYTES, type MediaIndex, type MediaWant, type MasteredEntry, type ImproveMark, wantPath, mergeCards, mergeNotes, mergeReviews, mergeTombstones, stampCard, stampNote, type NoteConflict, type ShardCache, type SyncConfig } from "./sync";
+import { GitHubSync, SyncError, COMPACT_EVERY, MEDIA_BATCH_BYTES, type MediaIndex, type MediaWant, type MasteredEntry, type ImproveMark, wantPath, mergeCards, mergeNotes, mergeReviews, mergeTombstones, stampCard, stampNote, type NoteConflict, type ShardCache, type SyncConfig, DATA_FORMAT, NEWER_YUZU, NEWER_BACKUP, formatOf, isNewerFormat, mergeStamped } from "./sync";
 import { clozeNumbers, hasCloze, mapClozes } from "./cloze";
 
 // 2.2: every write of the store goes through `db` below. While an import is being recorded for "Undo import", a listener
@@ -56,6 +58,8 @@ function tappedDb(tap: () => DbTap | null): typeof rawDb {
 }
 const db = tappedDb(() => otherTap);
 
+/** 2.4: what a re-dating would move: cards with a review log, those whose date moves by an hour or more, which way, and by how many days. */
+export interface RetimeMoves { studied: number; moved: number; later: number; earlier: number; medianDays: number; maxDays: number }
 export interface Settings {
   newPerDay: number;
   dailyGoal: number;      // reviews per day
@@ -75,8 +79,10 @@ export interface Settings {
   /** A break (e.g. a night-shift week or travel): reviews are kept off these dates where the scheduler's spread allows. dd/mm via ISO yyyy-mm-dd strings. */
   breakFrom: string; breakTo: string;
   pins: { view: View; path: string }[];
-  /** Scheduler fit: when it last ran, on how many predictions, and the log-loss before/after. */
-  fit: { at: number; n: number; before: number; after: number } | null;
+  /** Scheduler fit: when it last ran, on how many predictions, and the log-loss before/after.
+   *  2.4: `by` says who started the fit whose weights are in use ("auto": Yuzu, which never re-dates; "hand": a press), and
+   *  `held` is its score on the cards it was not shown. A fit from before 2.4 has neither. */
+  fit: { at: number; n: number; before: number; after: number; by?: "auto" | "hand"; held?: { before: number; after: number; n: number } } | null;
   /** Mastery thresholds in days of stability. */
   mastery: { developing: number; mastered: number; durable: number };
   leechThreshold: number;
@@ -322,6 +328,7 @@ export class Store {
   notetypes = new RevMap<string, Notetype>();
   /** Bumped when notes or cards are added, removed, edited (notes: fields or tags) or moved (cards: deck, note) — not on
    *  reviews, flags or pauses. The Library's tree structure and search index are keyed on it. */
+  private static readonly NONE_OVER: string[] = [];
   structureVersion = 0;
   /** 2.3: bumped when a card is paused or un-paused. A deck's line order leaves paused cards out, and where a note's later cards
    *  are played is worked out from it, so both are keyed on this too (the tree and the search index are not: they don't care). */
@@ -347,6 +354,23 @@ export class Store {
   settings: Settings = { ...DEFAULT_SETTINGS };
   loaded = false;
   syncStatus: SyncStatus = { state: "off", message: "Not set up", at: 0 };
+  /** 2.4: the sync data was last seen written by a NEWER Yuzu than this one (a higher data-format number). While it is set this device
+   *  pulls nothing, pushes nothing and deletes nothing remote; it keeps studying on what it holds. `format`: the number met; `at`: when
+   *  it was last looked at. Kept on this device only (meta "newerYuzu"); cleared by the first look that finds a format this Yuzu knows. */
+  newerYuzu: { format: number; at: number } | null = null;
+  /** The one line Today and Settings show while `newerYuzu` is set ("" otherwise). */
+  newerLine(): string { return this.newerYuzu && this.syncConfigured() ? NEWER_YUZU : ""; }
+  /** A manifest was read: note whether a newer Yuzu wrote it. True: it did, and this sync must stop here. */
+  private async sawFormat(m: unknown): Promise<boolean> {
+    const f = formatOf(m);
+    if (f > DATA_FORMAT) {
+      const first = !this.newerYuzu; this.newerYuzu = { format: f, at: Date.now() }; await db.setMeta("newerYuzu", this.newerYuzu).catch(() => {});
+      if (first) { this.log(false, NEWER_YUZU, 0); this.uiBump(); }
+      return true;
+    }
+    if (this.newerYuzu) { this.newerYuzu = null; await db.setMeta("newerYuzu", null).catch(() => {}); this.uiBump(); }
+    return false;
+  }
   private dirty = false;
   private syncTimer: ReturnType<typeof setTimeout> | null = null;
   private syncAgain = false;
@@ -763,13 +787,19 @@ export class Store {
    * sync that follows; only when the feed says the collection moved (or cannot tell), the folder listing and the manifest too.
    * `seen`: the manifest time this device's last sync ended on. "same": nothing new as far as the feed knows. Null: nothing there yet.
    */
-  async peekRemote(signal?: AbortSignal): Promise<{ updatedAt: number; device?: string; seen: number } | "same" | null> {
+  async peekRemote(signal?: AbortSignal): Promise<{ updatedAt: number; device?: string; seen: number; newer?: boolean } | "same" | null> {
+    const r = await this.peekRemote0(signal);
+    // 2.4: a look that meets a newer Yuzu's data says so (`newer`), and the store remembers it; it is not "behind".
+    if (r && r !== "same") { const newer = await this.sawFormat(r); if (newer) { if (this.syncStatus.state !== "syncing") this.setSync("error", NEWER_YUZU); return { updatedAt: r.updatedAt, device: r.device, seen: r.seen, newer: true }; } }
+    return r;
+  }
+  private async peekRemote0(signal?: AbortSignal): Promise<{ updatedAt: number; device?: string; seen: number; format?: number } | "same" | null> {
     const seen = await db.getMeta<number>("syncSeenAt", 0);
     if (this.syncBackend() === "drive") {
       if (!Object.keys(this.gcache).length) this.gcache = await db.getMeta<Record<string, string>>("gcache", {});
       if (!seen || !this.gcache[PATHS.collection.join("/")]) return "same"; // never synced here: the first sync is not this question's business (and no folder is made for a look)
       const w = await this.driveWatch(4000); if (!w.collection) return "same";
-      const m = await new DriveSync(this.gcache, this.settings.deviceName || "device", this.manifestMemo).pullManifest(); return m ? { updatedAt: m.updatedAt, device: m.device, seen } : null;
+      const m = await new DriveSync(this.gcache, this.settings.deviceName || "device", this.manifestMemo).pullManifest(); return m ? { updatedAt: m.updatedAt, device: m.device, seen, format: formatOf(m) } : null;
     }
     const s = this.settings.sync; const m = await new GitHubSync({ owner: s.owner, repo: s.repo, token: s.token }).peekManifest(signal); return m ? { ...m, seen } : null;
   }
@@ -820,6 +850,13 @@ export class Store {
     const cfg: SyncConfig = { owner: this.settings.sync.owner, repo: this.settings.sync.repo, token: this.settings.sync.token };
     const gh: GitHubSync | DriveSync = drive ? new DriveSync(this.gcache, this.settings.deviceName || "device", this.manifestMemo) : new GitHubSync(cfg);
     const t0 = Date.now();
+    // 2.4: the data there was last seen written by a newer Yuzu. Nothing is sent, merged or deleted until this device is updated.
+    // One look at the manifest alone (no lock, no inbox work): a tap looks at once, a sync that runs by itself at most every half hour.
+    if (this.newerYuzu) {
+      if (reason !== "manual" && Date.now() - this.newerYuzu.at < 30 * 60000) { this.setSync("error", NEWER_YUZU); return; }
+      let still = true; try { still = await this.sawFormat(await gh.pullManifest()); } catch { /* could not look: it stands */ }
+      if (still) { this.setSync("error", NEWER_YUZU); return; }
+    }
     this.setSync("syncing", "Syncing…");
     // A lock this device left on Drive (its token was rejected mid-sync, or the page was killed): released first, so the other devices aren't kept waiting.
     let staleLock = false;
@@ -844,6 +881,7 @@ export class Store {
           const trust = !!w && lastSeen > 0 && this.shardCache.size > 0 && Date.now() - (await db.getMeta<number>("driveFullAt", 0)) < DAY;
           if (trust && !wasColl) { if (wasInbox) await this.checkInbox(gh); summary = "Up to date"; break; }
           const peek = await gh.pullManifest();
+          if (await this.sawFormat(peek)) throw new SyncError(NEWER_YUZU, "newer"); // 2.4
           if (peek && peek.updatedAt === lastSeen && this.shardCache.size) { if (drive) { await db.setMeta("driveRev", (gh as DriveSync).rev() ?? ""); await db.setMeta("driveFullAt", Date.now()); await (gh as DriveSync).tidyDupes(this.settings.deviceName || "device", await this.deviceId()).catch(() => 0); } if (!w || wasInbox || !trust) await this.checkInbox(gh); summary = "Up to date"; break; }
         }
         // One device at a time: take the lock first; if another device holds it, come back in a minute instead of colliding.
@@ -857,6 +895,8 @@ export class Store {
         if (drive) await db.setMeta("driveLockMine", true);
         // (the folder was listed for the lock moments ago: one metadata read says whether that listing still stands)
         const remote = drive ? await (gh as DriveSync).pullManifest({ fresh: false }) : await gh.pullManifest();
+        // 2.4: written by a newer Yuzu: stop before anything is downloaded, merged, uploaded or deleted (the lock is given back below).
+        if (await this.sawFormat(remote)) throw new SyncError(NEWER_YUZU, "newer");
         let pulledGone: Record<string, number> = {}; let pulledN = 0, pulledC = 0, pulledR = 0; let got: Awaited<ReturnType<GitHubSync["pullChanged"]>> | Awaited<ReturnType<DriveSync["pullChanged"]>> | null = null;
         if (remote) {
           got = await gh.pullChanged(remote, known, progress);
@@ -903,10 +943,11 @@ export class Store {
             const ids = new Set(this.mastery.log.map((e) => e.id)); const back = (e: MasteredEntry) => { const c = this.cards.get(e.id); return !!c && (c.mod ?? 0) > e.at; }; // brought back after it was retired: not retired any more
             const log = [...this.mastery.log, ...got.mastery.log.filter((e) => !ids.has(e.id))].filter((e) => !back(e));
             const kept = { ...this.mastery.kept }; for (const [k, v] of Object.entries(got.mastery.kept ?? {})) kept[k] = Math.max(kept[k] ?? 0, v);
-            this.mastery = { log, kept }; await db.setMeta("mastery", this.mastery);
+            this.mastery = { ...this.mastery, ...got.mastery, log, kept }; await db.setMeta("mastery", this.mastery); // (2.4: a part of the file this Yuzu has no name for comes along)
           }
-          if (got.improve) { let changed = false; const merged = { ...this.improve }; for (const [k, v] of Object.entries(got.improve)) if ((merged[k]?.m ?? -1) < v.m) { merged[k] = v; changed = true; } if (changed) { this.improve = merged; await db.setMeta("improve", merged); } }
-          if (got.hooks) { let changed = false; const merged = { ...this.hooks }; for (const [k, v] of Object.entries(got.hooks as typeof this.hooks)) if ((merged[k]?.m ?? -1) < v.m) { merged[k] = v; changed = true; } if (changed) { this.hooks = merged; await db.setMeta("hooks", merged); } }
+          // (2.4: mergeStamped also keeps an entry without a time, which only a newer Yuzu can have written)
+          if (got.improve) { const m = mergeStamped(this.improve, got.improve); if (m.changed) { this.improve = m.merged; await db.setMeta("improve", m.merged); } }
+          if (got.hooks) { const m = mergeStamped(this.hooks, got.hooks as typeof this.hooks); if (m.changed) { this.hooks = m.merged; await db.setMeta("hooks", m.merged); } }
           if (got.media) { const blobs: { name: string; blob: Blob }[] = []; for (const [name, url] of Object.entries(got.media as Record<string, string>)) { if (this.media.has(name)) continue; const blob = await (await fetch(url)).blob(); this.media.set(name, blob); blobs.push({ name, blob }); } if (blobs.length) { await db.putMany("media", blobs); this.dropMediaUrls(); } }
           if (pulledN + pulledC + pulledR) { this.treeCache.clear(); this.dueByDay = null; }
           if (pulledN) pulledNotes = true;
@@ -1019,6 +1060,7 @@ export class Store {
     } catch (e: any) {
       if (e instanceof SyncError && e.kind === "ratelimit" && e.resumeAt) { this.pausedUntil = e.resumeAt; this.scheduleSync(Math.max(60000, e.resumeAt - Date.now() + 5000)); }
       if (e instanceof SyncError && e.kind === "server") this.scheduleSync(10 * 60000);
+      if (e instanceof SyncError && e.kind === "newer") { if (this.syncBackend() === "drive") { this.watch.collection = true; this.watch.inbox = true; } this.setSync("error", NEWER_YUZU); return; } // 2.4 (said once in the log, by sawFormat)
       if (e instanceof GoogleError && e.retryable) this.scheduleSync(60000);
       if (this.syncBackend() === "drive") { this.watch.collection = true; this.watch.inbox = true; } // look properly next time
       if (e instanceof GoogleError && e.auth) { this.setSync("idle", this.dirty ? "Waiting for a tap: press Sync now (or pull down on Today) — changes are kept" : "Waiting for a tap: press Sync now (or pull down on Today)"); return; }
@@ -1071,7 +1113,7 @@ export class Store {
   async compactNow(): Promise<string> {
     if (!this.syncConfigured()) return "Sync is not set up";
     const gh = new GitHubSync({ owner: this.settings.sync.owner, repo: this.settings.sync.repo, token: this.settings.sync.token });
-    await gh.pullManifest();
+    if (isNewerFormat(await gh.pullManifest())) return NEWER_YUZU; // 2.4
     const before = await gh.repoSizeMB();
     const ok = await gh.compact(this.settings.deviceName);
     return ok ? `History compacted${before != null ? ` (repository was ${before.toFixed(0)} MB; GitHub reclaims the rest within a few days)` : ""}.` : "Another device was syncing; try again in a minute.";
@@ -1321,6 +1363,8 @@ export class Store {
     // Ask the browser to keep Yuzu's storage when the device runs low (granted to installed apps); without it a full phone may clear it.
     try { (navigator as any).storage?.persist?.().then((ok: boolean) => { this.storagePersisted = ok; }).catch(() => {}); } catch { /* fine */ }
     if (this.syncConfigured()) this.syncStatus = { state: "idle", message: "Ready", at: 0 };
+    // 2.4: a newer Yuzu's data was met before this start: the line stays up until a look finds otherwise.
+    try { const nw = await db.getMeta<{ format: number; at: number } | null>("newerYuzu", null); if (nw && formatOf(nw) > DATA_FORMAT && this.syncConfigured()) { this.newerYuzu = nw; this.syncStatus = { state: "error", message: NEWER_YUZU, at: 0 }; } } catch { /* fine */ }
     this.bump();
     if (typeof window !== "undefined") {
       for (const ev of ["pointerdown", "keydown"]) window.addEventListener(ev, () => { this.lastInput = performance.now(); }, { capture: true, passive: true });
@@ -1330,11 +1374,14 @@ export class Store {
       if (db.journalSize() > 0) db.foldSoon(30000); // last session's answers into their buckets, in idle slices
       // Ask the browser not to evict our data under storage pressure (silently ignored where unsupported).
       navigator.storage?.persist?.().catch(() => {});
-      // Re-fit the scheduler in the background once enough new reviews have accumulated.
-      const since = this.settings.fit ? this.reviews.filter((r) => r.ts > this.settings.fit!.at).length : this.reviews.length;
+      // Look at the scheduler's fit in the background once enough new reviews have accumulated.
       // 2.1: it waits for a quiet minute (no tap or key). It used to start about 15 s after launch, which is when a study session
       // starts, and its ~13 s of work then ran under the first cards.
-      if (since >= 1000) this.whenQuiet(() => { this.optimizeScheduler().catch(() => {}); }, 60000, 15000);
+      // 2.4: the look is autoTune: it waits for enough history, checks the fit on cards it was not shown, and never re-dates a card.
+      db.getMeta<number>("tuneLookedAt", 0).then((looked) => {
+        const from = Math.max(looked, this.settings.fit?.at ?? 0); let since = 0; for (const r of this.reviews) if (r.ts > from) since++;
+        if (since >= 1000) this.whenQuiet(() => { this.autoTune().catch(() => {}); }, 60000, 15000);
+      }).catch(() => {});
       this.scheduleSync(1500);
       // Google: who is signed in, then the daily look round Drive (rota, Citrus's plan, media); status.json after syncs.
       // An expired token waits for a tap (phones block Google's window otherwise).
@@ -1760,8 +1807,25 @@ export class Store {
     let renamed = 0;
     if ((c as any).rename && typeof (c as any).rename === "object" && !Array.isArray((c as any).rename)) for (const [from, to] of Object.entries((c as any).rename as Record<string, unknown>).slice(0, 200)) { const t = typeof to === "string" ? normCategory(to) : ""; if (from && t && from !== t && this.renameClash(from, t).moving > 0) { await this.renamePath(from, t); renamed++; } }
     if (renamed) this.lastRename = null; // one file's renames are not one Undo
+    // 2.4: what the file named and found no card for (only counted, after everything is in: nothing is written here). A card
+    // this same import removed (a merged copy, a dropped deck) is not a miss.
+    { const gone = new Set(delNotes); const miss: Record<string, number> = {}; const cxm = c as any;
+      // (looked up the way each part itself looks: edits, tags and pauses by the note's id as written, the rest also as "pack:<pack>#<card>")
+      const look = (kind: string, id: unknown, asWritten = false) => { if (typeof id !== "string" || !id.trim()) return; const key = asWritten ? id : packRef(id.trim()); if (!this.notes.has(key) && !gone.has(key)) miss[kind] = (miss[kind] ?? 0) + 1; };
+      const keysOf = (v: unknown) => (v && typeof v === "object" && !Array.isArray(v) ? Object.keys(v as object).slice(0, 100_000) : []);
+      for (const e of edits) look("edit", e.id, true);
+      for (const [, ids] of tagMap) for (const id of ids) look("tag", id, true);
+      for (const tag of keysOf(c.untag)) for (const id of strList((c.untag as Record<string, unknown>)[tag])) look("tag", id, true);
+      for (const id of suspendIds) look("pause", id, true);
+      for (const [id] of waits) look("wait", id);
+      { const sq = cxm.sequence; for (const x of ((Array.isArray(sq) ? sq : sq && typeof sq === "object" ? [sq] : []) as Record<string, unknown>[]).slice(0, 20)) for (const raw of (Array.isArray(x?.order) ? x.order : []).slice(0, 500_000)) look("order", raw); }
+      for (const id of keysOf(cxm.accept)) look("answer", id);
+      for (const id of keysOf(cxm.read)) look("page", id);
+      for (const id of keysOf(cxm.move)) look("move", id);
+      this.importMiss = miss; }
+    const missed = Store.missLine(this.importMiss, false);
     const k = countOf; const did = [sequenced ? `${k(sequenced, "note")} put in play order` : "", renamed ? `${k(renamed, "deck")} renamed` : "", accepted ? `${k(accepted, "note")} given other right answers` : "", paged ? `${k(paged, "page")} set to be read once` : "", codexed ? `${k(codexed, "codex entry", "codex entries")} written` : "", merged ? `${k(merged, "duplicate group")} merged (${k(dropped, "note")} removed)` : dropped ? `${k(dropped, "note")} removed` : "", moved ? `${k(moved, "card")} moved to new categories` : "", untagged ? `${k(untagged, "review flag")} cleared` : "", gated ? `${k(gated, "card")} set to wait for another card` : "", lifted ? `${k(lifted, "card")} no longer ${lifted === 1 ? "waits" : "wait"} for another card` : "", deckSet ? `${k(deckSet, "deck")} got story settings` : "", inherited ? `study progress carried over to ${k(inherited, "card")}` : "", tagged ? `${k(tagged, "tag")} added` : "", reviewGroups.length ? `${k(reviewGroups.length, "similar pair")} tagged needs-review::similar` : "", edited ? `${k(edited, "card")} improved` : "", suspended ? `${k(suspended, "card")} suspended` : ""].filter(Boolean);
-    return `${did.length ? did.join(", ").replace(/^./, (x) => x.toUpperCase()) + "." : "Nothing to change."}${packMsgs.length ? " " + packMsgs.join(" ") : ""}`;
+    return `${did.length ? did.join(", ").replace(/^./, (x) => x.toUpperCase()) + "." : "Nothing to change."}${packMsgs.length ? " " + packMsgs.join(" ") : ""}${missed ? " " + missed : ""}`;
   }
 
   // ---- 2.2: look before an import, and take it back -------------------------------------------------------------
@@ -1770,6 +1834,15 @@ export class Store {
   // Undo: a recorded import keeps what each changed note, card and setting was before (only the parts that changed), on the
   // disk too, for the last import. "Undo import" puts those back as new changes, so they sync like any edit.
   importUndo: ImportUndoInfo | null = null;
+  /** 2.4: what the last curation file named and found no card for, by kind (edit, tag, pause, wait, order, answer, page, move). */
+  importMiss: Record<string, number> = {};
+  /** Those misses in one plain line ("" when there are none). `would`: for the look before an import. */
+  static missLine(miss: Record<string, number>, would: boolean): string {
+    const k = countOf; const words: [string, (n: number) => string][] = [["edit", (n) => k(n, "text edit")], ["tag", (n) => k(n, "tag change")], ["pause", (n) => k(n, "pause")], ["wait", (n) => k(n, "waiting rule")], ["order", (n) => `${k(n, "place")} in the play order`], ["answer", (n) => `${k(n, "set")} of other right answers`], ["page", (n) => k(n, "read-once mark")], ["move", (n) => k(n, "move")]];
+    const parts = words.filter(([key]) => miss[key] > 0).map(([key, f]) => f(miss[key])); if (!parts.length) return "";
+    // (calm on purpose: a deck file lists the cards of its older versions too, so a normal import of one names thousands of cards that are not here)
+    return `${would ? "Would be left out" : "Left out"}, as the cards they name are not in your collection (a deck file can also list cards of its older versions): ${parts.join(", ")}.`;
+  }
   private importRec: ImportRecord | null = null; private recDepth = 0;
   /** The import being recorded right now (its own writes, and what landed from elsewhere meanwhile), and whether a sync asked to run during it. */
   private rec: ImportRec | null = null; private syncAfterRec = false;
@@ -1895,9 +1968,10 @@ export class Store {
     const sc = this.scratchCopy(); const out: ImportPreview[] = [];
     try {
       for (const f of files) {
-        const snap = sc.importSnap(); let err = "";
+        const snap = sc.importSnap(); let err = ""; sc.importMiss = {};
         try { if ((f.json as any)?.yuzu_curation === 1) await sc.importCuration(f.json); else await sc.importPackDetailed(f.json); } catch (e: any) { err = e?.message ?? String(e); }
         const r = sc.describeImport(sc.importDiff(snap), snap);
+        { const missed = Store.missLine(sc.importMiss, true); if (missed) r.warn.push(missed); } // 2.4: what the file names and no card is found for
         if (err) r.warn.push(r.lines.length ? `This file would stop part-way: ${err}` : `Yuzu can't import this file: ${err}`);
         if (!r.lines.length && !err) r.lines.push("Nothing would change: everything in this file is already here.");
         out.push({ name: f.name, exact: true, ...r });
@@ -2389,6 +2463,7 @@ export class Store {
     try {
       const m = await sync.pullManifest(); const rev = m ? ((m as any).rev ?? String(m.updatedAt)) : null;
       if (!m) return "Nothing on Drive to back up yet";
+      if (isNewerFormat(m)) return NEWER_YUZU; // 2.4: a newer Yuzu's collection is backed up by that Yuzu
       if (!force && last?.rev === rev) { await db.setMeta("backupAt", { day, rev }); return "Unchanged since the last backup"; }
       const lock = await sync.acquireLock(this.settings.deviceName || "device", await this.deviceId()); if (!lock.held) return `${lock.by ?? "Another device"} is syncing; backup later`;
       try { const r = await sync.snapshot(day, (t) => { this.backups = { ...this.backups, message: t }; this.uiBump(); }); await db.setMeta("backupAt", { day, rev: r?.rev ?? rev }); } finally { await sync.releaseLock(); }
@@ -3588,7 +3663,9 @@ export class Store {
     const chapter = /^\s*(\d+\b|(kapitel|teil|chapter|part|akt|szene|lektion|lesson|tag|day)\b)/i.test(segs[segs.length - 1] ?? "");
     const unit = segs.length <= rootDepth ? root : chapter ? (segs.length - 1 <= rootDepth ? root : segs.slice(0, -1).join("::")) : deckOf;
     const inUnit = (src: string | undefined) => !!src && (src === unit || src.startsWith(unit + "::"));
-    const prevs: Note[] = []; if (r.opts.prevLine) for (let k = i - 1; k >= Math.max(0, i - (r.opts.prevLines ?? 1)); k--) { const id = o.nids[k]; if (!inUnit(o.deck.get(id))) break; const n = this.notes.get(id); if (n) prevs.unshift(n); }
+    // 2.4: the line before is the last line of the story (narrative.ts), found by walking back over the exercises between; a
+    // drill's instruction or a quiz question used to stand there as if it had been said in the story.
+    const prevs: Note[] = []; if (r.opts.prevLine) { const want = r.opts.prevLines ?? 1; for (let k = i - 1, looked = 0; k >= 0 && prevs.length < want && looked < 80; k--, looked++) { const id = o.nids[k]; if (!inUnit(o.deck.get(id))) break; const n = this.notes.get(id); if (n && isNarrative(n, this.notetypes.get(n.ntid))) prevs.unshift(n); } }
     return { n: count?.n ?? i + 1, total: count?.total ?? o.nids.length, root: count ? pr! : root, prev: prevs[prevs.length - 1] ?? null, prevs, showNo: r.opts.lineNo !== false };
   }
   /** Cards to practise without touching the schedule: the shakiest seen ones, new ones to preview (in the deck's order),
@@ -3774,23 +3851,61 @@ export class Store {
   /** "You know about N cards right now": the sum of every learned card's current recall probability (Anki 24.11's estimated total knowledge). */
   knowledgeNow(now = Date.now()) { let k = 0, n = 0; for (const c of this.cards.values()) if (!c.suspended && c.lastReview && c.state !== "new") { k += retrievability((now - c.lastReview) / DAY, c.stability); n++; } return { known: Math.round(k), of: n }; }
   // ---- card-quality check (Wozniak's minimum-information rule): cards that cram too much ----------------------
-  private overCache: { key: string; ids: string[] } | null = null;
+  // 2.4: (a) what is not a fact card is never "overfilled": a read-once page, a pick-one question, a picture card, an exercise
+  // with its own engine (tables, rewrite, scenes…), build/match notes, and every card of a deck that is played in order (a
+  // course is laid out by its author). The tip on Today said "1,704 cards look overfilled" on day one of a story deck: its
+  // pages and tables. (b) A large collection is measured in idle slices, off the first paint: the scan of every note took
+  // 250 ms on the Mephisto deck and seconds on 80,000 notes, at each cold start. Until it is done the last answer stands.
+  private overCache: { key: string; opts: unknown; ids: string[] } | null = null;
+  private overJob: { key: string; opts: unknown } | null = null;
   private overMeasure = new WeakMap<Note, boolean>();
-  overfilled(): string[] {
-    const key = this.refsKey(); if (this.overCache?.key === key) return this.overCache.ids;
-    const ids: string[] = [];
-    const plain = (h: string) => h.replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<img[^>]*>/gi, "").replace(/\[sound:[^\]]+\]/g, "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
-    for (const n of this.notes.values()) {
-      const nt = this.notetypes.get(n.ntid); if (!nt || nt.kind === "cloze" || n.fields.length < 2) continue;
-      let crammed = this.overMeasure.get(n); // per note object: an edit makes a new object, so only edited notes are measured again
-      if (crammed === undefined) {
+  /** Above this many notes the scan runs in slices and overfilled() answers with what it knew until then. */
+  static OVER_SYNC = 4000;
+  private overNote(n: Note): boolean {
+    let crammed = this.overMeasure.get(n); // per note object: an edit makes a new object, so only edited notes are measured again
+    if (crammed === undefined) {
+      const nt = this.notetypes.get(n.ntid);
+      if (!nt || nt.kind === "cloze" || n.fields.length < 2 || n.read || nt.id === MCQ_ID || nt.id === IO_ID || nt.id === "yuzu-order" || nt.id === "yuzu-match" || n.fields.some((f) => !!f && /\sdata-yuzu(?:-(?:case|sim|scene|lab|model|bench|listen|ecg|explain|faces|spot))?=/i.test(f))) crammed = false;
+      else {
+        const plain = (h: string) => h.replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<img[^>]*>/gi, "").replace(/\[sound:[^\]]+\]/g, "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
         const back = n.fields[1] ?? ""; const items = (back.match(/<li\b/gi)?.length ?? 0) + (back.match(/<br\s*\/?>\s*[-•·*]|(^|>)\s*[-•·*]\s/gi)?.length ?? 0);
-        crammed = plain(back).length > 700 || items >= 8; this.overMeasure.set(n, crammed); // clearly crammed only — a long explanation alone isn't a problem
+        crammed = plain(back).length > 700 || items >= 8; // clearly crammed only — a long explanation alone isn't a problem
       }
-      if (crammed) ids.push(n.id);
+      this.overMeasure.set(n, crammed);
     }
-    this.overCache = { key, ids }; return ids;
+    return crammed;
   }
+  /** The notes whose cards sit in a deck that is played in order (none when no deck is). */
+  private overPlayed(): Set<string> {
+    const out = new Set<string>(); if (!this.anyPlay()) return out; let src: unknown = NO_RUN; let inPlay = false;
+    for (const c of this.cards.values()) { if (c.source !== src) { src = c.source; inPlay = this.playRoot(c.source) !== null; } if (inPlay) out.add(c.nid); }
+    return out;
+  }
+  overfilled(): string[] {
+    const key = this.refsKey() + "|" + this.structureVersion; const opts = this.settings.deckOpts; if (this.overCache?.key === key && this.overCache.opts === opts) return this.overCache.ids;
+    if (this.notes.size > Store.OVER_SYNC && !this.dry) { this.overWarm(key, opts); return this.overCache?.ids ?? Store.NONE_OVER; }
+    const played = this.overPlayed(); const ids: string[] = [];
+    for (const n of this.notes.values()) if (!played.has(n.id) && this.overNote(n)) ids.push(n.id);
+    this.overCache = { key, opts, ids }; return ids;
+  }
+  /** The same scan in slices of a few milliseconds; the screens are told when the answer changed. */
+  private overWarm(key: string, opts: unknown): void {
+    if (this.overJob && this.overJob.key === key && this.overJob.opts === opts) return; const job = (this.overJob = { key, opts });
+    void (async () => {
+      await idle(); if (this.overJob !== job) return;
+      const played = this.overPlayed(); const ids: string[] = []; let t = performance.now(); let n = 0;
+      for (const note of this.notes.values()) {
+        if (!played.has(note.id) && this.overNote(note)) ids.push(note.id);
+        if ((++n & 127) === 0 && performance.now() - t > 6) { await idle(); if (this.overJob !== job) return; t = performance.now(); }
+      }
+      this.overJob = null;
+      if (this.refsKey() + "|" + this.structureVersion !== key || this.settings.deckOpts !== opts) return; // changed meanwhile: the next call starts over
+      const was = this.overCache?.ids; this.overCache = { key, opts, ids };
+      if (!was || was.length !== ids.length || was.some((id, i) => id !== ids[i])) this.uiBump();
+    })();
+  }
+  /** For tests and the Library's filter: the scan, finished (resolves at once when the answer is fresh). */
+  async overfilledReady(): Promise<string[]> { for (let i = 0; i < 2000; i++) { const ids = this.overfilled(); if (!this.overJob) return ids; await new Promise((r) => setTimeout(r, 5)); } return this.overfilled(); }
   async answer(cardId: string, g: Rating, durationMs = 0, now = stamp(), extra?: { /** what was answered (kept with the review) */ a?: string }) {
     const card = this.cards.get(cardId);
     if (!card) return;
@@ -4029,22 +4144,92 @@ export class Store {
 
   // ---- learning engine ----------------------------------------------------
   fitting: { progress: number } | null = null;
-  /** Fit FSRS weights to this user's review log, then rebuild every reviewed card's memory state with them. */
-  async optimizeScheduler(): Promise<string> {
-    if (this.fitting) return "Already running";
+  // 2.4: the timing (the scheduler's weights) is fitted to his history with a check, and nothing that runs by itself moves a
+  // card he has studied. Until 2.3.1 a fit ran by itself every 1,000 reviews from 400 scored reviews on, was kept on a 0.5% gain
+  // measured on the very reviews it was fitted to, and then re-dated every review card: with a week or two of history that
+  // fit follows noise (see scheduler/optimize.ts, fitChecked), and the re-dating put cards days or months off.
+  //  - autoTune (by itself): waits for AUTO_GATE, keeps a fit only when it predicts cards it was not shown better, and then
+  //    only the answers given from then on use it. No card is re-dated.
+  //  - tunePlan / tuneApply (his press): the same check; before anything moves he is told how many cards would move and by how
+  //    much, and chooses "new answers only" or "re-date my cards too".
+  //  - defaultPlan / defaultApply: the published defaults back, with the same two choices.
+  //  - optimizeScheduler (the "Why so many reviews?" advice): a checked fit for new answers only.
+  /** Whose timing is in use, for Settings and Progress. */
+  timing(): { kind: "default" | "fitted"; at?: number; n?: number; by?: "auto" | "hand" } {
+    const w = toFsrs6(this.settings.scheduler.w); const dflt = w.every((x, i) => Math.abs(x - DEFAULT_W[i]) < 1e-9); const f = this.settings.fit;
+    return dflt ? { kind: "default" } : { kind: "fitted", at: f?.at, n: f?.n, by: f?.by };
+  }
+  /** One plain sentence on the timing in use. */
+  timingLine(): string {
+    const t = this.timing(); const day = (ts: number) => new Date(ts).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    if (t.kind === "default") return "Timing in use: the standard one (FSRS-6 as published), not fitted to you.";
+    return t.at ? `Timing in use: fitted to your own answers on ${day(t.at)}, from ${(t.n ?? 0).toLocaleString()} reviews${t.by === "auto" ? " (by Yuzu itself)" : t.by === "hand" ? " (you pressed Tune)" : ""}.` : "Timing in use: fitted to your own answers (the date was not kept).";
+  }
+  private async checkedFit(): Promise<CheckedFit> {
+    return fitChecked(this.reviews, this.settings.scheduler.w, { iterations: 120, yieldEvery: 1, onProgress: (i) => { if (i % 10 === 0) { this.fitting = { progress: i / 120 }; this.uiBump(); } } });
+  }
+  /** Why a checked fit was not kept, in his words. */
+  private static noFit(res: CheckedFit): string {
+    if (res.why === "few") return `Not enough history yet: ${(res.n + res.held.n).toLocaleString()} reviews can be scored so far, and a fit needs about ${MANUAL_MIN.toLocaleString()} (reviews made a day or more after the one before). Nothing changed.`;
+    if (res.why === "wild") return "The fit would have changed your gaps more than fourfold, which this much history cannot support. Nothing changed.";
+    return "A fit to your history predicts your answers no better than the timing in use, on cards it was not shown. Nothing changed.";
+  }
+  /** The background look. Never re-dates a card; a fit it keeps applies to answers given from now on. */
+  async autoTune(): Promise<"waiting" | "kept" | "not kept" | "busy"> {
+    if (this.fitting) return "busy";
+    if (this.settings.fit?.by === "hand" && this.timing().kind === "default") return "waiting"; // he chose the standard timing himself
+    const ev = fitEvidence(this.reviews);
+    if (ev.scored < AUTO_GATE.scored || ev.days < AUTO_GATE.days || ev.long < AUTO_GATE.long) { await db.setMeta("tuneLookedAt", Date.now()).catch(() => {}); return "waiting"; } // (asked again once 1,000 more reviews are in, not at every start)
     this.fitting = { progress: 0 }; this.uiBump();
     try {
-      const res = await fitWeights(this.reviews, this.settings.scheduler.w, { iterations: 120, yieldEvery: 1, onProgress: (i) => { if (i % 10 === 0) { this.fitting = { progress: i / 120 }; this.uiBump(); } } });
-      if (res.iterations === 0) return `Not enough history yet (${res.n} usable reviews; needs about 400). Keep studying — this runs again automatically.`;
-      const gain = res.before > 0 ? (1 - res.after / res.before) * 100 : 0;
-      if (gain < 0.5) { await this.saveSettings({ fit: { at: Date.now(), n: res.n, before: res.before, after: res.after } }); return "Your weights were already close to optimal; nothing changed."; }
-      await this.saveSettings({ scheduler: { ...this.settings.scheduler, w: res.w }, fit: { at: Date.now(), n: res.n, before: res.before, after: res.after } });
-      const n = await this.rebuildMemory();
-      return `Scheduler tuned to your history: prediction error down ${gain.toFixed(0)}% over ${res.n.toLocaleString()} reviews; ${n.toLocaleString()} cards rescheduled.`;
+      const res = await this.checkedFit(); await db.setMeta("tuneLookedAt", Date.now()).catch(() => {});
+      if (!res.ok) return "not kept";
+      await this.saveSettings({ scheduler: { ...this.settings.scheduler, w: res.w }, fit: { at: Date.now(), n: res.n, before: res.before, after: res.after, by: "auto", held: res.held } });
+      this.log(true, `Timing fitted to your history for the answers you give from now on (${res.n.toLocaleString()} reviews); no card was moved`, 0);
+      return "kept";
     } finally { this.fitting = null; this.uiBump(); }
   }
-  /** Recompute stability/difficulty/due for every reviewed card from its review log with the current weights. */
-  async rebuildMemory(): Promise<number> {
+  /** His press, first half: the checked fit and what re-dating with it would move. Changes nothing. */
+  async tunePlan(): Promise<{ ok: false; message: string } | { ok: true; fit: CheckedFit; gain: number; moves: RetimeMoves }> {
+    if (this.fitting) return { ok: false, message: "A fit is already running." };
+    this.fitting = { progress: 0 }; this.uiBump();
+    try {
+      const res = await this.checkedFit(); await db.setMeta("tuneLookedAt", Date.now()).catch(() => {});
+      if (!res.ok) return { ok: false, message: Store.noFit(res) };
+      const moves = await this.retimeMoves(res.w);
+      return { ok: true, fit: res, gain: (1 - res.held.after / res.held.before) * 100, moves };
+    } finally { this.fitting = null; this.uiBump(); }
+  }
+  /** His press, second half. `redate`: his cards are re-dated with the new timing too; otherwise only answers from now on use it. */
+  async tuneApply(res: CheckedFit, redate: boolean): Promise<string> {
+    await this.saveSettings({ scheduler: { ...this.settings.scheduler, w: res.w }, fit: { at: Date.now(), n: res.n, before: res.before, after: res.after, by: "hand", held: res.held } });
+    if (!redate) return "Timing tuned to your history for the answers you give from now on. No card was moved.";
+    const st: RetimeMoves = { studied: 0, moved: 0, later: 0, earlier: 0, medianDays: 0, maxDays: 0 }; await this.rebuildMemory({ stats: st }); const n = st.moved; // (the count he was shown: cards whose date moved)
+    return `Timing tuned to your history, and ${n.toLocaleString()} ${n === 1 ? "card" : "cards"} re-dated with it.`;
+  }
+  /** What going back to the published timing would move. Changes nothing. */
+  async defaultPlan(): Promise<{ same: boolean; moves: RetimeMoves }> {
+    const same = this.timing().kind === "default"; return { same, moves: same ? { studied: 0, moved: 0, later: 0, earlier: 0, medianDays: 0, maxDays: 0 } : await this.retimeMoves(DEFAULT_W) };
+  }
+  async defaultApply(redate: boolean): Promise<string> {
+    // (the choice is kept: Yuzu does not fit again by itself after he went back to the standard timing; "Tune to my history" still does)
+    await this.saveSettings({ scheduler: { ...this.settings.scheduler, w: DEFAULT_W.slice() }, fit: { at: Date.now(), n: 0, before: 0, after: 0, by: "hand" } });
+    if (!redate) return "The standard timing is back for the answers you give from now on. No card was moved.";
+    const st: RetimeMoves = { studied: 0, moved: 0, later: 0, earlier: 0, medianDays: 0, maxDays: 0 }; await this.rebuildMemory({ stats: st }); const n = st.moved;
+    return `The standard timing is back, and ${n.toLocaleString()} ${n === 1 ? "card" : "cards"} re-dated with it.`;
+  }
+  /** How many studied cards a re-dating with weights `w` would move, and by how much. Changes nothing. */
+  async retimeMoves(w: number[]): Promise<RetimeMoves> { const stats: RetimeMoves = { studied: 0, moved: 0, later: 0, earlier: 0, medianDays: 0, maxDays: 0 }; await this.rebuildMemory({ w, dry: true, stats }); return stats; }
+  /** The "Why so many reviews?" advice: a checked fit that only the answers given from now on use. No card is re-dated. */
+  async optimizeScheduler(): Promise<string> {
+    const p = await this.tunePlan(); if (!p.ok) return p.message;
+    return (await this.tuneApply(p.fit, false)) + " To re-date your cards with it too, use Settings, Daily study, Tune to my history.";
+  }
+  /** Recompute stability/difficulty/due for every reviewed card from its review log with the current weights.
+   *  2.4: called only on his own press (Tune, Back to standard timing, an Undo of those); nothing that runs by itself calls it.
+   *  `opts.w`: with these weights instead of the ones in use; `opts.dry`: work it out, write nothing; `opts.stats`: filled with
+   *  how many studied cards it moves (a date an hour or more away) and by how much. */
+  async rebuildMemory(opts: { w?: number[]; dry?: boolean; stats?: RetimeMoves } = {}): Promise<number> {
     const by = new Map<string, Review[]>();
     for (const r of this.reviews) (by.get(r.cid) ?? by.set(r.cid, []).get(r.cid)!).push(r);
     let now = stamp(); const out: Card[] = [];
@@ -4053,11 +4238,14 @@ export class Store {
     // sync), all of it is worked out again in one go from what is there then, exactly as before: nothing newer is written over.
     // (cards and notes count every write as it is made, so a change is seen even before the screens are told of it)
     const mark = () => `${this.dataVersion}:${(this.cards as RevMap<string, Card>).id}:${(this.cards as RevMap<string, Card>).rev}:${(this.notes as RevMap<string, Note>).id}:${(this.notes as RevMap<string, Note>).rev}:${this.reviews.length}`;
-    let w = this.settings.scheduler.w, retention = this.settings.scheduler.desiredRetention; const startedAt = mark(), log = this.reviews, tuned = this.settings.scheduler; let sliceFrom = tick(), k = 0;
+    let w = opts.w ?? this.settings.scheduler.w, retention = this.settings.scheduler.desiredRetention; const startedAt = mark(), log = this.reviews, tuned = this.settings.scheduler; let sliceFrom = tick(), k = 0;
     const one = (c: Card, list: Review[]): Card | null => {
       if (c.state === "new") return null;
       // 2.1: the log alone doesn't describe every card. A page that was read is parked on purpose (readonce.ts), so it stays parked.
       if (this.notes.get(c.nid)?.read) return null;
+      // 2.4: nor a card whose memory was handed over (a deck file's "inherit", a duplicate merge, an import without its log):
+      // it has more repetitions than this log holds, and replaying the log alone threw that progress away.
+      if (c.reps > list.length) return null;
       list.sort((a, b) => a.ts - b.ts);
       // A Reset shows in the log as a later review made from "new": what came before it no longer describes this card.
       let from = 0; for (let i = list.length - 1; i > 0; i--) if (list[i].state === "new") { from = i; break; }
@@ -4070,7 +4258,9 @@ export class Store {
       const next: Card = keepDate ? { ...c, stability: r.stability, difficulty: r.difficulty } : { ...c, stability: r.stability, difficulty: r.difficulty, due: r.due };
       // Only cards whose schedule really moved get a new edit time (so a re-tune never overrides another device's newer reviews).
       if (Math.abs(next.due - c.due) < 3600000 && Math.abs(next.stability - c.stability) < 1e-3 && Math.abs(next.difficulty - c.difficulty) < 1e-3) return null;
-      return handScheduled(c) ? stampSchedule(c, next, now) : { ...next, mod: now };
+      // (2.4: stamped just after this card's own last change, not "now": a re-date stamped now beat an answer given on the other
+      // device before the press and not yet synced, and that answer's scheduling was gone on both)
+      return handScheduled(c) ? stampSchedule(c, next, 0) : { ...next, mod: (c.mod ?? c.lastReview) + 1 };
     };
     for (const [cid, list] of by) {
       if ((++k & 63) === 0 && tick() - sliceFrom > 12) { await breath(); sliceFrom = tick(); }
@@ -4078,10 +4268,16 @@ export class Store {
       const next = one(c, list); if (next) out.push(next);
     }
     if (mark() !== startedAt || this.reviews !== log || this.settings.scheduler !== tuned) { // (rare: the job runs when nothing has been tapped for a minute)
-      now = stamp(); w = this.settings.scheduler.w; retention = this.settings.scheduler.desiredRetention; out.length = 0; by.clear();
+      now = stamp(); w = opts.w ?? this.settings.scheduler.w; retention = this.settings.scheduler.desiredRetention; out.length = 0; by.clear();
       for (const r of this.reviews) (by.get(r.cid) ?? by.set(r.cid, []).get(r.cid)!).push(r);
       for (const [cid, list] of by) { const c = this.cards.get(cid); if (!c) continue; const next = one(c, list); if (next) out.push(next); }
     }
+    if (opts.stats) {
+      const st = opts.stats; const shifts: number[] = []; st.studied = by.size; st.moved = st.later = st.earlier = 0;
+      for (const c of out) { const cur = this.cards.get(c.id); if (!cur) continue; const d = (c.due - cur.due) / DAY; if (Math.abs(d) * 24 < 1) continue; st.moved++; if (d > 0) st.later++; else st.earlier++; shifts.push(Math.abs(d)); }
+      shifts.sort((a, b) => a - b); st.medianDays = shifts.length ? shifts[Math.floor(shifts.length / 2)] : 0; st.maxDays = shifts.length ? shifts[shifts.length - 1] : 0;
+    }
+    if (opts.dry) return out.length;
     for (const c of out) this.cards.set(c.id, c);
     await this.persist("rescheduling cards", db.putMany("cards", out));
     this.bump(); this.touch();
@@ -4251,7 +4447,7 @@ export class Store {
   /** Full backup as a plain object (token excluded). */
   backup() {
     const { sync, ...settings } = this.settings;
-    return { app: "yuzu", version: 1, at: Date.now(), settings: { ...settings, sync: { ...sync, token: "" } }, notetypes: [...this.notetypes.values()], notes: [...this.notes.values()], cards: [...this.cards.values()], reviews: this.reviews, tombstones: this.tombstones, hooks: this.hooks, improve: this.improve, mastery: this.mastery };
+    return { app: "yuzu", version: 1, format: DATA_FORMAT, at: Date.now(), settings: { ...settings, sync: { ...sync, token: "" } }, notetypes: [...this.notetypes.values()], notes: [...this.notes.values()], cards: [...this.cards.values()], reviews: this.reviews, tombstones: this.tombstones, hooks: this.hooks, improve: this.improve, mastery: this.mastery };
   }
   /** The backup as a file, written a few thousand records at a time with pauses (one JSON.stringify of 146k cards froze a
    *  tablet for 8 s). Same bytes as JSON.stringify(backup()). */
@@ -4259,11 +4455,12 @@ export class Store {
   /** Small backup: everything irreplaceable (reviews, settings, personal notes, scheduling), without the card text that the repository or Anki can restore. */
   quickBackup() {
     const { sync, ...settings } = this.settings;
-    return { app: "yuzu", version: 1, quick: true, at: Date.now(), settings: { ...settings, sync: { ...sync, token: "" } }, cards: [...this.cards.values()].filter((c) => c.reps > 0 || c.suspended || c.flag), reviews: this.reviews, tombstones: this.tombstones, hooks: this.hooks, improve: this.improve, mastery: this.mastery };
+    return { app: "yuzu", version: 1, format: DATA_FORMAT, quick: true, at: Date.now(), settings: { ...settings, sync: { ...sync, token: "" } }, cards: [...this.cards.values()].filter((c) => c.reps > 0 || c.suspended || c.flag), reviews: this.reviews, tombstones: this.tombstones, hooks: this.hooks, improve: this.improve, mastery: this.mastery };
   }
   /** What a backup file holds, for the question before restoring it. Throws when it isn't a Yuzu backup. */
   describeBackupFile(data: any): { at: number; quick: boolean; notes: number; cards: number; reviews: number; settings: boolean } {
     if (!data || typeof data !== "object" || data.app !== "yuzu") throw new Error("This is not a Yuzu backup file");
+    if (isNewerFormat(data)) throw new Error(NEWER_BACKUP); // 2.4: a newer Yuzu's backup is not read by an older one (it would put back defaults where it met what it does not know)
     const len = (v: unknown) => (Array.isArray(v) ? v.length : 0);
     return { at: Number(data.at) || 0, quick: !!data.quick, notes: len(data.notes), cards: len(data.cards), reviews: len(data.reviews), settings: !!data.settings && typeof data.settings === "object" };
   }
@@ -4283,9 +4480,9 @@ export class Store {
       if (dr.length) { const set = new Set(dr); this.reviews = this.reviews.filter((r) => !set.has(r.id)); await db.deleteMany("reviews", dr); }
       if (dn.length) await db.deleteMany("notes", dn); if (dc.length) { await db.deleteMany("cards", dc); this.dropUndo(new Set(dc)); }
     }
-    if (data.improve) { const merged = { ...this.improve }; for (const [k, v] of Object.entries(data.improve as typeof this.improve)) if ((merged[k]?.m ?? -1) < v.m) merged[k] = v; this.improve = merged; await db.setMeta("improve", merged); }
-    if (data.mastery) { const ids = new Set(this.mastery.log.map((e) => e.id)); this.mastery = { log: [...this.mastery.log, ...(data.mastery.log ?? []).filter((e: any) => !ids.has(e.id))], kept: { ...(data.mastery.kept ?? {}), ...this.mastery.kept } }; await db.setMeta("mastery", this.mastery); }
-    if (data.hooks) { const merged = { ...this.hooks }; for (const [k, v] of Object.entries(data.hooks as typeof this.hooks)) if ((merged[k]?.m ?? -1) < v.m) merged[k] = v; this.hooks = merged; await db.setMeta("hooks", merged); }
+    if (data.improve) { const m = mergeStamped(this.improve, data.improve as typeof this.improve); this.improve = m.merged; await db.setMeta("improve", m.merged); }
+    if (data.mastery) { const ids = new Set(this.mastery.log.map((e) => e.id)); this.mastery = { ...data.mastery, ...this.mastery, log: [...this.mastery.log, ...(data.mastery.log ?? []).filter((e: any) => !ids.has(e.id))], kept: { ...(data.mastery.kept ?? {}), ...this.mastery.kept } }; await db.setMeta("mastery", this.mastery); }
+    if (data.hooks) { const m = mergeStamped(this.hooks, data.hooks as typeof this.hooks); this.hooks = m.merged; await db.setMeta("hooks", m.merged); }
     if (Array.isArray(data.notes)) data.notes = data.notes.map((x: Note) => cleanNote(x).note); if (Array.isArray(data.cards)) data.cards = data.cards.map((x: Card) => cleanCardSource(x)); // wrongly typed values must not reach the screens
     const changedN: Note[] = [], changedC: Card[] = [], revived: string[] = []; const n = mergeNotes(this.notes, data.notes ?? [], this.tombstones, { changed: changedN, revived });
     // (a quick backup carries no notes: its cards are taken as they are and meet their notes when the decks are imported)
@@ -4348,7 +4545,7 @@ export class Store {
   stats(now = Date.now()): Stats {
     const { reviews: today } = this.reviewedToday(now);
     // Streak: consecutive local days (ending today or yesterday) with at least one review. Days start at `rollover`.
-    const dayOf = (ts: number) => { const d = new Date(ts - this.settings.rollover * 3600000); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / DAY); };
+    const dayOf = (ts: number) => studyDay(ts, this.settings.rollover); // (2.4: the helper the heat map uses too, so the two agree in any time zone)
     const days = new Set<number>();
     for (const r of this.reviews) days.add(dayOf(r.ts));
     let streak = 0; let d = dayOf(now);
