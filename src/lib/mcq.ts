@@ -43,6 +43,42 @@ function packOption(o: any, isAnswer: boolean): McqOption {
   if (o?.set && typeof o.set === "object" && !Array.isArray(o.set)) for (const [k, v] of Object.entries(o.set).slice(0, 8)) if (/^[\w.-]{1,40}$/.test(k.trim())) set[k.trim()] = String(v ?? "").trim().slice(0, 80) || "1";
   return { text, correct: !!o?.correct || isAnswer, why, ...(Object.keys(set).length ? { set } : {}) };
 }
+/**
+ * 2.5 "Harder as you learn": a question that only asks which of the options is true ("Was stimmt?", "Which sentence is
+ * correct?") can't be answered before the options are seen, so its options are never held back. Read from the question's text.
+ */
+const NEEDS_OPTIONS = /\b(was stimmt|was ist (richtig|korrekt|wahr)|was passt( nicht)?\s*\?|welche[rs]? (aussage|satz|antwort|option|variante|form|lösung)\b[^?]{0,60}(stimmt|richtig|korrekt|passt|falsch)|which (statement|sentence|option|answer|one|of (these|the following))\b[^?]{0,60}(true|correct|right|wrong|false|fits?)|what is (true|correct)|which is (true|correct|right))/i;
+/** A label over the question (a chapter line, "Question 3 of 15") and its English help are not the question. Simple, unnested tags only. */
+const OPEN_TAG = /<(\w+)\b([^<>]*)>/g; const LABEL_ATTR = /data-yuzu-nosay|\bclass\s*=\s*(?:"[^"]*\b(?:en|eyebrow)\b[^"]*"|'[^']*\b(?:en|eyebrow)\b[^']*')/i;
+function withoutLabels(html: string): string {
+  let out = "", from = 0; OPEN_TAG.lastIndex = 0; let m: RegExpExecArray | null; let low = ""; const unclosed = new Set<string>();
+  while ((m = OPEN_TAG.exec(html))) {
+    if (!LABEL_ATTR.test(m[2])) continue;
+    const tag = m[1].toLowerCase(); if (unclosed.has(tag)) continue; low ||= html.toLowerCase();
+    const end = low.indexOf("</" + tag, OPEN_TAG.lastIndex); if (end < 0) { unclosed.add(tag); continue; } // (no closing tag from here on: none further on either)
+    const inner = low.slice(OPEN_TAG.lastIndex, end); if (new RegExp("<" + tag + "\\b").test(inner)) continue; // nested: left as it is
+    const close = html.indexOf(">", end); if (close < 0) continue;
+    out += html.slice(from, m.index) + " "; from = close + 1; OPEN_TAG.lastIndex = from;
+  }
+  return out + html.slice(from);
+}
+export function needsOptions(questionHtml: string): boolean {
+  // (a question's own words sit in its first few thousand characters; the cut keeps broken markup, which the tag patterns read slowly, cheap)
+  const html = (questionHtml ?? "").slice(0, 24000); if (!NEEDS_OPTIONS.test(plain(html))) return false; // most cards: one pass and out
+  const text = plain(withoutLabels(html)); const m = NEEDS_OPTIONS.exec(text); if (!m) return false;
+  // "Was stimmt?" over a real question ("Was stimmt? Wohin geht Gretels Bruder?") is only a label: the question can be answered
+  // from memory. The options are needed where that phrase is all there is to go on.
+  const rest = (text.slice(0, m.index) + " " + text.slice(m.index + m[0].length)).replace(/[^\p{L}]+/gu, "");
+  return rest.length < 14;
+}
+/**
+ * The run of right answers a card ends on, per card, from the review log in time order (Again breaks it; Hard, Good and Easy
+ * count). "Harder as you learn" holds a pick-one card's options back from a run of two.
+ */
+export function rightRuns(reviews: Iterable<{ cid: string; rating: number }>): Map<string, number> {
+  const m = new Map<string, number>(); for (const r of reviews) m.set(r.cid, r.rating > 1 ? (m.get(r.cid) ?? 0) + 1 : 0); return m;
+}
+export const LADDER_RUN = 2;
 export const valid = (opts: McqOption[]) => opts.length >= 2 && opts.filter((o) => o.correct).length >= 1;
 /** The same card always shows the options in the same order within a sitting, but a different order the next time (seeded shuffle). */
 export function shuffled<T>(items: T[], seed: string): T[] {

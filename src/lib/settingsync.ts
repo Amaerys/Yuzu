@@ -11,7 +11,7 @@ export const DEVICE_ONLY = ["sync", "deviceName", "nightCards", "swipe", "typeAn
 const DEVICE = new Set<string>(DEVICE_ONLY);
 const META = new Set(["updatedAt", "stamps"]);
 /** Objects whose fields are stamped one by one (the rota read on one device, Drive-is-master toggled on another). */
-const NESTED = new Set(["google", "deckOpts", "deckStyles", "loopDone", "reader", "storySaid", "readerMarks", "readerWords", "deckSave", "explains", "codex"]);
+const NESTED = new Set(["google", "deckOpts", "deckStyles", "loopDone", "reader", "storySaid", "readerMarks", "readerWords", "deckSave", "explains", "codex", "optsShown"]);
 /** 2.2.1: the stamped maps that an undo puts back as they were (null means "removed" in them, and their cleaners keep it). */
 const NULLABLE = ["deckOpts", "deckStyles", "deckSave"];
 /** The fallback stamp for fields never stamped individually (settings saved before per-field stamps). */
@@ -181,6 +181,9 @@ export function sanitizeSettings<T extends Obj>(s: T, d: Obj): T {
   // 1.15: story save files (deck root → a few short flags) and explain-it answers (note id → text), kept within bounds
   if (o.deckSave !== undefined) { const out: Obj = {}; if (o.deckSave && typeof o.deckSave === "object" && !Array.isArray(o.deckSave)) for (const [root, v] of Object.entries(o.deckSave as Obj).slice(0, 500)) { if (v === null) { out[root] = null; continue; } if (!v || typeof v !== "object" || Array.isArray(v) || root.length > 400) continue; const f: Obj = {}; for (const [k, x] of Object.entries(v as Obj).slice(0, 200)) if (/^[\w.-]{1,40}$/.test(k) && (typeof x === "string" || typeof x === "number")) f[k] = String(x).slice(0, 80); out[root] = f; } o.deckSave = out; }
   if (o.explains !== undefined) { const out: Obj = {}; if (o.explains && typeof o.explains === "object" && !Array.isArray(o.explains)) for (const [nid, v] of Object.entries(o.explains as Obj).slice(0, 5000)) { if (v === null) { out[nid] = null; continue; } const t = (v as Obj)?.t; if (typeof t === "string" && t.trim()) out[nid] = { ...unknownKeys(v as Obj, ["t", "at"], 400, 10), t: t.slice(0, 4000), at: Number((v as Obj).at) || 0 }; } o.explains = out; }
+  // 2.5: the two learning switches (absent means on) and the cards whose options always show (card id → when; null: taken back)
+  for (const k of ["ladder", "perfectGood"]) if (o[k] !== undefined && typeof o[k] !== "boolean") delete o[k];
+  if (o.optsShown !== undefined) { const out: Obj = {}; if (o.optsShown && typeof o.optsShown === "object" && !Array.isArray(o.optsShown)) for (const [cid, v] of Object.entries(o.optsShown as Obj).slice(0, 20000)) if (cid.length <= 200 && (v === null || (typeof v === "number" && Number.isFinite(v)))) out[cid] = v; o.optsShown = out; }
   // 2.0: story codexes (deck root → entries), kept within bounds
   if (o.codex !== undefined) { const out: Obj = {}; if (o.codex && typeof o.codex === "object" && !Array.isArray(o.codex)) for (const [root, v] of Object.entries(o.codex as Obj).slice(0, 50)) { if (!root || root.length > 400) continue; out[root] = v === null ? null : cleanCodex(v); } o.codex = out; }
   // 1.13: where each book was left (one stamped entry per book), and what was answered at a story's choice cards.

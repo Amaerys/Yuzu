@@ -1,5 +1,6 @@
 // The Read tab. Modelled on SumatraPDF: a plain shelf of what you read ("frequently read"), and a page that fills the
 // screen and remembers its place. Everything else (contents, find, look, commands) is one key or one tap away.
+import { saveFile } from "../ui/solo";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, lazy, Suspense } from "react";
 import { store } from "../lib/store";
 import { lookup } from "../lib/lexicon";
@@ -97,7 +98,7 @@ export default function Reader({ onStudy }: { onStudy?: (path: string) => void }
 
 function SavedWords() {
   const [words, setWords] = useState(() => loadLocal().words);
-  const send = () => { const blob = new Blob([JSON.stringify({ yuzu_reader_words: 1, for_claude: "Words the owner saved while reading. Make vocabulary cards (word, meaning, article, plural, example = the sentence it was found in) as a Yuzu pack.", words }, null, 1)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `yuzu-saved-words-${today()}.json`; a.click(); const u = a.href; setTimeout(() => URL.revokeObjectURL(u), 30000); };
+  const send = () => { const blob = new Blob([JSON.stringify({ yuzu_reader_words: 1, for_claude: "Words the owner saved while reading. Make vocabulary cards (word, meaning, article, plural, example = the sentence it was found in) as a Yuzu pack.", words }, null, 1)], { type: "application/json" }); void saveFile(blob, `yuzu-saved-words-${today()}.json`); };
   return (<details className="rd-group"><summary><h2 className="rd-h">Saved words</h2><span className="small muted">{words.length}</span></summary>
     <ul className="rd-words">{words.slice(-200).reverse().map((w) => <li key={w.w + w.at}><b>{w.w}</b> <span className="small muted">{w.s}</span></li>)}</ul>
     <div className="row"><button className="btn grow" onClick={send}>Save as a file for Claude</button><button className="btn" onClick={() => { saveWords([]); setWords([]); }}>Clear</button></div></details>);
@@ -188,7 +189,7 @@ function FlowView({ doc, hidden, onClose, onShowAll, onStudy, syncTick = 0 }: { 
     const msg = await store.importPack({ yuzu_pack: 1, id: "reader-" + doc.id, name: `From reading · ${doc.title}`, category: `Reading::${doc.title.replace(/::/g, " ")}`, lang: doc.lang ?? undefined, cards: [{ id: own ? hashId(s + "\u0001" + gap) : hashId(s) /* 2.1: a second word picked in the same sentence is its own card (it used to replace the first) */, type: "cloze", text, extra: `<small>${doc.title} · ${doc.sections[sel.sec]?.title ?? ""}</small>`, source: `${doc.title} · ${doc.sections[sel.sec]?.title ?? ""}` }] });
     window.getSelection()?.removeAllRanges(); setSel(null); snackbar(/added|updated/i.test(msg) ? `Card made: “${gap}” is the gap` : msg);
   };
-  const sendMarks = () => { const blob = new Blob([JSON.stringify({ yuzu_reader_highlights: 1, for_claude: "Highlights the owner made while reading. Turn them into a Yuzu pack (gap cards with translation, in reading order).", book: doc.title, highlights: marks.map((m) => ({ chapter: doc.sections[m.sec]?.title, text: m.text, note: m.note })) }, null, 1)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `yuzu-highlights-${doc.title.replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 40)}-${today()}.json`; a.click(); const u = a.href; setTimeout(() => URL.revokeObjectURL(u), 30000); };
+  const sendMarks = () => { const blob = new Blob([JSON.stringify({ yuzu_reader_highlights: 1, for_claude: "Highlights the owner made while reading. Turn them into a Yuzu pack (gap cards with translation, in reading order).", book: doc.title, highlights: marks.map((m) => ({ chapter: doc.sections[m.sec]?.title, text: m.text, note: m.note })) }, null, 1)], { type: "application/json" }); void saveFile(blob, `yuzu-highlights-${doc.title.replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 40)}-${today()}.json`); };
 
   // ---- taps: a line opens its card; a word shows its meaning; the middle shows or hides the bar ------------------------
   const hold = useRef<{ t: number; x: number; y: number } | null>(null);

@@ -10,15 +10,17 @@ import { parsePack, summarizePack, packOrds, countOf, hash as packHash, fieldsBa
 import { cleanNote, cleanCardSource, dataUrlToBytes, normCategory, str, strTags, strList } from "./coerce";
 import { noteTitle, renderCard } from "./render";
 import { stamp, observe } from "./clock";
-import { MCQ_ID, parseOptions } from "./mcq";
+import { MCQ_ID, parseOptions, rightRuns } from "./mcq";
 import { IO_ID, parseMasks } from "./occlusion";
 import { diagnoseWorkload, type Cause } from "./diagnose";
 import { simulateNewShare, examWhen, type ShareCat } from "./examshare";
 import { fmtDate, studyDay } from "./dates";
 import { spokenText, backOnly } from "./voice";
 import { SIMILAR_TAG, mergeInto, similarPairs, strength } from "./dupes";
-import { importMedia, mediaRefs, IMG, AUDIO, YUZU_MEDIA_MARK, shrinkImage, mimeFor, forgiving, type MediaEnv, type FolderHandles } from "../import/media";
+import { importMedia, mediaRefs, IMG, AUDIO, YUZU_MEDIA_MARK, shrinkImage, sniffImage, mimeFor, forgiving, type MediaEnv, type FolderHandles } from "../import/media";
 import { writeZip, streamZip, ZipParts } from "./zipwrite";
+import { ZipFile, type Inflate } from "./zipfile";
+import { EVERYTHING_MANIFEST, EVERYTHING_CONTRACT, readmeText, planParts, parseManifest, safeName, type EverythingManifest, type Entry as ZipPlanEntry } from "./everything";
 import { savedToken, tokenValid, signIn, signOut, inTap, prepareSignIn, onLateToken, signInMode, whoAmI, downloadBytes, changesSince, startToken, DEFAULT_CLIENT_ID, GoogleError, folderAppeared, renewSilently, onRenewed, keepsSignedIn, onSignInFailed, keepWanted, onKeepLooked } from "./google";
 import { DriveMedia, DriveSync, writePacket, readReviews, writeStatus, readStatus, statusFingerprint, readPlan, readShifts, newRotaFiles, trashStale, applyMediaChanges, type HubMetric, type HubProgress, type HubProposal, type HubAction, listBackups, pruneBackups, readBackup, todayName, type BackupInfo, PATHS, BUNDLE_BYTES, BUNDLE_FILES, LOOSE_ABOVE, type DriveIndex, type HubStatus, type CitrusPlan } from "./drive";
 import { rotaFromXlsx, shiftInfo } from "./rota.js";
@@ -145,6 +147,13 @@ export interface Settings {
   explains?: Record<string, { t: string; at: number } | null>;
   /** Game cards (pick-one, build the sentence, match pairs) grade themselves: right = Good, wrong = Again. Default on. */
   autoGrade?: boolean;
+  /** 2.5 "Harder as you learn" everywhere: after two right answers in a row a pick-one card holds its options back until the answer
+   *  has been said. Default on (undefined). A deck's own option (deckOpts.<path>.ladder true or false) wins over it. Changes nothing about dates. */
+  ladder?: boolean;
+  /** 2.5: cards whose options always show, whatever "Harder as you learn" says (card id → when it was set; null: taken back). Synced card by card. */
+  optsShown?: Record<string, number | null>;
+  /** 2.5: a drill or scene played without a mistake counts as Good; Easy only by your own press. Default on (undefined). For answers from now on: nothing already answered is re-dated. */
+  perfectGood?: boolean;
   /** Per deck: the run of right answers on game cards, the best run, and totals (synced). */
   gameStats?: Record<string, { run: number; best: number; right: number; seen: number } | null>;
   /** Per deck: the best timed round (right answers in the time) (synced). */
@@ -3656,7 +3665,7 @@ export class Store {
     const map = new Map<string, "m" | "f" | "n">(); const G = { der: "m", die: "f", das: "n" } as const;
     for (const [k, list] of lex) {
       let g: "m" | "f" | "n" | undefined; let clash = false;
-      for (const e of list) { const a = /^(der|die|das)\s+\p{Lu}[\p{L}-]*\s*$/u.exec(e.word.split(/[,(]/)[0].trim()); if (!a) continue; const x = G[a[1].toLowerCase() as keyof typeof G]; if (g && g !== x) clash = true; g = x; }
+      for (const e of list) { if (e.gloss) continue; /* 2.5: the article colours keep coming from your word cards only */ const a = /^(der|die|das)\s+\p{Lu}[\p{L}-]*\s*$/u.exec(e.word.split(/[,(]/)[0].trim()); if (!a) continue; const x = G[a[1].toLowerCase() as keyof typeof G]; if (g && g !== x) clash = true; g = x; }
       if (g && !clash) map.set(k, g);
     }
     this.gmap = { lex, map }; return map;
@@ -3956,6 +3965,18 @@ export class Store {
   }
   /** For tests and the Library's filter: the scan, finished (resolves at once when the answer is fresh). */
   async overfilledReady(): Promise<string[]> { for (let i = 0; i < 2000; i++) { const ids = this.overfilled(); if (!this.overJob) return ids; await new Promise((r) => setTimeout(r, 5)); } return this.overfilled(); }
+  private runs: { n: number; last: string; map: Map<string, number> } | null = null;
+  /** 2.5: how many answers in a row this card was last got right (0 after an Again, or never answered). Read from the review log,
+   *  re-read whenever the log changed (an answer, an undo, a sync, a restore), so it can't drift from it. */
+  rightRun(cardId: string): number {
+    const n = this.reviews.length, last = n ? this.reviews[n - 1].id : "";
+    if (!this.runs || this.runs.n !== n || this.runs.last !== last) this.runs = { n, last, map: rightRuns(this.reviews) };
+    return this.runs.map.get(cardId) ?? 0;
+  }
+  /** 2.5: is "Harder as you learn" on for a card's deck: the deck's own choice first, else the setting (on unless switched off). */
+  ladderOn(source: string): boolean { return this.optsFor(source).opts.ladder ?? this.settings.ladder ?? true; }
+  /** 2.5: this one card always shows its options (or, with `on` false, follows "Harder as you learn" again). */
+  async setOptsShown(cardId: string, on: boolean) { await this.saveSettings({ optsShown: { ...(this.settings.optsShown ?? {}), [cardId]: on ? Date.now() : null } }); }
   async answer(cardId: string, g: Rating, durationMs = 0, now = stamp(), extra?: { /** what was answered (kept with the review) */ a?: string }) {
     const card = this.cards.get(cardId);
     if (!card) return;
@@ -4492,6 +4513,163 @@ export class Store {
     if (u.notes) { const out = u.notes.map((old) => { const cur = this.notes.get(old.id); if (!cur) return null; const n = stampNote(cur, { ...cur, fields: old.fields, modified: t, edited: t }, t); this.notes.set(old.id, n); return n; }).filter(Boolean) as Note[]; await this.persist("undoing", db.putMany("notes", out)); this.bump(); this.touch(); return out.length; }
     const out = (u.cards ?? []).map((old) => { const cur = this.cards.get(old.id); if (!cur) return null; const c = stampSchedule(cur, { ...cur, state: old.state, due: old.due, stability: old.stability, difficulty: old.difficulty, step: old.step, lastReview: old.lastReview }, t); this.cards.set(old.id, c); return c; }).filter(Boolean) as Card[];
     await this.persist("undoing", db.putMany("cards", out)); this.dueByDay = null; this.bump(); this.touch(); return out.length;
+  }
+
+  // ---- 2.5: everything in one file ----------------------------------------------------------------------------------------
+  /** What the full backup never held, small enough for one JSON file. No sign-in, token or key is in it. */
+  private async extras() {
+    const { loadLocal } = await import("../reader/books");
+    const device: Record<string, unknown> = {}; for (const k of DEVICE_ONLY_SETTINGS) if (k !== "sync" && k !== "deviceName" && k !== "mediaDownload") device[k] = (this.settings as any)[k];
+    return { app: "yuzu", kind: "extras", at: Date.now(), packLog: this.packLog, captures: this.captures, dismissedPairs: [...this.dismissedPairs], reminders: this.reminders, loopReviews: this.loopReviews, reader: loadLocal(), device };
+  }
+  /**
+   * Everything on this device as one zip: the full backup, the extras, the Read shelf, every picture and sound, and a README
+   * with the way back. Past about 1.8 GB it goes on in further parts (each can be restored alone). Nothing is deleted or changed.
+   */
+  async exportEverything(onProgress?: (msg: string, frac?: number) => void, limits?: { bytes?: number; files?: number }): Promise<{ files: { name: string; blob: Blob; size: number }[]; skipped: string[]; manifest: EverythingManifest }> {
+    await this.mediaReady;
+    const enc = new TextEncoder(); const body: ZipPlanEntry[] = [];
+    onProgress?.("Writing your cards and history", 0);
+    const collection = await this.backupBlob(false, (f) => onProgress?.("Writing your cards and history", f * 0.3));
+    body.push({ name: "collection.json", data: collection, size: collection.size });
+    const extras = enc.encode(JSON.stringify(await this.extras())); body.push({ name: "extras.json", data: extras, size: extras.length });
+    let books = 0; let bookIndex: Uint8Array | null = null;
+    try {
+      const B = await import("../reader/books"); const infos = await B.listBooks(); const index: unknown[] = [];
+      for (const info of infos) { const b = await B.getBook(info.id); if (!b?.blob || !safeName(info.id)) continue; index.push(info); body.push({ name: "books/" + info.id, data: b.blob, size: b.blob.size }); books++; }
+      if (index.length) bookIndex = enc.encode(JSON.stringify(index)); // into every part (below), so a part that holds books can put them back by itself
+    } catch { /* no shelf on this device (or the browser keeps it closed): the rest is still a whole backup */ }
+    const skipped: string[] = []; const media = [...this.media].filter(([n]) => { if (safeName(n)) return true; skipped.push("m/" + n.slice(0, 80)); return false; }); // (a name no zip can carry safely is reported, not dropped in silence)
+    for (const [n, b] of media) body.push({ name: "m/" + n, data: b, size: b.size });
+    const counts = { notes: this.notes.size, cards: this.cards.size, reviews: this.reviews.length, media: media.length, books };
+    const base = { app: "yuzu" as const, kind: "backup" as const, contract: EVERYTHING_CONTRACT, appVersion: typeof __VERSION__ !== "undefined" ? __VERSION__ : "dev", format: DATA_FORMAT, at: Date.now(), device: this.settings.deviceName || "", counts,
+      files: { collection: "collection.json", extras: "extras.json", media: "m/", books: "books/" }, restore: "Yuzu > Settings > Sync & backups > Backups and data > Restore backup" };
+    const groups = planParts(body, 4096 + (bookIndex?.length ?? 0), bookIndex ? 4 : 3, limits?.bytes, limits?.files); // (the limits are only ever passed by the tests)
+    const stampDate = ((d) => `${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}`)(new Date());
+    const total = body.length; let done = 0; const out: { name: string; blob: Blob; size: number }[] = [];
+    const reread = async (zipName: string) => { if (!zipName.startsWith("m/")) return null; const name = zipName.slice(2); const row = await db.getOne<{ name: string; blob: Blob }>("media", name); if (row?.blob) this.media.set(name, row.blob); return row?.blob; };
+    for (let g = 0; g < groups.length; g++) {
+      const manifest: EverythingManifest = { ...base, part: g + 1, parts: groups.length };
+      const mark = enc.encode(JSON.stringify({ yuzu_media: 1, files: groups[g].filter((e) => e.name.startsWith("m/")).length, at: base.at }));
+      const head = [{ name: EVERYTHING_MANIFEST, data: enc.encode(JSON.stringify(manifest, null, 1)) }, { name: "README.txt", data: enc.encode(readmeText(manifest)) }, { name: YUZU_MEDIA_MARK, data: mark }, ...(bookIndex ? [{ name: "books/index.json", data: bookIndex }] : [])];
+      const blob = await writeZip([...head, ...groups[g]], { reread, skipped, onFile: (i) => { if (i > head.length && ++done % 100 === 0) onProgress?.(`Packing ${done.toLocaleString()} of ${total.toLocaleString()} files${groups.length > 1 ? ` · part ${g + 1} of ${groups.length}` : ""}`, 0.3 + 0.7 * (done / total)); } });
+      out.push({ name: `yuzu-everything-${stampDate}${groups.length > 1 ? `-part-${g + 1}` : ""}.zip`, blob, size: blob.size });
+    }
+    return { files: out, skipped, manifest: { ...base, part: 1, parts: groups.length } };
+  }
+  /** What a "yuzu-everything" file says it holds, for the question before restoring. Throws when it isn't one. */
+  async describeEverything(file: Blob, inflateRaw: Inflate): Promise<EverythingManifest & { has: { collection: boolean; media: number; books: number } }> {
+    let list; const zip = new ZipFile(file, inflateRaw); try { list = await zip.list(); } catch { throw new Error("This is not a Yuzu backup file"); }
+    const m = list.find((e) => e.name === EVERYTHING_MANIFEST); if (!m) throw new Error(list.some((e) => e.name === YUZU_MEDIA_MARK) ? "This is a Yuzu media file (pictures and sounds only). Add it in Settings, Media." : "This is not a Yuzu backup file");
+    const man = parseManifest(new TextDecoder().decode(await zip.read(m)));
+    return { ...man, has: { collection: list.some((e) => e.name === man.files.collection), media: list.filter((e) => e.name.startsWith(man.files.media) && e.name.length > man.files.media.length).length, books: list.filter((e) => e.name.startsWith(man.files.books) && !e.name.endsWith("/index.json")).length } };
+  }
+  /**
+   * Put a "yuzu-everything" file (or one part of it) back. Cards, reviews and settings merge as with "Restore backup" (the later
+   * change wins, nothing here is deleted); pictures, sounds and books this device lacks are added; on a device with no cards yet
+   * the look and sound settings come back too. Stopping part-way keeps what was stored; running it again goes on.
+   */
+  async restoreEverything(file: Blob, inflateRaw: Inflate, onProgress?: (msg: string, frac?: number) => void) {
+    await this.mediaReady;
+    const man = await this.describeEverything(file, inflateRaw); const zip = new ZipFile(file, inflateRaw); const list = await zip.list(); const byName = new Map(list.map((e) => [e.name, e]));
+    const dec = new TextDecoder(); const fresh = this.notes.size === 0 && this.reviews.length === 0;
+    const res = { notes: 0, cards: 0, reviews: 0, settings: 0, media: 0, mediaAlready: 0, mediaFailed: 0, books: 0, booksAlready: 0, booksFailed: 0, extras: 0, look: false, part: man.part, parts: man.parts };
+    const col = byName.get(man.files.collection);
+    if (col) {
+      onProgress?.("Reading your cards and history", 0.02);
+      let data: any; try { data = JSON.parse(dec.decode(await zip.read(col))); } catch { throw new Error("The cards in this backup can't be read (collection.json is damaged)"); }
+      const r = await this.restore(data, (m, f) => onProgress?.(m, 0.05 + f * 0.25)); res.notes = r.notes; res.cards = r.cards; res.reviews = r.reviews; res.settings = r.settings;
+    }
+    // The small things. The look and sound of the device the backup came from: only where this Yuzu was empty (a device in use keeps its own).
+    const ex = byName.get(man.files.extras);
+    if (ex) {
+      let x: any = null; try { x = JSON.parse(dec.decode(await zip.read(ex))); } catch { /* the extras are small things: the restore goes on without them */ }
+      if (x && typeof x === "object" && x.app === "yuzu") { res.extras = await this.restoreExtras(x, fresh); res.look = fresh && !!x.device; }
+    }
+    // Books: only ones this shelf lacks.
+    const bix = byName.get(man.files.books + "index.json");
+    if (bix) {
+      try {
+        const B = await import("../reader/books"); const have = new Set((await B.listBooks()).map((b) => b.id));
+        const index = JSON.parse(dec.decode(await zip.read(bix))); let i = 0;
+        for (const info of Array.isArray(index) ? index : []) {
+          if (!info || typeof info.id !== "string" || !safeName(info.id) || typeof info.name !== "string" || typeof info.kind !== "string" || !Object.hasOwn(B.BOOK_MIME, info.kind)) continue;
+          if (have.has(info.id)) { res.booksAlready++; continue; }
+          const e = byName.get(man.files.books + info.id); if (!e) continue;
+          onProgress?.(`Putting back the books (${++i})`, 0.32);
+          try {
+            const bytes = await zip.read(e);
+            await B.putBook({ id: info.id, name: info.name.slice(0, 300), title: String(info.title ?? info.name).slice(0, 300), kind: info.kind, size: bytes.length, added: Number(info.added) || Date.now(), opened: Number(info.opened) || 0, blob: new Blob([bytes as BlobPart], { type: B.BOOK_MIME[info.kind as keyof typeof B.BOOK_MIME] }) });
+            res.books++;
+          } catch { res.booksFailed++; } // (storage full, a damaged entry): said in the result, the rest goes on
+        }
+      } catch (e: any) { if (e?.fatal) throw e; /* the shelf could not be opened here: cards and media still come back */ }
+    }
+    // Pictures and sounds: every file the backup holds that this device lacks, saved in batches and read back once.
+    const want = list.filter((e) => e.name.startsWith(man.files.media) && e.name.length > man.files.media.length);
+    const batch: { name: string; blob: Blob }[] = []; let seen = 0;
+    const flush = async () => {
+      if (!batch.length) return; const items = batch.splice(0);
+      try { await db.putMany("media", items); }
+      catch (e: any) { const why = `${e?.name ?? "Error"}${e?.message ? ": " + e.message : ""}`; throw Object.assign(new Error(`The browser refused to save more pictures and sounds (${why}). What was restored before this is kept; free some space and restore the same file again to go on.`), { fatal: true, cause: e }); }
+      for (const { name } of items) {
+        try { const row = await db.getOne<{ name: string; blob: Blob }>("media", name); if (row?.blob) { await row.blob.arrayBuffer(); this.media.set(name, row.blob); res.media++; continue; } } catch { /* not readable */ }
+        res.mediaFailed++; try { await db.deleteMany("media", [name]); } catch { /* best effort */ }
+      }
+    };
+    if (want.length) { try { await navigator.storage?.persist?.(); } catch { /* best effort */ } }
+    try {
+      for (const e of want) {
+        seen++; const name = safeName(e.name.slice(man.files.media.length)); if (!name) { res.mediaFailed++; continue; }
+        if (this.media.has(name)) { res.mediaAlready++; continue; }
+        let bytes: Uint8Array; try { bytes = await zip.read(e); } catch { res.mediaFailed++; continue; }
+        batch.push({ name, blob: new Blob([bytes as BlobPart], { type: IMG.test(name) ? sniffImage(bytes) ?? mimeFor(name) : mimeFor(name) }) });
+        if (batch.length >= 40) { await flush(); onProgress?.(`Putting back pictures and sounds: ${seen.toLocaleString()} of ${want.length.toLocaleString()}`, 0.35 + 0.65 * (seen / want.length)); }
+      }
+      await flush();
+    } finally { this.dropMediaUrls(); this.bump(); }
+    onProgress?.("Done", 1);
+    return res;
+  }
+  /** The small things of a backup. They merge: what this device has stays, what it lacks is added. */
+  private async restoreExtras(x: any, fresh: boolean): Promise<number> {
+    let n = 0; const arr = (v: unknown): any[] => (Array.isArray(v) ? v : []); const str = (v: unknown, max = 400) => typeof v === "string" && v.length <= max;
+    const packs = arr(x.packLog).filter((e) => e && str(e.id) && str(e.name) && Number.isFinite(e.at) && Array.isArray(e.noteIds) && e.noteIds.every((i: unknown) => str(i, 200)) && !this.packLog.some((p) => p.id === e.id));
+    if (packs.length) { // this device's own entries all stay; the backup's fill what room is left (the log holds 50)
+      const room = Math.max(0, 50 - this.packLog.length); const add = packs.map((e) => ({ id: e.id, name: e.name, at: e.at, noteIds: e.noteIds })).sort((a, b) => b.at - a.at).slice(0, room);
+      if (add.length) { this.packLog = [...this.packLog, ...add].sort((a, b) => b.at - a.at); await db.setMeta("packLog", this.packLog); n += add.length; }
+    }
+    const caps = arr(x.captures).filter((c) => c && str(c.id) && Number.isFinite(c.at) && typeof c.text === "string" && typeof c.source === "string" && (c.image === undefined || typeof c.image === "string") && !this.captures.some((k) => k.id === c.id));
+    if (caps.length) { this.captures = [...this.captures, ...caps.map((c) => ({ id: c.id, at: c.at, text: c.text, ...(c.image ? { image: c.image } : {}), source: c.source, sent: !!c.sent }))].sort((a, b) => b.at - a.at); await db.setMeta("captures", this.captures); n += caps.length; }
+    const pairs = arr(x.dismissedPairs).filter((p) => str(p) && !this.dismissedPairs.has(p));
+    if (pairs.length) { for (const p of pairs) this.dismissedPairs.add(p); await db.setMeta("dismissedPairs", [...this.dismissedPairs]); n += pairs.length; }
+    // weekly reviews: each through the same reader as one that arrives from Drive (a damaged one must not reach Today), newest first, 26 kept
+    const weeks: LoopReview[] = []; for (const r of arr(x.loopReviews)) { let v: LoopReview | null = null; try { v = parseReview(JSON.stringify(r)); } catch { v = null; } if (v && !this.loopReviews.some((k) => k.week.start === v!.week.start) && !weeks.some((k) => k.week.start === v!.week.start)) weeks.push(typeof r.rank === "number" ? ({ ...v, rank: r.rank } as LoopReview) : v); }
+    if (weeks.length) { this.loopReviews = [...this.loopReviews, ...weeks].sort((a, b) => (a.week.start < b.week.start ? 1 : -1)).slice(0, 26); await db.setMeta("loopReviews", this.loopReviews); n += weeks.length; }
+    // The reader's places, highlights and saved words: added where this device has none for that book or word.
+    try {
+      const { loadLocal, saveLocal } = await import("../reader/books"); const cur = loadLocal(); const r = x.reader && typeof x.reader === "object" ? x.reader : null;
+      if (r) {
+        const key = "yuzu-reader"; const before = localStorage.getItem(key);
+        try {
+          localStorage.setItem(key, JSON.stringify(r)); const theirs = loadLocal(); // through the reader's own cleaner: only shapes it can use
+          if (before === null) localStorage.removeItem(key); else localStorage.setItem(key, before);
+          const places = { ...cur.places }; for (const [id, p] of Object.entries(theirs.places)) if (!places[id] || places[id].at < p.at) { places[id] = p; n++; }
+          const marks = { ...cur.marks }; for (const [id, list] of Object.entries(theirs.marks)) { const mine = marks[id] ?? []; const add = list.filter((m) => !mine.some((k) => k.id === m.id) && !((cur.gone[id + "|" + m.id] ?? 0) >= m.at)); if (add.length) { marks[id] = [...mine, ...add]; n += add.length; } }
+          const words = [...cur.words]; for (const w of theirs.words) if (!words.some((k) => k.w === w.w) && !((cur.gone["w|" + w.w] ?? 0) >= w.at)) { words.push(w); n++; }
+          saveLocal({ places, marks, words, ...(fresh ? { prefs: theirs.prefs } : {}) });
+        } catch { if (before === null) localStorage.removeItem(key); else localStorage.setItem(key, before); }
+      }
+    } catch { /* no storage here */ }
+    if (fresh) {
+      if (x.reminders && typeof x.reminders === "object" && typeof x.reminders.at === "string" && /^\d\d:\d\d$/.test(x.reminders.at)) { this.reminders = { ...this.reminders, at: x.reminders.at, skipLight: !!x.reminders.skipLight }; await db.setMeta("reminders", this.reminders); } // the time comes back; switching reminders on stays a press on this device (it asks the browser)
+      if (x.device && typeof x.device === "object") {
+        const patch: Record<string, unknown> = {}; const FLAGS = ["nightCards", "swipe", "typeAnswers", "sfx", "autoplay"];
+        for (const k of DEVICE_ONLY_SETTINGS) { if (k === "sync" || k === "deviceName" || k === "mediaDownload" || !Object.hasOwn(x.device, k)) continue; const v = x.device[k]; if (FLAGS.includes(k) ? typeof v === "boolean" : typeof v === typeof (DEFAULT_SETTINGS as any)[k] && (typeof v !== "string" || v.length <= 60)) patch[k] = v; }
+        if (Object.keys(patch).length) { await this.saveSettings(patch as Partial<Settings>); n++; } // through the settings cleaner; device-only, so nothing to sync
+      }
+    }
+    this.bump(); return n;
   }
 
   /** Full backup as a plain object (token excluded). */

@@ -17,6 +17,7 @@ import { DiagnoseSheet } from "./Diagnose";
 import { NewerYuzuLine } from "./NewerYuzu";
 import { CardEditor } from "./CardEditor";
 import { sendImproveToClaude } from "./Improve";
+import { InstallCard, mustInstall, saveBackup, solo } from "./solo";
 import { bossPool, BOSS_SIZE, BOSS_PASS } from "./Boss";
 
 /** A yuzu cut in half, drawn on a 30×30 pixel grid: 8 segments fill (yellow; orange while partly done) toward the daily goal. */
@@ -140,6 +141,8 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
   const [sheet, setSheet] = useState<{ title: string; sub?: string; items: SheetItem[] } | null>(null);
   const [loop, setLoop] = useState<LoopReview | null>(null); const [recap, setRecap] = useState(false); const [capture, setCapture] = useState(false); const [work, setWork] = useState(false); const [quick, setQuick] = useState(false);
   useEffect(() => { if (store.takePendingOpen("capture")) setCapture(true); if (store.takePendingOpen("workload")) setWork(true); if (store.takePendingOpen("add")) setQuick(true); });
+  const [, setWeb] = useState(0);
+  const openGroup = (id: string) => { onTab?.("settings"); let n = 0; const go = () => { const el = document.getElementById(id) as HTMLDetailsElement | null; if (el) { el.open = true; el.scrollIntoView({ block: "start" }); } else if (n++ < 40) setTimeout(go, 80); }; setTimeout(go, 60); /* the first visit loads Settings itself, which can take longer than one look */ };
   const fromCitrus = (() => { try { return sessionStorage.getItem("yuzu-from") === "citrus"; } catch { return false; } })();
   const pinList = useRef<HTMLDivElement>(null);
   const { handle } = useDragReorder({ listRef: pinList, onMove: (a, b) => { const p = [...store.settings.pins]; const [x] = p.splice(a, 1); p.splice(b, 0, x); store.saveSettings({ pins: p }); } });
@@ -208,11 +211,18 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
       <NewerYuzuLine where="today" />
       {store.inbox.length > 0 && onInbox && <button className="card-box row" style={{ width: "100%", textAlign: "left", marginBottom: 10, borderColor: "var(--yuzu)" }} onClick={onInbox}><span className="grow"><b>{store.inbox.length} new pack{store.inbox.length === 1 ? "" : "s"} from Claude</b><div className="small muted">Review the cards before they join your collection</div></span><span className="chip yuzu">Review</span></button>}
       {store.inbox.length === 0 && store.inboxBad.length > 0 && onInbox && <button className="card-box row" style={{ width: "100%", textAlign: "left", marginBottom: 10 }} onClick={onInbox}><span className="grow"><b>{store.inboxBad.length} file{store.inboxBad.length === 1 ? "" : "s"} in your inbox couldn't be read</b><div className="small muted">{store.inboxBad.map((f) => f.file).join(", ")}</div></span><span className="chip">Look</span></button>}
-      {store.cards.size === 0 ? (
+      {store.cards.size === 0 && mustInstall() ? <InstallCard onWeb={() => setWeb((n) => n + 1)} /> : store.cards.size === 0 && solo() ? (
+        <div className="card-box today-empty"><div style={{ fontWeight: 700, marginBottom: 6 }}>Nothing to study yet</div><div className="muted small">Add a deck file that someone gave you, bring in your Anki decks (their review history comes along), or write your first card.</div>
+          <div className="row" style={{ gap: 6, flexWrap: "wrap", marginTop: 10 }}>
+            {onTab && <button className="btn primary grow" data-testid="solo-add" onClick={() => openGroup("s-import")}>Add a deck</button>}
+            <button className="btn grow" onClick={() => setQuick(true)}>Write a card</button>
+          </div>
+          {onTab && <p className="small muted" style={{ margin: "12px 0 0" }}>Already use Yuzu on another device? <button className="chip" onClick={() => openGroup("s-google")}>Connect it</button></p>}</div>
+      ) : store.cards.size === 0 ? (
         <div className="card-box today-empty"><div style={{ fontWeight: 700, marginBottom: 6 }}>Nothing to study yet</div><div className="muted small">{store.inbox.length > 0 ? "Claude's pack is waiting: review it and its cards join your collection. Or bring in your Anki collection (review history comes with it, so nothing starts over), or write a card yourself." : "Bring in your Anki collection (review history comes with it, so nothing starts over), or write your first card."}</div>
           <div className="row" style={{ gap: 6, flexWrap: "wrap", marginTop: 10 }}>
             {store.inbox.length > 0 && onInbox && <button className="btn primary grow" onClick={onInbox}>Review the pack</button>}
-            {onTab && <button className={"btn grow" + (store.inbox.length ? "" : " primary")} onClick={() => { onTab("settings"); setTimeout(() => { const el = document.getElementById("s-import") as HTMLDetailsElement | null; if (el) { el.open = true; el.scrollIntoView({ block: "start" }); } }, 60); }}>Import from Anki</button>}
+            {onTab && <button className={"btn grow" + (store.inbox.length ? "" : " primary")} onClick={() => openGroup("s-import")}>Import from Anki</button>}
             <button className="btn grow" onClick={() => setQuick(true)}>Write a card</button>
           </div></div>
       ) :         calm ? (
@@ -316,7 +326,7 @@ function Coach({ missed, weakest, bossReady, overdue, newLeft, onStudy, onBoss, 
   if (weakest) tips.push({ id: "weak", spine: systemColor(weakest.name), title: `${weakest.name} is slipping`, meta: `${Math.round(weakest.retention * 100)}% recalled this week over ${weakest.n} reviews — a focused session helps`, act: () => onStudy(weakest.name, "systems"), why: "Slipping|This system's recall this week is clearly below your target." });
   if (over >= 10 && onFilter) tips.push({ id: "over", spine: "var(--amber)", title: `${over.toLocaleString()} cards look overfilled`, meta: "Too much on one card: open them to split or shorten", act: () => onFilter("overfilled"), why: "Overfilled|An answer over 700 characters or with 8 or more list items, on your own fact cards (story pages, exercises and decks played in order are left out). One fact per card is recalled better (Wozniak's minimum-information rule)." });
   if (marked >= 5) tips.push({ id: "send", spine: "var(--sky)", title: `Send ${marked} cards to Claude`, meta: "Marked “needs improving” — get them back rewritten or split", act: async () => { const m = await sendImproveToClaude(); if (m) snackbar(m); }, why: "Improve|Claude rewrites them keeping your review history and pictures." });
-  if (!store.syncConfigured() && Date.now() - lastBackup > 30 * DAY && store.cards.size > 100) tips.push({ id: "backup", spine: "var(--line)", title: lastBackup ? "No backup in 30 days" : "No backup yet", meta: "Save one file with your cards, progress and settings (not pictures, sounds or books)", act: async () => { snackbar("Preparing the backup file…"); const blob = await store.backupBlob(); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `yuzu-backup-${new Date().toLocaleDateString("en-GB").replace(/\//g, "-")}.json`; a.click(); try { localStorage.setItem("yuzu-last-backup", String(Date.now())); } catch { /* fine */ } }, why: "Backup|Without sync, this device holds your only copy." });
+  if (!store.syncConfigured() && Date.now() - lastBackup > (solo() ? 14 : 30) * DAY && (store.cards.size > 100 || (solo() && store.reviews.length >= 30))) tips.push({ id: "backup", spine: "var(--line)", title: lastBackup ? "No backup in 30 days" : "No backup yet", meta: "Save one file with your cards, progress and settings (not pictures, sounds or books)", act: async () => { snackbar("Preparing the backup file…"); await saveBackup(); }, why: "Backup|Without sync, this device holds your only copy." });
   const live = tips.filter((t) => !gone.includes(t.id));
   const shown = calm ? live.slice(0, 3) : rest ? live.slice(3) : live.slice(0, 4);
   if (!shown.length) return null;

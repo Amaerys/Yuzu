@@ -40,7 +40,7 @@ export function VoiceSettings() {
 function AiCheck() {
   const [on, setOn] = useState(aiCheckOn); const [ready, setReady] = useState<boolean | null | undefined>(undefined);
   useEffect(() => { if (!on) return; let live = true; setReady(undefined); void aiReady().then((r) => { if (live) setReady(r); }); return () => { live = false; }; }, [on]);
-  return <div data-testid="ai-settings">
+  return <div data-testid="ai-settings" className="own-only">
     <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={on} onChange={(e) => { setAiCheck(e.target.checked); setOn(e.target.checked); }} data-testid="opt-aicheck" /> A "Check with AI" button when Yuzu marks a typed answer wrong</label>
     <p className="small muted" style={{ margin: "-4px 0 8px" }} data-testid="ai-ready">{!on ? "Claude Haiku gives a second opinion, only when you tap the button. Yuzu's own check always counts first, and every deck works without it."
       : ready === undefined ? "Looking for the API key…" : ready ? "Ready: the API key is in Cloudflare. Each check costs a tiny fraction of a cent, up to 300 a day."

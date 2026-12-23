@@ -34,6 +34,9 @@ export async function listBooks(): Promise<BookInfo[]> {
 }
 export const getBook = (id: string) => tx<Book | undefined>("readonly", (s) => s.get(id));
 export const removeBook = (id: string) => tx("readwrite", (s) => s.delete(id));
+/** 2.5 (restoring a backup): put a whole book on the shelf as it was. */
+export const putBook = (book: Book) => tx("readwrite", (s) => s.put(book));
+export const BOOK_MIME: Record<BookKind, string> = { epub: "application/epub+zip", pdf: "application/pdf", html: "text/html", text: "text/plain" };
 export async function touchBook(id: string, patch: Partial<BookInfo> = {}) { const b = await getBook(id); if (b) await tx("readwrite", (s) => s.put({ ...b, ...patch, opened: Date.now() })); }
 /** Add files to the shelf. Returns what was added and the names it could not read. */
 export async function addFiles(files: Iterable<File>): Promise<{ added: BookInfo[]; skipped: string[] }> {

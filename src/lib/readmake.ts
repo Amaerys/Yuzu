@@ -4,7 +4,7 @@
 
 /** The text cut into lines: at sentence ends (. ! ? … followed by a capital, a quote or a bracket) and at line breaks. */
 export function splitLines(text: string, max = 400): string[] {
-  return (text ?? "").replace(/\r/g, "").split(/\n+/).flatMap((para) => para.split(/(?<=[.!?…»"“”])\s+(?=[\p{Lu}„"«»(\d])/u)).map((s) => s.replace(/\s+/g, " ").trim()).filter(Boolean).slice(0, max);
+  return (text ?? "").replace(/\r/g, "").split(/\n+/).flatMap((para) => para.replace(/([.!?…»"“”])\s+(?=[\p{Lu}„"«»(\d])/gu, "$1\u0001").split("\u0001")).map((s) => s.replace(/\s+/g, " ").trim()).filter(Boolean).slice(0, max);
 }
 /** A line as tokens: words (gap-able) and what sits between them. */
 export function tokens(line: string): { t: string; word: boolean }[] {

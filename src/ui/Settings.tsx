@@ -25,6 +25,8 @@ import { noteTitle } from "../lib/render";
 import { speedLine } from "../lib/perfmon";
 import { THEMES, sfx, setUi, setTextSize, uiMode, textSize, sizeKey } from "./sfx";
 import { holdAwake } from "../lib/wake";
+import { RESTORE_STEPS } from "../lib/everything";
+import { SoloTop, isIos, saveBackup, saveFile, solo } from "./solo";
 import { ZipFile } from "../lib/zipfile";
 
 declare const __VERSION__: string;
@@ -162,9 +164,10 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
     try {
       const { files, skipped } = await holdAwake(() => store.exportMedia((m) => setMediaMsg(m), dir));
       // Phones: one download per tap (Chrome blocks a burst of downloads from one tap).
-      if (!dir && files.length) { downloadBlob(files[0].blob!, files[0].name); setDlParts(files.length > 1 ? files.slice(1).map((f) => ({ name: f.name, blob: f.blob! })) : []); }
+      if (!dir && files.length && isIos()) setDlParts(files.map((f) => ({ name: f.name, blob: f.blob! }))); /* an iPhone saves each part from a tap of its own */
+      else if (!dir && files.length) { downloadBlob(files[0].blob!, files[0].name); setDlParts(files.length > 1 ? files.slice(1).map((f) => ({ name: f.name, blob: f.blob! })) : []); }
       const list = files.map((f) => `${f.name} (${(f.size / 1048576).toFixed(0)} MB)`).join(", ");
-      setMediaMsg(files.length ? `Saved ${list}${dir ? ` in “${dir.name}”` : ""}. On the other device choose ${files.length > 1 ? "each file" : "it"} with “Choose file”.` + (skipped.length ? ` ${skipped.length.toLocaleString()} file${skipped.length === 1 ? "" : "s"} couldn't be read by the browser and ${skipped.length === 1 ? "was" : "were"} left out of the media file (nothing was deleted). “Check stored files” below can repair them.` : "") : "No media on this device yet.");
+      setMediaMsg(files.length ? `${!dir && isIos() ? "Ready below, tap each to save:" : "Saved"} ${list}${dir ? ` in “${dir.name}”` : ""}. On the other device choose ${files.length > 1 ? "each file" : "it"} with “Choose file”.` + (skipped.length ? ` ${skipped.length.toLocaleString()} file${skipped.length === 1 ? "" : "s"} couldn't be read by the browser and ${skipped.length === 1 ? "was" : "were"} left out of the media file (nothing was deleted). “Check stored files” below can repair them.` : "") : "No media on this device yet.");
     } catch (e: any) { setMediaMsg("Failed: " + (e?.message ?? e)); }
     finally { setBusy(false); setMediaBusy(false); }
   }
@@ -303,14 +306,14 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
   // The GitHub sync fields: on their own, or folded under Google Drive as the fallback
   const githubForm = (<>
         {store.syncOwnerMoved && <p className="small" style={{ marginTop: 0, color: "var(--orange)" }}>The repositories moved to your <b>Amaerys</b> account: the owner here was updated. A token made for Yuzu-cards no longer works, so make a new fine-grained token with resource owner Amaerys, limited to yuzu-data, and paste it below.</p>}
-        <p className="small muted" style={{ marginTop: 0 }}>Uses a <b>private</b> GitHub repository, like Orange. Create one named <b>yuzu-data</b>, then a fine-grained token limited to it with <b>Contents: read and write</b>. The token stays on this device.</p>
-        <div className="field"><label>GitHub username</label><input defaultValue={sy.owner} autoCapitalize="none" onBlur={(e) => setSync({ owner: e.target.value.trim() })} placeholder="Amaerys" /></div>
+        <p className="small muted" style={{ marginTop: 0 }}>Uses a <b>private</b> GitHub repository{solo() ? "" : ", like Orange"}. Create one named <b>yuzu-data</b>, then a fine-grained token limited to it with <b>Contents: read and write</b>. The token stays on this device.</p>
+        <div className="field"><label>GitHub username</label><input defaultValue={sy.owner} autoCapitalize="none" onBlur={(e) => setSync({ owner: e.target.value.trim() })} placeholder="your-name" /></div>
         <div className="field"><label>Repository</label><input defaultValue={sy.repo} autoCapitalize="none" onBlur={(e) => setSync({ repo: e.target.value.trim() })} /></div>
         <div className="field"><label>Token</label><div className="row"><input className="grow" type={showToken ? "text" : "password"} defaultValue={sy.token} autoCapitalize="none" onBlur={(e) => setSync({ token: e.target.value.trim() })} placeholder="github_pat_…" /><button className="btn" onClick={() => setShowToken(!showToken)}>{showToken ? "Hide" : "Show"}</button></div></div>
   </>);
   return (
     <div className={"screen" + (searching && !isBusy() ? " set-searching" : "")} ref={root}>
-      <div className="set-top"><h1>Settings</h1><SyncTop /></div>
+      <div className="set-top"><h1>Settings</h1>{solo() ? <SoloTop /> : <SyncTop />}</div>
       <NewerYuzuLine where="settings" />
       <SettingSearch root={root} onActive={setSearching} />
       <JumpRow />
@@ -388,6 +391,8 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
         <fieldset className="set-group"><legend>Session</legend>
         <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={store.settings.storyFirst !== false} onChange={(e) => store.saveSettings({ storyFirst: e.target.checked })} data-testid="opt-storyfirst" /> Stories open the session: today's new story lines come first, before the cards that are due</label>
         <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={s.autoGrade ?? true} onChange={(e) => store.saveSettings({ autoGrade: e.target.checked })} /> Played cards grade themselves (the Next button shows the grade earned)</label>
+        <label className="row small" style={{ margin: "8px 0" }} data-hint="A perfect drill counts as Good|A drill or scene played without a mistake used to count as Easy, which sent it 8, then 39, then 153 days away. As Good it comes back after 2 and 11 days. Easy stays yours to press (Other, or key 4). It applies to answers from now on: nothing you already answered moves."><input type="checkbox" checked={s.perfectGood ?? true} onChange={(e) => store.saveSettings({ perfectGood: e.target.checked })} data-testid="opt-perfect-good" /> A perfect drill counts as Good (Easy only when you press it)</label>
+        <label className="row small" style={{ margin: "8px 0" }} data-hint="Harder as you learn|After two right answers in a row a multiple-choice card keeps its options hidden: say the answer, then show them and pick. It changes what you see, never a date. A deck can have its own choice (Deck options), and one card can always show its options (the card menu)."><input type="checkbox" checked={s.ladder ?? true} onChange={(e) => store.saveSettings({ ladder: e.target.checked })} data-testid="opt-ladder-all" /> Harder as you learn: after two right answers a multiple-choice card hides its options until you've said the answer</label>
         <div className="row small" style={{ margin: "8px 0", gap: 8, flexWrap: "wrap" }}><span className="grow">A break reminder during a session</span>
           <div className="seg" role="radiogroup" aria-label="Break reminder">{[0, 20, 30, 45].map((m) => <button key={m} role="radio" aria-checked={(s.timebox ?? 0) === m} className={(s.timebox ?? 0) === m ? "on" : ""} onClick={() => store.saveSettings({ timebox: m })} data-testid={"timebox-" + m}>{m ? `${m} min` : "Off"}</button>)}</div></div>
         <label className="row small" style={{ margin: "8px 0" }}><input type="checkbox" checked={s.planScreen} onChange={(e) => store.saveSettings({ planScreen: e.target.checked })} /> Ask how long before a session (off: start straight away)</label>
@@ -423,10 +428,10 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
       </Chapter>
       </div><div className="settings-col">
       <Chapter id="cards" title="Cards & files" sub="bringing cards and pictures in" icon={<IconCards size={18} />}>
-      <details className="section" id="s-import"><summary>Import <span className="small muted">Anki, packs, Claude files</span></summary>
+      <details className="section" id="s-import"><summary>Import <span className="small muted">{solo() ? "deck files and Anki" : "Anki, packs, Claude files"}</span></summary>
       <div className="card-box">
-        <p className="small muted" style={{ marginTop: 0 }}>Export from Anki as a <b>collection package (.colpkg)</b> or a deck (.apkg) with scheduling included; if it includes media, the images and sounds are added right after the cards. Importing again later only adds what's new. Also accepts <b>Yuzu card packs</b> and <b>curation files</b> (.json) made by Claude: duplicates are skipped or merged, cards move to their categories, similar cards get the tag <i>needs-review::similar</i>. Yuzu shows what such a file will change before it imports it, and the last one can be undone. Large collections: import on a PC first, then sync to the phone.</p>
-        <label className="row small" style={{ marginBottom: 10 }}><input type="checkbox" checked={skipLanguages} onChange={(e) => setSkipLanguages(e.target.checked)} /> Skip the Languages decks</label>
+        {solo() ? <p className="small muted" style={{ marginTop: 0 }}>Choose a <b>Yuzu deck file</b> (.json) that someone gave you, or an Anki deck (.apkg, .colpkg). Yuzu shows what the file will add before it adds anything, and the last import can be undone. Keep the file: a backup does not hold pictures or sounds.</p> : <p className="small muted" style={{ marginTop: 0 }}>Export from Anki as a <b>collection package (.colpkg)</b> or a deck (.apkg) with scheduling included; if it includes media, the images and sounds are added right after the cards. Importing again later only adds what's new. Also accepts <b>Yuzu card packs</b> and <b>curation files</b> (.json) made by Claude: duplicates are skipped or merged, cards move to their categories, similar cards get the tag <i>needs-review::similar</i>. Yuzu shows what such a file will change before it imports it, and the last one can be undone. Large collections: import on a PC first, then sync to the phone.</p>}
+        <label className="row small own-only" style={{ marginBottom: 10 }}><input type="checkbox" checked={skipLanguages} onChange={(e) => setSkipLanguages(e.target.checked)} /> Skip the Languages decks</label>
         <input ref={fileRef} type="file" multiple accept=".colpkg,.apkg,.zip,.json" style={{ display: "none" }} onChange={(e) => e.target.files?.length && onFiles([...e.target.files])} />
         <button className="btn primary block" disabled={busy} onClick={() => fileRef.current?.click()}>{busy ? "Importing…" : "Choose files"}</button>
         {busy && (<><div className="bar"><i style={{ width: `${frac * 100}%` }} /></div><div className="small muted">{msg} — keep this tab open</div></>)}
@@ -437,7 +442,7 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
       </div>
 
       </details>
-      <details className="section" id="s-claude"><summary>Claude <span className="small muted">{[store.inbox.length ? `${store.inbox.length} pack${store.inbox.length === 1 ? "" : "s"} waiting` : "inbox empty", (() => { const n = store.improveList().length; return n ? `${n.toLocaleString()} to improve` : ""; })(), s.claudeLoop ? "weekly review on" : ""].filter(Boolean).join(" · ")}</span><SyncTag title="Kept the same on all your devices" /></summary>
+      {(!solo() || store.improveList().length > 0) && <details className="section" id="s-claude"><summary>{solo() ? "Cards to improve" : "Claude"} <span className="small muted">{[store.inbox.length ? `${store.inbox.length} pack${store.inbox.length === 1 ? "" : "s"} waiting` : "inbox empty", (() => { const n = store.improveList().length; return n ? `${n.toLocaleString()} to improve` : ""; })(), s.claudeLoop ? "weekly review on" : ""].filter(Boolean).join(" · ")}</span><SyncTag title="Kept the same on all your devices" /></summary>
       <div className="card-box">
         <fieldset className="set-group" id="s-inbox"><legend>Inbox</legend>
         <p className="small muted" style={{ marginTop: 0 }}>Packs placed in the <b>inbox</b> folder {store.syncBackend() === "drive" ? <>on Drive (My Apps › Yuzu › collection › inbox)</> : <>of your sync repository</>} arrive here on the next sync and wait for your review. {store.inbox.length ? `${store.inbox.length} waiting.` : "Nothing waiting."}{store.packLog.length ? ` ${store.packLog.length} packs added so far (removable).` : ""}</p>
@@ -450,7 +455,7 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
         <LoopSettings />
         </fieldset>
       </div>
-      </details>
+      </details>}
       <details className="section" id="s-media"><summary>Images and sounds <span className="small muted">files for your cards</span></summary>
       <div className="card-box">
         {(() => { const m = mediaStat; const pct = m.total ? Math.round((m.stored / m.total) * 100) : 100; return (<>
@@ -501,7 +506,7 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
           <button className="btn" style={{ marginTop: 8, width: "100%" }} disabled={busy || !mediaStat.stored} onClick={onCheckMedia}>Check stored files</button>
 
         </>)}
-        <div className="field" style={{ marginTop: 12 }}><label>Hidden fields <span className="muted">(never shown, their pictures never kept)</span></label>
+        <div className="field own-only" style={{ marginTop: 12 }}><label>Hidden fields <span className="muted">(never shown, their pictures never kept)</span></label>
           <div className="row" style={{ flexWrap: "wrap", gap: 6 }}>
             {s.hiddenFields.map((f) => <button key={f} className="chip hidden-field" onClick={async () => { await store.saveSettings({ hiddenFields: s.hiddenFields.filter((x) => x !== f) }); snackbar(`${f} shows again on every device`, async () => { if (!store.settings.hiddenFields.includes(f)) await store.saveSettings({ hiddenFields: [...store.settings.hiddenFields, f] }); }); }} aria-label={`Show ${f} again`}>{f} ✕</button>)}
             <input placeholder="Add a field name" style={{ flex: "1 1 140px", minWidth: 0 }} onKeyDown={(e) => { const v = (e.target as HTMLInputElement).value.trim(); if (e.key === "Enter" && v && !s.hiddenFields.includes(v)) { store.saveSettings({ hiddenFields: [...s.hiddenFields, v] }); (e.target as HTMLInputElement).value = ""; } }} />
@@ -509,11 +514,11 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
           <button className="btn" style={{ marginTop: 8 }} disabled={busy || !mediaStat.bytes} onClick={async () => { const r = await store.pruneMedia(); setMediaMsg(r.files ? `Removed ${r.files.toLocaleString()} pictures no card shows (${(r.bytes / 1048576).toFixed(0)} MB freed).` : "Every stored picture is used by a card."); }}>Remove pictures no card shows</button>
         </div>
         <label className="row small" style={{ margin: "12px 0 6px" }}><input type="checkbox" checked={s.autoplay} onChange={(e) => store.saveSettings({ autoplay: e.target.checked })} /> Play card sounds automatically (tap ▶ or press R to replay)</label>
-        {store.syncBackend() !== "drive" ? <>
+        <div className="own-only">{store.syncBackend() !== "drive" ? <>
         <label className="row small" style={{ margin: "6px 0" }}><input type="checkbox" checked={s.mediaSync} onChange={(e) => store.saveSettings({ mediaSync: e.target.checked })} /> Share images between devices through the sync repository</label>
         <label className="row small" style={{ margin: "6px 0 0" }}><input type="checkbox" checked={s.mediaDownload} onChange={(e) => store.saveSettings({ mediaDownload: e.target.checked })} /> Download shared images on this device</label>
         <p className="small muted" style={{ marginBottom: 0 }}>Sharing moves 15 MB of images per sync, up to about 900 MB in total — fine for a few thousand images. For a whole library, the media file above is faster and keeps your sync repository small.</p>
-        </> : <p className="small muted" style={{ marginBottom: 0 }}>With Google connected, Drive is the master copy of your images and sounds (Settings → Google): every device sends what it has and fetches what its cards need.</p>}
+        </> : <p className="small muted" style={{ marginBottom: 0 }}>With Google connected, Drive is the master copy of your images and sounds (Settings → Google): every device sends what it has and fetches what its cards need.</p>}</div>
       </div>
 
       </details>
@@ -528,18 +533,36 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
           <div className="muted" style={{ marginTop: 4 }}>To go back to it: Restore from a file, below.</div>
         </div>}
         <SafetyRow />
-        <SketchyRow />
-        <div className="small muted">{store.notes.size.toLocaleString()} notes · {store.cards.size.toLocaleString()} cards · {store.reviews.length.toLocaleString()} reviews on this device. A quick backup holds only what cannot be rebuilt (reviews, scheduling, settings, your hooks; about 1 MB); the full one adds every card's text and the note types. Neither file holds pictures or sounds (save those with the media file, in Media), or the books and PDFs on the Read shelf (those files stay on this device only: keep your own copies).</div>
+        {!solo() && <SketchyRow />}
+        <EverythingBackup busy={dataBusy || busy} lock={dataLock} setBusy={setDataBusy} />
+        <div className="small muted" style={{ marginTop: 12 }}>{store.notes.size.toLocaleString()} notes · {store.cards.size.toLocaleString()} cards · {store.reviews.length.toLocaleString()} reviews on this device. The two smaller files below hold no pictures, sounds or books (“Back up everything” does): a quick backup holds only what cannot be rebuilt (reviews, scheduling, settings, your hooks; about 1 MB); the full one adds every card's text and the note types.</div>
         <div className="row" style={{ marginTop: 10 }}>
-          <button className="btn grow" disabled={dataBusy} onClick={async () => { if (dataLock.current) return; dataLock.current = true; setDataBusy(true); try { const blob = await store.backupBlob(true); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `yuzu-quick-${dmy()}.json`; try { localStorage.setItem("yuzu-last-backup", String(Date.now())); } catch { /* fine */ } a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); } catch (err: any) { setDataMsg("Backup failed: " + (err?.message ?? String(err))); } finally { dataLock.current = false; setDataBusy(false); } }}>Quick backup</button>
+          <button className="btn grow" disabled={dataBusy} onClick={async () => { if (dataLock.current) return; dataLock.current = true; setDataBusy(true); try { const blob = await store.backupBlob(true); if (await saveFile(blob, `yuzu-quick-${dmy()}.json`)) { try { localStorage.setItem("yuzu-last-backup", String(Date.now())); } catch { /* fine */ } } } catch (err: any) { setDataMsg("Backup failed: " + (err?.message ?? String(err))); } finally { dataLock.current = false; setDataBusy(false); } }}>Quick backup</button>
           <FullBackupButton />
           <button className="btn grow" disabled={dataBusy || busy} onClick={() => restoreRef.current?.click()}>Restore backup</button>
-          <input ref={restoreRef} type="file" accept=".json,application/json" style={{ display: "none" }} onChange={async (e) => {
-            const f = e.target.files?.[0]; e.target.value = ""; if (!f || dataLock.current) return; setDataMsg("");
+          <input ref={restoreRef} data-testid="restore-input" type="file" multiple accept=".json,.zip,application/json,application/zip" style={{ display: "none" }} onChange={async (e) => {
+            const picked = [...(e.target.files ?? [])]; const f = picked[0]; e.target.value = ""; if (!f || dataLock.current) return; setDataMsg("");
             /* 2.1: one backup or restore at a time (a second press used to start a second merge alongside the first) */
             dataLock.current = true; setDataBusy(true);
             try {
             const fail = (m: string) => { setDataMsg("Restore failed: " + m); snackbar("Restore failed"); };
+            /* 2.5: a "yuzu-everything" file (or several parts of one): cards, history, settings, pictures, sounds and books in one go */
+            const zips = picked.filter((x) => /\.zip$/i.test(x.name) || x.type === "application/zip");
+            if (zips.length) {
+              if (zips.length < picked.length) { fail("Pick either the yuzu-everything file (with all its parts) or one .json backup, not both at once."); return; }
+              const infos: { z: File; info: Awaited<ReturnType<typeof store.describeEverything>> }[] = []; for (const z of zips) { try { infos.push({ z, info: await store.describeEverything(z, inflateRaw) }); } catch (err: any) { fail(`${z.name}: ${err?.message ?? String(err)}`); return; } }
+              infos.sort((a, b) => a.info.part - b.info.part); const first = infos[0].info; const c = first.counts;
+              const missing = first.parts > 1 ? Array.from({ length: first.parts }, (_, i) => i + 1).filter((n) => !infos.some((x) => x.info.part === n)) : [];
+              const sub = `${c.cards.toLocaleString()} cards, ${c.reviews.toLocaleString()} reviews, ${c.media.toLocaleString()} pictures and sounds and ${c.books.toLocaleString()} book${c.books === 1 ? "" : "s"}${first.device ? `, from ${first.device}` : ""}. It merges with what is here: nothing on this device is deleted, and the later change of each card wins.${missing.length ? ` You picked ${infos.length} of its ${first.parts} parts: part ${missing.join(", ")} can be restored afterwards the same way.` : ""}`;
+              if (!(await confirmSheet({ title: `Restore everything${first.at ? ` from ${fmtDate(first.at)}` : ""}?`, sub, yes: "Restore", danger: false }))) return;
+              try {
+                const sum = { notes: 0, cards: 0, reviews: 0, media: 0, mediaAlready: 0, mediaFailed: 0, books: 0, booksFailed: 0, settings: 0, look: false };
+                await holdAwake(async () => { for (const { z, info } of infos) { const r = await store.restoreEverything(z, inflateRaw, (m) => setDataMsg(`${infos.length > 1 ? `Part ${info.part} of ${info.parts}: ` : ""}${m}`)); sum.notes += r.notes; sum.cards += r.cards; sum.reviews += r.reviews; sum.media += r.media; sum.mediaAlready += r.mediaAlready; sum.mediaFailed += r.mediaFailed; sum.books += r.books; sum.booksFailed += r.booksFailed; sum.settings += r.settings; sum.look ||= r.look; } });
+                setDataMsg(`Restored: ${sum.cards.toLocaleString()} cards, ${sum.notes.toLocaleString()} notes and ${sum.reviews.toLocaleString()} reviews merged, ${sum.media.toLocaleString()} pictures and sounds added${sum.mediaAlready ? ` (${sum.mediaAlready.toLocaleString()} were here already)` : ""}${sum.books ? `, ${sum.books} book${sum.books === 1 ? "" : "s"} back on the shelf` : ""}${sum.settings ? "; study settings taken from the backup" : ""}${sum.look ? "; look and sound too" : ""}.${sum.mediaFailed ? ` ${sum.mediaFailed.toLocaleString()} files in the backup could not be read.` : ""}${sum.booksFailed ? ` ${sum.booksFailed} book${sum.booksFailed === 1 ? "" : "s"} could not be saved on this device (is its storage full?).` : ""}${missing.length ? ` Still to restore: part ${missing.join(", ")}.` : ""} If you sync, sign in to Google again in Settings.`);
+                snackbar("Everything restored");
+              } catch (err: any) { fail(err?.message ?? String(err)); }
+              return;
+            }
             let data: any; try { data = JSON.parse(await f.text()); } catch { fail(`${f.name} is not a backup file Yuzu can read.`); return; }
             let info; try { info = store.describeBackupFile(data); } catch (err: any) { fail(err?.message ?? String(err)); return; }
             const what = `${info.cards.toLocaleString()} cards${info.notes ? `, ${info.notes.toLocaleString()} notes` : ""} and ${info.reviews.toLocaleString()} reviews`;
@@ -607,8 +630,7 @@ function MissingMedia() {
   function saveCsv() {
     const q = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
     const rows = [["file", "type", "notes using it", "deck", "example card text", "note id"].map(q).join(","), ...(list ?? []).map((x) => [x.name, x.kind, x.notes, x.deck, x.example, x.noteId].map(q).join(","))];
-    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.join("\r\n")], { type: "text/csv" }));
-    a.download = `yuzu-missing-media-${dmy()}.csv`; document.body.appendChild(a); a.click(); a.remove();
+    void saveFile(new Blob(["\ufeff" + rows.join("\r\n")], { type: "text/csv" }), `yuzu-missing-media-${dmy()}.csv`);
   }
   return (
     <details className="how" onToggle={(e) => { if ((e.target as HTMLDetailsElement).open && !list) setTimeout(() => setList(store.missingMedia()), 30); }}>
@@ -687,7 +709,7 @@ function mediaParts(m: ReturnType<typeof store.mediaStatus>) { const other = m.t
 /** Today as dd-mm-yyyy for file names. */
 function dmy(d = new Date()) { return `${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}`; }
 
-function downloadBlob(blob: Blob, name: string) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 120000); }
+function downloadBlob(blob: Blob, name: string) { void saveFile(blob, name); }
 
 /** Per-device switches (like Orange): vibration and animations. Reduced-motion in the system is respected too. */
 function DeviceToggles() {
@@ -740,8 +762,10 @@ function GoogleSection({ githubForm }: { githubForm: ReactNode }) {
   for (let i = 0; i < 10; i++) { const iso = store.isoToday(d); const sh = store.shiftOn(iso); if (sh && sh.kind !== "off") coming.push(`${iso.slice(8, 10)}/${iso.slice(5, 7)} ${sh.kind === "night" ? "🌙" : sh.kind === "leave" ? "✈" : "☀️"} ${sh.code}`); d.setDate(d.getDate() + 1); }
   const plan = store.planToday(); const months = Object.keys(g.rota ?? {}).sort();
   return (
-    <details className="section" id="s-google"><summary>Sync settings <span className="small muted">{signed ? `Google Drive${store.googleEmail() ? " · " + store.googleEmail() : ""}` : drive || !ghReady ? "Google not connected" : "GitHub"}</span></summary>
+    <details className="section" id="s-google"><summary>{solo() ? "Use Yuzu on a second device" : "Sync settings"} <span className="small muted">{solo() ? "optional" : signed ? `Google Drive${store.googleEmail() ? " · " + store.googleEmail() : ""}` : drive || !ghReady ? "Google not connected" : "GitHub"}</span></summary>
       <div className="card-box">
+        <div className="solo-only"><p className="small muted" style={{ margin: "0 0 10px" }}>One phone needs none of this: a backup file is enough. To use the same cards on a second device, connect a Google account on both. Google only lets in accounts that Yuzu's owner has added.</p><button className="btn" onClick={() => { syncEverything(); }}>Connect Google</button></div>
+        <div className="own-only">
         <label className="row small" style={{ margin: 0 }}><input type="checkbox" checked={sy.auto} onChange={(e) => setSync({ auto: e.target.checked })} /> Sync by itself after changes</label>
         <label className="row small" style={{ margin: "10px 0 0" }} data-hint="Sync first?|When you start a study session and another device has synced since this one last did, Yuzu asks once whether to sync first. One small request per session; never when offline or right after a sync."><input type="checkbox" checked={sy.ask !== false} onChange={(e) => setSync({ ask: e.target.checked })} /> Before studying, ask to sync first when another device is ahead</label>
         <label className="row small" style={{ margin: "10px 0 0" }}><input type="checkbox" checked={g.driveMedia} onChange={(e) => setG({ driveMedia: e.target.checked })} /> Pictures and sounds sync through Drive</label>
@@ -755,6 +779,7 @@ function GoogleSection({ githubForm }: { githubForm: ReactNode }) {
         <div className="row small" style={{ gap: 8, marginTop: 12, flexWrap: "wrap", alignItems: "center" }}>
           <label className="row small grow" style={{ margin: 0 }}><input type="checkbox" checked={!!store.settings.citrusPlans} onChange={(e) => store.saveSettings({ citrusPlans: e.target.checked })} /> Let Citrus plan Yuzu time</label>
           <button className="btn" disabled={busy || !signed} onClick={() => act(async () => { if (!(await store.renewOnTap())) return "Google needs a tap to reconnect first"; return (await store.writeHubStatus(true)) ? "Sent to Citrus" : "Nothing new to tell Citrus"; })}>Tell Citrus now</button>
+        </div>
         </div>
         <div className="field" style={{ marginTop: 12 }}><label>This device's name</label><input defaultValue={s.deviceName} onBlur={(e) => store.saveSettings({ deviceName: e.target.value })} placeholder="S25 Ultra" /></div>
         {signed && store.syncBackend() === "drive" && <details className="how" style={{ marginTop: 10 }} onToggle={(e) => { if ((e.target as HTMLDetailsElement).open) act(async () => { await store.refreshBackups().catch(() => {}); }); }}><summary className="small">Backups on Drive{store.backups.at ? ` (${store.backups.list.length})` : ""}</summary>
@@ -798,7 +823,7 @@ function GoogleSection({ githubForm }: { githubForm: ReactNode }) {
           <div style={{ marginTop: 10 }}>{githubForm}</div>
           <button className="btn" disabled={!ghReady} onClick={() => act(async () => { setMsg("Checking…"); return (await new GitHubSync({ owner: sy.owner, repo: sy.repo, token: sy.token }).check()).message; })}>Test GitHub</button>
           <details className="how" style={{ marginTop: 10 }}><summary className="small">Client ID (advanced)</summary>
-          <div className="field"><label>Google Cloud web client</label><input defaultValue={g.clientId} autoCapitalize="none" placeholder="shared Citrus apps client" onBlur={(e) => setG({ clientId: e.target.value.trim() })} /><span className="small muted">Empty = the shared client Citrus Maxima and Orange use. This app's address ({typeof location !== "undefined" ? location.origin : ""}) must be among that client's authorised JavaScript origins.</span></div>
+          <div className="field"><label>Google Cloud web client</label><input defaultValue={g.clientId} autoCapitalize="none" placeholder="built in" onBlur={(e) => setG({ clientId: e.target.value.trim() })} /><span className="small muted">Empty = the client built into Yuzu{solo() ? "" : ", shared with Citrus Maxima and Orange"}. This app's address ({typeof location !== "undefined" ? location.origin : ""}) must be among that client's authorised JavaScript origins.</span></div>
         </details>
         </details>
         {signed && <div className="row" style={{ marginTop: 12 }}><button className="btn" disabled={busy} onClick={async () => { const drive = store.syncBackend() === "drive"; if (!(await confirmSheet(drive ? { title: "Stop syncing through Drive?", sub: `This device will not sync its cards until you connect Google again${ghReady ? "" : " or set up GitHub under Other ways to sync"}. Shifts, Citrus's plan and Drive media stop too. Nothing is deleted.`, yes: "Disconnect" } : { title: "Disconnect Google?", sub: "Shifts, Citrus's plan and Drive media stop until you connect again. Nothing is deleted.", yes: "Disconnect" }))) return; act(async () => { await store.googleDisconnect(); return drive ? "Disconnected: cards are not syncing until you connect Google again or set up GitHub" : "Disconnected"; }); }}>Disconnect</button></div>}
@@ -878,7 +903,7 @@ function ExamSettings() {
   return (
     <details className="section" id="s-exam"><summary>Exam countdown <span className="small muted">{list.length ? `${list.length} set` : "dates and scope"}</span><SyncTag title="Kept the same on all your devices" /></summary>
       <div className="card-box">
-        <p className="small muted" style={{ marginTop: 0 }}>Set an exam date and which decks it covers. Today then shows how many new cards a day you need, how much you'd remember on the day, and a drill on the cards most likely to slip. It also tells Citrus when you're behind.</p>
+        <p className="small muted" style={{ marginTop: 0 }}>Set an exam date and which decks it covers. Today then shows how many new cards a day you need, how much you'd remember on the day, and a drill on the cards most likely to slip.{solo() ? "" : " It also tells Citrus when you're behind."}</p>
         {list.map((d) => <div key={d.id} className={"row small" + (d.date < today ? " exam-past" : "")} style={{ gap: 8, margin: "6px 0" }}><b className="grow">{d.name}{d.date < today ? <span className="muted"> · finished</span> : null}</b><span className="muted">{d.date.split("-").reverse().join("/")} · {d.path ? d.path.split("::").slice(-1)[0] : "everything"}</span><button className="btn" onClick={async () => { await store.saveSettings({ deadlines: list.filter((x) => x.id !== d.id) }); snackbar(`${d.name} removed`, async () => { await store.saveSettings({ deadlines: [...(store.settings.deadlines ?? []).filter((x) => x.id !== d.id), d] }); }); }}>Remove</button></div>)}
         <div className="field"><label>Name</label><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Step 1" /></div>
         <div className="field"><label>Date</label><DateField label="Exam date" value={date} min={today} onChange={setDate} /></div>
@@ -896,7 +921,7 @@ function ReminderSettings() {
   return (
     <details className="section" id="s-remind"><summary>Reminders <span className="small muted">{r.on ? `around ${r.at}` : "off"}</span></summary>
       <div className="card-box">
-        <p className="small muted" style={{ marginTop: 0 }}>One notification a day, after the time you choose, if cards are due and today's goal isn't met. It stays quiet on a night shift and the day after. Works in the installed app on Android Chrome; elsewhere Yuzu can't wake itself, so let Citrus Maxima put a calendar block in your day.</p>
+        <p className="small muted" style={{ marginTop: 0 }}>One notification a day, after the time you choose, if cards are due and today's goal isn't met. It stays quiet on a night shift and the day after. Works in the installed app on Android Chrome; elsewhere Yuzu can't wake itself{solo() ? ": on an iPhone, set a daily alarm or reminder of your own" : ", so let Citrus Maxima put a calendar block in your day"}.</p>
         <label className="row small"><input type="checkbox" checked={r.on} disabled={busy} onChange={(e) => act(() => store.setReminders({ on: e.target.checked }))} /> Remind me</label>
         <div className="field"><label>After</label><input type="time" value={r.at} onChange={(e) => act(() => store.setReminders({ at: e.target.value || "19:00" }))} /></div>
         <label className="row small"><input type="checkbox" checked={r.skipLight} onChange={(e) => act(() => store.setReminders({ skipLight: e.target.checked }))} /> Not on light days (night shifts)</label>
@@ -927,7 +952,7 @@ function SafetyRow() {
       {!kept && <button className="btn" onClick={protect}>Protect my cards</button>}
       {!kept && tried && <span className="muted" style={{ flexBasis: "100%" }}>Browsers say yes to apps you've installed. In Edge: the ⋯ menu › Apps › Install Yuzu, open it from there, then tap Protect my cards again.</span>}
     </div>}
-    <div><b>Daily Drive backup: {drive ? "on." : "off."}</b> {drive ? (last ? `Last copy ${backupDay(last)}. ` : "The first copy is made after the next sync. ") + "The last 7 days and one a week for 4 weeks are kept in My Apps/Yuzu/backups." : "Connect Google under Google and choose Drive for sync, and Yuzu keeps a dated copy every day (the last 7 days, then weekly)."}</div>
+    <div className="own-only"><b>Daily Drive backup: {drive ? "on." : "off."}</b> {drive ? (last ? `Last copy ${backupDay(last)}. ` : "The first copy is made after the next sync. ") + "The last 7 days and one a week for 4 weeks are kept in My Apps/Yuzu/backups." : "Connect Google under Google and choose Drive for sync, and Yuzu keeps a dated copy every day (the last 7 days, then weekly)."}</div>
   </div>;
 }
 
@@ -968,11 +993,37 @@ function ReplacedEdits() {
 }
 const stripTags = (h: string) => htmlText(h);
 /** Full backup, written a slice at a time with a percentage (one JSON.stringify of the whole collection froze a tablet for ~8 s). */
+/** 2.5: everything in one file (cards, history, settings, pictures, sounds, books), and the steps to put it back. */
+function EverythingBackup({ busy, lock, setBusy }: { busy: boolean; lock: React.MutableRefObject<boolean>; setBusy: (b: boolean) => void }) {
+  const [msg, setMsg] = useState(""); const [more, setMore] = useState<{ name: string; blob: Blob }[]>([]); const [working, setWorking] = useState(false);
+  const run = async () => {
+    if (lock.current) return; lock.current = true; setBusy(true); setWorking(true); setMore([]); setMsg("Getting everything together");
+    try {
+      const { files, skipped, manifest } = await holdAwake(() => store.exportEverything((m, f) => setMsg(f !== undefined ? `${m} · ${Math.round(f * 100)}%` : m)));
+      downloadBlob(files[0].blob, files[0].name); setMore(files.slice(1).map((f) => ({ name: f.name, blob: f.blob })));
+      try { localStorage.setItem("yuzu-last-backup", String(Date.now())); } catch { /* fine */ }
+      const c = manifest.counts; const mb = files.reduce((a, f) => a + f.size, 0) / 1048576;
+      setMsg(`Saved ${files[0].name} (${mb >= 10 ? Math.round(mb).toLocaleString() : mb.toFixed(1)} MB): ${c.cards.toLocaleString()} cards, ${c.reviews.toLocaleString()} reviews, ${c.media.toLocaleString()} pictures and sounds, ${c.books} book${c.books === 1 ? "" : "s"}.${files.length > 1 ? ` It is large, so it came as ${files.length} files: press each button below to save the rest.` : ""}${skipped.length ? ` ${skipped.length.toLocaleString()} files could not be read and were left out.` : ""} Keep it somewhere safe (Drive, a USB stick).`);
+    } catch (e: any) { setMsg("Backup failed: " + (e?.message ?? String(e))); }
+    finally { lock.current = false; setBusy(false); setWorking(false); }
+  };
+  return <div data-testid="everything-box">
+    <button className="btn primary block" data-testid="backup-everything" disabled={busy} onClick={run}>{working ? "Backing up…" : "Back up everything (one file)"}</button>
+    <div className="small muted" style={{ marginTop: 6 }}>One file with your cards, history, settings, pictures, sounds and books. No sign-in or password is in it.</div>
+    {msg && <p className="small" role="status" data-testid="everything-msg" style={{ margin: "8px 0 0" }}>{msg}</p>}
+    {more.length > 0 && <div className="row" style={{ flexWrap: "wrap", gap: 6, marginTop: 6 }}>{more.map((p) => <button key={p.name} className="btn" onClick={() => { downloadBlob(p.blob, p.name); setMore((l) => l.filter((x) => x !== p)); }}>Save {p.name}</button>)}</div>}
+    <details className="small" style={{ marginTop: 8 }} data-testid="restore-steps"><summary>How to put it back (a new phone, a wiped browser)</summary>
+      <ol style={{ margin: "6px 0 0", paddingLeft: 20, display: "grid", gap: 4 }}>{RESTORE_STEPS.map((s2, i) => <li key={i}>{s2}</li>)}</ol>
+      <div className="muted" style={{ marginTop: 6 }}>Restoring merges: nothing on the device is deleted. The same steps are in the README inside the file.</div>
+    </details>
+  </div>;
+}
+
 function FullBackupButton() {
   const [pct, setPct] = useState<number | null>(null);
   return <button className="btn grow" disabled={pct !== null} onClick={async () => {
     setPct(0);
-    try { const blob = await store.backupBlob(false, (f) => setPct(Math.round(f * 100))); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `yuzu-backup-${dmy()}.json`; try { localStorage.setItem("yuzu-last-backup", String(Date.now())); } catch { /* fine */ } a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+    try { await saveBackup((f) => setPct(Math.round(f * 100))); }
     catch (e: any) { snackbar("Backup failed: " + (e?.message ?? e)); }
     finally { setPct(null); }
   }}>{pct === null ? "Full backup" : `Backing up… ${pct}%`}</button>;

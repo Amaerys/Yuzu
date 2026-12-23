@@ -1,5 +1,6 @@
 // Hold a deck → Send to Claude (1.12.0): the deck's cards as a file Claude can read — straight to Drive (Yuzu → claude,
 // in parts) when Google is connected, or as one file to attach in a chat. Claude sends back a curation file.
+import { saveFile } from "./solo";
 import { useMemo, useState } from "react";
 import { store } from "../lib/store";
 import { savedToken } from "../lib/google";
@@ -22,7 +23,7 @@ export function SendDeck({ path, onClose }: { path: string; onClose: () => void 
     const d = store.deckExport(path, request); const fname = deckFileName(path, new Date());
     const file = new File([JSON.stringify(d, null, 1)], fname, { type: "application/json" });
     try { if ((navigator as any).canShare?.({ files: [file] }) && window.matchMedia?.("(pointer: coarse)").matches) { await navigator.share({ files: [file], title: `Yuzu deck: ${name}`, text: request || "Please improve this Yuzu deck and send back a curation file." }); onClose(); return; } } catch (e: any) { if (e?.name === "AbortError") return; }
-    const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    void saveFile(file, fname);
     snackbar(`Saved ${fname}. Attach it in a chat with Claude.`); onClose();
   }
   const say = done ? `Read ${done.names.length === 1 ? done.names[0] : `the ${done.names.length} files starting ${done.names[0].replace(/-p01\.json$/, "")}`} from my Yuzu claude folder on Drive${request.trim() ? ` and ${request.trim()}` : ""}.` : "";

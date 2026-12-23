@@ -207,6 +207,18 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
     return { due, learning, fresh, susp, studied, total: scopeCards.length };
   }), [scopeCards]);
 
+  // 2.5: a deck that is played in order says so by its Study button, with the line it goes on at. (He asked whether Study and
+  // Play in order are the same thing: the button never said.) Worked out a moment after the header shows, so opening a big deck stays quick.
+  const playRoot = view === "decks" && path ? store.playRoot(path) : null;
+  const [nextLine, setNextLine] = useState<{ n: number; total: number } | null>(null);
+  useEffect(() => {
+    setNextLine(null); if (!playRoot) return;
+    const t = setTimeout(() => { try { const c = store.queue(path, Date.now(), view)[0]; const l = c ? store.lineOf(c) : null; setNextLine(l ? { n: l.n, total: l.total } : null); } catch { /* the line is a nicety */ } }, 250);
+    return () => clearTimeout(t);
+  }, [path, view, playRoot, v]);
+  /** The whole deck is selected (every card of it, nothing else) and the deck is played in order. */
+  const wholeOrderedDeck = useMemo(() => !!playRoot && selected.size > 0 && selected.size === scopeCards.length && scopeCards.every((c) => selected.has(c.id)), [playRoot, selected, scopeCards]);
+
   // One row per note; `all` keeps every matching card, so counts, "All", bulk actions and Study act on all of them (03-3).
   const scores = q ? (hits && (hits.q === q || searching) ? hits.scores : null) : null;
   const sortBy = sort === "best" && !scores ? "due" : sort;
@@ -371,6 +383,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
               <button className={"icon-btn" + (pinned ? " on" : "")} aria-label="Pin" onClick={() => store.saveSettings({ pins: pinned ? store.settings.pins.filter((p) => !(p.view === view && p.path === path)) : [...store.settings.pins, { view, path }] })}><IconPin /></button>
               <button className="btn primary" onClick={() => onStudy(path, view)} disabled={counts.due + counts.fresh + counts.learning === 0}><IconPlay /> Study</button>
             </div>
+            {playRoot && <div className="small muted" data-testid="plays-in-order" style={{ marginTop: 6, textAlign: "right" }}>Study plays this deck in order{nextLine ? `: next is line ${nextLine.n.toLocaleString()} of ${nextLine.total.toLocaleString()}` : ""}</div>}
             <div className="row small" style={{ marginTop: 10, gap: 14 }}>
               <button className="chip" disabled={!counts.due && !counts.learning} onClick={() => onStudy(path, view, { only: "due" })} title="Study only what is due"><b className="c-due">{counts.due.toLocaleString()}</b> due{counts.learning ? ` · ${counts.learning} learning` : ""}</button>
               <button className="chip" disabled={!counts.fresh} onClick={() => onStudy(path, view, { only: "new" })} title="Learn new cards only"><b>{counts.fresh.toLocaleString()}</b> new</button>
@@ -437,8 +450,13 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
       )}
       {selecting && selected.size > 0 && (
         <div className="bulk-bar">
-          <span className="small">{selected.size.toLocaleString()} card{selected.size === 1 ? "" : "s"} selected</span>
-          <button className="btn primary" onClick={() => { const cards = [...selected].map((id) => store.cards.get(id)!).filter(Boolean); setSelecting(false); setSelected(new Set()); onStudy(path, view, { preset: cards, title: `${cards.length} selected` }); }}>Study</button>
+          <span className="small bulk-head"><span>{selected.size.toLocaleString()} card{selected.size === 1 ? "" : "s"} selected</span><button className="btn" data-testid="bulk-cancel" onClick={() => { setSelecting(false); setSelected(new Set()); }}>Cancel</button></span>
+          {/* 2.5: this button studies exactly the ticked cards, so it says so and is not the orange Study. A whole deck that is played
+              in order is studied the deck's own way (its order, paused cards left out), since every card of it is ticked anyway. */}
+          <button className="btn" data-testid="bulk-study" title={wholeOrderedDeck ? "The whole deck is selected: it is studied in the deck's order, paused cards left out" : "Studies exactly the selected cards, in the order of this list"} onClick={() => {
+            const cards = [...selected].map((id) => store.cards.get(id)!).filter(Boolean); const whole = wholeOrderedDeck; setSelecting(false); setSelected(new Set());
+            if (whole) onStudy(path, view); else onStudy(path, view, { preset: cards, title: `${cards.length.toLocaleString()} selected` });
+          }}>{wholeOrderedDeck ? "Study the deck in order" : `Study these ${selected.size.toLocaleString()}`}</button>
           <button className="btn" onClick={() => doBulk({ suspended: true })}>Pause</button>
           <button className="btn" onClick={() => doBulk({ flag: 1 })}>Star</button>
           <button className="btn" onClick={() => setTagTo("")}>Tag</button>

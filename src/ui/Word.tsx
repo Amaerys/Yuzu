@@ -33,6 +33,30 @@ export function wordAt(root: Document | ShadowRoot, x: number, y: number): WordH
   return null;
 }
 
+/**
+ * 2.5 (the controller's triggers): the words of a rendered card, in reading order, that `known` has a meaning for. Text that is
+ * not the lesson is left out: translations (class "en", lang="en"), labels a deck marks data-yuzu-nosay, buttons, hidden parts.
+ */
+export function wordsWithMeaning(root: Document | ShadowRoot, known: (word: string) => boolean, max = 600): WordHit[] {
+  const out: WordHit[] = []; const seenWord = new Map<string, boolean>();
+  const skip = (el: Element | null) => !!el?.closest?.(".en, [lang|=en], [data-yuzu-nosay], button, a, select, textarea, input, style, script, [hidden], .yz-sound");
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n: Node | null; let seen = 0;
+  while ((n = walker.nextNode()) && seen < max) {
+    const t = n.textContent ?? ""; const pe = n.parentElement; if (!t.trim() || skip(pe)) continue;
+    if (pe && /^(B|STRONG)$/.test(pe.tagName) && pe.nextElementSibling?.matches?.(".en, [lang|=en]")) continue; // the card's own word list (word · meaning): the story's words above it are the ones to walk
+    for (const m of t.matchAll(WORD)) {
+      if (++seen > max) break;
+      const word = m[0].replace(/^['’\-]+|['’\-]+$/g, ""); if (word.length < 2 || !/\p{L}/u.test(word)) continue;
+      const key = word.toLowerCase(); let ok = seenWord.get(key); if (ok === undefined) { ok = known(word); seenWord.set(key, ok); } if (!ok) continue;
+      const r = document.createRange(); r.setStart(n, m.index!); r.setEnd(n, m.index! + m[0].length);
+      const box = r.getBoundingClientRect?.(); if (box && box.width === 0 && box.height === 0 && typeof (r as any).getClientRects === "function" && r.getClientRects().length === 0) continue; // not laid out (a folded part)
+      const whole = (n.parentElement?.textContent ?? t).replace(/\s+/g, " ").trim(); const at = whole.indexOf(word); const from = Math.max(0, whole.lastIndexOf(". ", at) + 1); const to = whole.indexOf(". ", at + word.length);
+      out.push({ word, sentence: whole.slice(from, to < 0 ? Math.min(whole.length, at + 140) : to + 1).trim(), range: r });
+    }
+  }
+  return out;
+}
+
 const looksGerman = (s: string) => /[äöüß]/i.test(s) || /\b(der|die|das|und|ist|nicht|mit|ein|eine)\b/i.test(s);
 
 export function WordSheet({ hit, deckPath, noteId, onClose, onSearch, onMenu }: { hit: WordHit; deckPath: string; noteId?: string; onClose: () => void; onSearch?: (q: string) => void; onMenu: () => void }) {

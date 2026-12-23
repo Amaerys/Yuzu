@@ -9,6 +9,14 @@ export function whatsNewDue(hasCards: boolean): boolean {
 export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, __VERSION__); } catch { /* fine */ } };
 
 const NOTES: Record<string, [string, string][]> = {
+  "2.5": [
+    ["Harder as you learn", "After two right answers in a row, a multiple-choice card hides its options until you have said the answer. Tap “Always show the options on this card” under the button to undo it for one card, or switch it off in Settings, Daily study. No card is re-dated."],
+    ["A perfect drill counts as Good", "A drill with no mistakes now suggests Good. Easy is still there when you press it yourself. The switch is in Settings, Daily study."],
+    ["Controller: hear it, look it up", "LB plays the sound again or reads the line. The two triggers step through the words that have a meaning, on the answer side and on story pages. B closes the meaning."],
+    ["Tap a story word", "Tapping a word on a story page shows its meaning from that page's own word list first, then from your word cards."],
+    ["Study in the Library, clearer", "A deck that is played in order says so beside its Study button, with the line it goes on at. With cards selected, the bar's button reads “Study these” with their number and Cancel sits in the bar. A whole ordered deck selected is studied in its order, paused cards left out."],
+    ["Everything in one backup file", "Settings, Backups and data, Back up everything saves one file with your cards, history, settings, pictures, sounds and books. Restore backup puts it back, and the steps are written under the button."],
+  ],
   "2.4": [
     ["Controller, steadier", "After you pick an option, A goes on. A never flips a card you have not answered, the D-pad picks on two-way cards, and the tip line says what each button does on each kind of card."],
     ["Grades you meant", "A typed answer marked wrong now suggests Again, not Good. Holding Good or Again no longer does something extra: both extras are plain items in the card menu."],

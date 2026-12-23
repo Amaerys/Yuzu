@@ -1,0 +1,17 @@
+/* 2.5 */
+/* "Harder as you learn": the small "always show the options on this card" under the big button */
+.mcq > .link-btn { justify-self: center; padding: 8px 6px; min-height: 32px; }
+/* the word the controller's triggers are on */
+.word-ring { position: fixed; z-index: 59; pointer-events: none; border: 2px solid var(--accent); border-radius: 6px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+/* 2.5: the word bubble on a card had no style of its own (it fell to the bottom of the page as plain text) */
+.word-bubble { position: fixed; z-index: 60; display: grid; gap: 4px; padding: 10px 12px; background: var(--ink); color: var(--text); border: 1px solid var(--accent); border-radius: 8px; box-shadow: 0 6px 24px #0008; font-size: 14px; text-align: left; max-height: 60vh; overflow: auto; }
+.word-bubble.up { transform: translateY(-100%); }
+.word-bubble .wb-word { font-weight: 700; font-size: 17px; }
+.word-bubble .wb-meaning { font-size: 16px; }
+.word-bubble .wb-none { opacity: .85; }
+.word-bubble .wb-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.word-bubble .wb-acts .btn { min-height: 34px; padding: 4px 10px; font-size: 13px; }
+:root:not([data-ui="clean"]):not([data-ui="paper"]) .word-bubble { border-radius: 0; border-width: 2px; box-shadow: 4px 4px 0 rgba(0,0,0,.5); }
+/* the selection bar: the count and a Cancel on a line of their own, so Cancel is never out of sight */
+.bulk-bar .bulk-head { flex: 1 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.bulk-bar .bulk-head .btn { min-height: 32px; padding: 4px 12px; }

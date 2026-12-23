@@ -53,7 +53,8 @@ function Marked({ diff, lang }: { diff: WordDiff; lang?: string }) {
   })}</p>;
 }
 function Score({ grade, note }: { grade: number; note?: string }) {
-  return <p className={"dr-score g" + grade} role="status">{grade === 4 ? "No mistakes." : grade === 3 ? "One slip." : grade === 2 ? "A few slips." : "Worth another go soon."} <b>{WORD[grade]}</b> is suggested.{note ? " " + note : ""}</p>;
+  const g = grade === 4 && (store.settings.perfectGood ?? true) ? 3 : grade; // 2.5: no mistakes counts as Good; Easy stays a press of your own
+  return <p className={"dr-score g" + grade} role="status">{grade === 4 ? "No mistakes." : grade === 3 ? "One slip." : grade === 2 ? "A few slips." : "Worth another go soon."} <b>{WORD[g]}</b> is suggested.{note ? " " + note : ""}</p>;
 }
 /** One typed line: Enter checks it. */
 function TypeLine({ value, onChange, onEnter, placeholder, lang, label, disabled }: { value: string; onChange: (v: string) => void; onEnter: () => void; placeholder: string; lang?: string; label: string; disabled?: boolean }) {

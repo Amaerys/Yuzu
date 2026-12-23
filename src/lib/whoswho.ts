@@ -13,7 +13,7 @@ const STOP = /^[.!?:;„“"»«–—(]$/;
 const plain = (html: string) => html.replace(/<small[^>]*>[\s\S]*?<\/small>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&[a-z]+;/g, " ").replace(/\{\{c\d+::([^}]*?)(::[^}]*)?\}\}/g, "$1");
 const labelFree = (html: string) => htmlText(html.replace(/<small[^>]*>[\s\S]*?<\/small>/gi, " ").replace(/\{\{c\d+::([^}]*?)(::[^}]*)?\}\}/g, "$1"), { skipLabels: true }) || plain(html);
 const snippet = (text: string, name: string) => {
-  const parts = text.split(/(?<=[.!?])\s+/); const s = parts.find((p) => p.includes(name)) ?? text; const t = s.replace(/\s+/g, " ").trim();
+  const parts = text.replace(/([.!?])\s+/g, "$1\u0001").split("\u0001") /* no lookbehind: an iPhone before iOS 16.4 cannot read the file */; const s = parts.find((p) => p.includes(name)) ?? text; const t = s.replace(/\s+/g, " ").trim();
   return t.length > 150 ? t.slice(0, 147).trimEnd() + "…" : t;
 };
 

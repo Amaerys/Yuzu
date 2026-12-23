@@ -11,6 +11,7 @@ import { applyTheme } from "./ui/sfx";
 import { claimTab } from "./lib/tabs";
 import { takeSignInReturn } from "./lib/google";
 import { startFitWindow } from "./lib/fitwindow";
+import { markSolo, soloClass } from "./ui/solo";
 // Back from Google's sign-in page: keep the token and wipe it from the address before anything is drawn or logged.
 store.signInReturn = takeSignInReturn();
 // Another tab took over: this copy stops (it reloads into the "open elsewhere" screen, so nothing stale can be written).
@@ -18,11 +19,11 @@ const lost = () => { store.handedOff(); };
 // Ask the browser to keep Yuzu's storage: without it, a phone short of space may clear the cards of anyone who studies
 // without Google sync (friends using Yuzu on their own phone). Chrome grants it to installed apps; asking again is harmless.
 const keepStorage = () => { try { void navigator.storage?.persist?.().catch(() => {}); } catch { /* fine */ } };
-const start = () => store.load().then(() => { keepStorage(); applyTheme(store.settings.theme); setHiddenFields(store.settings.hiddenFields ?? []); }).catch(() => { /* shown by the recovery screen */ });
+const start = () => store.load().then(() => { keepStorage(); applyTheme(store.settings.theme); setHiddenFields(store.settings.hiddenFields ?? []); return markSolo(); }).catch(() => { /* shown by the recovery screen */ });
 store.startAfterTakeover = start; store.lostTab = lost;
 claimTab(lost).then((r) => { if (r === "mine") start(); else store.setTabBusy(true); });
 try { document.documentElement.dataset.effects = localStorage.getItem("yuzu-effects") === "off" ? "off" : "on"; } catch { /* fine */ }
-store.subscribe(() => { if (store.loaded) setHiddenFields(store.settings.hiddenFields ?? []); if (store.loaded && document.documentElement.dataset.theme !== store.settings.theme) applyTheme(store.settings.theme); });
+store.subscribe(() => { if (store.loaded) soloClass(); if (store.loaded) setHiddenFields(store.settings.hiddenFields ?? []); if (store.loaded && document.documentElement.dataset.theme !== store.settings.theme) applyTheme(store.settings.theme); });
 createRoot(document.getElementById("root")!).render(<App />);
 (window as any).yuzu = store; (store as any)._db = db; (store as any)._fsrs = fsrs; // for debugging from the console and the tests
 

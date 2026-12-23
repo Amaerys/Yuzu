@@ -7,7 +7,7 @@ import { lineText } from "../lib/line";
 import { mapClozes } from "../lib/cloze";
 import type { Entry } from "../lib/lexicon";
 import { sanitizeFragment, sanitizeCss } from "../lib/sanitize";
-import { MCQ_ID, parseOptions, shuffled } from "../lib/mcq";
+import { MCQ_ID, parseOptions, shuffled, needsOptions, LADDER_RUN } from "../lib/mcq";
 import { ORDER_ID, MATCH_ID, isGameType, orderAnswers, orderDecoys, parsePairs, duelOrder, bumpStat } from "../lib/games";
 import { OrderGame, MatchGame, optionClass } from "./Games";
 import { expectedAnswer, clozeExpected, checkTyped, plainField, VOCAB_NT } from "../lib/typed";
@@ -20,12 +20,13 @@ import { ImproveSheet } from "./Improve";
 import { useHold, Slider, buzz, confirmSheet, Sheet, pref } from "./kit";
 import { dictationMode, genderColours, colourGenders, sayButtons } from "../lib/langprefs";
 import { addSayButtons } from "../lib/saybuttons";
-import { normWord } from "../lib/lexicon";
+import { normWord, ownGloss, cardGloss, ownGlossFrom } from "../lib/lexicon";
 import { findSlips, recordSlips } from "../lib/endings";
 import { verbForms } from "../lib/forms";
 import { Wheel } from "./Wheel";
 import { isStoryPath, tintOf } from "../lib/story";
-import { WordSheet, wordAt, type WordHit } from "./Word";
+import { WordSheet, wordAt, wordsWithMeaning, type WordHit } from "./Word";
+import type { StudyAct } from "../lib/gamepad";
 import { Whiteboard } from "./Whiteboard";
 import { SayIt, canRecord } from "./SayIt";
 import { sfx } from "./sfx";
@@ -195,8 +196,8 @@ function useInputMode(): "touch" | "keys" | "pad" {
 /** 2.4: what the controller does on this card, by kind (it was one sentence for every card: "A: show the answer", also where A
  *  picks, presses or, on a drill, would have skipped it). */
 export function padTip(o: { readOnce: boolean; showAnswer: boolean; grade: string; kind: "plain" | "mcq" | "duel" | "ladder" | "typed" | "panel" }): string {
-  if (o.readOnce) return "A: continue · Y card info · RB later · X undo · Menu: more";
-  if (o.showAnswer) return `D-pad: ← Again · ↓ Hard · → Good · ↑ Easy · A = ${o.grade} · X undo`;
+  if (o.readOnce) return "A: continue · LB hear it · LT RT word meanings · RB later · X undo · Menu: more";
+  if (o.showAnswer) return `D-pad: ← Again · ↓ Hard · → Good · ↑ Easy · A = ${o.grade} · X undo · LB hear it · LT RT words`;
   if (o.kind === "mcq") return "D-pad ↑ ↓: choose · A: confirm · RB later · Menu: more";
   if (o.kind === "duel") return "D-pad ← →: pick a side (or ↑ ↓, then A) · RB later · Menu: more";
   if (o.kind === "ladder") return "Say the answer, then A: show the options · RB later · Menu: more";
@@ -429,7 +430,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const [word, setWord] = useState<WordHit | null>(null);
   const [drawing, setDrawing] = useState(false); const bodyRef = useRef<HTMLDivElement>(null); // Draw on the card
   // Tap a word on the back: its meaning from your own vocab cards, in a small bubble by the word.
-  const [bubble, setBubble] = useState<{ hit: WordHit; entries: Entry[]; x: number; y: number; up: boolean; forms?: { inf: string; forms: string[] } | null } | null>(null);
+  const [bubble, setBubble] = useState<{ hit: WordHit; entries: Entry[]; x: number; y: number; up: boolean; forms?: { inf: string; forms: string[] } | null; /** 2.5: the word the controller is on, outlined */ ring?: { x: number; y: number; w: number; h: number } } | null>(null);
   const holdMode = (() => { try { return localStorage.getItem("yuzu-hold") === "system" ? "system" : "yuzu"; } catch { return "yuzu"; } })();
   const total = queue.length;
   /** 2.4: a session that goes on by itself (a deck played in order adds its next cards when these run out). "N left · Xm" and the
@@ -571,8 +572,13 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const mcqRight = picked !== null && !!mcq && !!mcq[picked]?.correct;
   /** A story choice: every option is right, each leads somewhere else. Only the chosen one and its reaction are shown. */
   const choice = !!mcq && mcq.length > 1 && mcq.every((o) => o.correct);
-  // "Harder as you learn" (deck option): a pick-one card that is well known keeps its options back until the answer has been said
-  const ladderHide = !!mcq && !showAnswer && !optsShown && !!card && store.optsFor(card.source).opts.ladder === true && card.state === "review" && card.stability >= 21 && !hands;
+  // "Harder as you learn" (2.5: on everywhere unless switched off in Settings or for the deck): a pick-one card answered right twice
+  // in a row keeps its options back until the answer has been said. Never a story choice (every option is right there), never a
+  // question that only asks which option is true, never a card told to always show them. It changes what is shown, not a date.
+  const optsNeeded = useMemo(() => !!mcq && needsOptions(note?.fields[0] ?? ""), [note?.id, note?.fields[0], !!mcq]); // read once per card, not on every render
+  const ladderCard = !!mcq && !choice && !!card && !!note && store.ladderOn(card.source) && !optsNeeded;
+  const optsPinned = !!card && !!store.settings.optsShown?.[card.id];
+  const ladderHide = ladderCard && !optsPinned && !showAnswer && !optsShown && !hands && store.rightRun(card!.id) >= LADDER_RUN;
   const duel = !!mcq && mcq.length === 2; // two options: side by side, and a swipe left or right picks
   const order = useMemo(() => (card && note && nt && nt.id === ORDER_ID ? { answers: orderAnswers(note.fields[1] ?? ""), decoys: orderDecoys(note.fields[5] ?? "") } : null), [card?.id, rev]);
   const pairs = useMemo(() => (card && note && nt && nt.id === MATCH_ID ? parsePairs(note.fields[1] ?? "") : null), [card?.id, rev]);
@@ -582,8 +588,9 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   useEffect(() => { if (showAnswer && explainP && note && explainDraft.current !== null && !practice) void store.setExplain(note.id, explainDraft.current); }, [showAnswer]);
   /** How the game card was played: true right, false wrong, null not played (flipped, or not a game card). */
   const played: boolean | null = mcq ? (picked !== null ? mcqRight : null) : engRes ? engRes.right : gameRes;
-  /** The grade a played card earns: a scene's own grade (Easy to Again), otherwise Good or Again. */
-  const earned: Rating = engRes ? engRes.grade : played ? 3 : 1;
+  /** The grade a played card earns: a scene's or drill's own grade, otherwise Good or Again. 2.5: a perfect one counts as Good
+   *  (Easy sent a first-time drill 8, 39 and 153 days away; Good gives 2 and 11); Easy stays yours to press. Settings › Studying turns it off. */
+  const earned: Rating = engRes ? ((store.settings.perfectGood ?? true) ? (Math.min(3, engRes.grade) as Rating) : engRes.grade) : played ? 3 : 1;
   const selfGrade = gameCard && showAnswer && played !== null && (store.settings.autoGrade ?? true) && !gradeOpen;
   /** A drill or a graded scene opened with "Skip to the answer": Space then means Again, as the deck format says (it used to save Good). */
   const skipped = showAnswer && !engRes && (!!drillP || engineGraded);
@@ -740,19 +747,60 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   }, [showAnswer, card?.id, readOnce && !!(stopAsk || reward || chapter)]);
   useEffect(() => { // any key closes the word bubble (Escape only closes it); the key still does its job
     if (!bubble) return; const k = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); } setBubble(null); };
-    window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true);
+    const pad = (e: Event) => { const b = (e as CustomEvent<number>).detail; if (b !== 6 && b !== 7) setBubble(null); }; // 2.5: so does any controller button but the triggers, which walk on to the next word
+    window.addEventListener("keydown", k, true); window.addEventListener("yuzu-pad", pad);
+    return () => { window.removeEventListener("keydown", k, true); window.removeEventListener("yuzu-pad", pad); };
   }, [bubble]);
   function tapWord(e: React.MouseEvent) {
     const path = (e.nativeEvent.composedPath?.() ?? []) as Element[];
     if (path.some((el) => el && /^(A|BUTTON|INPUT|TEXTAREA|SELECT|SUMMARY|AUDIO|VIDEO|LABEL)$/.test(el.tagName ?? ""))) return; // a link or a sound button does its own thing
     const host = path.find((el) => el?.classList?.contains("card-host")); const root = host?.shadowRoot; if (!root || !card) return;
     const hit = wordAt(root, e.clientX, e.clientY); if (!hit) return;
-    const entries = store.meaningOf(hit.word, card.source, card.nid);
-    const forms = (lang ?? "").startsWith("de") ? verbForms(entries[0], hit.word, () => store.notes.values(), (id) => store.notes.get(id)) : null;
+    showWord(hit);
+  }
+  /** The meaning bubble for a word on the card: what this very card's own word list says first (2.5), then your word cards, then other cards' lists. */
+  function showWord(hit: WordHit, ring = false) {
+    if (!card) return;
+    const here = note ? ownGloss(note.fields, hit.word, card.nid, card.source, hit.sentence) : [];
+    const rest = store.meaningOf(hit.word, card.source, card.nid).filter((e) => !here.some((h) => h.meaning === e.meaning));
+    const entries = [...here, ...rest];
+    const top = entries[0]; const forms = (lang ?? "").startsWith("de") ? verbForms(top?.gloss ? { ...top, nid: "" } : top, hit.word, () => store.notes.values(), (id) => store.notes.get(id)) : null;
     const r = hit.range.getBoundingClientRect(); const W = Math.min(300, innerWidth - 16);
     const up = r.bottom + 150 > innerHeight;
-    setBubble({ hit, entries, forms, x: Math.max(8, Math.min(innerWidth - W - 8, r.left + r.width / 2 - W / 2)), y: up ? r.top - 8 : r.bottom + 8, up });
+    setBubble({ hit, entries, forms, x: Math.max(8, Math.min(innerWidth - W - 8, r.left + r.width / 2 - W / 2)), y: up ? r.top - 8 : r.bottom + 8, up, ...(ring ? { ring: { x: r.left, y: r.top, w: r.width, h: r.height } } : {}) });
   }
+  // ---- 2.5: the controller's LB and triggers -------------------------------------------------------------------------------
+  /** Hear it again: the drill's own loudspeaker, else the card's recording, else the line read aloud (again within a few seconds: slower). */
+  function hearAgain() {
+    if (!card) return;
+    const drillSay = !showAnswer ? document.querySelector<HTMLElement>(".study .paper .game:not(.done) .yz-say") : null;
+    if (drillSay) { drillSay.click(); return; }
+    const sounds = cardSounds(document.querySelector(".study .paper .card-host")?.shadowRoot);
+    if (sounds.length) { playSounds(sounds); return; }
+    if (canRead && lineToSay && (showAnswer || readOnce || ((listenMode || dictation) && !showAnswer))) { readLine(); return; }
+    flash(showAnswer || readOnce ? "Nothing to hear on this card" : "The sound comes with the answer");
+  }
+  const padWord = useRef(-1);
+  useEffect(() => { padWord.current = -1; }, [cardKey, showAnswer]);
+  /** The next (or previous) word on the card that has a meaning, with its bubble. Where a tap would show a meaning: the answer side and a page that is read once. */
+  function stepWord(dir: 1 | -1) {
+    if (!card || !note) return;
+    if (!(showAnswer || readOnce)) { flash("Word meanings come with the answer"); return; }
+    if (!tapWords) { flash("Word meanings are off for this deck (Deck options)"); return; }
+    const root = document.querySelector(".study .paper .card-host")?.shadowRoot; if (!root) return;
+    const pairs = cardGloss(note.fields);
+    const words = wordsWithMeaning(root, (w) => ownGlossFrom(pairs, w, card.nid, card.source).length > 0 || store.meaningOf(w, card.source, card.nid).length > 0);
+    if (!words.length) { flash("No word on this card has a meaning in your cards yet"); return; }
+    padWord.current = padWord.current < 0 || padWord.current >= words.length ? (dir > 0 ? 0 : words.length - 1) : (padWord.current + dir + words.length) % words.length;
+    const hit = words[padWord.current];
+    try { (hit.range.startContainer.parentElement as HTMLElement | null)?.scrollIntoView?.({ block: "nearest" }); } catch { /* not laid out */ }
+    showWord(hit, true);
+  }
+  const padActs = useRef({ hearAgain, stepWord }); padActs.current = { hearAgain, stepWord };
+  useEffect(() => {
+    const h = (e: Event) => { const a = (e as CustomEvent<StudyAct>).detail; if (a === "hear") padActs.current.hearAgain(); else if (a === "word+") padActs.current.stepWord(1); else if (a === "word-") padActs.current.stepWord(-1); };
+    window.addEventListener("yuzu-study-act", h); return () => window.removeEventListener("yuzu-study-act", h);
+  }, []);
   const busy = useRef(false);
   /** What was typed in this showing's drill, with what was wanted (for the endings tracker; cleared with each new showing). */
   const drillTyped = useRef<{ typed: string; want: string }[]>([]);
@@ -935,7 +983,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const onTouchEnd = () => {
     const d = drag; setDrag(null); touch.current = null;
     if (!d || !store.settings.swipe || readOnce) return;
-    if (!showAnswer && duel && Math.abs(d.dx) > 60 && Math.abs(d.dx) > Math.abs(d.dy)) { setPicked(d.dx > 0 ? 1 : 0); setShowAnswer(true); return; } // two options: the swipe picks a side
+    if (!showAnswer && duel && !ladderHide && Math.abs(d.dx) > 60 && Math.abs(d.dx) > Math.abs(d.dy)) { /* 2.5: not while the options are hidden (a blind pick would be graded) */ setPicked(d.dx > 0 ? 1 : 0); setShowAnswer(true); return; } // two options: the swipe picks a side
     if (!showAnswer) { if (Math.hypot(d.dx, d.dy) > 60) setShowAnswer(true); return; } // swiping the question flips it
     const g = dirOf(d); if (!g) return;
     setSwipes((n) => { const m = n + 1; try { localStorage.setItem("yuzu-swipes", String(m)); } catch { /* fine */ } return m; });
@@ -1114,14 +1162,15 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
         <button className={"icon-btn" + (menu ? " on" : "")} onClick={() => setMenu(!menu)} aria-label="More"><IconMore /></button>
       </div>
       {improveOpen && <ImproveSheet nids={[card.nid]} onClose={() => setImproveOpen(false)} />}
+      {bubble?.ring && <div className="word-ring" data-testid="word-ring" aria-hidden="true" style={{ left: bubble.ring.x - 3, top: bubble.ring.y - 2, width: bubble.ring.w + 6, height: bubble.ring.h + 4 }} />}
       {bubble && (() => { const top = bubble.entries[0]; const sl = (lang ?? "de").slice(0, 2); return (
         <div className={"word-bubble" + (bubble.up ? " up" : "")} style={{ left: bubble.x, top: bubble.y, width: Math.min(300, innerWidth - 16) }} aria-live="polite" data-testid="word-bubble" onClick={(e) => e.stopPropagation()}>
           {top ? <>
             <div className="wb-word">{top.word}</div>
             <div className="wb-meaning">{top.meaning}</div>
             {!!bubble.forms?.forms.length && <div className="wb-forms small" data-testid="wb-forms">{bubble.forms.forms.join(" · ")}</div>}
-            <div className="wb-from small muted">{top.deck.split("::").slice(-2).join(" › ")}{bubble.entries.length > 1 ? ` · ${bubble.entries.length - 1} more in your cards` : ""}</div>
-          </> : <div className="wb-none">“{bubble.hit.word}” isn't in your vocab cards</div>}
+            <div className="wb-from small muted">{top.here ? "from this card's word list" : top.deck.split("::").slice(-2).join(" › ")}{bubble.entries.length > 1 ? ` · ${bubble.entries.length - 1} more in your cards` : ""}</div>
+          </> : <div className="wb-none">“{bubble.hit.word}” has no meaning in your cards yet</div>}
           <div className="wb-acts">
             <button className="btn" onClick={() => { window.open(`https://translate.google.com/?sl=${sl}&tl=en&text=${encodeURIComponent(bubble.hit.word)}&op=translate`, "_blank", "noopener"); setBubble(null); }}>Translate</button>
             {bubble.forms && <button className="btn" onClick={() => { window.open(`https://de.wiktionary.org/wiki/Flexion:${encodeURIComponent(bubble.forms!.inf)}`, "_blank", "noopener"); setBubble(null); }}>All forms</button>}
@@ -1161,6 +1210,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
           {showAnswer && !readOnce && restAhead && <button role="menuitem" data-testid="menu-good-rest" onClick={() => { setMenu(false); goodAndRest(); }}><IconChevron /> Good, and this note's other cards wait for another day</button>}
           {showAnswer && !readOnce && <button role="menuitem" data-testid="menu-again-improve" onClick={() => { setMenu(false); againAndImprove(); }}><IconEdit /> Again, and say what is wrong with this card</button>}
           {!wide && results.length > 0 && <button role="menuitem" onClick={() => { setMenu(false); setHistSheet(true); }} data-testid="menu-history"><IconInfo /> Cards this session ({results.length})</button>}
+          {ladderCard && <button role="menuitem" data-testid="menu-opts" onClick={() => { setMenu(false); void store.setOptsShown(card.id, !optsPinned); if (!optsPinned) setOptsShown(true); flash(optsPinned ? "This card hides its options again once you know it" : "This card always shows its options now"); }}><IconInfo /> {optsPinned ? "Hide this card's options again once I know it" : "Always show the options on this card"}</button>}
           {voiceSupported() && <button role="menuitem" onClick={() => { setMenu(false); setHands((h) => !h); flash(hands ? "Hands-free off" : "Hands-free on — say again, hard, good or easy"); }}>{hands ? "Stop hands-free" : "Hands-free (read aloud, answer by voice)"}</button>}
           <button role="menuitem" onClick={() => { setMenu(false); setDrawing((d) => !d); }}><IconEdit /> {drawing ? "Stop drawing" : "Draw on the card"}</button>
           <button role="menuitem" onClick={() => { setMenu(false); setShowAnswer(true); setHookOpen(true); }}><IconEdit /> {hookText ? "Edit my hook" : "Add my hook"}</button>
@@ -1216,7 +1266,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
           {order && <OrderGame key={cardKey} answers={order.answers} decoys={order.decoys} seed={card.id + ":" + card.reps} done={showAnswer} onDone={(ok) => { if (liveKey.current !== cardKey) return; setGameRes(ok); setShowAnswer(true); }} />}
           {pairs && <MatchGame key={cardKey} pairs={pairs} seed={card.id + ":" + card.reps} done={showAnswer} onDone={(ok) => { if (liveKey.current !== cardKey) return; setGameRes(ok); setShowAnswer(true); }} />}
           </PanelGuard>}
-          {mcq && mcq.length > 0 && ladderHide && <div className="mcq" onClick={(e) => e.stopPropagation()}><button className="btn block" data-testid="ladder-show" onClick={() => setOptsShown(true)}>Say the answer first, then show the options</button></div>}
+          {mcq && mcq.length > 0 && ladderHide && <div className="mcq" onClick={(e) => e.stopPropagation()}><button className="btn block" data-testid="ladder-show" onClick={() => setOptsShown(true)}>Say the answer first, then show the options</button><button className="link-btn small" data-testid="ladder-pin" onClick={() => { void store.setOptsShown(card.id, true); flash("This card always shows its options now. The card menu takes that back."); }}>Always show the options on this card</button></div>}
           {mcq && mcq.length > 0 && !ladderHide && <div className={"mcq" + (duel ? " duel" : "")} onClick={(e) => e.stopPropagation()}>
             {mcq.map((o, i) => { const done = showAnswer; const cls = "mcq-opt" + optionClass(o.text) + (done ? (choice ? (picked === i ? " right chosen" : " idle") : o.correct ? " right" : picked === i ? " wrong" : " idle") : ""); return <div key={i}>
               <button className={cls} disabled={done} onClick={(e) => { e.currentTarget.blur(); /* 2.4: a picked option is disabled next: left with the focus it swallowed the pad's A and Space */ setPicked(i); setShowAnswer(true); }}><span className="mcq-key" aria-hidden={inputMode === "pad" && !duel ? true : undefined}>{duel ? (i === 0 ? "←" : "→") : inputMode === "keys" && i < 9 ? i + 1 : inputMode === "pad" ? "•" /* 2.4: no A B C D with a controller: its B leaves the session, its A confirms */ : String.fromCharCode(65 + i)}</span><span>{o.text}</span>{done && o.correct && (!choice || picked === i) && <b className="mcq-mark">✓</b>}{done && !o.correct && picked === i && <b className="mcq-mark">✗</b>}</button>

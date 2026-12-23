@@ -1,3 +1,4 @@
+import { saveFile } from "./solo";
 import { isBusy, onBusyChange, whenIdle } from "../lib/busywork";
 import { logError } from "../lib/errlog";
 import { WhatsNew, whatsNewDue } from "./WhatsNew";
@@ -51,7 +52,7 @@ export async function repairApp() {
 async function downloadBackup() {
   try {
     const blob = await store.backupBlob();
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `yuzu-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    await saveFile(blob, `yuzu-backup-${new Date().toISOString().slice(0, 10)}.json`);
   } catch (e) { tellSheet("Backup failed", (e as any)?.message); }
 }
 

@@ -1,6 +1,7 @@
 // PDF pages, the SumatraPDF way: the pages fill the window, one thin bar that hides, the place is remembered, and
 // everything is on a key. pdf.js is imported here and nowhere else, so nobody pays for it until a PDF is opened.
 // Light on memory: only the pages on screen (and their neighbours) hold a canvas; the others are empty boxes of the right size.
+import { saveFile } from "../ui/solo";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 import { store } from "../lib/store";
@@ -153,7 +154,7 @@ export default function PdfView({ book, blob, onClose, syncTick = 0 }: { book: B
     const msg = await store.importPack({ yuzu_pack: 1, id: "reader-" + book.id, name: `From reading · ${book.title}`, category: `Reading::${book.title.replace(/::/g, " ")}`, cards: [{ id: hashId(s), type: "cloze", text, extra: `<small>${src}</small>`, source: src }] });
     window.getSelection()?.removeAllRanges(); setSel(null); snackbar(/added|updated/i.test(msg) ? `Card made: “${gap}” is the gap` : msg);
   };
-  const sendMarks = () => { const data = { yuzu_reader_highlights: 1, for_claude: "Highlights the owner made while reading. Turn them into a Yuzu pack (gap cards, in reading order).", book: book.title, highlights: marks.map((m) => ({ page: m.sec + 1, text: m.text, note: m.note })) }; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" })); a.download = `yuzu-highlights-${book.title.replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 40)}-${today()}.json`; a.click(); const u = a.href; setTimeout(() => URL.revokeObjectURL(u), 30000); };
+  const sendMarks = () => { const data = { yuzu_reader_highlights: 1, for_claude: "Highlights the owner made while reading. Turn them into a Yuzu pack (gap cards, in reading order).", book: book.title, highlights: marks.map((m) => ({ page: m.sec + 1, text: m.text, note: m.note })) }; void saveFile(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }), `yuzu-highlights-${book.title.replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 40)}-${today()}.json`); };
   const onClick = (e: React.MouseEvent) => {
     const t = e.target as HTMLElement; if (t.closest("button, a, input")) return; if ((window.getSelection()?.toString() ?? "").trim()) return;
     const hit = t.closest(".textLayer") ? wordAt(document, e.clientX, e.clientY) : null;

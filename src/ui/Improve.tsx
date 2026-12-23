@@ -1,5 +1,6 @@
 // "Needs improving": mark cards for Claude to rewrite or split, from Study or Library. The marks sync and are sent
 // to Claude from Settings → Cards to improve; importing Claude's file clears them.
+import { saveFile } from "./solo";
 import { useState } from "react";
 import { store, Store } from "../lib/store";
 import { Sheet, snackbar } from "./kit";
@@ -66,6 +67,6 @@ export async function sendImproveToClaude(): Promise<string | null> {
   const name = `yuzu-improve-${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}.json`;
   const file = new File([JSON.stringify(data, null, 1)], name, { type: "application/json" });
   try { if ((navigator as any).canShare?.({ files: [file] }) && window.matchMedia?.("(pointer: coarse)").matches) { await navigator.share({ files: [file], title: "Cards to improve", text: `Please improve these ${data.count} Yuzu cards and send back a curation file.` }); return `Shared ${data.count} cards. When Claude sends the file back, import it in ${IMPORT_AT}.`; } } catch (e: any) { if (e?.name === "AbortError") return null; }
-  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  void saveFile(file, name);
   return `Saved ${name}. Attach it in a chat with Claude; import the file Claude sends back in ${IMPORT_AT}.`;
 }

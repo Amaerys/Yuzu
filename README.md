@@ -10,19 +10,33 @@ Flashcards with spaced repetition (FSRS), for any subject: languages, medicine, 
 Build: `npm run build`. Imports Yuzu deck files (`.json`) and Anki `.colpkg` / `.apkg` files (media-free) with full review history.
 
 ## Back up
-Everything is in Settings › Backups and data. No account is needed.
+Everything is in Settings › Sync & backups › Backups and data. No account is needed.
+- **Back up everything (one file)** saves `yuzu-everything-DD-MM-YYYY.zip`: your cards, history, settings, pictures, sounds and the books on the Read shelf. This is the one to keep. A very large library comes as several parts; keep them together.
 - **Quick backup** saves one small file with what cannot be rebuilt: your reviews, each card's schedule, your settings and your hooks.
-- **Full backup** saves that plus the text of every card. Use this one before a new device, a browser reset or clearing site data.
-- Neither file holds pictures or sounds. Save those with **Save media file** in Settings › Images and sounds.
-- Books and PDFs on the Read shelf are in no backup and do not sync. Keep your own copies of those files.
+- **Full backup** saves that plus the text of every card.
+- The quick and full files hold no pictures, sounds or books. Only the everything file does.
+- No file holds a sign-in, a password or a key.
 - With Google Drive or GitHub connected (Settings › Sync settings), cards, progress and settings are also copied there at every sync. A file you saved yourself is still the safest copy.
 
 ## Restore on a new device
-1. Open Yuzu in the browser of the new device and install it if you like.
-2. If you sync: Settings › Sync settings, connect the same Google account (or GitHub repository) and press Sync. Cards, progress and settings come back.
-3. If you do not sync: Settings › Backups and data › **Restore backup** and pick your full backup file. It is merged with whatever is on the device; nothing is deleted. A quick backup alone brings back progress only, so import your deck files first (Settings › Import), then restore it.
-4. Pictures and sounds: Settings › Images and sounds, choose the media file you saved.
-5. Books and PDFs: add them to the Read shelf again from your own copies.
+1. Open Yuzu in the browser of the new device (yuzu.citrusgrove.dev) and install it if you like.
+2. Go to Settings › Sync & backups › Backups and data.
+3. Press **Restore backup** and pick the `yuzu-everything` file (all its parts, if there are several).
+4. Wait for the line that starts with Restored. Cards, history, settings, pictures, sounds and books are back.
+5. If you sync, sign in to Google again in Settings: the sign-in is never in a backup file.
+
+Restoring merges: nothing on the device is deleted, and the later change of each card wins. Restoring the same file twice adds nothing. The same steps are in the app under the button and in the README inside the file.
+
+If you only have the older files: restore a full backup the same way (a quick backup brings back progress only, so import your deck files first), then add pictures and sounds with the media file in Settings › Images and sounds, and add books to the Read shelf from your own copies.
+
+### What is in the everything file
+A plain zip that any unzip tool opens:
+- `backup.json`: what the file is (`app: "yuzu"`, `kind: "backup"`, `contract: 1`, counts, part number)
+- `README.txt`: the restore steps
+- `collection.json`: the full backup (cards, notes, note types, reviews, settings, hooks)
+- `extras.json`: small things the full backup never held (imported packs, captures, reading places, this device's look)
+- `books/`: the Read shelf, with `books/index.json`
+- `m/`: every picture and sound; `yuzu-media.json` marks the file as a Yuzu media file too
 
 ## Host it yourself
 The app is the `docs/` folder and nothing else. Copy that folder to any web host that serves static files over https (Cloudflare Pages, Netlify, GitHub Pages, a folder on your own server) and open its address. https is needed for installing the app and for offline use. No build step and no database are needed; each person's cards stay in their own browser.

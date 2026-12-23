@@ -1,0 +1,6 @@
+/* 23/12/2026: someone with only Yuzu, on one phone, without Google (ui/solo.tsx). What only fits the owner's set-up is hidden. */
+html.solo .where.sync, html.solo #s-inbox, html.solo #s-loop, html.solo .own-only { display: none !important; }
+html.solo .jump-row [data-to="s-claude"], html.solo .jump-row [data-to="s-google"] { display: none; }
+.solo-only { display: none; }
+html.solo .solo-only { display: block; }
+.install-card ol { display: grid; gap: 6px; }

@@ -2,6 +2,7 @@
 // understands, so mouse, keyboard and pad all work at once with nothing to switch.
 //   Study:  A flip / Good · D-pad ← Again ↓ Hard → Good ↑ Easy (the swipe directions) · B leave · X undo · Y card info · Menu card menu · RB later
 //           multiple choice (front): D-pad ↑↓ move the highlight over the options, A picks the highlighted one
+//           2.5: LB hear it again (the drill's sound, the card's recording, or the line read aloud) · LT / RT previous / next word that has a meaning
 //           card menu open, a sheet open or typing a hook: the D-pad moves between its buttons, A presses, B closes it
 //   Else:   D-pad / left stick move between buttons · A press · B back · Y the focused row's hold menu · LB / RB previous / next tab
 //           Menu start studying · View shortcuts. On a slider ← / → change its value; on a dropdown ← / → step through it, A lists it.
@@ -11,6 +12,8 @@
 import { pickSheet, snackbar } from "../ui/kit";
 const A = 0, B = 1, X = 2, Y = 3, LB = 4, RB = 5, LT = 6, RT = 7, VIEW = 8, MENU = 9, UP = 12, DOWN = 13, LEFT = 14, RIGHT = 15;
 let running = false; let prev: boolean[] = []; let stickAt = 0;
+/** 2.5: what the study screen is asked for by LB and the triggers (the event "yuzu-study-act"). */
+export type StudyAct = "hear" | "word+" | "word-";
 
 // ---- 2.3: reading with the pad ---------------------------------------------------------------------------------------------
 /** What a pad button does while a book is open. `page`: one page on or back · `step`: a few lines · `cmd`: something the reader opens. */
@@ -120,7 +123,9 @@ function move(dir: 1 | -1, list = focusables()) {
   textTip(el);
 }
 function press(b: number) {
+  const bubble = !!document.querySelector("[data-testid=word-bubble]");
   window.dispatchEvent(new CustomEvent("yuzu-pad", { detail: b }));
+  if (bubble && b === B) return; // 2.5: B only closes a word's meaning (the study screen heard the press above)
   const active = document.activeElement as HTMLElement | null;
   // 2.3: a book is open. The shoulder buttons, the triggers, A and D-pad ← → turn its pages, D-pad ↑ ↓ move a few lines; with a
   // panel, the find box or a sheet over it the pad works that instead (and the shoulder buttons then do nothing: they neither turn
@@ -136,6 +141,11 @@ function press(b: number) {
   if (b === RB && studying() && !open && !(active && active.tagName === "TEXTAREA" && !active.closest(".game"))) {
     if (active && active !== document.body && isText(active)) active.blur();
     key("0"); return;
+  }
+  // 2.5: LB hears it again and the triggers walk the words that have a meaning. Also while a drill's box has the focus (a
+  // dictation is heard again without leaving the box); not on a chapter card (any button goes on there) and not under a sheet.
+  if ((b === LB || b === LT || b === RT) && studying() && !open && !document.querySelector("[data-testid=chapter-card]")) {
+    window.dispatchEvent(new CustomEvent<StudyAct>("yuzu-study-act", { detail: b === LB ? "hear" : b === RT ? "word+" : "word-" })); return;
   }
   const overlay = open || (!!active && active.tagName === "TEXTAREA");
   if (studying() && !overlay) {

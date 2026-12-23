@@ -2,6 +2,7 @@
 // (sliders and practice questions), listening (made sounds) and rhythm strips. Loaded on first use, so a deck without such
 // cards never downloads this part. Every card here is still an ordinary note: flip it without playing and it reads as one.
 import { useEffect, useMemo, useRef, useState } from "react";
+import { store } from "../lib/store";
 import type { Rating } from "../lib/model";
 import type { Payload } from "../lib/engine/payload";
 import { toScene, startPlay, pickOne, checkSet, timeOut, gradeOf, missed, logOf, stepOf, judgeSet, stepCard, type Scene, type SStep, type Play } from "../lib/engine/scene";
@@ -31,6 +32,8 @@ export default function EnginePanel(p: PanelProps) {
 
 // ---------------------------------------------------------------- scene
 const GRADE_WORD: Record<number, string> = { 1: "Again", 2: "Hard", 3: "Good", 4: "Easy" };
+/** 2.5: what the Finish button names: a scene played without a miss counts as Good (Settings › Studying), as Study saves it. */
+const capPerfect = (g: number) => (g === 4 && (store.settings.perfectGood ?? true) ? 3 : g);
 export function Monitor({ vitals, bad, ecg }: { vitals?: Record<string, string>; bad?: string[]; ecg?: string }) {
   if (!vitals && !ecg) return null; const isBad = (k: string) => !!bad?.some((b) => b.toLowerCase().replace(/[₂2]/g, "2") === k.toLowerCase().replace(/[₂2]/g, "2"));
   return <div className="sc-monitor" data-testid="scene-monitor">
@@ -92,7 +95,7 @@ function SceneGame({ scene: written, seed, done, clock, frontText, onDone }: Pan
       {told && <div className={"sc-told" + (res?.miss ? " miss" : " hit")} data-testid="scene-told" data-miss={res?.miss ? "1" : "0"}>
         <b>{timedOut ? "Out of time." : res?.lethal ? "The patient is lost." : judge ? (res?.miss ? (judge.harmful ? "A harmful choice." : `${judge.right} of the ${judge.need} that matter.`) : `${judge.right} of ${judge.need}.`) : res?.miss ? "Not the first choice." : "Right."}</b>
         {st.ex && <span> {st.ex}</span>}
-        <button className="btn primary block" data-testid="scene-next" style={{ marginTop: 10 }} onClick={cont} autoFocus>{play.over ? `Finish · ${GRADE_WORD[gradeOf(play)]}` : "Continue"}</button>
+        <button className="btn primary block" data-testid="scene-next" style={{ marginTop: 10 }} onClick={cont} autoFocus>{play.over ? `Finish · ${GRADE_WORD[capPerfect(gradeOf(play))]}` : "Continue"}</button>
       </div>}
     </div>
   );

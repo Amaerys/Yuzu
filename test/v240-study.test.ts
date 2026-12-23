@@ -67,7 +67,7 @@ test("the Keys screen lists what the study screen does", async () => {
   const src = fs.readFileSync(new URL("../src/ui/Shortcuts.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(src, /"Good \(after the answer\)"/, "Space is the suggested grade, not always Good");
   assert.match(src, /suggested grade after the answer/);
-  assert.match(src, /Read the whole line aloud[^"]*", "L"/);
+  assert.match(src, /the whole line read aloud[^"]*", "L · R", "LB"/); // 2.5: one row for hearing it again, with the pad's LB
   assert.match(src, /"Draw on the card", "D"/);
   assert.match(src, /A two-way choice[^"]*", "← → · 1–2", "D-pad ← →"/);
   assert.match(src, /Skip a drill/);
