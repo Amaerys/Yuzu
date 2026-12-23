@@ -3,7 +3,7 @@
 // above them say. (Until 2.5 the Read tab only listed decks marked "ordered" and hid everything inside a deck set as a story: with
 // the whole language deck set as one story, every short story in it disappeared behind a single tile.)
 import { store } from "../lib/store";
-import { lineText } from "../lib/line";
+import { lineText, fillClozes } from "../lib/line";
 import { deckLang, comparePaths, compareLines } from "../lib/deckopts";
 import { htmlText } from "../lib/htmltext";
 import { MCQ_ID, parseOptions } from "../lib/mcq";
@@ -42,7 +42,7 @@ function scan() {
     const shelfed = /^(Erzählungen|Stories|Geschichten|Romane|Bücher)$/i.test(rel[0]) && rel.length > 1; const at = room + 1 + (shelfed ? 1 : 0);
     const root = s.slice(0, at + 1).join("::"); const piece = s.slice(at + 1);
     let b = books.get(root); if (!b) { b = { root, title: cleanTitle(s[at]), group: shelfed ? rel[0] : "", level: /\b([ABC][12])\b/.exec(s[at])?.[1] ?? levelIn(notes.get(deck)!), words: 0, chapters: [] }; books.set(root, b); }
-    for (const id of notes.get(deck)!) { const n = store.notes.get(id); if (readable(n)) b.words += Math.round(bare(n!.fields[0].replace(/^\s*<div\b[^>]*>[\s\S]*?<\/div>/i, "")).replace(/\s+/g, " ").length / 6.2); }
+    for (const id of notes.get(deck)!) { const n = store.notes.get(id); if (readable(n)) b.words += Math.round(bare(n!.fields[gapAt(n!)].replace(/^\s*<div\b[^>]*>[\s\S]*?<\/div>/i, "")).replace(/\s+/g, " ").length / 6.2); }
     b.chapters.push({ deck, title: piece.length ? cleanTitle(piece[0]) : b.title });
   }
   for (const b of books.values()) b.chapters.forEach((c, i) => { const twin = b.chapters.filter((x) => x.title === c.title); if (twin.length > 1) c.title += ` (${twin.indexOf(b.chapters[i]) + 1})`; });
@@ -55,6 +55,13 @@ export const inRoom = (deck: string) => seg(deck).slice(0, -1).some((s) => ROOM.
 const COUNTED = /(Zeile|Blatt|Vers|Seite|Line|Page)\s+\d+\s*\/\s*\d+/; // the running head of a line of a text ("Zeile 3/15"); grammar cards beside it have none
 const drill = (n: Note) => n.fields.slice(0, 2).some((f) => f.includes("data-yuzu=")) || /Bilden Sie|Hören Sie zu|Sprechen Sie|Schreiben Sie/.test(n.fields[0]);
 const bare = (html: string) => html.replace(/<[^>]+>|\[(?:tts|sound):[^\]]*\]/g, " ");
+/** The field with the gap: the first one on our own cards; a later one on cards from elsewhere ("id | sentence | English | sound"). */
+const gapAt = (n: Note) => Math.max(0, n.fields.findIndex((f) => /\{\{c\d/.test(f)));
+/** A gap card as a line of the text, with its English. */
+function lineOf(n: Note, lang: string): Sent {
+  const g = gapAt(n); const nt = store.notetypes.get(n.ntid); if (!g) return { de: lineText(n, nt, { lang }).replace(/\s+/g, " ").trim(), en: lineEnglish(n.fields[1] ?? "") || undefined, nid: n.id };
+  return { de: de(fillClozes(n.fields[g])).replace(/\s+/g, " ").trim(), en: text(n.fields[g + 1] ?? "") || undefined, nid: n.id };
+}
 /** A note that can be a line or a page of a text (looked at without parsing: this runs over a whole shelf). */
 function readable(n: Note | undefined): boolean {
   if (!n) return false; const nt = store.notetypes.get(n.ntid); if (!nt || nt.id === MCQ_ID || nt.id === VOCAB_NT) return false;
@@ -108,10 +115,10 @@ export function deckChapter(deck: string, title: string): Chapter {
   const pages = all.filter((n) => type(n)?.kind !== "cloze" && readable(n)); let paras: Chapter["paras"] = [];
   const gaps = all.filter((n) => type(n)?.kind === "cloze" && !drill(n)); const counted = gaps.filter((n) => COUNTED.test(n.fields[0]));
   if (gaps.length >= 3 && counted.length + gaps.length > pages.length * 3 && (counted.length || !pages.length)) {
-    const lines = (counted.length ? counted : gaps).map((n): Sent => ({ de: lineText(n, type(n), { lang }).replace(/\s+/g, " ").trim(), en: lineEnglish(n.fields[1] ?? "") || undefined, nid: n.id })).filter((x) => x.de);
+    const lines = (counted.length ? counted : gaps).map((n) => lineOf(n, lang)).filter((x) => x.de);
     paras = intoParas(lines);
   } else for (const n of pages) paras.push(...page(n));
-  if (!paras.length) paras = intoParas(gaps.map((n): Sent => ({ de: lineText(n, type(n), { lang }).trim(), en: lineEnglish(n.fields[1] ?? "") || undefined, nid: n.id })).filter((x) => x.de));
+  if (!paras.length) paras = intoParas(gaps.map((n) => lineOf(n, lang)).filter((x) => x.de));
   const plate = all.find((n) => type(n)?.kind !== "cloze" && /<svg/i.test(n.fields[0])); if (plate) { const m = /<small\b[^>]*>([^<]{8,240})<\/small>/i.exec(plate.fields[1] ?? ""); if (m) intro = plainField(m[1]).replace(/,? Doctor\b/g, ""); }
   return { title, paras, words, quiz, intro: intro || undefined, count: countOf(paras) };
 }

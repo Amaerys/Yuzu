@@ -55,6 +55,13 @@ test("the lines become sentences with their English, and the words on the cards 
   assert.deepEqual(cardWords("<b>das Tor</b> <small>gate</small>"), [["das Tor", "gate"]]); assert.equal(lineEnglish("<span>He waits.</span><br>more"), "He waits.");
 });
 
+test("gap cards from elsewhere, with the sentence in a later field, read as a text too", () => {
+  shelf({}); const F = { ...CLOZE, id: "ext-cloze", fields: ["Id", "Text", "English", "Sound"], templates: [{ name: "Cloze", qfmt: "{{cloze:Text}}", afmt: "{{cloze:Text}}" }] };
+  for (const [i, [a, b]] of [["Es {{c1::regnet}} heute.", "It is <b><span style='color:red'>raining</span></b> today."], ["Wie {{c1::spät}} ist es?", "What time is it?"], ["Ich {{c1::gehe}} jetzt.", "I am going&nbsp;now."]].entries()) add("German::Kurs::Lesesaal::Café::01 · Das Wetter", F, [`X-000${i}cl`, a, b, "[sound:x.mp3]"]);
+  (store as any).structureVersion++; const t = deckText(listDeckTexts().find((x) => x.title === "Café")!);
+  assert.deepEqual(flat(t.chapters[0]).map((s) => [s.de, s.en]), [["Es regnet heute.", "It is raining today."], ["Wie spät ist es?", "What time is it?"], ["Ich gehe jetzt.", "I am going now."]]);
+});
+
 test("sentences are cut where they end, not after Dr., z. B. or 3.", () => {
   assert.deepEqual(sentences("Dr. Kern kommt um 8 Uhr. Er bringt z. B. Blut mit. Am 3. Mai war er krank."), ["Dr. Kern kommt um 8 Uhr.", "Er bringt z. B. Blut mit.", "Am 3. Mai war er krank."]);
   assert.deepEqual(sentences("„Halt!“ „Nein“, sagt sie. Dann ist es still …  Niemand geht."), ["„Halt!“", "„Nein“, sagt sie.", "Dann ist es still …", "Niemand geht."]);
