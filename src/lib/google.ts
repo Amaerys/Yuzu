@@ -16,7 +16,7 @@
 //   My Apps/hub/citrus/plan.json      Citrus's plan: blocks per app and the shift of each day (read)
 //   My Apps/Yuzu/collection/          the card collection (sync)      My Apps/Yuzu/media/   images and sounds (master copy)
 
-import { tapSignIn, signInReturn, signOutShared, quietToken, sharedOn as sharedMark, type SharedKey } from "./quiet.js";
+import { tapSignIn, signInReturn, signOutShared, quietToken, sharedOn as sharedMark, SAY, type SharedKey } from "./quiet.js";
 
 export const HUB_ROOT = "My Apps";
 /** The shared "Citrus apps" web client (a public id). */
@@ -148,7 +148,10 @@ function buildCodeClient(clientId: string) {
  * and closes); otherwise it shows the account chooser and the consent screen. In "page" mode the page leaves for Google.
  */
 export function signIn(clientId: string, { renew = false } = {}): Promise<GoogleToken> {
-  if (family(clientId)) return tapSignIn({ clientId, scope: SCOPE, hint: savedToken()?.email ?? "" }).then(keepShared, (e) => { throw new GoogleError(e?.message ?? "Google sign-in didn't finish. Tap Sign in again.", 401, true); });
+  if (familySignIn(clientId)) return tapSignIn({ clientId, scope: SCOPE, hint: savedToken()?.email ?? "" }).then(keepShared, (e) => {
+    const m = e?.message ?? "Google sign-in didn't finish. Tap Sign in again.";
+    throw new GoogleError(m !== SAY.offline && fellBack() ? m + EARLIER : m, 401, true);
+  });
   if (!clientId) return Promise.reject(new GoogleError("No Google client ID (Settings → Google → advanced)."));
   if (signInMode() === "page") return signInPage(clientId, { renew });
   const prev = savedToken();
@@ -183,9 +186,13 @@ export function signInPage(clientId: string, { renew = false } = {}): Promise<Go
 export function takeSignInReturn(): null | { ok: boolean; message?: string } {
   if (typeof location === "undefined") return null;
   if (sharedReturn()) { // the family's sign-in (quiet.js): it takes the answer off the address at once and the store hears of the token like a late one
-    void signInReturn({ email: savedToken()?.email ?? "" }).then((r) => { if (r?.ok && r.key) tell(keepShared(r.key)); else if (r) failed(r.message ?? "Google sign-in didn't finish. Tap Sign in again."); });
+    void signInReturn({ email: savedToken()?.email ?? "" }).then((r) => {
+      if (r?.ok && r.key) { proved(); tell(keepShared(r.key)); }
+      else if (r) { const m = r.message ?? "Google sign-in didn't finish. Tap Sign in again."; failed(fellBack() ? m + EARLIER : m); }
+    });
     return null;
   }
+  unfinished(); // the family's sign-in left for Google and never came back with an answer
   const viaCode = takeCodeReturn(); if (viaCode !== undefined) return viaCode;
   const h = location.hash || ""; if (!/[#&](access_token|error)=/.test(h)) return null;
   const r = Object.fromEntries(new URLSearchParams(h.slice(1)));
@@ -232,7 +239,33 @@ export function signOut() {
 
 // ---------------------------------------------------------------- one sign-in for all the Citrus apps (quiet.js, the same file in every app; worker/suite.ts)
 /** On Yuzu's own address, with the family's client. Elsewhere (a test, a client id of his own) everything below works as before. */
-export const familySignIn = (clientId: string) => family(clientId);
+export const familySignIn = (clientId: string) => family(clientId) && !earlierWay();
+// 2.12: Yuzu's own sign-in (Google's window, kept by the Worker) works today, so it stays as the way back until the family's
+// has finished once on this device. The family's sends the page to Google; when that does not come back with an answer
+// (Google does not know this address yet, the service is away, the screen was closed), the next taps for a day use Yuzu's own.
+const EARLIER_KEY = "yuzu-signin-earlier", PROVED_KEY = "yuzu-shared-proved", EARLIER_FOR = 24 * 3600000;
+const EARLIER = " The next tap uses Yuzu's earlier sign-in.";
+const lsGet = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+const backState = (): string => { try { const b = JSON.parse(lsGet("citrus.signin.back") || "null"); return typeof b?.state === "string" ? b.state : ""; } catch { return ""; } };
+/** The family's sign-in has finished on this device at least once, from Yuzu's own page. */
+export const sharedProved = (): boolean => lsGet(PROVED_KEY) === "1";
+function proved() { try { localStorage.setItem(PROVED_KEY, "1"); localStorage.removeItem(EARLIER_KEY); } catch { /* fine */ } }
+/** Taps use Yuzu's own earlier sign-in for now. */
+export function earlierWay(now = Date.now()): boolean {
+  try { const j = JSON.parse(lsGet(EARLIER_KEY) || "null"); return !!j && Number.isFinite(j.at) && now - j.at < EARLIER_FOR && now >= j.at - 60000; } catch { return false; }
+}
+/** The family's sign-in did not finish. → true when taps now go the earlier way (never once it has been proved here). */
+function fellBack(): boolean {
+  if (sharedProved() || !family(DEFAULT_CLIENT_ID)) return false;
+  try { localStorage.setItem(EARLIER_KEY, JSON.stringify({ at: Date.now(), state: backState() })); noteEvent("shared: did not finish (the earlier sign-in for a day)"); return true; } catch { return false; }
+}
+/** At the start: a sign-in that left for Google and never came back with an answer (seen once for each try). */
+function unfinished() {
+  if (!family(DEFAULT_CLIENT_ID) || sharedProved()) return;
+  const st = backState(); if (!st) return;
+  let seen = ""; try { seen = JSON.parse(lsGet(EARLIER_KEY) || "null")?.state ?? ""; } catch { /* fine */ }
+  if (seen !== st) fellBack();
+}
 const family = (clientId: string) => clientId === DEFAULT_CLIENT_ID && typeof location !== "undefined" && location.hostname === "yuzu.citrusgrove.dev";
 /** Another Citrus app, or Yuzu, is signed in on this device: the next hour comes without a tap. */
 const sharedOn = () => family(DEFAULT_CLIENT_ID) && sharedMark();
@@ -365,7 +398,7 @@ function renewNow(byCaller: boolean): Promise<GoogleToken | null> {
   renewing = (async () => {
     try {
       if (!keep) { // no blob of its own: the family's sign-in hands out the next hour
-        const k = await timed(quietToken({ clientId: DEFAULT_CLIENT_ID, scope: SCOPE, hint: savedToken()?.email ?? "" }), 20000);
+        const k = await timed(quietToken({ clientId: DEFAULT_CLIENT_ID, scope: SCOPE, hint: savedToken()?.email ?? "", narrow: true }), 20000); // narrow: the service only, never Google's hidden frame
         if (!k) return fail(); noteEvent("shared: renewed");
         const t: GoogleToken = { access: k.access_token, expires: k.exp, scope: SCOPE, email: k.email || savedToken()?.email }; saveToken(t); return renewedNow(t);
       }

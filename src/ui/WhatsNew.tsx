@@ -9,6 +9,10 @@ export function whatsNewDue(hasCards: boolean): boolean {
 export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, __VERSION__); } catch { /* fine */ } };
 
 const NOTES: Record<string, [string, string][]> = {
+  "2.12": [
+    ["Sign in from the top", "Today has a button at the top: Sign in when Google is signed out, a round arrow that syncs when it is signed in."],
+    ["One sign-in for all your apps", "A sign-in in any of your apps on this device counts for Yuzu too. If the new sign-in does not finish, Yuzu uses its earlier one for a day, so you are never locked out."],
+  ],
   "2.11": [
     ["Six classics as they were written", "In Read, under Classics as they were written: Kafka's The Trial, Dostoevsky's The Double, Storm's Rider on the White Horse and Bulemann's House, Hauff's ghost ship, and thirteen short stories by Hebel. Complete, in parts of about a quarter of an hour."],
     ["English under every sentence, help for every word", "Tap a word in them for its base form and meaning, old and dialect words included. Every sentence has its English."],
