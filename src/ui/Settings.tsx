@@ -830,7 +830,7 @@ function GoogleSection({ githubForm }: { githubForm: ReactNode }) {
           <div className="field"><label>Google Cloud web client</label><input defaultValue={g.clientId} autoCapitalize="none" placeholder="built in" onBlur={(e) => setG({ clientId: e.target.value.trim() })} /><span className="small muted">Empty = the client built into Yuzu{solo() ? "" : ", shared with Citrus Maxima and Orange"}. This app's address ({typeof location !== "undefined" ? location.origin : ""}) must be among that client's authorised JavaScript origins.</span></div>
         </details>
         </details>
-        {signed && <div className="row" style={{ marginTop: 12 }}><button className="btn" disabled={busy} onClick={async () => { const drive = store.syncBackend() === "drive"; if (!(await confirmSheet(drive ? { title: "Stop syncing through Drive?", sub: `This device will not sync its cards until you connect Google again${ghReady ? "" : " or set up GitHub under Other ways to sync"}. Shifts, Citrus's plan and Drive media stop too. Nothing is deleted.`, yes: "Disconnect" } : { title: "Disconnect Google?", sub: "Shifts, Citrus's plan and Drive media stop until you connect again. Nothing is deleted.", yes: "Disconnect" }))) return; act(async () => { await store.googleDisconnect(); return drive ? "Disconnected: cards are not syncing until you connect Google again or set up GitHub" : "Disconnected"; }); }}>Disconnect</button></div>}
+        {signed && <div className="row" style={{ marginTop: 12 }}><button className="btn" disabled={busy} onClick={async () => { const drive = store.syncBackend() === "drive"; if (!(await confirmSheet(drive ? { title: "Stop syncing through Drive?", sub: `This device will not sync its cards until you connect Google again${ghReady ? "" : " or set up GitHub under Other ways to sync"}. Shifts, Citrus's plan and Drive media stop too. Nothing is deleted. This signs out all your Citrus apps, on every device.`, yes: "Sign out" } : { title: "Sign out of all Citrus apps?", sub: "Shifts, Citrus's plan and Drive media stop until you connect again. Nothing is deleted. This signs out all your Citrus apps, on every device.", yes: "Sign out" }))) return; act(async () => { await store.googleDisconnect(); return drive ? "Signed out: cards are not syncing until you connect Google again or set up GitHub" : "Signed out"; }); }}>Sign out of all Citrus apps</button></div>}
         {msg && <p className="small" style={{ marginBottom: 0 }}>{msg}</p>}
       </div>
     </details>
@@ -843,7 +843,7 @@ export async function syncEverything(): Promise<void> {
   try {
     const signed = store.googleSignedIn(); const github = store.syncBackend() !== "drive" && store.syncConfigured();
     // not signed in (or Google can only renew by leaving the page): Google first; afterwards Yuzu syncs everything by itself
-    if ((!signed && !github) || (signed && !store.googleConnected() && signInMode() === "page")) { await store.googleConnect(); return; }
+    if ((!signed && !github) || (signed && !store.googleConnected() && store.signInLeaves())) { await store.googleConnect(); return; }
     // 2.4.2: signed in the hour-long way while Yuzu can keep this device signed in: Google's screen once, now, instead of waiting for the hour to end
     if (signed && store.lastingSignInDue()) {
       try { await store.googleConnect(); return; }
@@ -857,7 +857,7 @@ function SyncTop() {
   const busyNow = useSyncExternalStore(onBusyChange, isBusy, isBusy);
   const st = store.syncStatus; const gs = store.googleStatus; const signed = store.googleSignedIn(); const github = store.syncBackend() !== "drive" && store.syncConfigured();
   const working = st.state === "syncing" || gs.state === "working";
-  const label = working ? "Syncing…" : !signed && !github ? "Connect Google and sync" : signed && !store.googleConnected() && signInMode() === "page" ? "Reconnect and sync" : signed && store.lastingSignInDue() ? "Stay signed in and sync" : "Sync";
+  const label = working ? "Syncing…" : !signed && !github ? "Sign in to Google and sync" : signed && !store.googleConnected() && store.signInLeaves() ? "Sign in and sync" : signed && store.lastingSignInDue() ? "Stay signed in and sync" : "Sync";
   const err = st.state === "error" ? st.message : gs.state === "error" && signed ? gs.message : "";
   const at = lastSynced();
   const line = busyNow ? "Sync waits for the import" : working ? (st.state === "syncing" ? st.message : gs.message) : err || (st.state === "idle" && st.message ? st.message : at ? `Synced ${Date.now() - at < 20 * 3600000 ? fmtTime(at) : fmtDateTime(at)}` : "");

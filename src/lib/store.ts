@@ -23,7 +23,7 @@ import { importMedia, mediaRefs, IMG, AUDIO, YUZU_MEDIA_MARK, shrinkImage, sniff
 import { writeZip, streamZip, ZipParts } from "./zipwrite";
 import { ZipFile, type Inflate } from "./zipfile";
 import { EVERYTHING_MANIFEST, EVERYTHING_CONTRACT, readmeText, planParts, parseManifest, safeName, type EverythingManifest, type Entry as ZipPlanEntry } from "./everything";
-import { savedToken, tokenValid, signIn, signOut, inTap, prepareSignIn, onLateToken, signInMode, whoAmI, downloadBytes, changesSince, startToken, DEFAULT_CLIENT_ID, GoogleError, folderAppeared, renewSilently, onRenewed, keepsSignedIn, onSignInFailed, keepWanted, onKeepLooked } from "./google";
+import { savedToken, tokenValid, signIn, signOut, inTap, prepareSignIn, onLateToken, signInMode, whoAmI, downloadBytes, changesSince, startToken, DEFAULT_CLIENT_ID, GoogleError, folderAppeared, renewSilently, onRenewed, keepsSignedIn, onSignInFailed, keepWanted, onKeepLooked, familySignIn } from "./google";
 import { DriveMedia, DriveSync, writePacket, readReviews, writeStatus, readStatus, statusFingerprint, readPlan, readOutbox, readShifts, newRotaFiles, trashStale, applyMediaChanges, type HubMetric, type HubProgress, type HubProposal, type HubAction, listBackups, pruneBackups, readBackup, todayName, type BackupInfo, PATHS, BUNDLE_BYTES, BUNDLE_FILES, LOOSE_ABOVE, type DriveIndex, type HubStatus, type CitrusPlan } from "./drive";
 import { rotaFromXlsx, shiftInfo } from "./rota.js";
 import { opusDay, opusFacts, type OpusShifts, type ShiftFacts } from "./opusshifts";
@@ -446,7 +446,9 @@ export class Store {
   googleEmail(): string { return savedToken()?.email ?? ""; }
   private setGoogle(state: typeof this.googleStatus.state, message: string) { this.googleStatus = { state, message, at: Date.now() }; this.uiBump(); }
   private clientId() { return this.settings.google.clientId || DEFAULT_CLIENT_ID; }
-  private needTap() { this.setGoogle("error", "Google needs a tap: press Sync now (or pull down on Today)"); }
+  /** Signing in leaves Yuzu for Google's page and comes back. */
+  signInLeaves(): boolean { return familySignIn(this.clientId()) || signInMode() === "page"; }
+  private needTap() { this.setGoogle("error", "Signed out of Google: tap Sign in at the top"); }
   /** From a tap: Google's window, then Drive becomes Yuzu's home (GitHub stays selectable as the fallback). */
   async googleConnect(): Promise<void> {
     const renew = !!savedToken()?.email;
@@ -475,7 +477,7 @@ export class Store {
     if (keepsSignedIn() && (await renewSilently())) return true;
     if (!savedToken()?.email || !inTap()) return false;
     // signing in through the page leaves Yuzu: only Settings → Google → Reconnect does that, never a sync or a pull-down
-    if (signInMode() === "page") { this.setGoogle("error", "Google's hour is up: press Reconnect and sync at the top of Settings"); return false; }
+    if (this.signInLeaves()) { this.setGoogle("error", "Google's hour is up: press Sign in at the top"); return false; }
     try { await signIn(this.clientId(), { renew: true }); this.setGoogle("ok", `Connected as ${this.googleEmail() || "you"}`); return true; }
     catch (e: any) { this.setGoogle("error", e?.message ?? String(e)); return false; }
   }
@@ -495,7 +497,7 @@ export class Store {
     if (back && !back.ok) { this.setGoogle("error", back.message ?? "Google sign-in didn't finish. Tap Connect again."); if (!savedToken()) return; }
     if (!savedToken()) return;
     if (tokenValid()) this.googleStatus = { state: "ok", message: `Connected as ${this.googleEmail() || "you"}`, at: 0 };
-    else this.googleStatus = { state: "error", message: "Google needs a tap: press Sync now (or pull down on Today)", at: 0 };
+    else this.googleStatus = { state: "error", message: "Signed out of Google: tap Sign in at the top", at: 0 };
   }
   /**
    * One look at the Drive changes feed tells what moved anywhere in My Drive since the last look: the collection (another
@@ -601,7 +603,7 @@ export class Store {
       this.setGoogle("ok", `${this.googleEmail() || "Connected"} · ${n.toLocaleString()} media files on Drive${months ? ` · rota for ${months} month${months === 1 ? "" : "s"}` : ""}${this.shifts ? " · shifts from Opus" : ""}${this.plan ? " · Citrus plan read" : ""}`);
     } catch (e: any) {
       const at = this.mediaProgress();
-      if (e instanceof GoogleError && e.auth) { this.setGoogle("error", at ? `Paused at ${at} — Google needs a tap: press Sync now to carry on` : "Google needs a tap: press Sync now (or pull down on Today)"); }
+      if (e instanceof GoogleError && e.auth) { this.setGoogle("error", at ? `Paused at ${at} — signed out of Google: tap Sign in at the top to carry on` : "Signed out of Google: tap Sign in at the top"); }
       else if (e instanceof GoogleError && e.retryable) { this.setGoogle("error", `${e.message.replace(/ Nothing is lost.*$|;.*$/, "")}${at ? ` — paused at ${at}` : ""} — carrying on in a minute`); this.scheduleDrive(60000); }
       else this.setGoogle("error", e?.message ?? String(e));
       this.log(false, `Google: ${e?.message ?? e}${at ? ` (media: ${at})` : ""}`, 0);

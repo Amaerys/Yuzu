@@ -16,6 +16,8 @@
 //   My Apps/hub/citrus/plan.json      Citrus's plan: blocks per app and the shift of each day (read)
 //   My Apps/Yuzu/collection/          the card collection (sync)      My Apps/Yuzu/media/   images and sounds (master copy)
 
+import { tapSignIn, signInReturn, signOutShared, quietToken, sharedOn as sharedMark, type SharedKey } from "./quiet.js";
+
 export const HUB_ROOT = "My Apps";
 /** The shared "Citrus apps" web client (a public id). */
 export const DEFAULT_CLIENT_ID = "753489712404-ra7ahu34gjl305b4ss1765idmqg7am5s.apps.googleusercontent.com";
@@ -146,6 +148,7 @@ function buildCodeClient(clientId: string) {
  * and closes); otherwise it shows the account chooser and the consent screen. In "page" mode the page leaves for Google.
  */
 export function signIn(clientId: string, { renew = false } = {}): Promise<GoogleToken> {
+  if (family(clientId)) return tapSignIn({ clientId, scope: SCOPE, hint: savedToken()?.email ?? "" }).then(keepShared, (e) => { throw new GoogleError(e?.message ?? "Google sign-in didn't finish. Tap Sign in again.", 401, true); });
   if (!clientId) return Promise.reject(new GoogleError("No Google client ID (Settings → Google → advanced)."));
   if (signInMode() === "page") return signInPage(clientId, { renew });
   const prev = savedToken();
@@ -179,6 +182,10 @@ export function signInPage(clientId: string, { renew = false } = {}): Promise<Go
  */
 export function takeSignInReturn(): null | { ok: boolean; message?: string } {
   if (typeof location === "undefined") return null;
+  if (sharedReturn()) { // the family's sign-in (quiet.js): it takes the answer off the address at once and the store hears of the token like a late one
+    void signInReturn({ email: savedToken()?.email ?? "" }).then((r) => { if (r?.ok && r.key) tell(keepShared(r.key)); else if (r) failed(r.message ?? "Google sign-in didn't finish. Tap Sign in again."); });
+    return null;
+  }
   const viaCode = takeCodeReturn(); if (viaCode !== undefined) return viaCode;
   const h = location.hash || ""; if (!/[#&](access_token|error)=/.test(h)) return null;
   const r = Object.fromEntries(new URLSearchParams(h.slice(1)));
@@ -215,11 +222,28 @@ function takeCodeReturn(): undefined | null | { ok: boolean; message?: string } 
   return null;
 }
 export function signOut() {
-  const t = savedToken(); try { if (t?.access && window.google?.accounts?.oauth2) window.google.accounts.oauth2.revoke(t.access, () => {}); } catch { /* fine */ }
+  const t = savedToken(); if (family(DEFAULT_CLIENT_ID)) signOutShared(t?.access ? { access_token: t.access } : null); // for every Citrus app, and at Google
+  try { if (t?.access && window.google?.accounts?.oauth2) window.google.accounts.oauth2.revoke(t.access, () => {}); } catch { /* fine */ }
   // 2.2: the kept sign-in ends too: the blob is forgotten here and Google is told to end the grant (through the Worker, which alone can open the blob)
   const keep = keepBlob(); forgetKeep(); clearTimeout(renewTimer);
   if (keep && typeof fetch !== "undefined") { try { void fetch(API + "/revoke", { method: "POST", cache: "no-store", keepalive: true, headers: API_HEADERS, body: JSON.stringify({ keep }), signal: within(8000) }).catch(() => {}); } catch { /* fine */ } }
   forgetToken();
+}
+
+// ---------------------------------------------------------------- one sign-in for all the Citrus apps (quiet.js, the same file in every app; worker/suite.ts)
+/** On Yuzu's own address, with the family's client. Elsewhere (a test, a client id of his own) everything below works as before. */
+export const familySignIn = (clientId: string) => family(clientId);
+const family = (clientId: string) => clientId === DEFAULT_CLIENT_ID && typeof location !== "undefined" && location.hostname === "yuzu.citrusgrove.dev";
+/** Another Citrus app, or Yuzu, is signed in on this device: the next hour comes without a tap. */
+const sharedOn = () => family(DEFAULT_CLIENT_ID) && sharedMark();
+function keepShared(k: SharedKey): GoogleToken {
+  dropStaleKeep(); // one lasting sign-in, not two
+  const t: GoogleToken = { access: k.access_token, expires: k.exp, scope: SCOPE, email: k.email || savedToken()?.email }; saveToken(t); noteEvent("shared: signed in"); renewFails = 0; renewFailedAt = 0; scheduleRenew(); return t;
+}
+/** Is the answer in the address the one the shared sign-in asked for? */
+function sharedReturn(): boolean {
+  if (!family(DEFAULT_CLIENT_ID)) return false;
+  try { const b = JSON.parse(localStorage.getItem("citrus.signin.back") || "null"), st = new URLSearchParams(location.search).get("state") ?? new URLSearchParams(location.hash.slice(1)).get("state"); return !!b?.state && b.state === st; } catch { return false; }
 }
 
 // ---------------------------------------------------------------- stay signed in (2.2)
@@ -231,7 +255,7 @@ export const RENEW_EARLY = 5 * 60000;
 /** The locked sign-in this device keeps (only Yuzu's Worker can open it). null: none, the hourly tap applies. */
 export function keepBlob(): string | null { try { return localStorage.getItem(KEEP_KEY) || null; } catch { return null; } }
 /** Whether this device stays signed in by itself (for the Settings row). */
-export const keepsSignedIn = (): boolean => !!keepBlob();
+export const keepsSignedIn = (): boolean => !!keepBlob() || sharedOn();
 function saveKeep(b: string) { try { localStorage.setItem(KEEP_KEY, b); localStorage.removeItem(NOKEEP_KEY); } catch { /* fine */ } }
 /** 2.4.2: when Google last signed this device in through the Worker but handed out nothing to keep (asking again at once would only show its screen again). */
 const NOKEEP_KEY = "yuzu-google-nokeep";
@@ -269,7 +293,7 @@ export const keepOn = (clientId: string): boolean => !!clientId && keepClient() 
  * up: the Worker keeps sign-ins for this client, this device holds none, and Google did not decline to hand one out in the last day.
  */
 export function keepWanted(clientId: string, now = Date.now()): boolean {
-  if (!keepOn(clientId) || keepBlob()) return false;
+  if (!keepOn(clientId) || keepBlob() || sharedOn()) return false;
   let at = 0; try { at = Number(localStorage.getItem(NOKEEP_KEY)) || 0; } catch { /* fine */ }
   return !(at > 0 && now - at < NOKEEP_WAIT);
 }
@@ -330,15 +354,21 @@ export function onRenewed(fn: (t: GoogleToken, byCaller: boolean) => void) { ren
 export function renewSilently(): Promise<GoogleToken | null> { return renewNow(true); }
 function renewNow(byCaller: boolean): Promise<GoogleToken | null> {
   if (renewing) { if (byCaller) renewWanted = true; return renewing; }
-  const keep = keepBlob(); if (!keep || typeof fetch === "undefined") return Promise.resolve(null);
+  const keep = keepBlob(); if ((!keep && !sharedOn()) || typeof fetch === "undefined") return Promise.resolve(null);
   if (typeof navigator !== "undefined" && navigator.onLine === false) return Promise.resolve(null);
   if (Date.now() - renewFailedAt < 30000) return Promise.resolve(null);
   const lapsed = !tokenValid(); renewWanted = byCaller;
   const act = typeof navigator !== "undefined" ? (navigator as any).userActivation : null;
   const ms = act?.isActive ? WAIT.renewInTap : WAIT.renew;
   const fail = () => { renewFailedAt = Date.now(); renewFails++; return null; };
+  const renewedNow = (t: GoogleToken) => { renewFailedAt = 0; renewFails = 0; renewedAt = Date.now(); scheduleRenew(); if (lapsed) { const by = renewWanted; for (const fn of renewed) { try { fn(t, by); } catch { /* fine */ } } } return t; };
   renewing = (async () => {
     try {
+      if (!keep) { // no blob of its own: the family's sign-in hands out the next hour
+        const k = await timed(quietToken({ clientId: DEFAULT_CLIENT_ID, scope: SCOPE, hint: savedToken()?.email ?? "" }), 20000);
+        if (!k) return fail(); noteEvent("shared: renewed");
+        const t: GoogleToken = { access: k.access_token, expires: k.exp, scope: SCOPE, email: k.email || savedToken()?.email }; saveToken(t); return renewedNow(t);
+      }
       const r = await timed(fetch(API + "/refresh", { method: "POST", cache: "no-store", headers: API_HEADERS, body: JSON.stringify({ keep }), signal: within(ms) }), ms);
       const j: any = await timed(r.json().catch(() => null), ms);
       if (keepBlob() !== keep) return null; // signed out (or signed in afresh) meanwhile: this answer is for nobody
@@ -365,11 +395,11 @@ export const renewRetryMs = (fails: number): number => Math.min(15 * 60000, 6000
 /** Renew now when due, otherwise set the clock for five minutes before the hour is up. */
 function scheduleRenew() {
   clearTimeout(renewTimer); renewTimer = undefined;
-  const plan = renewPlan(savedToken(), !!keepBlob()); if (plan.inMs === null) return;
+  const plan = renewPlan(savedToken(), keepsSignedIn() && !!savedToken()); if (plan.inMs === null) return;
   const again = (ms: number) => { renewTimer = setTimeout(scheduleRenew, Math.min(ms, 2 ** 31 - 1)); (renewTimer as any)?.unref?.(); };
   if (!plan.now) { again(plan.inMs + 1000); return; }
   if (Date.now() - renewedAt < 60000) { again(60000); return; } // just renewed and already due again (a very short token): never in a tight loop
-  void renewNow(false).then((t) => { if (!t && keepBlob()) again(renewRetryMs(renewFails)); }); // offline or the Worker out of reach: look again in a minute, then less and less often
+  void renewNow(false).then((t) => { if (!t && keepsSignedIn()) again(renewRetryMs(renewFails)); }); // offline or the Worker out of reach: look again in a minute, then less and less often
 }
 let keeping = false;
 /** Told after each look at the Worker (the Settings button's wording follows it). */
@@ -380,7 +410,7 @@ function startKeeping(clientId: string) {
   if (keeping || typeof window === "undefined" || typeof document === "undefined") return; keeping = true;
   const ask = () => { void checkKeep().then(() => { try { if (keepOn(clientId) && window.google?.accounts?.oauth2 && !(codeClient && codeFor === clientId)) buildCodeClient(clientId); } catch { /* built on the tap instead */ } for (const fn of keepLooked) { try { fn(); } catch { /* fine */ } } }); };
   ask();
-  const look = () => { if (document.visibilityState === "hidden") return; scheduleRenew(); if (recheckKeepDue(!!keepBlob(), keepCheckedAt)) ask(); };
+  const look = () => { if (document.visibilityState === "hidden") return; scheduleRenew(); if (recheckKeepDue(keepsSignedIn(), keepCheckedAt)) ask(); };
   document.addEventListener("visibilitychange", look); window.addEventListener("online", look); window.addEventListener("focus", look);
   scheduleRenew();
 }
@@ -394,7 +424,7 @@ let retryScale = 1;
 export function setRetryScale(x: number) { retryScale = x; }
 export async function gfetch(url: string, init: RequestInit = {}, token = savedToken(), tries = 6): Promise<Response> {
   // 2.2: a lapsed token is renewed first when this device keeps its sign-in (no window, no tap)
-  if (!tokenValid(token) && keepBlob()) { const t = await renewSilently(); if (t) token = t; }
+  if (!tokenValid(token) && token && keepsSignedIn()) { const t = await renewSilently(); if (t) token = t; }
   let renewedHere = false;
   if (!token?.access) throw new GoogleError("Not connected to Google.", 401, true);
   if (typeof navigator !== "undefined" && navigator.onLine === false) throw new GoogleError("You're offline. Nothing is lost; Yuzu carries on when you're back online.", 0, false, true);
