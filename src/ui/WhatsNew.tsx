@@ -9,6 +9,9 @@ export function whatsNewDue(hasCards: boolean): boolean {
 export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, __VERSION__); } catch { /* fine */ } };
 
 const NOTES: Record<string, [string, string][]> = {
+  "2.14": [
+    ["The logo plays", "Tap the Yuzu logo at the top of Today: it turns into cards that are answered one after the other, and now and then a whole hand of cards. Tap the name Yuzu to go to the top of the page. With Animations off, the logo only dims for a moment."],
+  ],
   "2.13": [
     ["Every card opens at its top", "After a long case the next card, and each next step of a case, used to open scrolled down. The note about missed steps now sits over the top bar and no longer covers the card."],
     ["Play buttons are drawn", "Play, Again and Listen in the drills, and the two line buttons in the story, are drawings now, so no phone turns them into emojis."],

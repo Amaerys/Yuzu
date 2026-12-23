@@ -1903,3 +1903,11 @@ summary.set-found { outline-offset: -3px; }
 @media (max-width: 1099px) {
   .study .toast { bottom: auto; top: calc(6px + var(--safe-t)); max-width: calc(100vw - 104px); padding: 8px 12px; font-size: 13px; text-align: center; pointer-events: none; }
 }
+
+/* ---- zz-v28-logo.css */
+/* The moving logo (src/lib/logoplay.js) and the way home: two buttons in the brand. Each is 44px high to press, and the bar stays as high as it was. */
+button[data-lp][data-lp][data-lp][data-lp] { all: unset; position: relative; display: inline-flex; align-items: center; flex: none; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+button[data-lp][data-lp][data-lp]::after { content: ""; position: absolute; inset: auto; top: 50%; left: -5px; right: -7px; height: 44px; transform: translateY(-50%); }
+button[data-lp="logo"][data-lp][data-lp]::after { left: -12px; right: -4px; }
+button[data-lp][data-lp][data-lp][data-lp]:focus-visible { outline: 2px solid var(--lp-ring, currentColor); outline-offset: 4px; border-radius: 6px; }
+html[data-lp-on] [data-lp="logo"] svg { opacity: 0 !important; }

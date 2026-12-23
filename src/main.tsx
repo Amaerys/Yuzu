@@ -11,6 +11,7 @@ import { applyTheme } from "./ui/sfx";
 import { claimTab } from "./lib/tabs";
 import { takeSignInReturn } from "./lib/google";
 import { startFitWindow } from "./lib/fitwindow";
+import { startLogoPlay } from "./lib/logoplay.js";
 import { markSolo, soloClass } from "./ui/solo";
 // Back from Google's sign-in page: keep the token and wipe it from the address before anything is drawn or logged.
 store.signInReturn = takeSignInReturn();
@@ -78,3 +79,5 @@ function updateBadge() {
 }
 setInterval(updateBadge, 5 * 60000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") updateBadge(); });
+// The logo plays its act; the name stands only on Today, so it goes to the top of the page.
+startLogoPlay({ home: () => {}, atHome: () => true });
