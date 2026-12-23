@@ -92,3 +92,9 @@ test("token: Google won't narrow the key? It is asked again without the list, on
     assert.equal(r.j.status, "ok", no); assert.equal(r.j.access_token, "at-2"); assert.equal(seen.length, 2); }
   seen = []; const r = await ask("", ZEST, { cookie: await ck(), body: {} }, () => ({ status: 400, json: { error: "invalid_grant" } })); assert.equal(r.j.why, "invalid_grant"); assert.equal(seen.length, 1);
 });
+
+test("Dragonfruit only ever gets a key to its own files", async () => {
+  const D = "https://dragonfruit.citrusgrove.dev", all = (f: Form) => ({ status: 200, json: { access_token: "at-3", expires_in: 3599, scope: f.scope && !f.wide ? f.scope : ALL.join(" ") } });
+  let r = await ask("", D, { cookie: await ck(), body: {} }, all); assert.equal(r.j.status, "ok"); assert.equal(seen[0].form.scope, `${A}drive.file ${A}userinfo.email`); assert.ok(!/auth\/drive( |$)|calendar/.test(r.j.scope));
+  r = await ask("", D, { cookie: await ck(), body: {} }, () => ({ status: 200, json: { access_token: "at-WIDE", expires_in: 3599, scope: ALL.join(" ") } })); assert.equal(r.j.status, "signin"); assert.ok(!r.raw.includes("at-WIDE"));
+});

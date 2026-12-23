@@ -20,7 +20,7 @@
 //   every app also compares the address in the answer with the one it already belongs to.
 //   What a listed app can do with this: get an hour's token at any time while the sign-in lives. So a retired app leaves the
 //   list in the same release, no abandoned subdomain stays up, and no page that runs strangers' code may ever be put on it.
-import { CODE, GOOGLE_WAIT, KEEP_MAX_AGE, REVOKE_URL, askGoogle, b64u, body, clientId, json, unb64u, type Fetcher, type GoogleEnv } from "./google.ts";
+import { CODE, GOOGLE_WAIT, KEEP_MAX_AGE, REVOKE_URL, askGoogle, b64u, body, clientId, json, unb64u, type Fetcher, type GoogleEnv } from "./google";
 
 export const HOST = "yuzu.citrusgrove.dev", DOMAIN = "citrusgrove.dev";
 export const COOKIE = "__Host-suite", MARK = "citrus_on";
@@ -28,6 +28,8 @@ const A = "https://www.googleapis.com/auth/";
 const DRIVE = A + "drive", FILE = A + "drive.file", HIDDEN = A + "drive.appdata", CALENDAR = A + "calendar", EMAIL = A + "userinfo.email";
 /** What Google is asked for at the one sign-in: together, what the apps need. Google may also name these its own way. */
 export const ALL = ["openid", EMAIL, DRIVE, FILE, HIDDEN, CALENDAR];
+/** Holds notes about patients: it never gets a key that opens more than its own files, not even when Google would give one. */
+const NARROW = `https://dragonfruit.${DOMAIN}`;
 const HARMLESS = new Set([...ALL, "email", "profile", A + "userinfo.profile"]);
 /** The apps, each with the scopes it needs to work (and is given). */
 export const APPS: Record<string, string[]> = Object.fromEntries(([
@@ -104,7 +106,7 @@ function appOf(req: Request): string {
 }
 const words = (s: unknown) => String(s ?? "").split(/\s+/).filter(Boolean);
 /** Enough for this app, and nothing that was never asked for. (Google may answer with the whole sign-in instead of the app's part.) */
-const enough = (scope: unknown, app: string) => { const got = words(scope); return got.every((x) => HARMLESS.has(x)) && APPS[app].every((x) => got.includes(x) || (x === EMAIL && got.includes("email"))); };
+const enough = (scope: unknown, app: string) => { const got = words(scope); return got.every((x) => HARMLESS.has(x) && !(app === NARROW && /auth\/(drive|drive\.appdata|calendar)$/.test(x))) && APPS[app].every((x) => got.includes(x) || (x === EMAIL && got.includes("email"))); };
 const whyOf = (j: any) => (typeof j?.error === "string" ? j.error.replace(/[^\w.-]/g, "").slice(0, 60) : "");
 /** Whose account: from the id_token that came straight from Google over TLS in this very answer (so its signature needs no check). */
 function whose(idToken: unknown, env: GoogleEnv): { sub: string; email: string } | null {
