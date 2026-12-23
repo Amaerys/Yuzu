@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Payload } from "../lib/engine/payload";
 import type { EngineResult } from "./Engines";
+import { startHearing, type Hearing } from "../lib/hearing";
 import { toDrill, gradeFrom, bestDiff, rewriteDiff, rewriteGrade, spokenDiff, tokens, huntTargets, fixOk, gridAsk, gridExpected, sequenceMisses, pairRounds, MARK_WORD, type Dictate, type Transform, type Hunt, type Grid, type Sequence, type Pairs, type Produce, type Say, type WordDiff } from "../lib/engine/drills";
 import { checkTyped } from "../lib/typed";
 import { speak, canSpeak } from "../lib/voice";
@@ -232,29 +233,54 @@ function ProduceDrill({ d, lang, done, onDone, onSend }: Inner<Produce>) {
 
 // ------------------------------------------------------------------ say
 const recognizer = (): any => (typeof window !== "undefined" ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition : null);
-function hear(lang: string, ms = 9000, onStop?: (stop: () => void) => void): Promise<string[] | null> {
-  return new Promise((resolve) => { const R = recognizer(); if (!R) return resolve(null); let done = false; const r = new R(); const end = (t: string[] | null) => { if (done) return; done = true; clearTimeout(timer); try { r.abort?.(); } catch { /* fine */ } resolve(t); };
-    r.lang = lang; r.interimResults = false; r.maxAlternatives = 3; r.onresult = (e: any) => { const alts = [...e.results[0]].map((a: any) => String(a.transcript)).filter((t) => t.trim()); end(alts.length ? alts : null); }; r.onerror = () => end(null); r.onend = () => end(null);
-    onStop?.(() => end(null)); // 2.1: the card moved on: stop listening
-    const timer = setTimeout(() => end(null), ms); try { r.start(); } catch { end(null); } });
-}
+/** What the browser's own error names mean for the person speaking. */
+const HEAR_ERRORS: Record<string, string> = {
+  "not-allowed": "The microphone isn't allowed. Allow it for this site in the browser, then try again.", "service-not-allowed": "This browser doesn't allow speech recognition here.",
+  "audio-capture": "No microphone was found.", network: "Listening needs a connection in this browser, and there is none right now.", "language-not-supported": "This browser can't listen in this language.",
+};
 function SayDrill({ d, lang, done, onDone }: Inner<Say>) {
-  const [state, setState] = useState<"idle" | "listening" | "heard" | "failed">("idle"); const [heard, setHeard] = useState<(WordDiff & { answer: string; said: string }) | null>(null);
+  // 2.5.1: listening goes on until Stop. It used to end after 9 seconds or at the first pause, and the card was marked on that.
+  const [state, setState] = useState<"idle" | "listening" | "review" | "failed">("idle"); const [heard, setHeard] = useState<(WordDiff & { answer: string; said: string }) | null>(null);
+  const [sofar, setSofar] = useState<{ settled: string; coming: string }>({ settled: "", coming: "" }); const [note, setNote] = useState("");
   const canHear = !!recognizer() && !!lang;
-  const live = useRef(true); const stop = useRef<(() => void) | null>(null); useEffect(() => { live.current = true; return () => { live.current = false; stop.current?.(); }; }, []);
-  // 2.1: the best of what the recogniser offers counts, and capitals or a hyphen heard as a space are not slips when speaking
-  const go = async () => { setState("listening"); const alts = await hear(lang!, 9000, (s) => { stop.current = s; }); stop.current = null; if (!live.current) return; if (!alts) { setState("failed"); return; } const r = spokenDiff(alts, [d.text, ...d.accept]); setHeard(r); setState("heard");
-    onDone({ grade: gradeFrom(r.misses, r.total), right: r.misses === 0, log: "said: " + r.said.slice(0, 200) }); };
+  const live = useRef(true); const hearing = useRef<Hearing | null>(null); useEffect(() => { live.current = true; return () => { live.current = false; hearing.current?.cancel(); hearing.current = null; }; }, []);
+  const finish = (r: WordDiff & { answer: string; said: string }) => onDone({ grade: gradeFrom(r.misses, r.total), right: r.misses === 0, log: "said: " + r.said.slice(0, 200) });
+  const go = async () => {
+    if (hearing.current) return; setState("listening"); setSofar({ settled: "", coming: "" }); setNote(""); setHeard(null);
+    const h = startHearing(recognizer(), lang!, { onText: (settled, coming) => { if (live.current) setSofar({ settled, coming }); } }); hearing.current = h;
+    const end = await h.done; if (hearing.current === h) hearing.current = null; if (!live.current) return;
+    if (!end.alts.length) { setNote(end.why === "error" ? HEAR_ERRORS[end.error ?? ""] ?? "The browser could not listen just now." : end.why === "stopped" ? "I didn't hear anything. Try again, a little closer to the microphone, or judge it yourself." : "The browser stopped listening before it heard anything."); setState("failed"); return; }
+    // 2.1: the best of what the recogniser offers counts, and capitals or a hyphen heard as a space are not slips when speaking
+    const r = spokenDiff(end.alts, [d.text, ...d.accept]); setHeard(r);
+    if (r.misses === 0) { setState("idle"); finish(r); return; } // all of it heard right: nothing to look over
+    // Not marked yet: you see what was heard, and decide whether that was your answer or whether to say it again
+    setNote(end.why === "browser" ? "The browser stopped listening by itself. This is what it had heard." : end.why === "limit" ? "That was three minutes, so the microphone was let go. This is what was heard." : end.why === "error" ? (HEAR_ERRORS[end.error ?? ""] ?? "The browser stopped listening.") + " This is what it had heard." : "");
+    setState("review");
+  };
+  const stopIt = () => hearing.current?.stop();
   const self = (ok: boolean) => onDone({ grade: ok ? 3 : 1, right: ok, log: ok ? "said it (own judgement)" : "not yet (own judgement)" });
   return <div className="game drill" {...keepInside} data-testid="drill-say">
     <Head kind="Say it" task={done ? undefined : "Read it aloud"} />
     <Line text={d.text} lang={lang} big />
     {d.en && <p className="dr-en">{d.en}</p>}
     {!done && <>
-      {canHear && state !== "failed" ? <div className="dr-row"><button type="button" className="btn primary grow" disabled={state === "listening"} onClick={go}>{state === "listening" ? "Listening…" : "🎙 Speak"}</button></div>
-        : <><p className="small muted">{state === "failed" ? "I couldn't hear that clearly. Say it, then judge it yourself." : "Say it aloud, play the model, then judge it yourself."}</p>
-          <div className="dr-row"><button type="button" className="btn grow" onClick={() => self(false)}>Not yet</button><button type="button" className="btn primary grow" onClick={() => self(true)}>I said it well</button></div></>}
+      {canHear && (state === "idle" || state === "listening") && <>
+        <div className="dr-row"><button type="button" className={"btn primary grow" + (state === "listening" ? " rec" : "")} data-testid="say-speak" onClick={state === "listening" ? stopIt : go}>{state === "listening" ? "■ Stop, I'm done" : "🎙 Speak"}</button></div>
+        {state === "listening" ? <p className="small dr-listening" role="status" aria-live="polite" data-testid="say-listening"><span className="dr-dot" aria-hidden="true" /> Listening. Take your time: pauses are fine, and it goes on until you press Stop.{(sofar.settled || sofar.coming) && <span className="dr-sofar" lang={lang}> So far: {sofar.settled} <i>{sofar.coming}</i></span>}</p>
+          : <p className="small muted">Press Speak, say it at your own pace, then press Stop.</p>}
+      </>}
+      {canHear && state === "review" && heard && <>
+        {note && <p className="small muted" data-testid="say-note">{note}</p>}
+        <p className="small muted">I heard: “{heard.said}”</p><Marked diff={heard} lang={lang} />
+        <p className="small muted">Nothing is marked yet.</p>
+        <div className="dr-row"><button type="button" className="btn grow" data-testid="say-again" onClick={go}>🎙 Try again</button><button type="button" className="btn primary grow" data-testid="say-use" onClick={() => { setState("idle"); finish(heard); }}>That's my answer</button></div>
+      </>}
+      {(!canHear || state === "failed") && <>
+        <p className="small muted" data-testid="say-note">{state === "failed" ? note : "Say it aloud, play the model, then judge it yourself."}</p>
+        {canHear && state === "failed" && <div className="dr-row"><button type="button" className="btn grow" data-testid="say-again" onClick={go}>🎙 Try again</button></div>}
+        <div className="dr-row"><button type="button" className="btn grow" onClick={() => self(false)}>Not yet</button><button type="button" className="btn primary grow" onClick={() => self(true)}>I said it well</button></div>
+      </>}
     </>}
-    {heard && <><p className="small muted">I heard: “{heard.said}”</p><Marked diff={heard} lang={lang} /><Score grade={gradeFrom(heard.misses, heard.total)} /></>}
+    {done && heard && <><p className="small muted">I heard: “{heard.said}”</p><Marked diff={heard} lang={lang} /><Score grade={gradeFrom(heard.misses, heard.total)} /></>}
   </div>;
 }

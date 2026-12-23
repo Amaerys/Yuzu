@@ -1767,3 +1767,9 @@ summary.set-found { outline-offset: -3px; }
 /* the selection bar: the count and a Cancel on a line of their own, so Cancel is never out of sight */
 .bulk-bar .bulk-head { flex: 1 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .bulk-bar .bulk-head .btn { min-height: 32px; padding: 4px 12px; }
+/* 2.5.1: the speaking drill while it listens */
+.dr-listening { display: block; margin: 8px 0 0; }
+.dr-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--red, #e5484d); margin-right: 6px; vertical-align: baseline; animation: yzrec 1s steps(2) infinite; }
+.dr-sofar { display: block; margin-top: 4px; opacity: .9; }
+.dr-sofar i { opacity: .65; }
+.drill .btn.rec { animation: yzrec 1s steps(2) infinite; }

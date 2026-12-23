@@ -15,6 +15,7 @@ const NOTES: Record<string, [string, string][]> = {
     ["Controller: hear it, look it up", "LB plays the sound again or reads the line. The two triggers step through the words that have a meaning, on the answer side and on story pages. B closes the meaning."],
     ["Tap a story word", "Tapping a word on a story page shows its meaning from that page's own word list first, then from your word cards."],
     ["Study in the Library, clearer", "A deck that is played in order says so beside its Study button, with the line it goes on at. With cards selected, the bar's button reads “Study these” with their number and Cancel sits in the bar. A whole ordered deck selected is studied in its order, paused cards left out."],
+    ["Speaking, at your pace", "The speaking exercises listen until you press Stop. A pause no longer ends them, you see what was heard before anything is marked, and you can try again. Recording yourself also runs until Stop."],
     ["Everything in one backup file", "Settings, Backups and data, Back up everything saves one file with your cards, history, settings, pictures, sounds and books. Restore backup puts it back, and the steps are written under the button."],
   ],
   "2.4": [
