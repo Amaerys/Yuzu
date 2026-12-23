@@ -302,9 +302,9 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
   }, []);
   // The GitHub sync fields: on their own, or folded under Google Drive as the fallback
   const githubForm = (<>
-        {store.syncOwnerMoved && <p className="small" style={{ marginTop: 0, color: "var(--orange)" }}>The repositories moved to the <b>Yuzu-cards</b> organisation on 02/11/2026: the owner here was updated. Your old token belongs to the old owner, so make a new fine-grained token with resource owner Yuzu-cards and paste it below.</p>}
+        {store.syncOwnerMoved && <p className="small" style={{ marginTop: 0, color: "var(--orange)" }}>The repositories moved to your <b>Amaerys</b> account: the owner here was updated. A token made for Yuzu-cards no longer works, so make a new fine-grained token with resource owner Amaerys, limited to yuzu-data, and paste it below.</p>}
         <p className="small muted" style={{ marginTop: 0 }}>Uses a <b>private</b> GitHub repository, like Orange. Create one named <b>yuzu-data</b>, then a fine-grained token limited to it with <b>Contents: read and write</b>. The token stays on this device.</p>
-        <div className="field"><label>GitHub username</label><input defaultValue={sy.owner} autoCapitalize="none" onBlur={(e) => setSync({ owner: e.target.value.trim() })} placeholder="Yuzu-cards" /></div>
+        <div className="field"><label>GitHub username</label><input defaultValue={sy.owner} autoCapitalize="none" onBlur={(e) => setSync({ owner: e.target.value.trim() })} placeholder="Amaerys" /></div>
         <div className="field"><label>Repository</label><input defaultValue={sy.repo} autoCapitalize="none" onBlur={(e) => setSync({ repo: e.target.value.trim() })} /></div>
         <div className="field"><label>Token</label><div className="row"><input className="grow" type={showToken ? "text" : "password"} defaultValue={sy.token} autoCapitalize="none" onBlur={(e) => setSync({ token: e.target.value.trim() })} placeholder="github_pat_…" /><button className="btn" onClick={() => setShowToken(!showToken)}>{showToken ? "Hide" : "Show"}</button></div></div>
   </>);

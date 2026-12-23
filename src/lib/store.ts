@@ -329,6 +329,10 @@ const DRY_DB = new Proxy({} as typeof rawDb, { get: (_t, k) => (typeof k === "st
 export function ownerMoveOnce(owner: string, done: boolean): { owner: string; moved: boolean } {
   return !done && /^amaerys$/i.test(owner) ? { owner: "Yuzu-cards", moved: true } : { owner, moved: false };
 }
+/** The move back from the Yuzu-cards organisation to the Amaerys account, once per device. */
+export function ownerBackOnce(owner: string, done: boolean): { owner: string; moved: boolean } {
+  return !done && /^yuzu-cards$/i.test(owner) ? { owner: "Amaerys", moved: true } : { owner, moved: false };
+}
 export class Store {
   notetypes = new RevMap<string, Notetype>();
   /** Bumped when notes or cards are added, removed, edited (notes: fields or tags) or moved (cards: deck, note) — not on
@@ -1365,6 +1369,12 @@ export class Store {
       const was = await db.getMeta<boolean>("ownerMoved1102", false).catch(() => false); const o = ownerMoveOnce(this.settings.sync.owner, was);
       if (o.moved) { this.settings = { ...this.settings, sync: { ...this.settings.sync, owner: o.owner } }; this.syncOwnerMoved = true; await db.setMeta("settings", this.settings); }
       if (!was) await db.setMeta("ownerMoved1102", true).catch(() => {});
+    }
+    // The repositories went back to the Amaerys account (Yuzu-cards is closed): once per device, the same way.
+    {
+      const was = await db.getMeta<boolean>("ownerBack1223", false).catch(() => false); const o = ownerBackOnce(this.settings.sync.owner, was);
+      if (o.moved) { this.settings = { ...this.settings, sync: { ...this.settings.sync, owner: o.owner } }; this.syncOwnerMoved = true; await db.setMeta("settings", this.settings); }
+      if (!was) await db.setMeta("ownerBack1223", true).catch(() => {});
     }
     // FSRS-6 (28/10/2026): 19 saved weights → 21; re-tune on the user's history under FSRS-6 shortly after start.
     if ((this.settings.scheduler.w?.length ?? 0) < 21) { this.settings = { ...this.settings, scheduler: { ...this.settings.scheduler, w: toFsrs6(this.settings.scheduler.w) }, fit: null }; await db.setMeta("settings", this.settings); }
