@@ -5,6 +5,7 @@
 // is stored nowhere on Cloudflare: it is encrypted here (AES-GCM, key derived from the secret) and handed back as an
 // opaque "keep" blob that the device stores and later sends back for a fresh access token.
 // Nothing is logged. Only Yuzu's own pages may call (same https origin, plus a header a cross-site form can't send).
+// The sign-in that all the Citrus apps share is next door, with its own rules: worker/suite.ts (/api/google/suite*).
 // That keeps other websites out; it does not stop a program that copied a blob from sending it here, so a blob is as
 // good as the sign-in itself until it is 180 days old, the grant is removed in the Google account, or the key is changed.
 
@@ -36,17 +37,17 @@ function tooMany(kind: keyof typeof LIMITS, now = Date.now()): boolean {
 /** For the tests: start the per-minute counts again. */
 export function resetLimits() { for (const k of Object.keys(calls)) delete calls[k]; }
 /** What Google's codes look like (URL-safe characters, a slash after the first digit). Anything else never reaches Google. */
-const CODE = /^[A-Za-z0-9\/_\-.~%+=]{16,2048}$/;
+export const CODE = /^[A-Za-z0-9\/_\-.~%+=]{16,2048}$/;
 
 export type KeepStatus = "ok" | "nokeep" | "signin" | "off" | "bad" | "error";
 export interface KeepAnswer { status: KeepStatus; access_token?: string; expires_in?: number; scope?: string; keep?: string; why?: string }
-type Fetcher = (url: string, init: RequestInit) => Promise<Response>;
+export type Fetcher = (url: string, init: RequestInit) => Promise<Response>;
 
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+export const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const enc = new TextEncoder(), dec = new TextDecoder();
-const clientId = (env: GoogleEnv) => (env.GOOGLE_CLIENT_ID || DEFAULT_CLIENT_ID).trim();
-const b64u = (b: Uint8Array) => { let s = ""; for (const x of b) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
-const unb64u = (s: string) => { const t = atob(s.replace(/-/g, "+").replace(/_/g, "/")); const out = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) out[i] = t.charCodeAt(i); return out; };
+export const clientId = (env: GoogleEnv) => (env.GOOGLE_CLIENT_ID || DEFAULT_CLIENT_ID).trim();
+export const b64u = (b: Uint8Array) => { let s = ""; for (const x of b) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+export const unb64u = (s: string) => { const t = atob(s.replace(/-/g, "+").replace(/_/g, "/")); const out = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) out[i] = t.charCodeAt(i); return out; };
 
 /** The key that locks the blobs: HKDF-SHA-256 from the keep secret (or the client secret), bound to the client id. */
 async function keyOf(env: GoogleEnv): Promise<CryptoKey> {
@@ -79,7 +80,7 @@ function ownPage(req: Request): boolean {
   const site = req.headers.get("sec-fetch-site"); if (site && site !== "same-origin") return false;
   return !!req.headers.get("x-requested-with");
 }
-async function body(req: Request): Promise<Record<string, unknown> | null> {
+export async function body(req: Request): Promise<Record<string, unknown> | null> {
   if (!/^application\/json\b/i.test(req.headers.get("content-type") ?? "")) return null;
   if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY) return null;
   // read no further than the limit, also when no length was announced
@@ -91,7 +92,7 @@ async function body(req: Request): Promise<Record<string, unknown> | null> {
   try { const j = JSON.parse(text); return j && typeof j === "object" && !Array.isArray(j) ? j : null; } catch { return null; }
 }
 /** Ask Google's token endpoint. → the parsed answer and whether Google said yes. Never throws for an answer Google gave. */
-async function askGoogle(f: Fetcher, form: Record<string, string>): Promise<{ ok: boolean; j: any }> {
+export async function askGoogle(f: Fetcher, form: Record<string, string>): Promise<{ ok: boolean; j: any }> {
   const r = await f(TOKEN_URL, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(form).toString(), signal: AbortSignal.timeout(GOOGLE_WAIT) });
   let j: any = null; try { j = await r.json(); } catch { /* no body */ }
   return { ok: r.ok && !!j?.access_token, j };
@@ -152,15 +153,29 @@ async function revoke(req: Request, env: GoogleEnv, f: Fetcher): Promise<Respons
   return json({ status: "ok" } satisfies KeepAnswer);
 }
 
+/** Does Google accept the secret? Asked with a code that can't exist: "invalid_grant" means the secret is right, "invalid_client" that it is not. At most once in ten minutes. */
+let checked: { at: number; say: string } | null = null;
+async function secretWorks(env: GoogleEnv, f: Fetcher): Promise<string> {
+  if (checked && Date.now() - checked.at < 600000) return checked.say;
+  let say = "unknown";
+  try { const g = await askGoogle(f, { code: "4/0-not-a-code-only-a-question", client_id: clientId(env), client_secret: env.GOOGLE_CLIENT_SECRET!, grant_type: "authorization_code", redirect_uri: "postmessage" }); say = g.j?.error === "invalid_grant" ? "ok" : g.j?.error === "invalid_client" || g.j?.error === "unauthorized_client" ? "wrong" : "unknown"; } catch { /* unknown */ }
+  if (say !== "unknown") checked = { at: Date.now(), say };
+  return say;
+}
+
 /**
- * /api/google          GET  → { ready, client_id }: whether the secret is in (the app then uses the code flow for this client id)
+ * /api/google          GET  → { ready, client_id }: whether the secret is in  (the app then uses the code flow for this client id); ?check asks Google whether the secret is right
  * /api/google/token    POST { code, flow: "window" } | { code, flow: "page", redirect_uri } → { status: "ok", access_token, expires_in, scope, keep }
  * /api/google/refresh  POST { keep } → { status: "ok", access_token, expires_in, scope } | { status: "signin" }
  * /api/google/revoke   POST { keep } → { status: "ok" } (sign out: Google forgets the grant)
  */
 export async function google(req: Request, env: GoogleEnv, path: string, f: Fetcher = (u, i) => fetch(u, i)): Promise<Response> {
   const ready = !!env.GOOGLE_CLIENT_SECRET;
-  if (path === "/api/google") return req.method === "GET" ? json({ ready, client_id: ready ? clientId(env) : "" }) : json({ status: "bad" }, 405);
+  if (path === "/api/google") {
+    if (req.method !== "GET") return json({ status: "bad" }, 405);
+    const check = ready && new URL(req.url).searchParams.has("check") ? { secret: await secretWorks(env, f) } : {};
+    return json({ ready, client_id: ready ? clientId(env) : "", ...check });
+  }
   if (path !== "/api/google/token" && path !== "/api/google/refresh" && path !== "/api/google/revoke") return json({ status: "bad" }, 404);
   if (req.method !== "POST") return json({ status: "bad" } satisfies KeepAnswer, 405);
   if (!ownPage(req)) return json({ status: "bad" } satisfies KeepAnswer, 403);

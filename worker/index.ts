@@ -7,6 +7,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { DurableObject } from "cloudflare:workers";
 import { gradeWithClaude, parseInput, MAX_BODY, type GradeResult } from "./grade";
 import { google, type GoogleEnv } from "./google";
+import { suite } from "./suite";
 
 export interface Env extends GoogleEnv {
   ASSETS: Fetcher;
@@ -57,6 +58,7 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     if (url.pathname === "/api/grade") return grade(req, env).catch(() => json({ status: "error" } satisfies GradeResult));
+    if (url.pathname === "/api/google/suite" || url.pathname.startsWith("/api/google/suite/")) return suite(req, env, url.pathname);
     if (url.pathname === "/api/google" || url.pathname.startsWith("/api/google/")) return google(req, env, url.pathname);
     if (url.pathname.startsWith("/api/")) return json({ status: "bad" }, 404);
     return env.ASSETS.fetch(req); // not reached for site files (they're served first); kept so nothing 404s by mistake
