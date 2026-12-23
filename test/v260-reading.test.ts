@@ -121,3 +121,10 @@ test("every word in the library's texts has its help: in the chapter's list or i
   for (const [f, x] of all) { for (const p of x.paras) for (const [de] of p) for (const w of wordsIn(de)) { const k = normWord(w); if (k && !/^\d/.test(k) && !help.has(k) && !inList(x.words as any, w, de).length) missing.push(`${w} (${f}: ${de.slice(0, 90)})`); } }
   assert.deepEqual(missing.slice(0, 60), []);
 });
+
+test("2.13.1: the reader's listening buttons are drawings, not typed signs that phones turn into emoji", async () => {
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const { PRINT } = await import("../src/lib/seventies.js");
+  for (const k of ["play", "prev", "next"]) assert.ok(Object.hasOwn(PRINT, k), k);
+  for (const f of readdirSync("src/reader").filter((f) => f.endsWith(".tsx"))) assert.doesNotMatch(readFileSync("src/reader/" + f, "utf8"), /[\u25b6\u25c0\u23e9-\u23fa]/, f);
+});

@@ -1835,6 +1835,8 @@ summary.set-found { outline-offset: -3px; }
 @media (max-width: 480px) { .rt-tiles { grid-template-columns: 1fr 1fr; } .rt-bar button { padding: 0 9px; font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { .rd-top { transition: none; } }
 [data-effects=off] .rt-stage { background: none; }
+/* 2.13.1: the listening buttons are drawn, so no phone shows them as emoji. */
+.rd-ib > .art-box, .rt-bar button > .art-box { vertical-align: middle; }
 
 /* ---- zz-v27.css */
 /* ---- 2.7 ---- */

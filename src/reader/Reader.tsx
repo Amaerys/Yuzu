@@ -1,5 +1,6 @@
 // The Read tab. Modelled on SumatraPDF: a plain shelf of what you read ("frequently read"), and a page that fills the
 // screen and remembers its place. Everything else (contents, find, look, commands) is one key or one tap away.
+import { Art } from "../ui/Art";
 import { saveFile } from "../ui/solo";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, lazy, Suspense } from "react";
 import { store } from "../lib/store";
@@ -304,7 +305,7 @@ function FlowView({ doc, hidden, onClose, onShowAll, onStudy, syncTick = 0 }: { 
         <div className="rd-title"><b>{doc.title}</b><span className="small muted">{doc.sections[sec]?.title} · {Math.round(pct)}%</span></div>
         <button className="rd-ib" onClick={() => setPanel(panel === "toc" ? null : "toc")} aria-label="Contents" data-hint="Contents|Chapters of this text (T · gamepad Y)">☰</button>
         <button className="rd-ib" onClick={() => setPanel(panel === "find" ? null : "find")} aria-label="Find" data-hint="Find|Find a word in this text (Ctrl+F)">⌕</button>
-        <button className={"rd-ib" + (speakingOn ? " on" : "")} onClick={listen} aria-label={speakingOn ? "Stop listening" : "Listen"} data-hint="Listen|Reads aloud from the top of the screen (L · gamepad X)">{speakingOn ? "■" : "▶"}</button>
+        <button className={"rd-ib" + (speakingOn ? " on" : "")} onClick={listen} aria-label={speakingOn ? "Stop listening" : "Listen"} data-hint="Listen|Reads aloud from the top of the screen (L · gamepad X)">{speakingOn ? "■" : <Art k="play" size={20} />}</button>
         <button className="rd-ib" onClick={() => setPanel(panel === "look" ? null : "look")} aria-label="Look" data-hint="Look|Text size, colours, margins (A)">Aa</button>
         <button className="rd-ib" onClick={() => setPanel("cmd")} aria-label="All commands" data-hint="Commands|Everything the reader can do (Ctrl+K · gamepad Menu). Gamepad: RB / LB turn the page, the stick scrolls.">⋯</button>
       </header>
