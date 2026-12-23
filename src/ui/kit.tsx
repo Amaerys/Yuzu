@@ -229,7 +229,7 @@ export interface SwipeAct { label: string; tone?: "good" | "warn"; run: () => vo
 /** A row that taps to `onTap` and holds to `onHold` (both also reachable another way, e.g. a ⋯ button). With `swipe`, a
  *  sideways drag with a finger runs a quick action: the row follows the finger, a label shows what a release will do,
  *  and letting go past 84px does it. Everything a swipe does is also in the hold menu. */
-export function HoldRow({ onTap, onHold, swipe, className = "", children, ...rest }: { onTap?: () => void; onHold: () => void; swipe?: { left?: SwipeAct; right?: SwipeAct }; className?: string; children: ReactNode } & Record<string, unknown>) {
+export function HoldRow({ onTap, onHold, swipe, className = "", children, more = "More", ...rest }: { onTap?: () => void; onHold: () => void; swipe?: { left?: SwipeAct; right?: SwipeAct }; className?: string; children: ReactNode; /** 2.8: the name of the ⋯ at the row's end, which opens what a hold opens ("" for none) */ more?: string } & Record<string, unknown>) {
   const { bind, wasHeld } = useHold(onHold);
   const g = useRef<{ x: number; y: number; on: boolean; dx: number } | null>(null); const swiped = useRef(0);
   const [tip, setTip] = useState<{ side: "left" | "right"; y: number; ready: boolean } | null>(null);
@@ -255,6 +255,8 @@ export function HoldRow({ onTap, onHold, swipe, className = "", children, ...res
   } : {};
   const act = tip ? (tip.side === "left" ? swipe?.left : swipe?.right) : undefined;
   return <button {...rest} {...bind} {...sw} className={className + " kit-holdable"} onClick={() => { if (wasHeld() || Date.now() - swiped.current < 400) return; onTap?.(); }}>{children}
+    {/* 2.8: everything a hold or a right click opens is also behind a ⋯ you can see. (A span, since the row is a button; the keyboard and the pad open the menu on the row itself with M, Shift+F10 or Y.) */}
+    {more && <span className="kit-more" role="button" aria-label={more} title={more} data-testid="row-more" onPointerDown={(e) => e.stopPropagation()} onTouchStart={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onHold(); }}><span aria-hidden="true">⋯</span></span>}
     {tip && act && createPortal(<span className={"kit-swipe-tip " + tip.side + (tip.ready ? " ready" : "") + (act.tone ? " " + act.tone : "")} style={{ top: tip.y }} aria-hidden="true">{act.label}</span>, document.body)}
   </button>;
 }
@@ -327,7 +329,7 @@ export function Slider({ label, value, min, max, step = 1, onChange, onCommit, f
   return (
     <div className="kit-slider">
       <div className="row" style={{ alignItems: "center", gap: 8 }}>
-        <span className="grow"><span className="kit-slider-label">{label}</span>{sub && <span className="small muted" style={{ display: "block" }}>{sub}</span>}</span>
+        <span className="grow"><span className="kit-slider-label">{label}</span>{sub && <Help about={label}>{sub}</Help>}</span>
         <button type="button" className="kit-step" tabIndex={-1} aria-label={`Less: ${label}`} disabled={live <= min} onClick={() => nudge(-1)}>−</button>
         <span className="kit-num" aria-hidden="true">{format(live)}</span>
         <button type="button" className="kit-step" tabIndex={-1} aria-label={`More: ${label}`} disabled={live >= max} onClick={() => nudge(1)}>+</button>
@@ -514,5 +516,17 @@ export function useMedia(query: string): boolean {
 
 // ---------------------------------------------------------------- device switches
 /** A device-only on/off switch kept in localStorage ("1" / "0"); `dflt` when never set. Everything new in 1.13 has one. */
+/** 2.8: an explanation behind a small "?". The screen shows the control and its name; what it does opens on a tap and closes
+ *  on the next. The words stay in the page while closed (hidden), so the search in Settings still finds a setting by them.
+ *  Settings › Look and sound › "Show every explanation" opens them all, for good. */
+export function Help({ children, about }: { children: ReactNode; /** the setting's name, for a screen reader */ about?: string }) {
+  const [open, setOpen] = useState(false); const [always, setAlways] = useState(() => pref("yuzu-help-open", false)); const btn = useRef<HTMLButtonElement>(null);
+  useEffect(() => { const on = () => setAlways(pref("yuzu-help-open", false)); window.addEventListener("yuzu-pref", on); return () => window.removeEventListener("yuzu-pref", on); }, []);
+  // The ? often sits inside a setting's <label>. Its click is taken on the button itself and goes no further, so no browser can
+  // read it as a click on the label and tick the box beside it.
+  useEffect(() => { const el = btn.current; if (!el) return; const on = (e: Event) => { e.preventDefault(); e.stopPropagation(); setOpen((o) => !o); }; el.addEventListener("click", on); return () => el.removeEventListener("click", on); }, [always]);
+  const shown = open || always;
+  return <>{!always && <button ref={btn} type="button" className={"help-q" + (open ? " on" : "")} data-set-skip="" aria-expanded={open} aria-label={open ? "Hide the explanation" : about ? `What is “${about}”?` : "What is this?"} />}{" "}<span className="help-text small muted" hidden={!shown}>{children}</span></>;
+}
 export function pref(name: string, dflt: boolean): boolean { try { const v = localStorage.getItem(name); return v === null ? dflt : v === "1"; } catch { return dflt; } }
 export function setPref(name: string, on: boolean) { try { localStorage.setItem(name, on ? "1" : "0"); } catch { /* fine */ } window.dispatchEvent(new Event("yuzu-pref")); }

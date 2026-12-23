@@ -1,6 +1,7 @@
 import { latinDigits } from "../lib/num";
 const PAGE = 300;
 import { useMemo, useState } from "react";
+import { loadPlace, savePlace } from "./place";
 import { store, VIEWS, type TreeNode, type View, type SmartDeck } from "../lib/store";
 import { noteTitle, renderCard } from "../lib/render";
 import { CardView, CardInfo, type StudyScope } from "./Study";
@@ -61,7 +62,7 @@ function findNode(root: TreeNode, path: string): TreeNode | null {
   return n;
 }
 
-function Preview({ card: card0, onClose, onStudy, onTag, docked }: { card: Card; onClose: () => void; onStudy: (cards: Card[], title: string) => void; onTag: (tag: string) => void; docked?: boolean }) {
+function Preview({ card: card0, onClose, onStudy, onTag, docked, onInfo }: { card: Card; onClose: () => void; onStudy: (cards: Card[], title: string) => void; onTag: (tag: string) => void; docked?: boolean; /** memory curve and review history */ onInfo?: () => void }) {
   const [sub, setSub] = useState<null | "edit" | "improve">(null);
   useBack(true, onClose); // the editor and the improve sheet stack their own back step on top of this one
   store.getVersion(); const card = store.cards.get(card0.id) ?? card0; // live: edits, flags and pauses show at once
@@ -85,6 +86,7 @@ function Preview({ card: card0, onClose, onStudy, onTag, docked }: { card: Card;
         <button className="btn grow" onClick={() => setSub("improve")}>{mark ? "Change improve mark" : "Needs improving"}</button>
       </div>
       <div className="row" style={{ flexWrap: "wrap", gap: 6, marginTop: 6 }}>
+        {onInfo && <button className="btn grow" data-testid="preview-info" onClick={onInfo}>Card info</button>}
         <button className="btn grow" onClick={() => store.setFlag(card.id, card.flag ? 0 : 1)}>{card.flag ? "Unstar" : "Star"}</button>
         <button className="btn grow" onClick={() => store.setSuspended(card.id, !card.suspended)}>{card.suspended ? "Unpause" : "Pause"}</button>
         <button className="btn danger grow" onClick={async () => { const n = store.cardsOfNote(note.id).length; if (!(await confirmSheet({ title: n > 1 ? `Delete this note and its ${n} cards?` : "Delete this card?", sub: "Review history goes too. You can undo right after.", yes: "Delete" }))) return; await store.deleteNotes([note.id]); onClose(); snackbar("Deleted", () => { store.undoDelete(); }); }}>Delete</button>
@@ -129,10 +131,18 @@ function SmartEditor({ initial, onClose }: { initial?: SmartDeck; onClose: () =>
 }
 
 // 2.1: the Library opens where it was left (it is taken down while another tab shows). A new link into it still wins.
-let libPlace: { view: View; path: string } | null = null; let libSeen: number | undefined;
-function libStart(initial: { view: View; path: string; n: number } | null | undefined): { view: View; path: string } {
-  if (initial && initial.n !== libSeen) return initial;
-  const p = libPlace;
+type LibOnly = null | "flagged" | "improve" | "suspended" | "leech" | "overfilled" | "check"; type LibSort = "best" | "due" | "new" | "state" | "deck";
+interface LibAt { view: View; path: string; query?: string; only?: LibOnly; sort?: LibSort; showCards?: boolean }
+const LIB_ONLY = ["flagged", "improve", "suspended", "leech", "overfilled", "check"]; const LIB_SORT = ["best", "due", "new", "state", "deck"]; const LIB_VIEW = ["decks", "tags", "systems", "specialties", "exams", "smart"];
+let libPlace: LibAt | null = null; let libSeen: number | undefined;
+/** 2.8: after a reload the place comes from this device's storage (the deck, and the search, filter and order with it), checked like any other. */
+function libKept(): LibAt | null {
+  if (libPlace) return libPlace; const l = loadPlace().lib; if (!l || !LIB_VIEW.includes(l.view)) return null;
+  return { view: l.view as View, path: l.path, query: l.query, only: l.only && LIB_ONLY.includes(l.only) ? (l.only as LibOnly) : null, sort: l.sort && LIB_SORT.includes(l.sort) ? (l.sort as LibSort) : undefined, showCards: l.showCards };
+}
+function libStart(initial: { view: View; path: string; query?: string; only?: LibOnly; n: number } | null | undefined): LibAt {
+  if (initial && initial.n !== libSeen) return { view: initial.view, path: initial.path, query: initial.query ?? "", only: initial.only ?? null, showCards: !!initial.query };
+  const p = libKept();
   try { if (p && (!p.path || (p.view === "smart" ? store.settings.smart.some((s) => s.id === p.path) : store.cardsIn(p.path, p.view).length > 0))) return p; } catch { /* start at the top */ }
   return { view: initial?.view ?? "decks", path: initial?.path ?? "" };
 }
@@ -140,12 +150,11 @@ function libStart(initial: { view: View; path: string; n: number } | null | unde
 export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, view: View, extra?: Partial<StudyScope>) => void; onBoss: (path: string, view: View, name: string) => void; initial?: { view: View; path: string; query?: string; only?: "flagged" | "improve" | "suspended" | "leech" | "overfilled" | "check"; n: number } | null }) {
   const [view, setView] = useState<View>(() => libStart(initial).view);
   const [path, setPath] = useState(() => libStart(initial).path);
-  useEffect(() => { libPlace = { view, path }; }, [view, path]);
   useEffect(() => { if (initial && initial.n !== libSeen) { libSeen = initial.n; setView(initial.view); setPath(initial.path); setQuery(initial.query ?? ""); setShowCards(!!initial.query); if (initial.only) setOnly(initial.only); } }, [initial?.n]);
-  const [showCards, setShowCards] = useState(false);
-  const [query, setQuery] = useState("");
+  const [showCards, setShowCards] = useState(() => !!libStart(initial).showCards);
+  const [query, setQuery] = useState(() => libStart(initial).query ?? "");
   const [q, setQ] = useState(""); // debounced
-  const [only, setOnly] = useState<null | "flagged" | "improve" | "suspended" | "leech" | "overfilled" | "check">(null); // quick filters
+  const [only, setOnly] = useState<LibOnly>(() => libStart(initial).only ?? null); // quick filters
   useEffect(() => { const t = setTimeout(() => setQ(latinDigits(query).trim().toLowerCase()), 160); return () => clearTimeout(t); }, [query]);
   // Search runs in slices off the keystroke (store.searchNotes); the list shows the last finished result meanwhile.
   const [hits, setHits] = useState<{ q: string; sv: number; scores: Map<string, number> } | null>(null);
@@ -153,7 +162,8 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
   useEffect(() => { if (!q) { setHits(null); return; } const cancel = { cancelled: false }; store.searchNotes(q, cancel).then((scores) => { if (scores && !cancel.cancelled) setHits({ q, sv, scores }); }).catch(() => {}); return () => { cancel.cancelled = true; }; }, [q, sv]);
   useEffect(() => { store.warmLibrary(); }, []);
   const searching = !!q && hits?.q !== q;
-  const [sort, setSort] = useState<"best" | "due" | "new" | "state" | "deck">("best");
+  const [sort, setSort] = useState<LibSort>(() => libStart(initial).sort ?? "best");
+  useEffect(() => { libPlace = { view, path, query, only, sort, showCards }; savePlace({ lib: libPlace }); }, [view, path, query, only, sort, showCards]);
   const [allTags, setAllTags] = useState(false);
   const [preview, setPreview] = useState<Card | null>(null); const wide = useMedia("(min-width: 1500px)");
   // A very wide screen (the 27" monitor): inside a deck, its subdecks sit on the left and its cards on the right.
@@ -380,6 +390,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
               </div>
               {view === "decks" && path && <button className={"icon-btn" + (store.settings.deckOpts?.[path] ? " on" : "")} aria-label="Deck options" title="Deck options: order, new cards a day, look, language" onClick={() => setDeckOpts(path)}><IconSettings /></button>}
               {view === "decks" && path && <button className="icon-btn" aria-label="Rename or move" title="Rename or move this category" onClick={() => openRename(path)}><IconEdit /></button>}
+              {path && <button className="icon-btn" aria-label="More for this deck" title="Practice, timed round, move, send and more" data-testid="node-more" onClick={() => nodeSheet({ name: title, path, due: counts.due, learning: counts.learning, newCount: counts.fresh })}><b aria-hidden="true">⋯</b></button>}
               <button className={"icon-btn" + (pinned ? " on" : "")} aria-label="Pin" onClick={() => store.saveSettings({ pins: pinned ? store.settings.pins.filter((p) => !(p.view === view && p.path === path)) : [...store.settings.pins, { view, path }] })}><IconPin /></button>
               <button className="btn primary" onClick={() => onStudy(path, view)} disabled={counts.due + counts.fresh + counts.learning === 0}><IconPlay /> Study</button>
             </div>
@@ -544,7 +555,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
           <button className="btn block" style={{ marginTop: 10 }} onClick={() => setClassify(null)}>Done</button>
         </Sheet>
       )}
-      {preview && <Preview docked={wide} card={preview} onClose={() => setPreview(null)} onTag={openTag} onStudy={(cards, t) => { setPreview(null); onStudy(path, view, { preset: cards, title: t }); }} />}
+      {preview && <Preview docked={wide} card={preview} onInfo={() => setInfoCard(preview)} onClose={() => setPreview(null)} onTag={openTag} onStudy={(cards, t) => { setPreview(null); onStudy(path, view, { preset: cards, title: t }); }} />}
       {sheet && <ActionSheet title={sheet.title} sub={sheet.sub} items={sheet.items} onClose={() => setSheet(null)} />}
       {editCard && <NoteEditor card={editCard} onClose={() => setEditCard(null)} onTag={openTag} />}
       {infoCard && <CardInfo card={infoCard} onClose={() => setInfoCard(null)} onSaved={() => setInfoCard(null)} onTag={openTag} />}

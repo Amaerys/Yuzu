@@ -76,9 +76,9 @@ export function nextFrom(q: { source: string }[]): string {
   return `${common.length ? leaf(common.join("::")) : "All your decks"} · ${paths.length} decks`;
 }
 
-type OnStudy = (path: string, view?: View, extra?: { only?: "all" | "due" | "new"; preset?: import("../lib/model").Card[]; title?: string; minutes?: number }) => void;
+type OnStudy = (path: string, view?: View, extra?: { only?: "all" | "due" | "new"; preset?: import("../lib/model").Card[]; title?: string; minutes?: number; practice?: boolean }) => void;
 type Filter = "flagged" | "improve" | "suspended" | "leech" | "overfilled";
-export function Today({ onStudy, onInbox, onSearch, onBoss, onFilter, onTab }: { onStudy: OnStudy; onInbox?: () => void; onSearch?: (q: string) => void; onBoss?: (path: string, view: View, name: string) => void; onFilter?: (f: Filter) => void; onTab?: (t: "today" | "library" | "progress" | "settings") => void }) {
+export function Today({ onStudy, onInbox, onSearch, onBoss, onFilter, onTab, onBrowse }: { /** 2.8: open a deck in the Library (the deck menu) */ onBrowse?: (view: View, path: string) => void; onStudy: OnStudy; onInbox?: () => void; onSearch?: (q: string) => void; onBoss?: (path: string, view: View, name: string) => void; onFilter?: (f: Filter) => void; onTab?: (t: "today" | "library" | "progress" | "settings") => void }) {
   store.getVersion(); // redraws on display changes too (sync chip, a sheet to open), but the numbers below only on data changes
   const [tick, setTick] = useState(0);
   const key = `${store.getDataVersion()}:${store.dayStart()}:${tick}:${Math.floor(Date.now() / 300000)}`; // and every 5 min: learning cards fall due
@@ -86,7 +86,7 @@ export function Today({ onStudy, onInbox, onSearch, onBoss, onFilter, onTab }: {
   // A learning step (or a review) falling due later today: one timer to the soonest, so "ready" and Study wake up by themselves.
   useEffect(() => { if (!d.nextDue) return; const t = setTimeout(() => setTick((x) => x + 1), Math.min(2 ** 31 - 1, Math.max(250, d.nextDue - Date.now() + 500))); return () => clearTimeout(t); }, [d.nextDue, tick]);
   useEffect(() => { const on = () => { if (document.visibilityState === "visible") setTick((x) => x + 1); }; document.addEventListener("visibilitychange", on); return () => document.removeEventListener("visibilitychange", on); }, []);
-  return <TodayView {...d} onStudy={onStudy} onInbox={onInbox} onSearch={onSearch} onBoss={onBoss} onFilter={onFilter} onTab={onTab} />;
+  return <TodayView {...d} onStudy={onStudy} onInbox={onInbox} onSearch={onSearch} onBoss={onBoss} onFilter={onFilter} onTab={onTab} onBrowse={onBrowse} />;
 }
 
 // The boss pool walks the collection, so its size is kept a minute per system (it changes slowly: stability ≥ 7 days).
@@ -134,7 +134,7 @@ function derive() {
   return { pins, tree, stats, queue, counts, now, day0, forecast, maxF, overdue, top, missed, weakest, bossReady, reviewNow, learnNow, laterLearn, laterReview, nextDue, newLeft, capped };
 }
 
-function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF, overdue, top, missed, weakest, bossReady, reviewNow, learnNow, laterLearn, laterReview, nextDue, newLeft, capped, onStudy, onInbox, onSearch, onBoss, onFilter, onTab }: ReturnType<typeof derive> & { onStudy: OnStudy; onInbox?: () => void; onSearch?: (q: string) => void; onBoss?: (path: string, view: View, name: string) => void; onFilter?: (f: Filter) => void; onTab?: (t: "today" | "library" | "progress" | "settings") => void }) {
+function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF, overdue, top, missed, weakest, bossReady, reviewNow, learnNow, laterLearn, laterReview, nextDue, newLeft, capped, onStudy, onInbox, onSearch, onBoss, onFilter, onTab, onBrowse }: ReturnType<typeof derive> & { onStudy: OnStudy; onInbox?: () => void; onSearch?: (q: string) => void; onBoss?: (path: string, view: View, name: string) => void; onFilter?: (f: Filter) => void; onBrowse?: (view: View, path: string) => void; onTab?: (t: "today" | "library" | "progress" | "settings") => void }) {
   // the headline counts what the session holds, so its parts add up to the number in the ring
   const parts = { review: 0, learning: 0, fresh: 0 }; for (const c of queue) { if (c.state === "new") parts.fresh++; else if (c.state === "review") parts.review++; else parts.learning++; }
   const held = Math.max(0, reviewNow + learnNow - parts.review - parts.learning); // due now (reviews + learning steps) but not in the session
@@ -154,6 +154,8 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
     { label: `New only (${today.toLocaleString()} today)`, onClick: () => onStudy(path, view, { only: "new" }), disabled: !today },
     ...(view === "systems" && onBoss ? [{ label: "Boss fight", onClick: () => onBoss(path, view, path.split("::").pop() || path) }] : []),
     pinned ? { label: "Move to top", onClick: () => { const p = store.settings.pins.filter((x) => !(x.path === path && x.view === view)); store.saveSettings({ pins: [{ path, view }, ...p] }); } } : { label: "Pin to Today", onClick: () => store.saveSettings({ pins: [...store.settings.pins, { path, view }] }) },
+    ...(() => { const miss = view === "decks" ? store.practiceCards(path, "missed", 30, view) : []; return miss.length ? [{ label: `Practise today's misses (${miss.length})`, hint: "doesn't change the schedule", onClick: () => onStudy(path, view, { preset: miss, practice: true, title: "Practice · today's misses" }) }] : []; })(),
+    ...(onBrowse ? [{ label: "Open in Library", onClick: () => onBrowse(view, path) }] : []),
     ...(pinned ? [{ label: "Unpin", danger: true, onClick: () => unpin(path, view) }] : []),
   ] }); };
   const goalDone = stats.today >= stats.goal && stats.goal > 0;

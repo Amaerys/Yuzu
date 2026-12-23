@@ -679,13 +679,14 @@ export class Store {
     const leeches = [...this.cards.values()].filter((c) => !c.suspended && c.lapses >= this.settings.leechThreshold).length;
     if (leeches >= 5) inbox.push({ id: `leeches-${week}`, type: "task", title: `Yuzu: sort out ${leeches} leech cards`, text: "Cards you keep forgetting: send them to Claude to rewrite, or suspend them.", minutes: 10, pri: 2, url: base + "?do=leeches", expires: this.isoToday(new Date(now + 7 * DAY)) });
     for (const d of this.settings.deadlines ?? []) { if (d.date < today) continue; const e = this.examStatus(d, now); if (!e.onTrack) inbox.push({ id: `exam-${d.id}-${week}`, type: "task", title: e.tooLate ? `Yuzu: ${d.name} is ${examWhen(e.daysLeft)}: review the weakest 30` : `Yuzu: ${d.name} needs ${e.needPerDay} new cards a day`, text: e.tooLate ? `${e.unseen} cards are still new: too late to start them, so go over what you'd forget.` : `It gets about ${e.share}${this.settings.newPerDay >= Store.NO_LIMIT ? " new cards a day at your pace" : ` of your ${this.settings.newPerDay} new cards a day`} (they are shared across your decks); at that pace the last come in ${e.finishOn ? `on ${fmtDate(new Date(e.finishOn + "T12:00:00"))}` : "more than a year from now"}.`, minutes: 5, pri: 1, url: base + "?do=exam", expires: this.isoToday(new Date(now + 7 * DAY)) }); }
+    // 2.8: each action carries its own link (they all pointed at the start page, so Review and Drill from the hub only opened Yuzu)
     const actions: HubAction[] = [
-      { id: "review", label: due ? `Review ${due.toLocaleString()} cards` : "Study", url: base, icon: "🍋", minutes: needMin },
-      { id: "drill", label: "Mixed drill (30 cards)", url: base, icon: "🔀", minutes: 10 },
-      { id: "capture", label: "Capture for Yuzu", url: base, icon: "📝", minutes: 1 },
-      { id: "add", label: "Write a card", url: base, icon: "✏️", minutes: 2 },
-      { id: "practice", label: "Practice with Claude", url: base, icon: "💬", minutes: 15 },
-      ...((this.settings.deadlines ?? []).some((d) => d.date >= today) ? [{ id: "exam", label: "Exam: weakest 30", url: base, icon: "🎯", minutes: 10 }] : []),
+      { id: "review", label: due ? `Review ${due.toLocaleString()} cards` : "Study", url: base + "?do=review", icon: "🍋", minutes: needMin },
+      { id: "drill", label: "Mixed drill (30 cards)", url: base + "?do=drill", icon: "🔀", minutes: 10 },
+      { id: "capture", label: "Capture for Yuzu", url: base + "?do=capture", icon: "📝", minutes: 1 },
+      { id: "add", label: "Write a card", url: base + "?do=add", icon: "✏️", minutes: 2 },
+      { id: "practice", label: "Practice with Claude", url: base + "?do=practice", icon: "💬", minutes: 15 },
+      ...((this.settings.deadlines ?? []).some((d) => d.date >= today) ? [{ id: "exam", label: "Exam: weakest 30", url: base + "?do=exam", icon: "🎯", minutes: 10 }] : []),
     ];
     return {
       contract: 2, metrics, progress, inbox: inbox.slice(0, 25), actions: actions.slice(0, 6),

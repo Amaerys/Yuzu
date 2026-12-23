@@ -1864,3 +1864,15 @@ summary.set-found { outline-offset: -3px; }
 .char-key:active { background: var(--line-soft); }
 .char-key.shift { color: var(--muted); }
 .char-key.shift.on { color: inherit; border-color: var(--yuzu); box-shadow: inset 0 0 0 1px var(--yuzu); }
+/* ---- 2.8 ---- */
+/* The ⋯ at the end of a row that has a hold menu: a real target for a thumb, quiet until touched. */
+.kit-more { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; margin: -8px -6px -8px 0; color: var(--muted); font-size: 20px; line-height: 1; border-radius: 8px; cursor: pointer; }
+.kit-more:hover, .kit-more:active { color: inherit; background: var(--line-soft); }
+/* The "?" beside a setting and the explanation it opens. */
+.help-q { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; min-height: 0; margin: 0 0 0 8px; padding: 0; vertical-align: baseline; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; line-height: 1; cursor: pointer; flex: none; }
+.help-q::before { content: "?"; }
+.help-q::after { content: ""; position: absolute; inset: -11px; } /* a thumb-sized target around a small mark */
+.help-q.on { color: inherit; border-color: var(--yuzu); }
+.help-q:focus-visible { outline: 2px solid var(--yuzu); outline-offset: 2px; }
+.help-text { display: block; margin-top: 4px; line-height: 1.4; font-weight: 400; }
+.help-text[hidden] { display: none; }

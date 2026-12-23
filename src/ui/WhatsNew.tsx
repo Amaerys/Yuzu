@@ -9,6 +9,12 @@ export function whatsNewDue(hasCards: boolean): boolean {
 export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, __VERSION__); } catch { /* fine */ } };
 
 const NOTES: Record<string, [string, string][]> = {
+  "2.8": [
+    ["Your place is kept", "After a refresh or an update, Yuzu opens on the tab you were on, scrolled where you were, and the Library is in the same deck with the same search. After six hours away it opens on Today."],
+    ["A ⋯ on every row", "Deck and card rows have a ⋯ at the end that opens what a hold or a right click opens. An open deck has one beside Study, with Practice, Timed round and the rest."],
+    ["Less text, with a ?", "In the deck options and Settings, an explanation now sits behind a small ? beside its setting. Settings, Look and sound, Show every explanation opens them all."],
+    ["Small things", "A right click on a word opens that word. Today's deck menu has Open in Library and Practise today's misses. Review and Drill from Citrus start the session."],
+  ],
   "2.7": [
     ["Where you are in German", "Today shows a strip for a deck that is played in order: its levels from A1 up, how much of each you have started, and the level you are in. Tap it for the numbers."],
     ["ä ö ü ß keys", "Every answer box in a German deck has a small row of keys for ä, ö, ü and ß, with ⇧ for a capital. They type where your cursor is."],

@@ -5,6 +5,7 @@ import { WhatsNew, whatsNewDue } from "./WhatsNew";
 import { copyReport } from "../lib/report";
 import { Component, Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useStudyGate, studyLookWanted } from "./SyncGate";
+import { loadPlace, savePlace, keepScroll, restoreScroll, scrollBusy, clearPlace } from "./place";
 import { store, type View } from "../lib/store";
 import { Today } from "./Today";
 import { Study, loadSession, clearSavedSession, type StudyScope } from "./Study";
@@ -59,7 +60,7 @@ async function downloadBackup() {
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null };
   static getDerivedStateFromError(error: Error) { return { error }; }
-  componentDidCatch(error: Error) { clearSavedSession(); // 2.1: a card that can't be drawn was reopened by every reload for up to 6 hours
+  componentDidCatch(error: Error) { clearSavedSession(); clearPlace(); // 2.1: a card that can't be drawn was reopened by every reload for up to 6 hours
     logError("render", error); import("../lib/db").then((db) => db.setMeta("lastError", { at: Date.now(), where: "render", message: error.message, stack: error.stack }).catch(() => {})); }
   render() {
     if (!this.state.error) return this.props.children;
@@ -103,7 +104,8 @@ export function App() { return <ErrorBoundary><AppInner /><HintLayer /><Snackbar
 
 function AppInner() {
   useSyncExternalStore(store.subscribe, store.getVersion, store.getVersion);
-  const [tab, setTab] = useState<Tab>("today");
+  // 2.8: the tab you were on comes back after a reload (a link that asks for something still starts on Today)
+  const [tab, setTab] = useState<Tab>(() => { try { if (new URLSearchParams(location.search).get("do")) return "today"; } catch { /* no address to read */ } return loadPlace().tab ?? "today"; });
   // A session interrupted by a reload comes back where it was.
   const [study, setStudy] = useState<(StudyScope & { boss?: string }) | null>(() => { const r = loadSession(); return r ? { ...r.scope, path: r.scope.path, resume: r } : null; });
   // 2.3: a session is looked at first (SyncGate: one cheap look at the other device, a question only when it is ahead). With
@@ -118,6 +120,16 @@ function AppInner() {
   const [update, setUpdate] = useState<(() => void) | null>(null);
   const busyNow = useSyncExternalStore(onBusyChange, isBusy, isBusy); // an import running: the update waits for it
   const [inbox, setInbox] = useState(false);
+  // 2.8: each tab keeps how far it was scrolled, across tab changes and a reload. While a session, the Inbox or a sheet covers
+  // the tab, scrolling is not the tab's.
+  const where = useRef({ tab, covered: false }); where.current = { tab, covered: study !== null || inbox };
+  useEffect(() => { savePlace({ tab }); if (!store.loaded || study !== null || inbox) return; return restoreScroll(tab); }, [tab, store.loaded, study === null, inbox]);
+  useEffect(() => {
+    const onScroll = () => { const w = where.current; if (!w.covered && !scrollBusy() && !document.querySelector(".sheet-backdrop, [role=dialog], .rd-view")) keepScroll(w.tab, window.scrollY); };
+    const onHide = () => savePlace({}, true); const onVis = () => { if (document.visibilityState === "hidden") onHide(); };
+    window.addEventListener("scroll", onScroll, { passive: true }); window.addEventListener("pagehide", onHide); document.addEventListener("visibilitychange", onVis);
+    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("pagehide", onHide); document.removeEventListener("visibilitychange", onVis); };
+  }, []);
   const [libraryTarget, setLibraryTarget] = useState<{ view: View; path: string; query?: string; only?: "flagged" | "improve" | "suspended" | "leech" | "overfilled"; n: number } | null>(null);
   const browse = (view: View, path: string, query?: string, only?: "flagged" | "improve" | "suspended" | "leech" | "overfilled") => { setStudy(null); setInbox(false); setTab("library"); setLibraryTarget({ view, path, query, only, n: Date.now() }); };
   const browseTag = (tag: string) => {
@@ -217,7 +229,7 @@ function AppInner() {
     <div className="app">
       <main id="main" className="app-main">
       <Suspense fallback={<Wait />}>{inbox ? <Inbox onClose={() => setInbox(false)} /> : <>
-      {tab === "today" && <Today onStudy={startStudy} onInbox={() => setInbox(true)} onSearch={(q) => browse("decks", "", q)} onBoss={startBoss} onFilter={(f) => browse("decks", "", undefined, f)} onTab={setTab} />}
+      {tab === "today" && <Today onStudy={startStudy} onInbox={() => setInbox(true)} onSearch={(q) => browse("decks", "", q)} onBoss={startBoss} onFilter={(f) => browse("decks", "", undefined, f)} onTab={setTab} onBrowse={(v, p) => browse(v, p)} />}
       {tab === "library" && <Library onStudy={startStudy} onBoss={startBoss} initial={libraryTarget} />}
       {tab === "read" && <Suspense fallback={<div className="screen"><p className="small muted">Opening the reader…</p></div>}><Reader onStudy={(path) => startStudy(path)} /></Suspense>}
       {tab === "progress" && <Progress onBoss={startBoss} />}
@@ -232,7 +244,7 @@ function AppInner() {
       <TabSwipe enabled={!study && !inbox &&(() => { try { return localStorage.getItem("yuzu-tabswipe") !== "0"; } catch { return true; } })()} onSwipe={(d) => { const order: Tab[] = ["today", "library", "read", "progress", "settings"]; const i = order.indexOf(tab) + d; if (i < 0 || i >= order.length || document.querySelector(".sheet-backdrop, [role=dialog]")) return; setTab(order[i]); }} />
       <nav className="tabs" aria-label="Sections">
         {([["today", "Today", <IconToday />], ["library", "Library", <IconLibrary />], ["read", "Read", <IconRead />], ["progress", "Progress", <IconProgress />], ["settings", "Settings", <IconSettings />]] as const).map(([k, label, icon]) => (
-          <button key={k} className={"tab" + (tab === k ? " active" : "")} aria-current={tab === k ? "page" : undefined} data-hint={TAB_HINTS[k]} onClick={() => { if (tab !== k) window.scrollTo(0, 0); setTab(k); setInbox(false); }}>{icon}{label}</button>
+          <button key={k} className={"tab" + (tab === k ? " active" : "")} aria-current={tab === k ? "page" : undefined} data-hint={TAB_HINTS[k]} onClick={() => { if (tab === k && !inbox) { keepScroll(k, 0); window.scrollTo(0, 0); } /* 2.8: the tab you are on, pressed again, goes to its top; another tab opens where you left it */ setTab(k); setInbox(false); }}>{icon}{label}</button>
         ))}
       <button className="tab rail-only" aria-label="Keyboard and gamepad" data-hint="Controls|Keyboard, mouse and gamepad all work at once. Press ? (or View on a pad) any time." onClick={() => setKeysOpen(true)}><b style={{ fontSize: 20, lineHeight: "20px" }}>?</b><span>Keys</span></button></nav>
     </div>

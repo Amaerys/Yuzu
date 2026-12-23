@@ -54,7 +54,7 @@ export function StoryMap({ onClose, onStudy, onExtra }: { onClose: () => void; o
     <div className="story-gate" role="dialog" aria-label="Story map" onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}>
       <div className="story-gate-in story-map">
         <div className="row" style={{ justifyContent: "space-between" }}><h2>Story map</h2><button className="btn" autoFocus onClick={onClose}>Close</button></div>
-        {!all.length && <p className="small muted">No story deck yet. Any deck can be one: Library → hold the deck → Deck options → Story or course.</p>}
+        {!all.length && <p className="small muted">No story deck yet. Any deck can be one: Library → open the deck → the gear → Story or course.</p>}
         {all.map((s) => { let group = "\u0000"; return (
           <div key={s.root} className="map-story">
             <div className="row" style={{ justifyContent: "space-between" }}><b>{s.title}</b><span className="small muted">{s.seen} of {s.total} lines</span></div>
