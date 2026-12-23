@@ -20,8 +20,9 @@ import { SIMILAR_TAG, mergeInto, similarPairs, strength } from "./dupes";
 import { importMedia, mediaRefs, IMG, AUDIO, YUZU_MEDIA_MARK, shrinkImage, mimeFor, forgiving, type MediaEnv, type FolderHandles } from "../import/media";
 import { writeZip, streamZip, ZipParts } from "./zipwrite";
 import { savedToken, tokenValid, signIn, signOut, inTap, prepareSignIn, onLateToken, signInMode, whoAmI, downloadBytes, changesSince, startToken, DEFAULT_CLIENT_ID, GoogleError, folderAppeared, renewSilently, onRenewed, keepsSignedIn, onSignInFailed, keepWanted, onKeepLooked } from "./google";
-import { DriveMedia, DriveSync, writePacket, readReviews, writeStatus, readStatus, statusFingerprint, readPlan, newRotaFiles, trashStale, applyMediaChanges, type HubMetric, type HubProgress, type HubProposal, type HubAction, listBackups, pruneBackups, readBackup, todayName, type BackupInfo, PATHS, BUNDLE_BYTES, BUNDLE_FILES, LOOSE_ABOVE, type DriveIndex, type HubStatus, type CitrusPlan } from "./drive";
+import { DriveMedia, DriveSync, writePacket, readReviews, writeStatus, readStatus, statusFingerprint, readPlan, readShifts, newRotaFiles, trashStale, applyMediaChanges, type HubMetric, type HubProgress, type HubProposal, type HubAction, listBackups, pruneBackups, readBackup, todayName, type BackupInfo, PATHS, BUNDLE_BYTES, BUNDLE_FILES, LOOSE_ABOVE, type DriveIndex, type HubStatus, type CitrusPlan } from "./drive";
 import { rotaFromXlsx, shiftInfo } from "./rota.js";
+import { opusDay, opusFacts, type OpusShifts, type ShiftFacts } from "./opusshifts";
 import { buildLexicon, addToLexicon, lookup, type Lexicon, type Entry } from "./lexicon";
 import { resolveOpts, resolveStyle, compareLines, comparePaths, deckLang, renameKeys, ancestors, type DeckOpts, type DeckOptsMap, type DeckStylesMap, type Resolved , storyKind, storyRootOf , cleanDeckOpts } from "./deckopts";
 import { mergeSettings, stampChanges, sanitizeSettings, shareable, withoutDeviceFields, syncedKeys } from "./settingsync";
@@ -418,6 +419,8 @@ export class Store {
   rota: Record<string, Record<string, string>> = {}; // "2026-11" → { "1": "D2", … } from the Rotas folder (synced in settings.google.rota)
   rotaSeen: Record<string, string> = {}; rotaCheckedOn = "";
   plan: CitrusPlan | null = null; planAt = 0; // My Apps/hub/citrus/plan.json, as Citrus writes it
+  /** 2.4.5: your shifts as Opus wrote them (its shifts.json): read before the plan and the schedule files, since only Opus knows swaps and overtime. */
+  shifts: OpusShifts | null = null; shiftsCheckedOn = "";
   googleStatus: { state: "off" | "working" | "ok" | "error"; message: string; at: number } = { state: "off", message: "Not connected", at: 0 };
   mediaVersion = 0;
   private driveFetching = new Set<string>(); private driveTimer: ReturnType<typeof setTimeout> | null = null; private driveBusy = false; private driveAgain = false;
@@ -485,7 +488,7 @@ export class Store {
    * device synced), Citrus's plan, the Rotas folders, the inbox, the media folder. Sync and refresh share it, so an app
    * opened or pulled to refresh with nothing new costs one request. Flags stay set until the part that reads them has.
    */
-  private watch = { token: "", at: 0, collection: true, plan: true, rota: true, inbox: true };
+  private watch = { token: "", at: 0, collection: true, plan: true, rota: true, inbox: true, shifts: true };
   private watchP: Promise<void> | null = null; private watchSyncAt = -1;
   async driveWatch(maxAgeMs = 4000): Promise<typeof this.watch> {
     if (this.watch.token && Date.now() - this.watch.at < maxAgeMs) return this.watch;
@@ -493,7 +496,7 @@ export class Store {
     await this.watchP; return this.watch;
   }
   private async watchNow() {
-    const w = this.watch; const all = () => { w.collection = w.plan = w.rota = w.inbox = true; };
+    const w = this.watch; const all = () => { w.collection = w.plan = w.rota = w.inbox = w.shifts = true; };
     if (!w.token) { const saved = await db.getMeta<typeof w | null>("driveWatch", null); if (saved?.token) Object.assign(w, saved); }
     if (!w.token) { w.token = await startToken(); all(); w.at = Date.now(); await db.setMeta("driveWatch", w); return; }
     let r: Awaited<ReturnType<typeof changesSince>>;
@@ -507,6 +510,7 @@ export class Store {
     for (const c of r.changes) {
       const ps = c.parents ?? [];
       if (!c.removed && folderAppeared(this.gcache, ps[0], c.name)) appeared = true; // a folder looked for and missing has been made (e.g. Citrus's hub/citrus)
+      if (c.name === "shifts.json") w.shifts = true; // 2.4.5: Opus wrote your shifts again (or the file went: the look finds out)
       if (c.removed || !c.parents) { media.push(c); continue; } // a deleted file has no parents left to say where it was
       if (ps.includes(coll)) { if (c.name === "manifest.json" && (c.props?.rev ?? "?") !== myRev) w.collection = true; }
       else if (ps.includes(inbox)) w.inbox = true;
@@ -515,7 +519,7 @@ export class Store {
       if (this.driveIndex && (ps.includes(this.driveIndex.media) || this.driveIndex.files[c.name ?? ""]?.id === c.id || this.driveIndex.bundles?.[c.id])) media.push(c);
     }
     if (this.driveIndex?.complete && media.length && applyMediaChanges(this.driveIndex, media)) { await db.setMeta("driveMedia", this.driveIndex); this.mediaVersion++; }
-    if (appeared) { w.plan = true; w.rota = true; await db.setMeta("gcache", this.gcache); }
+    if (appeared) { w.plan = true; w.rota = true; w.shifts = true; await db.setMeta("gcache", this.gcache); }
     if (coll === "\u0000") w.collection = true; // folders not known on this device yet: look the slow way
     w.token = r.token; w.at = Date.now(); await db.setMeta("driveWatch", { ...w });
     if (r.more) w.at = 0; // more pages waiting: the next caller reads on
@@ -545,6 +549,18 @@ export class Store {
             if (found) { await this.saveSettings({ google: { ...this.settings.google, rota: this.rota } }); this.log(true, `Rota: ${found} month${found === 1 ? "" : "s"} read from Drive`, 0); }
           } catch (e: any) { w.rota = true; this.log(false, `Rotas folder: ${e?.message ?? e}`, 0); if (e instanceof GoogleError && e.auth) { this.needTap(); return; } }
         }
+        // 2.4.5: Opus's own list of your shifts (swaps and overtime included) — read when Opus wrote a new one, once a day, or on a tap.
+        // A file that is gone clears it (the plan and the schedule files stand in); a look that failed, or a file that can't be read, keeps what was read before.
+        if (g.shiftDays && (w.shifts || this.shiftsCheckedOn !== today || reason === "manual" || reason === "connect")) {
+          w.shifts = false;
+          try {
+            const had = !!this.shifts; const r = await readShifts();
+            if (r.shifts || !r.file) this.shifts = r.shifts; else this.log(false, "Opus shifts: the file on Drive couldn't be read, keeping the shifts read before", 0);
+            this.shiftsCheckedOn = today; await db.setMeta("opusShifts", { shifts: this.shifts, on: today });
+            if (this.shifts && !had) this.log(true, `Shifts: ${Object.keys(this.shifts.days).length} days read from Opus`, 0);
+          }
+          catch (e: any) { w.shifts = true; this.log(false, `Opus shifts: ${e?.message ?? e}`, 0); if (e instanceof GoogleError && e.auth) { this.needTap(); return; } }
+        }
         // Citrus's plan: its blocks for Yuzu and the shift of each of the next 10 days (swaps included) — read when Citrus wrote a new one.
         if (w.plan || !this.plan || reason === "manual" || reason === "connect") { w.plan = false; try { const plan = await readPlan(this.gcache); if (plan) { this.plan = plan; this.planAt = Date.now(); await db.setMeta("plan", { plan, at: this.planAt }); } } catch { w.plan = true; } }
         this.rebuildShiftWeights();
@@ -566,7 +582,7 @@ export class Store {
       }
       this.releaseWake();
       const n = this.driveIndex ? Object.keys(this.driveIndex.files).length : 0; const months = Object.keys(this.rota).length;
-      this.setGoogle("ok", `${this.googleEmail() || "Connected"} · ${n.toLocaleString()} media files on Drive${months ? ` · rota for ${months} month${months === 1 ? "" : "s"}` : ""}${this.plan ? " · Citrus plan read" : ""}`);
+      this.setGoogle("ok", `${this.googleEmail() || "Connected"} · ${n.toLocaleString()} media files on Drive${months ? ` · rota for ${months} month${months === 1 ? "" : "s"}` : ""}${this.shifts ? " · shifts from Opus" : ""}${this.plan ? " · Citrus plan read" : ""}`);
     } catch (e: any) {
       const at = this.mediaProgress();
       if (e instanceof GoogleError && e.auth) { this.setGoogle("error", at ? `Paused at ${at} — Google needs a tap: press Sync now to carry on` : "Google needs a tap: press Sync now (or pull down on Today)"); }
@@ -585,20 +601,26 @@ export class Store {
   }
   private scheduleDrive(ms: number) { if (this.driveTimer) clearTimeout(this.driveTimer); this.driveTimer = setTimeout(() => { this.driveTimer = null; this.googleRefresh("more").catch(() => {}); }, ms); }
   isoToday(d = new Date()) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
-  /** The shift code on a date: Citrus's plan first (it knows swaps), then the rota files. undefined when neither covers the day. */
+  /** The shift code on a date from Citrus's plan, then the rota files (what stands in for a day Opus doesn't cover). undefined when neither covers the day. */
   private codeOn(iso: string): { code: string; night?: boolean } | undefined {
     const day = this.plan?.days?.[iso];
     if (day && "shift" in day) return day.shift ? { code: String(day.shift.code ?? ""), night: !!day.shift.overnight } : { code: "" };
     const days = this.rota[iso.slice(0, 7)]; if (!days) return undefined;
     return { code: days[String(Number(iso.slice(8)))] ?? "" };
   }
-  /** Your shift on a date (null when nothing covers it): kind, label, hours, and whether you're coming off a night. */
-  shiftOn(iso: string): { code: string; kind: string; label: string; hours: string; afterNight: boolean; start?: number } | null {
+  /** 2.4.5: what is known of a date, best source first: Opus's shifts.json (swaps and overtime), then Citrus's plan, then the rota files. null when nothing covers it. */
+  private dayFacts(iso: string): ShiftFacts | null {
+    const o = opusDay(this.shifts, iso); if (o) return opusFacts(o);
     const c = this.codeOn(iso); if (!c) return null;
-    const info = shiftInfo(c.code); const kind = c.night ? "night" : info.kind;
-    const prev = new Date(iso + "T12:00:00"); prev.setDate(prev.getDate() - 1); const p = this.codeOn(this.isoToday(prev));
-    const afterNight = !!p && (!!p.night || shiftInfo(p.code).kind === "night");
-    return { code: info.code, kind, label: info.label, hours: info.hours, afterNight, start: info.start };
+    const info = shiftInfo(c.code);
+    return { code: info.code, kind: c.night ? "night" : info.kind, label: info.label, hours: info.hours, start: info.start };
+  }
+  /** Your shift on a date (null when nothing covers it): kind, label, hours, and whether you're coming off a night. */
+  shiftOn(iso: string): { code: string; kind: string; label: string; hours: string; afterNight: boolean; start?: number; overtime?: boolean } | null {
+    const f = this.dayFacts(iso); if (!f) return null;
+    const prev = new Date(iso + "T12:00:00"); prev.setDate(prev.getDate() - 1);
+    const afterNight = this.dayFacts(this.isoToday(prev))?.kind === "night";
+    return { ...f, afterNight };
   }
   /** Fit of a day for study, as the hub names it: free · before (a shift) · early · postnight · tough. */
   slotOn(iso: string): string {
@@ -1359,6 +1381,7 @@ export class Store {
     this.tombstones = tombstones; this.dirty = dirty; this.syncLog = syncLog; this.driveIndex = driveIndex;
     if (rs) { this.rotaSeen = rs.seen; this.rotaCheckedOn = rs.on; }
     if (pl) { this.plan = pl.plan; this.planAt = pl.at; }
+    { const os = await db.getMeta<{ shifts: OpusShifts | null; on: string } | null>("opusShifts", null).catch(() => null); if (os) { this.shifts = os.shifts && typeof os.shifts === "object" && os.shifts.days ? os.shifts : null; this.shiftsCheckedOn = String(os.on ?? ""); } }
     { const u = await db.getMeta<ImportUndoInfo | null>(UNDO_KEY, null).catch(() => null); this.importUndo = u && u.at && Array.isArray(u.lines) ? { at: u.at, doneAt: u.doneAt, name: String(u.name ?? ""), lines: u.lines, kept: "disk", chunks: Number(u.chunks) || 0 } : null; /* 2.2 */ }
     this.gcache = gcache; this.dismissedPairs = new Set(dismissed); this.inbox = inbox; this.undoStack = undoStack; this.hooks = hooks; this.improve = improve; this.mastery = mastery; this.packLog = packLog; this.mergeLog = mergeLog;
     this.settings = sanitizeSettings({ ...DEFAULT_SETTINGS, ...saved, sync: { ...DEFAULT_SETTINGS.sync, ...(saved.sync ?? {}) }, scheduler: { ...DEFAULT_CONFIG, ...(saved.scheduler ?? {}) }, google: { ...DEFAULT_SETTINGS.google, ...(saved.google ?? {}) } }, DEFAULT_SETTINGS);

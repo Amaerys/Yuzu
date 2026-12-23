@@ -5,7 +5,8 @@
 // cards/*.json, reviews/<month>.json, settings.json …), one Drive file each. manifest.json carries a revision stamp;
 // a push re-reads it just before writing and stops when another device moved it. A lock.json file keeps two devices
 // from uploading at once (written, then read back: ours or not).
-import { HUB_ROOT, DRIVE, GoogleError, ensureFolders, findFolders, listFiles, downloadBytes, putFile, deleteFile, copyFile, gjson, fileMeta, rangeSupported, type DriveFile } from "./google";
+import { HUB_ROOT, DRIVE, GoogleError, ensureFolders, findFolders, folderByTag, listFiles, downloadBytes, putFile, deleteFile, copyFile, gjson, fileMeta, rangeSupported, type DriveFile } from "./google";
+import { parseShifts, type OpusShifts } from "./opusshifts";
 import { mimeFor } from "../import/media";
 import { SyncError, gzip, gunzip, GZIP_ABOVE, sameDevice, pool, filesToWrite, knownFile, carriedOver, isNewerFormat, DATA_FORMAT, NEWER_YUZU, NEWER_BACKUP, type Manifest, type SyncSnapshot, type Progress } from "./sync";
 
@@ -384,6 +385,21 @@ export async function readPlan(cache: Record<string, string>): Promise<CitrusPla
     const b = await downloadBytes(f); if (!b) continue; try { return JSON.parse(toText(b)); } catch { /* try the other */ }
   }
   return null;
+}
+/**
+ * 2.4.5: Opus's shifts.json (your own shifts, swaps and overtime included), read the way Citrus reads it: the folder tagged
+ * citrusApp=mandarin (Opus's id), then the file by name. While nothing carries the tag, a shifts.json anywhere on Drive
+ * counts when its content says it is Opus's. No file: the plan and the schedule files stand in. Errors are thrown
+ * (a failed look is not "no file").
+ */
+export const OPUS_TAG = "mandarin";
+export async function readShifts(): Promise<{ /** a file that should be Opus's is there */ file: boolean; shifts: OpusShifts | null }> {
+  const newest = (a: DriveFile, b: DriveFile) => ((a.modifiedTime ?? "") < (b.modifiedTime ?? "") ? 1 : -1);
+  const folder = await folderByTag(OPUS_TAG);
+  const files = (await listFiles(folder ? { parent: folder, name: "shifts.json" } : { name: "shifts.json" })).filter((f) => (f.size ?? 0) <= 2 * 1048576).sort(newest).slice(0, 3);
+  for (const f of files) { const b = await downloadBytes(f); if (!b) continue; const s = parseShifts(toText(b)); if (s) return { file: true, shifts: s }; }
+  // In Opus's own folder a shifts.json that can't be read is still Opus's (the caller keeps what it read before); elsewhere it is some other app's file.
+  return { file: !!folder && files.length > 0, shifts: null };
 }
 const isSheet = (f: DriveFile) => f.mimeType === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" || f.mimeType === "application/vnd.google-apps.spreadsheet" || /\.xlsx$/i.test(f.name);
 /** Schedule files this device hasn't read (seen: id → modifiedTime), from My Apps/Rotas (Citrus) and Citrus Maxima/Rotas (Orange). */
