@@ -1,0 +1,102 @@
+title: Der linke Schuh
+title_en: The left shoe
+level: B1
+kind: mystery
+series: Die Insel ohne Uhren
+part: 3
+intro: The mayor brings soup and good manners, and a wet shoe tells the doctor a date.
+grammar: Präteritum and Plusquamperfekt · nachdem, um … zu · Konjunktiv II
+---
+Am Abend brachte mir die Bürgermeisterin eine Fischsuppe. || In the evening the mayor brought me a fish soup.
+Antje Cornelius war freundlich, und sie sprach, als hätte sie jeden Satz vorher geprüft. || Antje Cornelius was friendly, and she spoke as if she had checked every sentence beforehand.
+
+„Wir freuen uns sehr, dass wir Sie gewinnen konnten“, sagte sie. || "We are very pleased that we were able to win you," she said.
+
+„Warum stehen hier eigentlich alle Uhren?“ || "Why have all the clocks stopped here, actually?"
+
+„Ein technisches Problem“, sagte sie. „Das Ersatzteil ist bestellt.“ || "A technical problem," she said. "The spare part is on order."
+
+„Seit wann?“ || "Since when?"
+
+„Wir haben das im Griff.“ || "We have it under control."
+
+„Und warum ist Dr. Vries gegangen?“ || "And why did Dr Vries leave?"
+
+„Er hat am Freitag, dem vierten Dezember, die Morgenfähre genommen.“ || "He took the morning ferry on Friday the fourth of December."
+„Aus persönlichen Gründen, und das respektieren wir.“ || "For personal reasons, and we respect that."
+Sie stellte den Topf auf den Herd und sah auf meine Hände, an denen kein Ring war. || She put the pot on the stove and looked at my hands, on which there was no ring.
+„Haben Sie Familie, Herr Brandt?“ || "Do you have family, Mr Brandt?"
+„Gibt es jemanden, der zu Hause auf Sie wartet?“ || "Is there anyone waiting for you at home?"
+
+„Nein“, sagte ich. || "No," I said.
+
+„Das macht vieles einfacher.“ || "That makes many things simpler."
+Dann knöpfte sie ihren hellen Mantel zu. || Then she buttoned up her pale coat.
+„Essen Sie, solange die Suppe heiß ist“, sagte sie. „Auf einer Insel wird alles schnell kalt.“ || "Eat while the soup is hot," she said. "On an island everything gets cold quickly."
+
+Erst später fiel mir auf, dass sie nicht gesagt hatte, für wen es einfacher wurde. || Only later did I notice that she had not said for whom it became simpler.
+
+Nachdem sie gegangen war, holte ich meine Stiefel aus dem Regal, um sie oben zu trocknen. || After she had gone, I fetched my boots from the shelf in order to dry them upstairs.
+Dabei sah ich mir zum ersten Mal die braunen Schuhe genauer an. || As I did so, I looked more closely at the brown shoes for the first time.
+Beide waren mit Papier ausgestopft. || Both were stuffed with paper.
+Das macht man, wenn Schuhe nass sind und man sie am nächsten Tag wieder anziehen will. || You do that when shoes are wet and you want to put them on again the next day.
+Niemand macht es, bevor er für immer abreist. || Nobody does it before leaving for good.
+
+Ich griff in den linken Schuh und zog eine Zeitungsseite heraus, die vom Salzwasser hart geworden war. || I reached into the left shoe and pulled out a page of newspaper that the salt water had made stiff.
+Im rechten Schuh steckte kein Zeitungspapier, sondern ein weißes Blatt. || In the right shoe there was no newspaper but a white sheet.
+Ich streckte gerade die Hand danach aus, als hinter mir eine Treppenstufe knarrte. || I was just reaching out for it when a stair creaked behind me.
+
+„Suchen Sie etwas?“, fragte Wiebke, die mit einem Eimer im Dunkeln stand. || "Are you looking for something?" asked Wiebke, who was standing in the dark with a bucket.
+
+„Meine Stiefel.“ || "My boots."
+
+„Die haben Sie in der anderen Hand.“ || "You've got them in your other hand."
+
+Ich wurde rot wie ein Schuljunge und ging schnell nach oben. || I went red like a schoolboy and quickly went upstairs.
+Das weiße Blatt ließ ich im Schuh. || I left the white sheet in the shoe.
+Wenn ich es an diesem Abend gelesen hätte, wären fünf Nächte später nicht siebenundzwanzig Menschen in Lebensgefahr gewesen. || If I had read it that evening, twenty-seven people would not have been in mortal danger five nights later.
+
+In meinem Zimmer strich ich die Zeitung unter der Lampe glatt. || In my room I smoothed out the newspaper under the lamp.
+Neben dem Wetterbericht, der vor einem schweren Sturm warnte, stand das Datum: Samstag, 5. Dezember. || Next to the weather report, which warned of a severe storm, stood the date: Saturday, 5 December.
+Dr. Vries hatte also seine Schuhe ausgestopft, als er schon einen Tag weg war. || So Dr Vries had stuffed his shoes when he had already been gone for a day.
+==words==
+prüfen (geprüft) | to check
+gewinnen | to win; here: to get someone for a job
+stehen (Uhr) | (of a clock) to have stopped
+das Ersatzteil, Ersatzteile | spare part
+der Grund, Gründe | reason
+im Griff haben | to have under control
+der Topf, Töpfe | pot
+der Herd, Herde | stove, cooker
+zuknöpfen (knöpfte zu) | to button up
+auffallen (fiel mir auf) | to strike, be noticed by
+trocknen | to dry
+ausstopfen (ausgestopft) | to stuff
+für immer | for good, forever
+greifen (griff) | to reach, grab
+stecken (steckte) | to be (stuck) inside
+das Blatt, Blätter | sheet (of paper)
+ausstrecken (streckte aus) | to stretch out
+die Treppenstufe, Treppenstufen | stair, step
+knarren (knarrte) | to creak
+der Eimer, Eimer | bucket
+die Lebensgefahr | mortal danger
+glatt streichen (strich glatt) | to smooth out
+der Wetterbericht, Wetterberichte | weather report
+warnen vor | to warn of
+==questions==
+? Was sagt die Bürgermeisterin über Dr. Vries?
+- Er ist am Samstag im Sturm verschwunden.
+* Er ist am 4. Dezember mit der Fähre abgereist.
+- Er kommt zurück, wenn das Ersatzteil da ist.
+! "Er hat am Freitag, dem vierten Dezember, die Morgenfähre genommen."
+? Was beweist die Zeitung im linken Schuh?
+- Dr. Vries hat sich vor dem Sturm gefürchtet.
+- Die Schuhe gehören einem anderen Mann.
+* Dr. Vries war am 5. Dezember noch auf der Insel.
+! "... stand das Datum: Samstag, 5. Dezember." A newspaper from Saturday cannot be stuffed into shoes on Friday.
+? Warum liest Herr Brandt das weiße Blatt nicht?
+* Weil Wiebke kommt und es ihm peinlich ist.
+- Weil das Salzwasser die Schrift zerstört hat.
+- Weil Wiebke es vor ihm aus dem Schuh nimmt.
+! "Ich wurde rot wie ein Schuljunge und ging schnell nach oben." He leaves the sheet in the shoe.

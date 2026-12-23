@@ -1,0 +1,99 @@
+title: Milch für wen?
+title_en: Milk for whom?
+level: A2
+kind: classic
+series: Sherlock Holmes: Das gefleckte Band (leicht erzählt)
+part: 6
+author: Arthur Conan Doyle
+year: 1892
+adapted: frei und gekürzt nacherzählt
+intro: Dr Roylott has no cat, but he does have a bowl of milk. Holmes makes a plan for the night.
+grammar: Perfekt (haben/sein) · Imperativ (Sie) · wenn · Komparativ und Superlativ
+---
+Das Zimmer von Dr. Roylott war größer, aber auch sehr einfach. || Dr Roylott's room was bigger, but also very simple.
+An der Wand hat ein Stuhl aus Holz gestanden. || A wooden chair stood by the wall.
+In der Ecke war ein großer Eisenschrank. || In the corner there was a large iron safe.
+„Was ist darin?“, hat Holmes gefragt. || "What is in there?" asked Holmes.
+
+„Nur Papiere, glaube ich.“ || "Only papers, I think."
+
+„Keine Katze?“ || "Not a cat?"
+
+„Eine Katze? Nein! Warum?“ || "A cat? No! Why?"
+
+Holmes hat auf den Schrank gezeigt. Oben hat eine kleine Schale mit Milch gestanden. || Holmes pointed to the safe. On top there was a small bowl of milk.
+„Wir haben keine Katze“, hat Helen gesagt, „aber wir haben ja einen Geparden.“ || "We have no cat," said Helen, "but we do have a cheetah, after all."
+
+„Das ist eine sehr große Katze und eine sehr kleine Schale.“ || "That is a very big cat and a very small bowl."
+Dann hat er sich den Stuhl genau angesehen. || Then he took a close look at the chair.
+Jemand hat oft darauf gestanden. || Someone had often stood on it.
+Am Bett hat eine Hundeleine gehangen, und am Ende war eine Schlinge. || A dog lead was hanging on the bed, and at the end there was a loop.
+„Haben Sie einen Hund?“, habe ich gefragt. Helen hat den Kopf geschüttelt. || "Do you have a dog?" I asked. Helen shook her head.
+
+Im Garten ist Holmes lange auf und ab gegangen. || In the garden Holmes walked up and down for a long time.
+„Miss Stoner“, hat er endlich gesagt, „Sie müssen jetzt genau auf mich hören. || "Miss Stoner," he said at last, "you must listen to me exactly now.
+Watson und ich bleiben heute Nacht in Julias Zimmer.“ || Watson and I will stay in Julia's room tonight."
+Helen und ich haben ihn mit großen Augen angesehen. || Helen and I stared at him wide-eyed.
+„Wenn Ihr Stiefvater im Bett ist, öffnen Sie das Fenster. || "When your stepfather is in bed, open the window.
+Stellen Sie eine Lampe ans Fenster. || Put a lamp in the window.
+Dann gehen Sie leise in Ihr altes Zimmer. || Then go quietly to your old room.
+Wir warten drüben im Gasthaus und sehen das Licht.“ || We will wait over there at the inn and see the light."
+
+„Sie wissen, wie Julia gestorben ist!“, hat sie gerufen. || "You know how Julia died!" she cried.
+
+„Ich glaube, ja. Aber ich brauche noch Beweise.“ || "I think so. But I still need proof."
+
+Am Abend haben wir im Dunkeln am Fenster vom Gasthaus gesessen. || In the evening we sat in the dark at the window of the inn.
+„Dr. Roylott ist Arzt“, hat Holmes gesagt. || "Dr Roylott is a doctor," said Holmes.
+„Wenn ein Arzt böse wird, ist er der schlimmste Verbrecher. || "When a doctor turns evil, he is the worst of criminals.
+Er hat gute Nerven, und er weiß viel. || He has good nerves, and he knows a lot.
+Es wird gefährlich, Watson. Sie müssen nicht mitkommen.“ || It is going to be dangerous, Watson. You do not have to come."
+
+„Kann ich Ihnen helfen?“ || "Can I help you?"
+
+„Ja, sehr.“ || "Yes, very much."
+
+„Dann komme ich mit.“ || "Then I'm coming."
+
+Um elf Uhr war drüben plötzlich ein helles Licht. || At eleven o'clock there was suddenly a bright light over there.
+„Unser Zeichen“, hat Holmes gesagt. || "Our signal," said Holmes.
+==words==
+einfach | simple
+das Holz | wood
+der Eisenschrank, Eisenschränke | iron safe
+die Schale, Schalen | bowl, saucer
+der Gepard, Geparden (einen Geparden) | cheetah
+sich etwas ansehen (hat sich angesehen) | to take a look at something
+die Hundeleine, Hundeleinen | dog lead
+die Schlinge, Schlingen | loop, noose
+den Kopf schütteln (hat geschüttelt) | to shake one's head
+auf und ab | up and down
+hören auf | to listen to, do what someone says
+drüben | over there
+das Gasthaus, Gasthäuser | inn
+der Beweis, Beweise | proof, piece of evidence
+im Dunkeln | in the dark
+böse | evil
+schlimm (der schlimmste) | bad (the worst)
+der Verbrecher, Verbrecher | criminal
+die Nerven (Plural) | nerves
+gefährlich | dangerous
+mitkommen (komme mit) | to come along
+plötzlich | suddenly
+das Zeichen, Zeichen | sign, signal
+==questions==
+? Warum passt die Schale nicht zum Geparden?
+- Ein Gepard kommt nie ins Haus.
+- Geparden trinken nur Wasser.
+* Er braucht viel mehr als das.
+! "Das ist eine sehr große Katze und eine sehr kleine Schale."
+? Was soll Helen am Abend machen?
+* Licht ans Fenster stellen und das Zimmer wechseln.
+- Mit Holmes und Watson im Gasthaus warten.
+- In Julias Zimmer bleiben und nicht schlafen.
+! "Stellen Sie eine Lampe ans Fenster. Dann gehen Sie leise in Ihr altes Zimmer."
+? Warum hält Holmes Dr. Roylott für besonders gefährlich?
+- Er hat viele Freunde im Gasthaus.
+- Er hat einen Revolver im Schrank.
+* Er hat als Arzt viel Wissen.
+! "Wenn ein Arzt böse wird, ist er der schlimmste Verbrecher ... er weiß viel."

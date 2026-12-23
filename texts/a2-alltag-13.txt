@@ -1,0 +1,81 @@
+title: Warum ist das Fenster offen?
+title_en: Why is the window open?
+level: A2
+kind: knowledge
+intro: It is minus three outside, and your colleague opens every window. She has a reason.
+grammar: wenn · weil · deshalb · man · comparatives
+---
+Es ist Januar, und draußen sind es minus drei Grad. || It is January, and outside it is minus three degrees.
+Im Büro ist es schön warm. || In the office it is nice and warm.
+Da steht Frau Peters auf und öffnet alle Fenster. || Then Ms Peters gets up and opens all the windows.
+Niemand ist überrascht, denn in Deutschland ist das normal. || Nobody is surprised, because in Germany this is normal.
+Es hat sogar einen Namen: Stoßlüften. || It even has a name: Stoßlüften, "shock airing".
+
+Warum machen die Leute das? || Why do people do that?
+Wenn wir atmen, kochen und duschen, kommt Wasser in die Luft. || When we breathe, cook and shower, water gets into the air.
+Bei vier Personen sind das sechs bis zwölf Liter am Tag. || With four people that is six to twelve litres a day.
+Man sieht dieses Wasser nicht, aber es ist da. || You don't see this water, but it is there.
+Wenn die warme Luft an eine kalte Wand kommt, wird die Wand feucht. || When the warm air reaches a cold wall, the wall gets damp.
+Dort wächst dann Schimmel, und der ist schlecht für die Lunge. || Mould then grows there, and it is bad for the lungs.
+
+Kalte Luft enthält weniger Wasser als warme Luft. || Cold air contains less water than warm air.
+Deshalb ist die Winterluft trocken, wenn sie im Zimmer warm wird. || That is why winter air is dry when it warms up in the room.
+Man öffnet die Fenster also ganz, aber nur für ungefähr fünf Minuten. || So you open the windows completely, but only for about five minutes.
+Das macht man zwei- bis viermal am Tag. || You do that two to four times a day.
+
+Viele Leute öffnen das Fenster lieber nur ein bisschen, aber den ganzen Tag. || Many people prefer to open the window only a little, but all day.
+Das ist im Winter keine gute Idee. || In winter that is not a good idea.
+Die Wände werden kalt, und die Heizung kostet mehr Geld. || The walls get cold, and the heating costs more money.
+In manchen Mietverträgen steht sogar etwas über das Lüften. || Some rental contracts even say something about airing.
+
+Nach fünf Minuten macht Frau Peters die Fenster wieder zu. || After five minutes Ms Peters closes the windows again.
+Die eine Hälfte vom Büro sagt: „Endlich frische Luft!“ || One half of the office says: "Fresh air at last!"
+Die andere Hälfte sagt: „Es zieht!“ || The other half says: "There's a draught!"
+Beide haben recht, und der Kaffee ist jetzt kalt. || Both are right, and the coffee is now cold.
+==words==
+draußen | outside
+der Grad, Grade | degree
+überrascht | surprised
+sogar | even
+lüften (das Lüften) | to air a room (airing)
+atmen | to breathe
+duschen | to shower
+die Luft | air
+ungefähr | about, roughly
+die Wand, Wände | wall
+feucht | damp
+wachsen (wächst) | to grow
+der Schimmel | mould
+die Lunge, Lungen | lung(s)
+enthalten (enthält) | to contain
+deshalb | that is why
+trocken | dry
+also | so
+lieber | rather, prefer to
+ein bisschen | a little
+die Heizung, Heizungen | heating
+manche (in manchen) | some
+der Mietvertrag, Mietverträge | rental contract
+zumachen (macht … zu) | to close
+die Hälfte, Hälften | half
+endlich | at last
+Es zieht! | There's a draught!
+recht haben | to be right
+==questions==
+? Woher kommt das Wasser in der Luft?
+- Vom Regen vor dem Fenster
+* Vom Atmen, Kochen und Duschen
+- Von der alten Heizung
+! „Wenn wir atmen, kochen und duschen, kommt Wasser in die Luft.“
+? Wie lüftet man im Winter richtig?
+* Kurz, aber mit ganz offenen Fenstern
+- Den ganzen Tag, aber nur ein bisschen
+- Nur in der Nacht und nur einmal
+! „Man öffnet die Fenster also ganz, aber nur für ungefähr fünf Minuten.“
+? Warum ist eine feuchte Wand ein Problem?
+- Sie macht das Zimmer zu warm.
+- Sie macht die Luft zu trocken.
+* Dort kann Schimmel wachsen.
+! „Dort wächst dann Schimmel, und der ist schlecht für die Lunge.“
+==note==
+wenn sends the verb to the end, and the next part starts with its verb: Wenn wir kochen, kommt Wasser in die Luft.

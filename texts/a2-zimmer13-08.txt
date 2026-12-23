@@ -1,0 +1,94 @@
+title: Die Übergabe
+title_en: The handover
+level: A2
+kind: mystery
+series: Zimmer 13
+part: 8
+intro: For two years someone has called for a doctor every night. Tonight a doctor is there.
+grammar: Perfekt · Dativ (mir, ihr, ihm) · wenn · seit + Dativ
+---
+Die zweite Tür geht auf, und eine alte Frau kommt herein. || The second door opens and an old woman comes in.
+Über dem Nachthemd trägt sie eine blaue Jacke, und in der Tasche steckt ein Stift. || Over her nightdress she is wearing a blue jacket, and there is a pen in the pocket.
+Hinter ihr steht Petra aus dem Pflegeheim und legt den Finger auf den Mund. || Behind her stands Petra from the nursing home, putting a finger to her lips.
+
+„Das ist Martha“, flüstert Uwe. „Sie hat Demenz und wohnt bei Petra im Heim. || "That's Martha," whispers Uwe. "She has dementia and lives in Petra's nursing home.
+Seit zwei Jahren kommt sie jede Nacht durch diese Tür, und Petra passt auf sie auf. || For two years she has been coming through this door every night, and Petra looks after her.
+Wenn sie nicht herkommen darf, weint sie bis zum Morgen.“ || If she isn't allowed to come here, she cries until morning."
+
+Martha setzt sich neben das leere Bett. || Martha sits down next to the empty bed.
+Ihre Finger suchen einen Puls. || Her fingers search for a pulse.
+Dann drückt sie den roten Knopf. Es ist zehn nach drei. || Then she presses the red button. It is ten past three.
+
+„Halten Sie durch, Tobias“, sagt sie. „Der Arzt kommt gleich.“ || "Hold on, Tobias," she says. "The doctor is coming."
+
+Dann sieht sie meinen weißen Kittel. || Then she sees my white coat.
+„Sind Sie die Ärztin?“, fragt sie. || "Are you the doctor?" she asks.
+
+Für Martha ist es immer noch 1994. || For Martha it is still 1994.
+Ich setze mich zu ihr und nehme ihre Hand. || I sit down with her and take her hand.
+„Ja“, sage ich. „Ich bin jetzt da. Was ist passiert?“ || "Yes," I say. "I'm here now. What has happened?"
+
+Martha sitzt plötzlich ganz gerade. || Suddenly Martha is sitting up very straight.
+„Tobias Winter, sechzehn Jahre, Unfall mit dem Schlitten“, sagt sie klar. || "Tobias Winter, sixteen years old, sledging accident," she says clearly.
+„Am Abend war der Bauch weich, jetzt ist er hart. || "In the evening his belly was soft, now it is hard.
+Der Puls ist 130, der Blutdruck ist 90 zu 50, und ihm ist kalt.“ || His pulse is 130, his blood pressure is 90 over 50, and he feels cold."
+
+Das ist eine bessere Übergabe als viele am Tag. || That is a better handover than many in the daytime.
+„Haben Sie noch etwas bemerkt?“, frage ich. || "Did you notice anything else?" I ask.
+
+„Ja. Die linke Schulter tut ihm weh“, sagt Martha. || "Yes. His left shoulder hurts," says Martha.
+„Aber mit der Schulter ist alles in Ordnung. Das macht mir Sorgen.“ || "But there is nothing wrong with the shoulder. That worries me."
+
+Mir wird kalt, weil ich diesen Satz schon kenne. || I go cold, because I already know this sentence.
+Ich habe ihn heute Abend gehört, in Zimmer 9. || I heard it this evening, in room 9.
+==words==
+hereinkommen (kommt herein) | to come in
+das Nachthemd, Nachthemden | nightdress
+die Jacke, Jacken | jacket
+der Stift, Stifte | pen, pencil
+der Finger, Finger | finger
+flüstern | to whisper
+die Demenz | dementia
+das Heim, Heime | (nursing) home
+seit zwei Jahren | for two years
+aufpassen auf (passt auf) | to look after, keep an eye on
+herkommen | to come here
+dürfen (darf) | to be allowed to
+leer | empty
+der Puls | pulse
+der Kittel, Kittel | (doctor's) white coat
+gerade | here: straight, upright
+der Unfall, Unfälle | accident
+klar | clear, clearly
+weich | soft
+hart | hard
+der Blutdruck | blood pressure
+90 zu 50 | 90 over 50
+ihm ist kalt | he feels cold
+die Übergabe, Übergaben | handover
+bemerken (hat bemerkt) | to notice
+in Ordnung | all right, fine
+Das macht mir Sorgen. | That worries me.
+==questions==
+? Warum schließen Uwe und Petra die Tür nicht einfach ab?
+- Martha hat einen eigenen Schlüssel.
+- Dr. Reuter hat es verboten.
+* Martha ist dann die ganze Nacht traurig.
+! "Wenn sie nicht herkommen darf, weint sie bis zum Morgen."
+? Warum sagt Martha „Der Arzt kommt gleich“ zu einem leeren Bett?
+* Sie glaubt, dass Tobias dort liegt.
+- Sie möchte selbst einen Arzt sehen.
+- Sie spricht mit Petra im Flur.
+! She has dementia: "Für Martha ist es immer noch 1994."
+? Was hat sich bei Tobias in der Nacht verändert?
+- Die Schulter ist jetzt gebrochen.
+* Der Bauch ist jetzt hart.
+- Der Puls ist jetzt langsamer.
+! "Am Abend war der Bauch weich, jetzt ist er hart."
+? Warum denkt Samira am Ende an Zimmer 9?
+- Leon hat auch einen Unfall mit dem Schlitten gehabt.
+- Leon hat sie gerade mit dem Knopf gerufen.
+* Leon tut die linke Schulter weh, aber sie ist nicht verletzt.
+! Same sign as Tobias: "Die linke Schulter tut ihm weh. Aber mit der Schulter ist alles in Ordnung."
+==note==
+Feelings in the body often take the dative: "Mir ist kalt", "ihm ist kalt", "Die Schulter tut ihm weh".

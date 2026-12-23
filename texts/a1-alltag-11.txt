@@ -1,0 +1,82 @@
+title: Die Leiter
+title_en: The ladder
+level: A1
+kind: funny
+intro: The best German lesson of the year, from a man with a ladder.
+grammar: der, die, das · weil (Verb am Ende) · Es heißt …
+---
+Es ist Donnerstag, 18 Uhr. || It is Thursday, 6 p.m.
+Wir lernen Deutsch, zwölf Leute aus neun Ländern. || We are learning German, twelve people from nine countries.
+Eine Lampe ist kaputt. || One lamp is broken.
+Unsere Lehrerin, Frau Lindner, ist noch nicht da. || Our teacher, Ms Lindner, isn't here yet.
+
+Da kommt ein Mann mit einer Leiter. || Then a man comes in with a ladder.
+Er sieht uns an, und wir sehen ihn an. || He looks at us and we look at him.
+„Guten Abend“, sagt er. || "Good evening," he says.
+„Guten Abend!“, sagen wir laut. || "Good evening!" we say loudly.
+
+Maria hat sofort eine Frage. || Maria has a question straight away.
+„Heißt es der, die oder das Leiter?“ || "Is it der, die or das Leiter?"
+
+„Die Leiter“, sagt der Mann. Er denkt kurz nach. || "Die Leiter," says the man. He thinks for a moment.
+„Aber der Leiter ist der Chef.“ || "But der Leiter is the boss."
+
+Wir schreiben alles auf. || We write everything down.
+Wir fragen, und er antwortet, eine Stunde lang. || We ask and he answers, for a whole hour.
+Er ist wunderbar. || He is wonderful.
+
+Um 19 Uhr geht die Tür auf. || At 7 p.m. the door opens.
+„Entschuldigung, mein Zug!“, ruft Frau Lindner. || "Sorry, my train!" cries Ms Lindner.
+„Und wer sind Sie?“ || "And who are you?"
+
+„Der Hausmeister“, sagt er. || "The caretaker," he says.
+„Ich bin hier, weil die Lampe kaputt ist.“ || "I am here because the lamp is broken."
+Er repariert die Lampe und geht nach Hause. || He repairs the lamp and goes home.
+
+Eine Woche später ist die Lampe wieder kaputt. || One week later the lamp is broken again.
+Das war Maria. || That was Maria.
+==words==
+die Leiter, Leitern | ladder
+der Leiter, Leiter | head, manager, boss
+lernen (wir lernen) | to learn
+das Land, Länder | country
+die Lampe, Lampen | lamp
+kaputt | broken
+die Lehrerin, Lehrerinnen | (female) teacher
+noch nicht | not yet
+ansehen (sieht uns an) | to look at (looks at us)
+laut | loud, loudly
+sofort | straight away
+die Frage, Fragen | question
+Heißt es …? | is it …? is the word …?
+nachdenken (denkt nach) | to think, reflect
+kurz | for a moment; short
+der Chef, Chefs | boss
+aufschreiben (wir schreiben auf) | to write down
+antworten (antwortet) | to answer
+eine Stunde lang | for an hour
+wunderbar | wonderful
+aufgehen (geht auf) | to open (by itself)
+der Hausmeister, Hausmeister | caretaker, janitor
+weil | because
+reparieren (repariert) | to repair
+eine Woche später | one week later
+wieder | again
+==questions==
+? Warum kommt der Mann ins Zimmer?
+- Er sucht Frau Lindner.
+* Er soll die Lampe reparieren.
+- Er möchte Deutsch lernen.
+! "Ich bin hier, weil die Lampe kaputt ist."
+? Was ist „der Leiter“?
+- Das ist eine Lampe.
+- Das ist ein Lehrer.
+* Das ist ein Chef.
+! "Aber der Leiter ist der Chef." Die Leiter is the ladder.
+? Warum ist die Lampe wieder kaputt?
+* Maria möchte den Mann wieder sehen.
+- Der Mann arbeitet sehr schlecht.
+- Die Lampe ist schon sehr alt.
+! "Das war Maria." The class wants its best teacher back.
+==note==
+A few German nouns change their meaning with the article: die Leiter (ladder), der Leiter (boss); der See (lake), die See (sea). After "weil" the verb goes to the end: weil die Lampe kaputt ist.

@@ -1,0 +1,89 @@
+title: Mit warmen Grüßen
+title_en: With warm regards
+level: A2
+kind: letter
+intro: It is 16 degrees in the flat, and the landlord has a tip about pullovers.
+grammar: formal letters · wenn · dass · imperative with Sie
+---
+Sehr geehrte Frau Sommer, || Dear Ms Sommer,
+Sie haben geschrieben, dass Ihre Heizung nicht funktioniert. || you wrote that your heating isn't working.
+Ich habe die Heizung im Keller geprüft. || I have checked the heating in the cellar.
+Sie ist alt, aber gesund. || It is old, but healthy.
+In Ihrer Wohnung sind es 16 Grad. || In your flat it is 16 degrees.
+Das ist frisch, aber nicht kalt. || That is fresh, but not cold.
+
+Kühle Luft ist gut für den Schlaf. || Cool air is good for your sleep.
+Mein Tipp: Ziehen Sie einen dicken Pullover an! || My tip: put on a thick pullover!
+
+Mit freundlichen Grüßen || Kind regards,
+Ihr Vermieter Ernst Kaltenbach || Your landlord, Ernst Kaltenbach
+
+Sehr geehrter Herr Kaltenbach, || Dear Mr Kaltenbach,
+vielen Dank für Ihren freundlichen Brief. || thank you very much for your friendly letter.
+Sie haben recht: Weniger ist oft gesünder. || You are right: less is often healthier.
+Das ist bei Geld sicher genauso. || It is surely just the same with money.
+Wenn man viel Geld auf dem Konto hat, schläft man schlecht. || When you have a lot of money in your account, you sleep badly.
+
+Ich bekomme im Moment nur einen Teil von der Wärme. || At the moment I only get part of the warmth.
+Deshalb möchte ich auch nur einen Teil von der Miete bezahlen. || That is why I would also like to pay only part of the rent.
+Das ist bestimmt gut für Ihren Schlaf. || That is certainly good for your sleep.
+Und wenn Ihnen das Geld fehlt, habe ich einen Tipp. || And if you miss the money, I have a tip.
+Ziehen Sie einen dicken Pullover an! || Put on a thick pullover!
+
+Mit warmen Grüßen || With warm regards,
+Clara Sommer || Clara Sommer
+
+Sehr geehrte Frau Sommer, || Dear Ms Sommer,
+der Techniker kommt morgen früh um acht Uhr. || the technician is coming tomorrow morning at eight o'clock.
+Bitte überweisen Sie die ganze Miete. || Please transfer the whole rent.
+
+Mit freundlichen Grüßen || Kind regards,
+Ernst Kaltenbach || Ernst Kaltenbach
+
+PS: Seit gestern ist es auch in meiner Wohnung sehr frisch. || PS: Since yesterday it has been very fresh in my flat too.
+Haben Sie vielleicht noch einen Pullover für mich? || Do you perhaps have another pullover for me?
+==words==
+Sehr geehrte Frau … / Sehr geehrter Herr … | Dear Ms … / Dear Mr … (formal)
+die Heizung, Heizungen | heating
+funktionieren (funktioniert) | to work, function
+der Keller, Keller | cellar, basement
+prüfen (hat geprüft) | to check
+der Grad, Grade | degree
+frisch | fresh, chilly
+kühl | cool
+die Luft | air
+der Schlaf | sleep
+anziehen (ziehen … an) | to put on
+dick | thick
+Mit freundlichen Grüßen | Kind regards (formal)
+der Vermieter, Vermieter | landlord
+recht haben | to be right
+genauso | just the same
+das Konto, Konten | bank account
+der Teil, Teile | part
+die Wärme | warmth
+deshalb | that is why
+die Miete, Mieten | rent
+bestimmt | certainly
+fehlen (fehlt) | to be missing
+der Techniker, Techniker | technician
+überweisen | to transfer (money)
+seit gestern | since yesterday
+==questions==
+? Was sagt der Vermieter im ersten Brief?
+- Er bezahlt eine neue Heizung.
+* Er findet 16 Grad nicht schlimm.
+- Er war in der Wohnung und hat gefroren.
+! „Das ist frisch, aber nicht kalt.“ He sees no problem.
+? Was möchte Frau Sommer wirklich?
+- Sie möchte dem Vermieter einen Pullover schenken.
+- Sie möchte in eine andere Wohnung ziehen.
+* Sie möchte, dass die Heizung wieder funktioniert.
+! She wrote about the heating first („dass Ihre Heizung nicht funktioniert“). The part about sleep and money is a joke with a purpose.
+? Warum kommt der Techniker jetzt so schnell?
+* Der Vermieter will die ganze Miete, und er friert jetzt auch.
+- Der Vermieter mag Frau Sommer sehr.
+- Der Techniker wohnt im Keller.
+! „Bitte überweisen Sie die ganze Miete.“ and „Seit gestern ist es auch in meiner Wohnung sehr frisch.“
+==note==
+After „Sehr geehrte Frau Sommer,“ the letter goes on with a small letter: „der Techniker kommt …“. In real life, ask a tenants' association (Mieterverein) before you pay less rent.

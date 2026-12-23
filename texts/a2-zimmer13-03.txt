@@ -1,0 +1,87 @@
+title: Drei Tassen
+title_en: Three cups
+level: A2
+kind: mystery
+series: Zimmer 13
+part: 3
+intro: The patient in room 12 has no pain, just excellent ears.
+grammar: Perfekt · warum/weil · hinter + Dativ · gestern/heute
+---
+In der zweiten Nacht habe ich ein kleines Heft dabei. || On the second night I have a small notebook with me.
+Ärztinnen schreiben alles auf, das ist unser Beruf. || Doctors write everything down, that is our job.
+Auf der ersten Seite steht: SPUREN. || The first page says: CLUES.
+Darunter steht: Zimmer 13, rotes Licht, 3:10 bis 3:25 Uhr. || Below that it says: room 13, red light, 3:10 to 3:25.
+
+Uwe ist heute viel ruhiger als gestern. || Uwe is much calmer today than yesterday.
+Um drei Uhr macht er Tee und stellt die Tassen auf den Tisch. || At three o'clock he makes tea and puts the cups on the table.
+Ich zähle drei Tassen für zwei Personen. || I count three cups for two people.
+
+„Kommt noch jemand?“, frage ich. || "Is someone else coming?" I ask.
+
+„Ich habe Durst“, sagt Uwe. || "I'm thirsty," says Uwe.
+
+Um zehn nach drei geht das Licht für Zimmer 13 an. || At ten past three the light for room 13 comes on.
+Uwe sieht nur kurz hin. || Uwe only glances at it.
+„Alte Leitungen“, sagt er. „Hier macht der Strom, was er will.“ || "Old wiring," he says. "The electricity does what it likes here."
+
+„Gestern hattest du Angst. Warum heute nicht?“ || "Yesterday you were afraid. Why not today?"
+
+„Gestern war ich müde.“ Er nimmt die dritte Tasse. „Ich mache jetzt meine Runde.“ || "Yesterday I was tired." He takes the third cup. "I'm doing my round now."
+
+Kurz danach ruft Zimmer 12. || Shortly afterwards room 12 calls.
+Dort liegt Frau Kröger, vierundachtzig Jahre alt, mit einer neuen Hüfte. || Ms Kröger is in there, eighty-four years old, with a new hip.
+
+„Setzen Sie sich, Kindchen“, sagt sie. „Ich habe keine Schmerzen, ich habe eine Frage.“ || "Sit down, my girl," she says. "I'm not in pain, I have a question."
+„Wer wohnt hinter meiner Wand?“ || "Who lives behind my wall?"
+
+„Dort ist kein Zimmer, Frau Kröger.“ || "There is no room there, Ms Kröger."
+
+„Unsinn. Ich bin alt, aber nicht taub. || "Nonsense. I'm old, but not deaf.
+Heute hat dort eine Frau gesprochen. || Today a woman was speaking there.
+Sie hat gesagt: Halten Sie durch, der Arzt kommt gleich.“ || She said: Hold on, the doctor is coming."
+
+Mir wird kalt. „Haben Sie die Frau gestern auch gehört?“ || I go cold. "Did you hear the woman yesterday too?"
+
+„Nein, gestern war es anders“, sagt Frau Kröger. || "No, yesterday was different," says Ms Kröger.
+„Gestern hat hinter der Wand ein Mann geweint.“ || "Yesterday a man was crying behind the wall."
+==words==
+das Heft, Hefte | notebook, exercise book
+dabeihaben (habe dabei) | to have with you
+aufschreiben (schreiben auf) | to write down
+der Beruf, Berufe | profession, job
+die Spur, Spuren | clue, trace
+darunter | below it, under it
+stellen | to put (standing)
+zählen | to count
+der Durst | thirst
+hinsehen (sieht hin) | to look (at it)
+die Leitung, Leitungen | (electric) wire, line
+der Strom | electricity
+die Runde, Runden | round
+kurz danach | shortly afterwards
+die Hüfte, Hüften | hip
+sich setzen | to sit down
+das Kindchen, Kindchen | little child; here: "my girl" (old-fashioned, a bit bossy)
+wohnen | to live (somewhere)
+der Unsinn | nonsense
+taub | deaf
+durchhalten (Halten Sie durch!) | to hold on, not give up
+gleich | in a moment
+mir wird kalt | I go cold
+weinen (hat geweint) | to cry
+==questions==
+? Was macht Uwe wahrscheinlich mit der dritten Tasse?
+- Er trinkt sie allein in der Küche.
+* Er bringt sie jemandem auf seiner Runde.
+- Er stellt sie Samira auf den Tisch.
+! He takes it along: "Er nimmt die dritte Tasse. ‚Ich mache jetzt meine Runde.‘"
+? Warum hat Frau Kröger gerufen?
+- Ihre neue Hüfte tut in der Nacht weh.
+- Sie hat Durst und möchte einen Tee.
+* Sie möchte wissen, wer neben ihr spricht.
+! "Ich habe keine Schmerzen, ich habe eine Frage. Wer wohnt hinter meiner Wand?"
+? Was hat Frau Kröger in den zwei Nächten gehört?
+* Zuerst einen Mann, dann eine Frau.
+- In beiden Nächten dieselbe Frau.
+- Zuerst eine Frau, dann einen Arzt.
+! "Gestern hat hinter der Wand ein Mann geweint." and "Heute hat dort eine Frau gesprochen."

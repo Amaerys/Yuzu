@@ -1,0 +1,103 @@
+title: Lady Catherine fragt
+title_en: Lady Catherine asks the questions
+level: A2
+kind: classic
+series: Stolz und Vorurteil (leicht erzählt)
+part: 9
+author: Jane Austen
+year: 1813
+adapted: frei und gekürzt nacherzählt
+intro: A very grand lady gives advice on everything, until somebody doesn't answer.
+grammar: dass clauses · dative · Perfekt with noch nie
+---
+Im März besucht Elizabeth ihre Freundin Charlotte in Kent. || In March Elizabeth visits her friend Charlotte in Kent.
+Collins zeigt ihr jeden Stuhl und jeden Baum. || Collins shows her every chair and every tree.
+Sie soll sehen, was sie verloren hat. || She is supposed to see what she has lost.
+
+„Dein Zimmer liegt ganz hinten“, sagt Elizabeth zu Charlotte. || "Your room is right at the back," Elizabeth says to Charlotte.
+„Vorne ist es doch viel schöner.“ || "But it's much nicer at the front."
+
+„Vorne sieht man die Straße“, sagt Charlotte. „Deshalb sitzt mein Mann dort.“ || "At the front you can see the road," says Charlotte. "That's why my husband sits there."
+Sie lächelt ein bisschen, und Elizabeth versteht. || She smiles a little, and Elizabeth understands.
+
+Bald sind alle bei Lady Catherine in Rosings eingeladen. || Soon they are all invited to Lady Catherine's at Rosings.
+„Haben Sie keine Angst, dass Ihr Kleid zu einfach ist“, sagt Collins. || "Don't be afraid that your dress is too plain," says Collins.
+„Lady Catherine sieht gern, dass andere weniger haben.“ || "Lady Catherine likes to see that others have less."
+
+Lady Catherine ist groß und laut und weiß alles. || Lady Catherine is tall and loud and knows everything.
+Sie sagt Charlotte, wie man richtig kocht, wäscht und Hühner füttert. || She tells Charlotte the right way to cook, wash and feed chickens.
+Dann ist Elizabeth dran. || Then it's Elizabeth's turn.
+
+„Können Sie Klavier spielen?“ || "Can you play the piano?"
+
+„Ein bisschen, aber nicht gut.“ || "A little, but not well."
+
+„Können Sie zeichnen?“ || "Can you draw?"
+
+„Nein, gar nicht.“ || "No, not at all."
+
+„Fünf Töchter und keine Lehrerin! Das habe ich noch nie gehört!“ || "Five daughters and no governess! I have never heard of such a thing!"
+Lady Catherine legt die Gabel hin. „Wie alt sind Sie?“ || Lady Catherine puts down her fork. "How old are you?"
+
+„Ich habe drei jüngere Schwestern, und alle wollen heiraten“, sagt Elizabeth. || "I have three younger sisters, and they all want to marry," says Elizabeth.
+„Da sagt man sein Alter nicht mehr so gern.“ || "At that point one doesn't like to tell one's age any more."
+
+Am Tisch wird es sehr still. || It goes very quiet at the table.
+Lady Catherine hat keine klare Antwort bekommen, vielleicht zum ersten Mal in ihrem Leben. || Lady Catherine hasn't been given a clear answer, perhaps for the first time in her life.
+
+Eine Woche später kommt Besuch nach Rosings. || A week later visitors come to Rosings.
+Es sind zwei Neffen von Lady Catherine: Herr Darcy und sein Cousin. || They are two of Lady Catherine's nephews: Mr Darcy and his cousin.
+An einem Abend spielt Elizabeth dort Klavier. || One evening Elizabeth is playing the piano there.
+Darcy steht auf, geht durch das Zimmer und stellt sich neben sie. || Darcy gets up, walks across the room and stands next to her.
+
+„Wollen Sie mir Angst machen, Herr Darcy?“, fragt sie. || "Are you trying to frighten me, Mr Darcy?" she asks.
+„Das klappt nicht. Dann spiele ich nur noch lauter.“ || "It won't work. Then I just play even louder."
+
+„Ich kann mit fremden Leuten nicht gut sprechen“, sagt er plötzlich. || "I'm not good at talking to strangers," he says suddenly.
+
+„Und ich kann nicht gut Klavier spielen“, sagt Elizabeth. || "And I'm not good at playing the piano," says Elizabeth.
+„Aber ich weiß, warum. Ich übe zu wenig.“ || "But I know why. I don't practise enough."
+
+Darcy sieht sie an, und dann lächelt er wirklich. || Darcy looks at her, and then he really does smile.
+==words==
+zeigen + Dativ (zeigt) | to show
+verlieren (verloren) | to lose
+liegen (liegt) | to lie, be situated
+hinten | at the back
+vorne | at the front
+einfach | simple, plain
+weniger | less
+waschen (wäscht) | to wash, do the laundry
+das Huhn, Hühner | chicken
+füttern (füttert) | to feed (animals)
+das Klavier, Klaviere | piano
+zeichnen | to draw
+gar nicht | not at all
+noch nie | never before
+die Gabel, Gabeln | fork
+hinlegen (legt hin) | to put down
+das Alter | age
+still | quiet, silent
+zum ersten Mal | for the first time
+der Besuch, Besuche | visit, visitor(s)
+der Neffe, Neffen | nephew
+sich stellen (stellt sich) | to go and stand
+Angst machen + Dativ | to frighten
+klappen (das klappt nicht) | to work out (that won't work)
+fremd (fremde Leute) | strange, unknown (strangers)
+==questions==
+? Warum hat Charlotte ihr Zimmer hinten im Haus?
+- Sie möchte die Straße nicht hören.
+* So sitzt ihr Mann nicht bei ihr.
+- Vorne wohnt Lady Catherine im Sommer.
+! "Vorne sieht man die Straße. Deshalb sitzt mein Mann dort." She has found a quiet way to be alone.
+? Lady Catherine fragt nach dem Alter. Was passiert?
+- Elizabeth sagt, dass sie schon dreißig ist.
+- Collins antwortet schnell für Elizabeth.
+* Elizabeth sagt nicht direkt, wie alt sie ist.
+! "Lady Catherine hat keine klare Antwort bekommen, vielleicht zum ersten Mal in ihrem Leben."
+? Was meint Elizabeth mit „Ich übe zu wenig“?
+* Darcy kann das Sprechen auch üben.
+- Darcy soll ihr beim Klavier helfen.
+- Darcy spielt viel besser als sie.
+! "Aber ich weiß, warum." She compares his talking with her playing: both get better with practice.

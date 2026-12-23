@@ -1,0 +1,109 @@
+title: Siebzehn nach vier
+title_en: Seventeen minutes past four
+level: B1
+kind: mystery
+series: Die Insel ohne Uhren
+part: 1
+intro: A locum doctor arrives on a winter island where every clock shows the same minute, and someone has left his shoes behind.
+grammar: Präteritum · relative clauses · Konjunktiv II for regrets
+---
+Als die Fähre ablegte, war ich der einzige Passagier. || When the ferry cast off, I was the only passenger.
+Zwei Wochen Vertretung auf Grevenoog, hatte die Frau von der Agentur gesagt, vierundneunzig Einwohner und ein ruhiger Winter. || Two weeks of locum work on Grevenoog, the woman from the agency had said, ninety-four inhabitants and a quiet winter.
+Sie hatte nicht gesagt, warum die Stelle so plötzlich frei geworden war. || She had not said why the job had become free so suddenly.
+Ich hätte fragen sollen. || I should have asked.
+
+Der Mann, der die Fähre steuerte, hieß Enno Tjaden und sprach ungefähr einen Satz pro Seemeile. || The man who steered the ferry was called Enno Tjaden and spoke about one sentence per nautical mile.
+„Arzt?“, fragte er. || "Doctor?" he asked.
+
+„Elias Brandt. Ich vertrete Dr. Vries.“ || "Elias Brandt. I'm standing in for Dr Vries."
+
+„Jo“, sagte er und sah danach sehr lange auf das graue Wasser. || "Yep," he said, and after that he looked at the grey water for a very long time.
+
+Als wir im Hafen ankamen, war es schon fast dunkel, obwohl es erst kurz vor fünf war. || When we arrived in the harbour it was already almost dark, although it was only just before five.
+Die Zeiger der Hafenuhr standen auf siebzehn nach vier. || The hands of the harbour clock stood at seventeen minutes past four.
+Über dem Laden hing eine zweite Uhr, und auch sie zeigte siebzehn nach vier. || Above the shop hung a second clock, and it too showed seventeen minutes past four.
+Die Uhr an der Schule ebenfalls. || So did the clock on the school.
+
+„Gehen die alle falsch?“, fragte ich. || "Are they all wrong?" I asked.
+
+„Zweimal am Tag gehen sie richtig“, sagte Enno. || "Twice a day they're right," said Enno.
+Er stellte meinen Koffer in den Schnee, ließ den Griff aber nicht los. || He put my suitcase down in the snow but did not let go of the handle.
+„Ich fahre in zehn Minuten zurück“, sagte er. || "I'm going back in ten minutes," he said.
+„Da ist noch Platz für einen.“ || "There's still room for one."
+
+Ich lachte, weil ich das für einen Witz hielt. || I laughed, because I took it for a joke.
+Wenn ich ihn damals genauer angesehen hätte, wäre ich vielleicht wieder eingestiegen. || If I had looked at him more closely then, perhaps I would have got back on board.
+
+Die Praxis lag im Seitenflügel des alten Kurhauses, das auf dem höchsten Punkt der Insel stand. || The practice was in the side wing of the old spa hall, which stood on the highest point of the island.
+An der Tür wartete eine Frau um die fünfzig, die eine dicke Strickjacke trug und nicht lächelte. || At the door waited a woman of about fifty who wore a thick cardigan and did not smile.
+
+„Wiebke Harms. Ich mache hier alles, was Sie nicht können“, sagte sie. || "Wiebke Harms. I do everything here that you can't," she said.
+„Sind Sie Doktor?“ || "Are you a 'Doktor'?"
+
+„Nein, nur Arzt.“ || "No, just a physician."
+
+„Das reicht. Schuhe aus.“ || "That'll do. Shoes off."
+Sie zeigte auf den Boden. || She pointed at the floor.
+„Das Parkett ist von 1902, und hier zieht jeder die Schuhe aus, sogar die Bürgermeisterin.“ || "The parquet is from 1902, and everyone takes their shoes off here, even the mayor."
+
+Ich stellte meine nassen Stiefel in das Regal neben der Tür. || I put my wet boots on the shelf beside the door.
+Dort stand schon ein Paar braune Herrenschuhe, die weiße Ränder vom Salzwasser hatten. || A pair of brown men's shoes was already standing there, with white marks from the salt water.
+
+„Haben wir noch einen Patienten?“, fragte ich. || "Do we still have a patient?" I asked.
+
+„Nein. Die gehören Dr. Vries.“ || "No. Those belong to Dr Vries."
+
+„Ich dachte, er ist vor fünf Wochen abgereist.“ || "I thought he left five weeks ago."
+
+„Das sagt man, ja.“ || "So they say, yes."
+
+Ich sah die Schuhe an und dann den Schnee, der bis zur Türschwelle lag. || I looked at the shoes and then at the snow, which lay right up to the doorstep.
+„Und was hatte er an den Füßen?“ || "And what did he have on his feet?"
+
+Wiebke nahm meinen Koffer und ging zur Treppe. || Wiebke took my suitcase and went to the stairs.
+„Das, Herr Brandt“, sagte sie, ohne sich umzudrehen, „hat mich bisher niemand gefragt.“ || "That, Mr Brandt," she said without turning round, "is something nobody has asked me until now."
+==words==
+die Fähre, Fähren | ferry
+ablegen (legte ab) | to cast off, set sail
+die Vertretung, Vertretungen | locum work, standing in for someone
+vertreten (vertrete) | to stand in for, replace
+der Einwohner, Einwohner | inhabitant
+die Stelle, Stellen | job, position
+steuern | to steer
+die Seemeile, Seemeilen | nautical mile
+der Zeiger, Zeiger | hand (of a clock)
+ebenfalls | likewise, also
+der Griff, Griffe | handle
+loslassen (ließ los) | to let go of
+halten für (hielt für) | to take for, consider to be
+einsteigen (eingestiegen) | to get on, board
+der Seitenflügel, Seitenflügel | side wing (of a building)
+das Kurhaus, Kurhäuser | spa hall, old seaside assembly building
+die Strickjacke, Strickjacken | cardigan
+das Parkett | parquet floor
+die Bürgermeisterin, Bürgermeisterinnen | mayor (woman)
+der Stiefel, Stiefel | boot
+das Regal, Regale | shelf, rack
+der Rand, Ränder | edge; here: line, mark
+abreisen (abgereist) | to depart, leave
+die Türschwelle, Türschwellen | doorstep
+sich umdrehen | to turn round
+bisher | until now
+==questions==
+? Was meint Enno mit „Da ist noch Platz für einen“?
+- Er will noch einen Koffer mitnehmen.
+* Er rät dem Arzt, wieder zurückzufahren.
+- Er wartet auf einen anderen Passagier.
+! "Ich fahre in zehn Minuten zurück." He offers the narrator a place on the way back, and holds on to the suitcase.
+? Was ist an den Uhren auf der Insel seltsam?
+- Sie gehen alle eine Stunde zu spät.
+- Sie zeigen alle eine andere Zeit.
+* Sie sind alle bei derselben Minute stehen geblieben.
+! "... und auch sie zeigte siebzehn nach vier." Harbour, shop and school all show the same minute.
+? Warum ist die Frage nach den Füßen wichtig?
+* Weil die Schuhe von Dr. Vries noch da sind, obwohl er weg sein soll.
+- Weil Dr. Vries seine Schuhe einem Patienten geschenkt hat.
+- Weil Herr Brandt seine eigenen Stiefel nicht mehr findet.
+! "Die gehören Dr. Vries." He is said to have left five weeks ago, but his shoes are still on the shelf.
+==note==
+Regret in German: Ich hätte fragen sollen = I should have asked. "Hätte" plus two infinitives, with the modal verb last. In Germany a physician is "Arzt/Ärztin"; "Doktor" is strictly the academic title.

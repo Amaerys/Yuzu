@@ -1,0 +1,68 @@
+title: Das Foto
+title_en: The photo
+level: A1
+kind: mystery
+series: Erste Texte
+part: 4
+intro: An old family photo, with one person too many.
+grammar: mein, meine · wer ist …? · kein
+---
+Das Foto ist alt. || The photo is old.
+Hier ist mein Vater. || Here is my father.
+Hier ist meine Mutter. || Here is my mother.
+Das Baby bin ich. || The baby is me.
+
+„Und wer ist die Frau?“, fragt Lea. || "And who is the woman?" asks Lea.
+
+„Welche Frau?“ || "Which woman?"
+
+„Die Frau am Fenster.“ || "The woman at the window."
+
+Ja, da ist eine Frau. || Yes, there is a woman there.
+Sie ist klein und sehr dünn. || She is small and very thin.
+
+„Oma, wer ist das?“ || "Grandma, who is that?"
+
+Oma nimmt das Foto. || Grandma takes the photo.
+Sie ist lange still. || She is silent for a long time.
+
+„Das ist komisch“, sagt sie. || "That is strange," she says.
+„Das Zimmer hat kein Fenster.“ || "The room has no window."
+==words==
+das Foto, Fotos | photo
+alt | old
+der Vater, Väter | father
+die Mutter, Mütter | mother
+das Baby, Babys | baby
+wer? | who?
+die Frau, Frauen | woman
+fragen (fragt) | to ask
+welche? | which?
+am Fenster | at the window
+das Fenster, Fenster | window
+klein | small
+dünn | thin
+die Oma, Omas | grandma
+nehmen (nimmt) | to take
+lange | for a long time
+still | silent, quiet
+komisch | strange, odd
+das Zimmer, Zimmer | room
+==questions==
+? Wer ist das Baby?
+- Es ist Lea.
+* Es ist die Person „ich“.
+- Es ist Oma.
+! "Das Baby bin ich." The person telling the story is the baby.
+? Wo ist die Frau auf dem Foto?
+* Am Fenster
+- An der Tür
+- Am Tisch
+! "Die Frau am Fenster."
+? Was ist das Problem?
+- Oma hat kein Foto.
+- Die Frau ist Leas Mutter.
+* Das Zimmer hat kein Fenster.
+! Oma says: "Das Zimmer hat kein Fenster." So where is the woman standing?
+==note==
+"Mein" goes with der and das words (mein Vater, mein Foto), "meine" with die words (meine Mutter).

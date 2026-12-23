@@ -1,0 +1,77 @@
+title: Gleis sieben
+title_en: Platform seven
+level: A1
+kind: funny
+intro: A hundred people run from platform to platform. One old lady knits.
+grammar: Uhrzeiten · von Gleis 7 · man muss · trennbare Verben
+---
+Mein Zug nach Köln fährt um 9.14 Uhr von Gleis 7. || My train to Cologne leaves at 9.14 from platform 7.
+Ich bin pünktlich. Das ist mein Fehler. || I am on time. That is my mistake.
+
+Um 9.10 Uhr kommt eine Durchsage: || At 9.10 there is an announcement:
+„Der Zug nach Köln fährt heute von Gleis 12.“ || "The train to Cologne leaves from platform 12 today."
+Hundert Leute laufen los, und ich auch. || A hundred people start running, and so do I.
+Mein Koffer hat nur ein Rad. || My suitcase has only one wheel.
+
+An Gleis 12 ist kein Zug. || There is no train at platform 12.
+„Der Zug nach Köln fährt von Gleis 3!“ || "The train to Cologne leaves from platform 3!"
+Alle laufen zu Gleis 3. || Everyone runs to platform 3.
+Ich nicht. Ich bin müde. || Not me. I am tired.
+Ich gehe zurück zu Gleis 7 und kaufe einen Kaffee. || I go back to platform 7 and buy a coffee.
+
+Dort sitzt eine alte Frau und strickt. || An old woman is sitting there, knitting.
+„Warten Sie auch auf den Zug nach Köln?“ || "Are you waiting for the train to Cologne too?"
+
+„Natürlich“, sagt sie. || "Of course," she says.
+„Er kommt immer hier an. Man muss nur warten.“ || "It always arrives here. You just have to wait."
+
+Um 9.40 Uhr kommt der Zug. Gleis 7! || At 9.40 the train comes. Platform 7!
+Wir steigen ein. Alle Plätze sind frei. || We get on. All the seats are free.
+
+Dann kommt noch eine Durchsage: || Then there is one more announcement:
+„Dieser Zug fährt heute nicht. Bitte alle aussteigen!“ || "This train is not running today. All change, please!"
+
+Die alte Frau strickt weiter. || The old woman goes on knitting.
+„Man muss nur warten“, sagt sie. || "You just have to wait," she says.
+==words==
+das Gleis, Gleise | platform, track
+der Zug, Züge | train
+pünktlich | on time, punctual
+der Fehler, Fehler | mistake
+die Durchsage, Durchsagen | announcement
+hundert | hundred
+loslaufen (laufen los) | to start running
+laufen (ich laufe) | to run; to walk
+der Koffer, Koffer | suitcase
+das Rad, Räder | wheel; bike
+zurückgehen (ich gehe zurück) | to go back
+kaufen (ich kaufe) | to buy
+stricken (strickt) | to knit
+warten auf | to wait for
+natürlich | of course
+ankommen (kommt an) | to arrive
+man muss nur | you just have to
+einsteigen (wir steigen ein) | to get on
+der Platz, Plätze | seat, place
+frei | free
+noch eine | one more, another
+aussteigen | to get off
+weiter (strickt weiter) | to go on (goes on knitting)
+==questions==
+? Warum läuft er nicht zu Gleis 3?
+- Er hört die Durchsage nicht.
+* Er ist müde.
+- Er hat keine Fahrkarte.
+! "Ich nicht. Ich bin müde." His suitcase with one wheel doesn't help either.
+? Warum sind alle Plätze frei?
+* Die anderen Leute sind an Gleis 3.
+- Der Zug nach Köln ist sehr teuer.
+- Es ist noch sehr früh am Morgen.
+! "Alle laufen zu Gleis 3", but the train comes in at platform 7.
+? Was macht die alte Frau am Ende?
+- Sie steigt schnell aus.
+- Sie läuft zu Gleis 12.
+* Sie bleibt ruhig und wartet.
+! "Die alte Frau strickt weiter. 'Man muss nur warten.'"
+==note==
+"Man" means "you, one, people in general". It takes the same verb form as er: man muss, man wartet.

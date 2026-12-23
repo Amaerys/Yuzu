@@ -1,0 +1,85 @@
+title: Das blaue Fahrrad
+title_en: The blue bicycle
+level: A2
+kind: mystery
+intro: Eighty euros for an almost new bicycle. The next morning a colleague turns pale.
+grammar: Perfekt in dialogue · unter/auf + dative · time expressions
+---
+Ich habe im Internet ein gebrauchtes Fahrrad gefunden. || I found a used bicycle on the internet.
+Es war blau, fast neu und hat nur achtzig Euro gekostet. || It was blue, almost new and cost only eighty euros.
+Der Verkäufer war jung und hatte es sehr eilig. || The seller was young and in a great hurry.
+„Warum ist es so billig?“, habe ich gefragt. || "Why is it so cheap?" I asked.
+„Ich brauche das Geld bis Samstag“, hat er gesagt. || "I need the money by Saturday," he said.
+
+Am nächsten Morgen bin ich mit dem Rad zur Arbeit gefahren. || The next morning I rode the bike to work.
+Mein Kollege Rolf hat mich gesehen und ist ganz blass geworden. || My colleague Rolf saw me and went quite pale.
+„Das ist mein Fahrrad“, hat er gesagt. „Jemand hat es am Montag gestohlen.“ || "That is my bicycle," he said. "Somebody stole it on Monday."
+
+„Das kann nicht sein“, habe ich geantwortet. || "That can't be," I answered.
+Rolf hat unter den Sattel gezeigt. || Rolf pointed under the saddle.
+Dort war ein kleiner Aufkleber mit seinem Namen. || There was a small sticker with his name.
+Das war mir sehr peinlich. || I was very embarrassed.
+„Natürlich bekommst du es zurück“, habe ich gesagt. „Und ich gehe zur Polizei.“ || "Of course you'll get it back," I said. "And I'm going to the police."
+
+„Weißt du, wie der Dieb heißt?“, hat Rolf gefragt. || "Do you know what the thief is called?" Rolf asked.
+Ich habe die Nachricht auf meinem Handy gesucht. || I looked for the message on my phone.
+„Er heißt Tim und wohnt in der Lindenstraße 4.“ || "He's called Tim and lives at Lindenstraße 4."
+
+Rolf hat lange nichts gesagt. || Rolf said nothing for a long time.
+„In der Lindenstraße 4 wohne ich“, hat er dann gesagt. „Tim ist mein Sohn.“ || "I live at Lindenstraße 4," he then said. "Tim is my son."
+Ich wollte etwas Nettes sagen, aber mir ist nichts eingefallen. || I wanted to say something nice, but nothing came to mind.
+
+Rolf hat noch einmal nachgedacht. || Rolf thought about it again.
+„Am Samstag habe ich Geburtstag“, hat er langsam gesagt. || "Saturday is my birthday," he said slowly.
+„Und gestern hat Tim gefragt, welche Farbe ich mag.“ || "And yesterday Tim asked which colour I like."
+
+Dann hat er das Fahrrad wieder zu mir geschoben. || Then he pushed the bicycle back to me.
+„Behalt es bitte“, hat er gesagt. „Ich muss bis Samstag ein überraschtes Gesicht üben.“ || "Please keep it," he said. "I have to practise a surprised face by Saturday."
+==words==
+gebraucht | used, second-hand
+der Verkäufer, Verkäufer | seller
+es eilig haben | to be in a hurry
+billig | cheap
+bis Samstag | by Saturday
+das Rad, Räder | bike
+blass | pale
+stehlen (hat gestohlen) | to steal
+der Sattel, Sättel | saddle
+zeigen (hat gezeigt) | to point, show
+der Aufkleber, Aufkleber | sticker
+peinlich (das ist mir peinlich) | embarrassing (I'm embarrassed)
+zurückbekommen (bekommst … zurück) | to get back
+der Dieb, Diebe | thief
+die Nachricht, Nachrichten | message
+einfallen (ist mir eingefallen) | to come to mind
+nachdenken (hat nachgedacht) | to think about it
+der Geburtstag, Geburtstage | birthday
+die Farbe, Farben | colour
+schieben (hat geschoben) | to push
+behalten (behalt) | to keep
+überrascht | surprised
+das Gesicht, Gesichter | face
+üben | to practise
+==questions==
+? Woran sieht man, dass das Fahrrad Rolf gehört?
+- Es ist blau und fast neu.
+* Unter dem Sattel steht sein Name.
+- Die Polizei hat es ihm gesagt.
+! „Dort war ein kleiner Aufkleber mit seinem Namen.“
+? Wer hat das Fahrrad verkauft?
+* Rolfs Sohn
+- Ein fremder Dieb
+- Ein Kollege von Rolf
+! „Tim ist mein Sohn.“
+? Warum hat Tim das Geld gebraucht?
+- Er wollte am Samstag eine Reise machen.
+- Er wollte das Rad reparieren.
+* Er wollte seinem Vater etwas schenken.
+! „Am Samstag habe ich Geburtstag. Und gestern hat Tim gefragt, welche Farbe ich mag.“
+? Warum muss Rolf ein Gesicht üben?
+- Er will seinem Sohn Angst machen.
+* Er will zeigen, dass er nichts weiß.
+- Er will auf dem Foto gut aussehen.
+! „ein überraschtes Gesicht“: Tim should believe that the present is a surprise.
+==note==
+In Germany a stolen bicycle still belongs to the person it was stolen from, even if you bought it honestly. So when the price is too good, ask to see the original receipt.

@@ -1,0 +1,89 @@
+title: Der Stempel
+title_en: The stamp
+level: A1
+kind: funny
+intro: A kind stranger helps you at the ticket machine. You will meet her again.
+grammar: Fragen · trennbare Verben (einsteigen, umdrehen) · der → den
+---
+Ich brauche eine Fahrkarte. || I need a ticket.
+Aber der Automat hat viele Fragen. || But the machine has many questions.
+Eine Zone oder drei Zonen? || One zone or three zones?
+Ein Tag oder eine Woche? || One day or one week?
+Haben Sie einen Hund? || Do you have a dog?
+
+Ich habe keinen Hund. || I don't have a dog.
+Ich habe nur einen Schein, zwanzig Euro. || I only have one note, twenty euros.
+Der Automat nimmt ihn nicht. || The machine won't take it.
+
+Hinter mir warten sechs Leute. || Six people are waiting behind me.
+„Na super“, sagt ein Mann laut. || "Oh great," says a man loudly.
+
+Da hilft mir eine Frau. || Then a woman helps me.
+Sie ist klein und trägt eine rote Jacke. || She is small and is wearing a red jacket.
+Sie dreht den Schein um und drückt drei Knöpfe. || She turns the note over and presses three buttons.
+Fertig! || Done!
+
+„Danke!“, sage ich. „Sie sind sehr nett.“ || "Thank you!" I say. "You are very kind."
+
+Die U-Bahn kommt, und ich steige ein. || The underground comes and I get on.
+Ich finde einen Platz am Fenster. || I find a seat by the window.
+Das Leben ist schön. || Life is good.
+
+„Die Fahrkarten, bitte!“ || "Tickets, please!"
+Ich kenne die Stimme. || I know the voice.
+Ich kenne auch die rote Jacke. || I know the red jacket too.
+
+„Ihre Karte kenne ich schon“, sagt die Frau. || "I already know your ticket," says the woman.
+„Aber wo ist der Stempel?“ || "But where is the stamp?"
+
+Ein Stempel kostet nichts. || A stamp costs nothing.
+Kein Stempel kostet sechzig Euro. || No stamp costs sixty euros.
+==words==
+der Stempel, Stempel | stamp (ink or printed mark on a ticket)
+brauchen (ich brauche) | to need
+die Fahrkarte, Fahrkarten | ticket (bus, train)
+der Automat, Automaten | machine
+die Frage, Fragen | question
+die Zone, Zonen | zone
+die Woche, Wochen | week
+der Hund, Hunde | dog
+der Schein, Scheine | banknote
+nehmen (nimmt) | to take
+hinter mir | behind me
+warten | to wait
+die Leute (Plural) | people
+laut | loud, loudly
+helfen (hilft mir) | to help (helps me)
+tragen (trägt) | to wear; to carry
+die Jacke, Jacken | jacket
+umdrehen (dreht um) | to turn over, turn round
+drücken (drückt) | to press
+der Knopf, Knöpfe | button
+fertig | done, finished
+nett | nice, kind
+die U-Bahn, U-Bahnen | underground, metro
+einsteigen (ich steige ein) | to get on, get in
+der Platz, Plätze | seat, place
+das Leben | life
+kennen (ich kenne) | to know (a person, a thing)
+die Stimme, Stimmen | voice
+kosten (kostet) | to cost
+nichts | nothing
+==questions==
+? Was ist das Problem am Automaten?
+- Er hat keine Fahrkarten mehr.
+- Er nimmt nur Karten.
+* Er nimmt den Schein nicht.
+! "Ich habe nur einen Schein, zwanzig Euro. Der Automat nimmt ihn nicht."
+? Wer ist die Frau mit der roten Jacke?
+* Sie kontrolliert die Fahrkarten.
+- Sie repariert die Automaten.
+- Sie fährt die U-Bahn.
+! "Die Fahrkarten, bitte!" It is the same voice and the same red jacket.
+? Warum muss er sechzig Euro bezahlen?
+- Er hat keine Fahrkarte.
+* Seine Karte hat keinen Stempel.
+- Er sitzt auf dem falschen Platz.
+! "Aber wo ist der Stempel?" The ticket is there, but it was never stamped.
+==note==
+In many cities you must stamp a ticket from the machine before you ride, at a little box marked "Hier entwerten"; in others it comes out already stamped. Without a valid ticket you pay 60 €.

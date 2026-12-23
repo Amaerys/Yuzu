@@ -1,0 +1,91 @@
+title: Sieben Sekunden
+title_en: Seven seconds
+level: B1
+kind: hospital
+intro: A young doctor has learned twelve perfect sentences for the worst talk of his week, and then has to stop talking.
+grammar: Präteritum · Plusquamperfekt · nachdem · relative clauses · damit
+---
+In der Nacht vor dem Gespräch lernte ich zwölf Sätze auswendig. || The night before the talk, I learned twelve sentences by heart.
+Ich hatte sie aus einem Buch abgeschrieben, weil ich nichts Falsches sagen wollte. || I had copied them out of a book because I didn't want to say anything wrong.
+Mein Patient, Herr Lorenz, war vierundsechzig und wartete seit drei Tagen auf ein Ergebnis. || My patient, Mr Lorenz, was sixty-four and had been waiting for a result for three days.
+Das Ergebnis steckte in meiner Tasche, und es war schlecht. || The result was in my pocket, and it was bad.
+
+„Was machen Sie, nachdem Sie es gesagt haben?“, fragte die Oberärztin vor der Tür. || "What will you do after you've said it?" the senior physician asked outside the door.
+„Dann erkläre ich die Therapie“, antwortete ich. || "Then I'll explain the treatment," I answered.
+Frau Seidel schüttelte den Kopf. || Ms Seidel shook her head.
+„Dann machen Sie den Mund zu“, sagte sie. „Das ist der schwerste Teil.“ || "Then you shut your mouth," she said. "That's the hardest part."
+
+Wir setzten uns, damit niemand auf Herrn Lorenz hinuntersehen musste. || We sat down so that nobody had to look down on Mr Lorenz.
+Ich fragte ihn, was er schon wusste und ob er heute alles hören wollte. || I asked him what he already knew and whether he wanted to hear everything today.
+„Sie sind zu zweit gekommen“, sagte er. „Also los.“ || "There are two of you," he said. "So go ahead."
+
+„Ich habe leider keine gute Nachricht für Sie“, begann ich. || "I'm afraid I don't have good news for you," I began.
+„Der Tumor, den wir im Darm gefunden haben, ist bösartig. Es ist Krebs.“ || "The tumour we found in your bowel is malignant. It's cancer."
+
+Dann machte ich den Mund zu. || Then I shut my mouth.
+Auf dem Flur klapperte ein Wagen mit Geschirr, und irgendwo lachte jemand. || Out in the corridor a trolley of dishes rattled, and somewhere somebody laughed.
+Meine zwölf Sätze kratzten von innen an der Tür wie Hunde, die hinauswollen. || My twelve sentences scratched at the door from the inside, like dogs that want to go out.
+Ich sah zu Frau Seidel, aber sie bewegte sich nicht. || I looked over at Ms Seidel, but she didn't move.
+Herr Lorenz betrachtete seine Hände, als ob sie einem anderen gehörten. || Mr Lorenz studied his hands as if they belonged to someone else.
+
+Nach einer Zeit, die mir endlos vorkam, hob er den Kopf. || After a time that seemed endless to me, he raised his head.
+„Im Garten steht noch die Leiter am Kirschbaum“, sagte er. || "The ladder is still standing by the cherry tree in the garden," he said.
+„Meine Frau darf da nicht hinaufsteigen.“ || "My wife mustn't climb up there."
+
+Auf diesen Satz gab es in meinem Buch keine Antwort. || My book had no answer to that sentence.
+„Wer könnte die Leiter wegräumen?“, fragte ich. || "Who could put the ladder away?" I asked.
+„Mein Sohn“, sagte er, und erst jetzt weinte er. || "My son," he said, and only now did he cry.
+
+Über die Therapie sprachen wir an diesem Nachmittag nur kurz, weil er nicht mehr hören wollte. || We talked only briefly about the treatment that afternoon, because he didn't want to hear any more.
+Am nächsten Tag kam ich wieder, und da saß seine Frau neben ihm, mit einer langen Liste voller Fragen. || The next day I came back, and there sat his wife beside him with a long list full of questions.
+
+Später wollte ich von Frau Seidel wissen, wie lange die Stille gedauert hatte. || Later I wanted to know from Ms Seidel how long the silence had lasted.
+„Sieben Sekunden“, sagte sie. „Ich habe bei meinem ersten Mal nur zwei geschafft.“ || "Seven seconds," she said. "My first time I only managed two."
+
+Die zwölf Sätze habe ich inzwischen vergessen. Die Leiter nicht. || I have forgotten the twelve sentences by now. Not the ladder.
+==words==
+auswendig lernen (lernte auswendig) | to learn by heart
+abschreiben (abgeschrieben) | to copy out
+das Ergebnis, Ergebnisse | result
+stecken (steckte) | to be (tucked) in
+die Oberärztin, Oberärztinnen | senior physician (female)
+den Kopf schütteln (schüttelte) | to shake one's head
+hinuntersehen auf + Akk. | to look down on
+zu zweit | as a pair, two of you
+die Nachricht, Nachrichten | news, message
+der Darm, Därme | bowel
+bösartig | malignant
+der Flur, Flure | corridor
+klappern (klapperte) | to rattle
+das Geschirr | dishes, crockery
+kratzen (kratzten) | to scratch
+betrachten (betrachtete) | to look at closely
+gehören + Dat. (gehörten) | to belong to
+endlos | endless
+vorkommen + Dat. (kam mir vor) | to seem to (me)
+heben (hob) | to raise, lift
+die Leiter, Leitern | ladder
+hinaufsteigen | to climb up
+wegräumen | to put away
+die Stille | silence
+dauern (gedauert) | to last
+schaffen (geschafft) | to manage
+inzwischen | by now, meanwhile
+==questions==
+? Was sollte der junge Arzt nach dem schweren Satz tun?
+- Er sollte sofort die Therapie erklären.
+* Er sollte nichts mehr sagen und warten.
+- Er sollte das Zimmer für kurze Zeit verlassen.
+! "Dann machen Sie den Mund zu." Ms Seidel wants silence after the bad news, not explanations.
+? Warum glaubt Herr Lorenz schon vorher, dass die Nachricht schlecht ist?
+- Er hat das Ergebnis selbst gelesen.
+- Seine Frau hat mit der Oberärztin telefoniert.
+* Zwei Ärzte sind zusammen zu ihm gekommen.
+! "Sie sind zu zweit gekommen. Also los." Two doctors at once told him enough.
+? Woran denkt Herr Lorenz nach der Nachricht zuerst?
+* An eine Gefahr für seine Frau.
+- An die Kosten der Behandlung.
+- An seine Arbeit im Garten.
+! "Meine Frau darf da nicht hinaufsteigen." He mentions the garden, but what worries him is his wife on the ladder.
+==note==
+"nachdem" needs one step further back in time: "nachdem Sie es gesagt haben" (Perfekt) before a present action. "als ob" + Konjunktiv II = "as if": "als ob sie einem anderen gehörten" (with regular verbs it looks just like the Präteritum).

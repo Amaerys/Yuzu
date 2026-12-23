@@ -1,0 +1,85 @@
+title: Wer hat den Käse gegessen?
+title_en: Who ate the cheese?
+level: A2
+kind: funny
+intro: Three flatmates, one group chat, and a piece of cheese that was there last night.
+grammar: Perfekt · accusative and dative after in · weil
+---
+Die WhatsApp-Gruppe heißt „Küche und Chaos“. || The WhatsApp group is called "Kitchen and Chaos".
+Es ist Samstag, 7:12 Uhr. || It is Saturday, 7:12 a.m.
+
+Lena: Guten Morgen. Wo ist mein Käse? || Lena: Good morning. Where is my cheese?
+Lena: Er war gestern Abend noch im Kühlschrank. || Lena: It was still in the fridge last night.
+Lena: Auf der Packung steht mein Name. In Rot! || Lena: My name is on the packet. In red!
+
+Paul: Ich war es nicht. Ich esse keinen Käse. || Paul: It wasn't me. I don't eat cheese.
+Lena: Du hast am Mittwoch eine Pizza gegessen. || Lena: You ate a pizza on Wednesday.
+Paul: Das war eine Pizza, kein Käse. || Paul: That was a pizza, not cheese.
+
+Lena: Tariq? Du hast meine Nachricht gelesen. Ich sehe das. || Lena: Tariq? You've read my message. I can see that.
+Tariq: Ich schlafe noch. || Tariq: I'm still asleep.
+Lena: Und wer schreibt dann gerade? || Lena: And who is writing right now, then?
+
+Tariq: Gut, ich habe ihn genommen. Aber ich habe ihn nicht gegessen. || Tariq: All right, I took it. But I didn't eat it.
+Paul: Was macht man denn sonst mit Käse? || Paul: What else do you do with cheese?
+Tariq: Ich habe ihn in die Mausefalle gelegt, hinter dem Kühlschrank. || Tariq: I put it in the mousetrap, behind the fridge.
+
+Lena: Wir haben eine MAUS? || Lena: We have a MOUSE?
+Tariq: Seit Montag. Ich wollte nichts sagen, weil du Angst vor Mäusen hast. || Tariq: Since Monday. I didn't want to say anything because you're afraid of mice.
+Paul: Das war nett von ihm. || Paul: That was nice of him.
+Lena: Das war NICHT nett von ihm! || Lena: That was NOT nice of him!
+
+Tariq: Moment, ich gehe in die Küche. || Tariq: One moment, I'm going to the kitchen.
+Tariq: Also, die Falle ist zu, und der Käse ist weg. || Tariq: Well, the trap is shut and the cheese is gone.
+Lena: Und die Maus? || Lena: And the mouse?
+Tariq: Die ist auch weg. Aber hier liegt ein Zettel. || Tariq: It's gone too. But there's a note here.
+Tariq: Auf dem Zettel steht: „Danke, sehr lecker. Eure Maus.“ || Tariq: The note says: "Thanks, very tasty. Your mouse."
+
+Lena: Paul, zeig mal deinen Finger. || Lena: Paul, show us your finger.
+Paul: Der tut weh. Warum fragst du? || Paul: It hurts. Why do you ask?
+Lena: Du hast gesagt, dass du keinen Käse isst! || Lena: You said that you don't eat cheese!
+Paul: Das stimmt auch. Außer nachts. || Paul: And that's true. Except at night.
+==words==
+der Käse | cheese
+der Kühlschrank, Kühlschränke | fridge
+die Packung, Packungen | packet
+die Nachricht, Nachrichten | message
+gerade | right now
+nehmen (hat genommen) | to take
+sonst | else, otherwise
+die Mausefalle, Mausefallen | mousetrap
+die Falle, Fallen | trap
+legen (hat gelegt) | to put, lay
+hinter | behind
+die Maus, Mäuse | mouse
+Angst haben vor | to be afraid of
+nett | nice, kind
+der Moment, Momente | moment
+zu sein (ist zu) | to be shut
+weg | gone
+der Zettel, Zettel | note, slip of paper
+Auf dem Zettel steht … | The note says …
+lecker | tasty
+zeigen (zeig) | to show
+wehtun (tut weh) | to hurt
+stimmen (das stimmt) | to be true
+außer | except
+nachts | at night
+==questions==
+? Warum hat Tariq den Käse genommen?
+- Er hatte in der Nacht Hunger.
+- Er wollte Paul ärgern.
+* Er wollte eine Maus fangen.
+! Tariq writes: „Ich habe ihn in die Mausefalle gelegt.“ He put it in the mousetrap.
+? Warum hat Tariq nichts von der Maus erzählt?
+* Lena hat Angst vor Mäusen.
+- Er hat die Maus vergessen.
+- Paul mag die Maus.
+! „Ich wollte nichts sagen, weil du Angst vor Mäusen hast.“
+? Warum tut Pauls Finger weh?
+- Er hat sich beim Kochen geschnitten.
+* Er wollte den Käse aus der Falle nehmen.
+- Er hat zu viel geschrieben.
+! „Die Falle ist zu, und der Käse ist weg.“ And Paul says of his finger: „Der tut weh.“ The trap caught Paul, not a mouse.
+==note==
+in + accusative says where to (Ich gehe in die Küche), in + dative says where (Er war im Kühlschrank).

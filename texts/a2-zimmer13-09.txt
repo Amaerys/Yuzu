@@ -1,0 +1,98 @@
+title: Zimmer 9
+title_en: Room 9
+level: A2
+kind: mystery
+series: Zimmer 13
+part: 9
+intro: The same signs, the same hour, another boy. This time the phone is ringing.
+grammar: Komparativ + als · Modalverben · deshalb · Dativ
+---
+Ich renne durch den Flur, und Uwe rennt hinter mir. || I run through the corridor, and Uwe runs behind me.
+Leon ist wach. Er ist sehr blass, und seine Stirn ist nass. || Leon is awake. He is very pale, and his forehead is wet.
+
+„Mir ist schwindlig“, sagt er. „Und die Schulter tut mehr weh als am Abend.“ || "I feel dizzy," he says. "And my shoulder hurts more than this evening."
+
+Ich lege die Hand auf seinen Bauch. Er ist hart. || I put my hand on his belly. It is hard.
+
+„Puls 128, Blutdruck 85 zu 50“, sagt Uwe. || "Pulse 128, blood pressure 85 over 50," says Uwe.
+
+Ich hole das Ultraschallgerät. || I fetch the ultrasound machine.
+Am Abend war links oben alles normal. || In the evening everything was normal in the upper left.
+Jetzt sehe ich dort einen schwarzen Streifen. || Now I see a black stripe there.
+
+„Was ist das?“, fragt Leon. || "What is that?" asks Leon.
+
+„Das ist Blut“, sage ich so ruhig wie möglich. || "That is blood," I say as calmly as possible.
+„Ihre Milz ist verletzt, und das Blut drückt nach oben. || "Your spleen is injured, and the blood is pressing upwards.
+Deshalb tut Ihnen die Schulter weh. Wir müssen Sie sofort operieren.“ || That's why your shoulder hurts. We have to operate on you immediately."
+
+„Kann ich meine Mutter anrufen?“ Seine Stimme ist jetzt sehr jung. || "Can I phone my mother?" His voice is very young now.
+
+„Natürlich“, sagt Uwe. „Ich halte Ihnen das Telefon.“ || "Of course," says Uwe. "I'll hold the phone for you."
+
+Uwe hängt eine Infusion an und bestellt Blutkonserven. || Uwe puts up a drip and orders units of blood.
+Das OP-Team ist schon auf dem Weg. || The operating team is already on its way.
+Ich rufe Dr. Reuter an, und es klingelt nur einmal. || I phone Dr Reuter, and it rings only once.
+
+„Milzriss, siebzehn Jahre, im Schock“, sage ich. „Wir brauchen Sie.“ || "Ruptured spleen, seventeen years old, in shock," I say. "We need you."
+
+Am anderen Ende ist es lange still. || At the other end there is a long silence.
+„Welches Zimmer?“, fragt er dann. || "Which room?" he asks then.
+
+„Neun.“ || "Nine."
+
+„Ich komme.“ || "I'm coming."
+
+Er wohnt gleich hinter dem Garten, der Weg dauert fünf Minuten. || He lives just behind the garden; it is a five-minute walk.
+Wir bringen Leon vor den OP und warten. || We take Leon to the operating theatre and wait outside.
+Nach fünf Minuten ist niemand da. || After five minutes nobody is there.
+Nach zehn Minuten auch nicht. || After ten minutes neither.
+
+Uwe sieht auf die große Uhr an der Wand. || Uwe looks at the big clock on the wall.
+Er ist zweiundfünfzig, aber er hat wieder das Gesicht von einem Jungen. || He is fifty-two, but once again he has the face of a boy.
+„Nicht noch einmal“, sagt er. „Bitte nicht noch einmal.“ || "Not again," he says. "Please, not again."
+==words==
+rennen | to run
+wach | awake
+die Stirn, Stirnen | forehead
+mir ist schwindlig | I feel dizzy
+holen | to fetch, get
+das Ultraschallgerät, Ultraschallgeräte | ultrasound machine
+der Streifen, Streifen | stripe
+das Blut | blood
+so ruhig wie möglich | as calmly as possible
+die Milz | spleen
+verletzt | injured
+nach oben | upwards
+deshalb | that's why
+operieren | to operate (on)
+natürlich | of course
+halten | to hold
+eine Infusion anhängen (hängt an) | to put up a drip
+bestellen | to order
+die Blutkonserve, Blutkonserven | unit of blood (for transfusion)
+der OP, OPs | operating theatre (short for Operationssaal)
+auf dem Weg | on the way
+der Milzriss, Milzrisse | ruptured spleen
+der Schock, Schocks | (medical) shock
+dauern | to take (time), last
+bringen | to take, bring
+der Junge, Jungen | boy
+==questions==
+? Was sieht Samira im Ultraschall?
+- Der Bauch ist wie am Abend normal.
+* Leon blutet in den Bauch.
+- Die Schulter ist gebrochen.
+! "Jetzt sehe ich dort einen schwarzen Streifen. … ‚Das ist Blut‘."
+? Warum tut Leon die Schulter weh?
+* Das Blut im Bauch drückt nach oben.
+- Er ist auf die Schulter gefallen.
+- Er hat lange auf der Seite gelegen.
+! "… das Blut drückt nach oben. Deshalb tut Ihnen die Schulter weh."
+? Warum hat Uwe solche Angst, als sie warten?
+- Er denkt, dass der OP geschlossen ist.
+- Er hat vergessen, das Blut zu bestellen.
+* Er denkt an die Nacht mit Tobias.
+! In 1994 the doctor also came too late: "Bitte nicht noch einmal."
+==note==
+Blood under the diaphragm can cause pain in the left shoulder, although the shoulder itself is healthy. In medicine this is called Kehr's sign, in German "Kehr-Zeichen".

@@ -1,0 +1,82 @@
+title: Der schwarze Schirm
+title_en: The black umbrella
+level: A1
+kind: mystery
+intro: At the lost property office there are two hundred black umbrellas. One of them can write.
+grammar: war, waren · der → er, ihn · vergessen Sie mich!
+---
+Gestern waren wir zusammen in der Straßenbahn, mein Schirm und ich. || Yesterday we were on the tram together, my umbrella and I.
+Heute bin ich allein, und es regnet. || Today I am alone, and it is raining.
+
+Ich gehe ins Fundbüro. || I go to the lost property office.
+„Ich suche meinen Schirm“, sage ich. „Er ist schwarz.“ || "I am looking for my umbrella," I say. "It is black."
+
+Die Frau sagt nichts und öffnet eine Tür. || The woman says nothing and opens a door.
+Da hängen zweihundert Schirme. || Two hundred umbrellas are hanging there.
+Alle sind schwarz. || They are all black.
+„Bitte“, sagt sie. „Nehmen Sie Ihren Schirm.“ || "Here you are," she says. "Take your umbrella."
+
+Welcher ist mein Schirm? Ich weiß es nicht. || Which one is my umbrella? I don't know.
+Also nehme ich einen. Er ist groß und schön. || So I take one. It is big and beautiful.
+
+Draußen mache ich ihn auf. || Outside I open it.
+Innen hängt ein kleiner Zettel. || Inside hangs a little note.
+„Danke! Am Freitag scheint die Sonne. || "Thank you! On Friday the sun will shine.
+Dann vergessen Sie mich bitte in der Straßenbahn.“ || Then please forget me on the tram."
+
+Es regnet die ganze Woche, aber ich bin trocken. || It rains all week, but I am dry.
+
+Am Freitag scheint die Sonne. || On Friday the sun shines.
+Ich fahre mit der Straßenbahn in die Stadt. || I take the tram into town.
+Am Markt steige ich aus. Meine Hände sind leer. || I get off at the market. My hands are empty.
+
+„Hallo!“, ruft jemand. „Ihr Schirm!“ || "Hello!" somebody calls. "Your umbrella!"
+Ich gehe schnell weiter. || I walk on quickly.
+==words==
+der Schirm, Schirme | umbrella
+gestern | yesterday
+zusammen | together
+die Straßenbahn, Straßenbahnen | tram
+allein | alone
+es regnet | it is raining
+das Fundbüro, Fundbüros | lost property office
+suchen (ich suche) | to look for
+nichts | nothing
+öffnen (öffnet) | to open
+hängen | to hang
+zweihundert | two hundred
+welcher? | which one?
+wissen (ich weiß) | to know (a fact)
+also | so
+draußen | outside
+aufmachen (ich mache auf) | to open
+innen | inside
+der Zettel, Zettel | note, slip of paper
+scheinen (scheint) | to shine
+die Sonne | sun
+vergessen (vergessen Sie!) | to forget
+die ganze Woche | all week
+trocken | dry
+der Markt, Märkte | market, market square
+aussteigen (ich steige aus) | to get off
+leer | empty
+jemand | somebody
+weitergehen (ich gehe weiter) | to walk on
+==questions==
+? Warum nimmt er einen falschen Schirm?
+- Sein Schirm ist nicht da.
+* Alle Schirme sind schwarz.
+- Die Frau gibt ihm einen Schirm.
+! "Welcher ist mein Schirm? Ich weiß es nicht." There are two hundred, all black.
+? Was soll er am Freitag machen?
+- Den Schirm ins Fundbüro bringen
+- Einen neuen Zettel schreiben
+* Den Schirm in der Bahn lassen
+! "Dann vergessen Sie mich bitte in der Straßenbahn."
+? Warum geht er am Ende schnell weiter?
+* Er möchte den Schirm nicht zurück.
+- Er hat Angst vor dem Regen.
+- Er kommt zu spät zur Arbeit.
+! "'Ihr Schirm!' Ich gehe schnell weiter." He is doing exactly what the note asked.
+==note==
+"Der Schirm" is a der word: er ist schwarz. As the object, "er" becomes "ihn": Ich mache ihn auf.

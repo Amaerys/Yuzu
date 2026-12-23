@@ -1,0 +1,108 @@
+title: Ich werde gefallen, ich werde schaden
+title_en: I shall please, I shall harm
+level: C1
+kind: knowledge
+intro: A patient wants his red tablet back. The hospital pharmacist knows it makes no difference, and also that it does.
+grammar: Konjunktiv I for reported findings · concessive clauses · nominalised adjectives
+---
+Herr Kaminski wollte seine rote Tablette zurück. || Herr Kaminski wanted his red tablet back.
+Die weiße, die man ihm neuerdings gab, enthielt denselben Wirkstoff in derselben Menge, nur von einem Hersteller, der offenbar kein Geld für Farbe ausgab. || The white one he had recently been given contained the same active substance in the same amount, only from a manufacturer who evidently spent no money on colour.
+„Die hilft nicht“, sagte er, „und schlecht wird mir auch davon.“ || "It doesn't help," he said, "and it makes me feel sick too."
+Ich bin Krankenhausapothekerin und hätte ihm beweisen können, dass er unrecht hatte. || I am a hospital pharmacist and could have proved to him that he was wrong.
+Leider hatte er, wissenschaftlich betrachtet, zur Hälfte recht. || Unfortunately, considered scientifically, he was half right.
+
+„Placebo“ ist Latein und heißt „ich werde gefallen“. || "Placebo" is Latin and means "I shall please".
+So nennt man ein Mittel ohne Wirkstoff, und lange verstand man darunter eine höfliche Form des Betrugs: Wem eine Zuckerpille half, der hatte sich die Krankheit wohl eingebildet. || That is what a remedy without an active substance is called, and for a long time people took it to be a polite form of fraud: anyone helped by a sugar pill had presumably imagined the illness.
+Diese Ansicht bekam 1978 einen Riss. || In 1978 this view developed a crack.
+Drei amerikanische Forscher gaben Patienten, denen gerade Weisheitszähne gezogen worden waren, ein Scheinmedikament. || Three American researchers gave a sham drug to patients who had just had wisdom teeth pulled.
+Bei einem Teil ließen die Schmerzen nach. || In some of them the pain eased.
+Dann verabreichten sie Naloxon, einen Stoff, der die Wirkung von Opioiden aufhebt, und bei ebendiesen Patienten nahmen die Schmerzen wieder zu. || Then they administered naloxone, a substance that cancels out the effect of opioids, and in precisely these patients the pain increased again.
+Wo sich etwas blockieren lässt, muss vorher etwas gewesen sein. || Where something can be blocked, there must have been something there before.
+Das Gehirn hatte offenbar in seine eigene Hausapotheke gegriffen. || The brain had evidently reached into its own medicine cabinet.
+
+Man sollte das nicht zu einem Wunder aufblasen. || One should not inflate this into a miracle.
+In einer Studie von 2011 bekamen Asthmakranke mal ein echtes Spray, mal ein wirkungsloses. || In a study from 2011, people with asthma were given a real spray at some times and an ineffective one at others.
+Besser fühlten sie sich nach beiden, fast gleich gut sogar. || They felt better after both, almost equally so.
+Deutlich weiter wurden die Atemwege jedoch nur nach dem echten. || Their airways, however, only widened markedly after the real one.
+Das ist, wenn man so will, die Grenze des Reiches: Ein Placebo verändert, wie es uns geht, vor allem Schmerz, Übelkeit und Erschöpfung. || That is, if you like, the border of the realm: a placebo changes how we feel, above all pain, nausea and exhaustion.
+Einen Tumor beeindruckt es nicht, einen Knochenbruch auch nicht. || It does not impress a tumour, nor a broken bone.
+
+Merkwürdiger ist, dass man dafür nicht einmal zwingend lügen muss. || What is stranger is that you do not even necessarily have to lie for it.
+2010 gab man Menschen mit Reizdarm Kapseln und sagte ihnen offen, es sei nichts darin, doch hätten solche Pillen anderen schon geholfen. || In 2010 people with irritable bowel syndrome were given capsules and told openly that there was nothing in them, but that such pills had helped others before.
+Nach drei Wochen berichteten 59 Prozent von einer ausreichenden Besserung, in der Vergleichsgruppe ohne Pillen waren es 35. || After three weeks 59 per cent reported adequate relief; in the comparison group without pills it was 35.
+Die Studie war klein und warb schon im Gespräch für die Idee, weshalb man sie mit Vorsicht zitiert. || The study was small and promoted the idea in the very conversation with the patients, which is why it is quoted with caution.
+Man zitiert sie trotzdem gern. || People are fond of quoting it all the same.
+
+Jede Zauberei hat allerdings eine Rückseite, und sie heißt Nocebo: „ich werde schaden“. || Every kind of magic, however, has a reverse side, and it is called nocebo: "I shall harm".
+Wer Übelkeit erwartet, dem wird leichter übel. || Those who expect nausea feel sick more easily.
+Besonders schön zeigte das ein Londoner Versuch mit sechzig Menschen, die ihre Cholesterinsenker wegen Nebenwirkungen abgesetzt hatten. || This was shown particularly neatly by a London trial with sixty people who had stopped taking their cholesterol-lowering drugs because of side effects.
+Ein Jahr lang erhielten sie in zufälliger Reihenfolge Monate mit dem Mittel, Monate mit Placebo und Monate ganz ohne Tabletten, und täglich gaben sie an, wie schlecht es ihnen ging. || For a year, in random order, they were given months with the drug, months with a placebo and months with no tablets at all, and every day they reported how bad they felt.
+Ohne Tablette ging es ihnen am besten. || Without a tablet they felt best.
+Mit dem Medikament ging es ihnen deutlich schlechter. || With the drug they felt markedly worse.
+Mit dem Placebo ging es ihnen beinahe genauso schlecht, sodass sich rund neun Zehntel der Beschwerden schon durch das bloße Schlucken einer Tablette erklären ließen. || With the placebo they felt almost exactly as bad, so that roughly nine tenths of the complaints could be explained by the mere act of swallowing a tablet.
+Die Beschwerden waren nicht eingebildet. || The complaints were not imaginary.
+Eingebildet war nur ihre Ursache. || Only their cause was.
+
+Als man den Teilnehmern ihre eigenen Kurven zeigte, nahm die Hälfte das Mittel wieder ein. || When the participants were shown their own curves, half of them went back on the drug.
+Das halte ich für den eigentlichen Befund. || That, to me, is the real finding.
+Man hatte ihnen nichts eingeredet und nichts ausgeredet, sondern sie zu Zeugen ihrer selbst gemacht. || They had not been talked into anything or out of anything, but had been made witnesses of themselves.
+
+Für uns im Krankenhaus ist das unbequem, denn wir verteilen den ganzen Tag Erwartungen. || For us in the hospital this is uncomfortable, for we hand out expectations all day long.
+„Das wird jetzt gleich brennen“, sagen wir, und es brennt. || "This is going to burn in a second," we say, and it burns.
+Verschweigen dürfen wir Risiken nicht, das wäre rechtlich wie menschlich falsch. || We must not conceal risks; that would be wrong legally as well as humanly.
+Aber es ist ebenso wahr, dass von hundert Patienten zehn Übelkeit spüren, wie dass neunzig keine spüren, und niemand hindert uns, beide Hälften des Satzes auszusprechen. || But that ten patients out of a hundred will feel sick is just as true as that ninety will not, and nobody prevents us from saying both halves of the sentence.
+
+Ich setzte mich also zu Herrn Kaminski und erzählte ihm das alles, auch das mit der Farbe. || So I sat down with Herr Kaminski and told him all this, including the part about the colour.
+Er hörte zu, drehte die weiße Tablette zwischen den Fingern und nickte. || He listened, turned the white tablet between his fingers and nodded.
+„Verstehe“, sagte er. || "I see," he said.
+„Und haben Sie auch rote, in denen das Gleiche drin ist?“ || "And do you also have red ones with the same thing in them?"
+Hatte ich. || I did.
+Am nächsten Morgen ging es ihm ausgezeichnet, und ich habe keinen Augenblick lang das Gefühl gehabt, ihn betrogen zu haben. || The next morning he felt splendid, and not for a moment did I feel that I had deceived him.
+==words==
+der Wirkstoff, Wirkstoffe | active substance
+der Hersteller, Hersteller | manufacturer
+der Weisheitszahn, Weisheitszähne | wisdom tooth
+das Scheinmedikament, Scheinmedikamente | sham drug, placebo
+wissenschaftlich betrachtet | considered scientifically
+sich etwas einbilden (eingebildet) | to imagine something
+der Riss, Risse | crack
+nachlassen (ließ nach) | to ease, subside
+verabreichen (verabreichte) | to administer
+aufheben (aufhebt) | here: to cancel out
+die Hausapotheke, Hausapotheken | medicine cabinet
+aufblasen | to inflate, blow up
+wirkungslos | ineffective
+die Übelkeit | nausea
+der Reizdarm | irritable bowel (syndrome)
+zwingend | necessarily
+werben für (warb) | to promote, advertise
+absetzen (abgesetzt) | here: to stop taking
+die Nebenwirkung, Nebenwirkungen | side effect
+bloß | mere
+jemandem etwas einreden (eingeredet) | to talk someone into believing something
+jemandem etwas ausreden (ausgeredet) | to talk someone out of something
+der Zeuge, Zeugen | witness
+verschweigen | to conceal, keep quiet about
+unbequem | uncomfortable, inconvenient
+rechtlich | legally
+==questions==
+? Was bewies der Versuch mit Naloxon von 1978?
+- Dass Patienten ihre Schmerzen nur vorgetäuscht hatten.
+- Dass Naloxon ein besonders starkes Schmerzmittel ist.
+* Dass hinter der Placebowirkung ein körperlicher Vorgang steckt.
+! "Wo sich etwas blockieren lässt, muss vorher etwas gewesen sein": the opioid blocker brought the pain back.
+? Wo liegt laut Text die Grenze des Placebos?
+* Es bessert das Befinden, aber nicht die körperliche Ursache.
+- Es wirkt nur bei Menschen, die belogen werden.
+- Es hilft bei Asthma, aber nicht bei Schmerzen.
+! After the empty asthma spray patients felt better, but "Deutlich weiter wurden die Atemwege jedoch nur nach dem echten."
+? Was zeigte der Londoner Versuch über die Nebenwirkungen?
+- Die Teilnehmer hatten sie vollständig erfunden.
+* Sie waren echt, kamen aber meist nicht vom Wirkstoff.
+- Sie traten nur in den Monaten ohne Tabletten auf.
+! "Die Beschwerden waren nicht eingebildet. Eingebildet war nur ihre Ursache."
+? Warum fühlt sich die Apothekerin am Ende nicht als Betrügerin?
+- Weil Herr Kaminski den Unterschied nicht bemerkt hat.
+- Weil die rote Tablette in Wahrheit stärker ist.
+* Weil er alles wusste und trotzdem die rote wollte.
+! She told him everything, "auch das mit der Farbe", and he asked for red ones "in denen das Gleiche drin ist".

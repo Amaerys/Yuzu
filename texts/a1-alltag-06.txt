@@ -1,0 +1,80 @@
+title: Nummer 88
+title_en: Number 88
+level: A1
+kind: mystery
+intro: At the city office they call 87, then 89. Somebody was here before you.
+grammar: war · mein, meine · nicht von mir
+---
+Ich habe die Nummer 88. || I have number 88.
+Im Bürgeramt ist es warm und still. || In the city office it is warm and quiet.
+Vierzig Leute sitzen hier, und niemand spricht. || Forty people are sitting here and nobody speaks.
+Ich bin neu in der Stadt und muss mich anmelden. || I am new in the city and need to register my address.
+
+An der Wand hängt ein Bildschirm. || A screen hangs on the wall.
+85. 86. 87. Ich stehe auf. || 85. 86. 87. I stand up.
+Dann kommt die 89. || Then comes 89.
+
+Das ist falsch! Ich gehe in Zimmer vier. || That is wrong! I go into room four.
+„Entschuldigung“, sage ich. „Ich habe die 88.“ || "Excuse me," I say. "I have number 88."
+
+Der Mann schaut in seinen Computer. || The man looks at his computer.
+„Die 88 war schon da“, sagt er. || "Number 88 has already been here," he says.
+„Um neun Uhr. Herr Darwish.“ || "At nine o'clock. Mr Darwish."
+
+„Aber ich bin Herr Darwish!“ || "But I am Mr Darwish!"
+
+„Schön“, sagt der Mann. „Dann ist ja alles fertig.“ || "Lovely," says the man. "Then everything is done."
+Er gibt mir ein Papier und ruft: „Der Nächste, bitte!“ || He gives me a paper and calls: "Next, please!"
+
+Ich stehe im Flur und lese das Papier. || I stand in the corridor and read the paper.
+Mein Name ist richtig. || My name is correct.
+Meine Straße ist richtig, mein Geburtsdatum auch. || My street is correct, my date of birth too.
+Unten ist eine Unterschrift. || At the bottom there is a signature.
+Sie ist schön und klar. || It is beautiful and clear.
+Aber sie ist nicht von mir. || But it is not mine.
+==words==
+die Nummer, Nummern | number
+das Bürgeramt, Bürgerämter | local city office for residents
+still | quiet, silent
+niemand | nobody
+sprechen (spricht) | to speak
+die Stadt, Städte | city, town
+sich anmelden (ich muss mich anmelden) | to register (your address)
+die Wand, Wände | wall
+hängen (hängt) | to hang
+der Bildschirm, Bildschirme | screen
+aufstehen (ich stehe auf) | to stand up; to get up
+falsch | wrong
+schauen in (schaut in) | to look at, into
+schon da | already here
+war | was
+fertig | done, finished
+geben (gibt mir) | to give (gives me)
+das Papier, Papiere | paper, document
+rufen (ruft) | to call
+der Nächste | the next (person)
+der Flur, Flure | corridor
+richtig | right, correct
+das Geburtsdatum, Geburtsdaten | date of birth
+unten | at the bottom, below
+die Unterschrift, Unterschriften | signature
+klar | clear
+von mir | from me, by me, mine
+==questions==
+? Warum geht er in Zimmer vier?
+* Seine Nummer kommt nicht.
+- Der Mann ruft seinen Namen.
+- Er sucht einen Freund.
+! After 87 "kommt die 89". His 88 is missing.
+? Was sagt der Mann über die Nummer 88?
+- Sie kommt um neun Uhr.
+- Sie ist für morgen.
+* Sie war heute schon da.
+! "Die 88 war schon da. Um neun Uhr."
+? Was ist auf dem Papier falsch?
+- Der Name
+* Die Unterschrift
+- Die Straße
+! "Aber sie ist nicht von mir." Someone else signed for him.
+==note==
+After you move into a flat in Germany you must register your address (die Anmeldung) within two weeks. You need your ID and a form signed by the landlord.

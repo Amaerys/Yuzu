@@ -1,0 +1,84 @@
+title: Zwölf Sekunden
+title_en: Twelve seconds
+level: A2
+kind: mystery
+intro: The lights go out on the night shift, and in the dark somebody takes the doctor's hand.
+grammar: Perfekt with sein · numbers · hatte, war, konnte
+---
+Um 2:14 Uhr ist auf der ganzen Station das Licht ausgegangen. || At 2:14 the lights went out on the whole ward.
+Ich war gerade im Flur und konnte nichts mehr sehen. || I was in the corridor just then and could not see a thing.
+
+„Der Notstrom kommt gleich“, habe ich laut gesagt. || "The emergency power will come on in a moment," I said out loud.
+Dann habe ich gezählt: eins, zwei, drei. || Then I counted: one, two, three.
+
+Bei fünf hat jemand meine Hand genommen. || At five someone took my hand.
+Die Hand war klein, alt und warm. || The hand was small, old and warm.
+
+„Keine Angst, junger Mann“, hat eine Stimme gesagt. || "Don't be afraid, young man," said a voice.
+„Das dauert nur einen Moment.“ || "It only takes a moment."
+
+Bei zwölf ist das Licht wieder angegangen. || At twelve the lights came back on.
+Der Flur war leer. || The corridor was empty.
+
+Zusammen mit der Pflegerin Tanja bin ich in alle Zimmer gegangen. || Together with Tanja, the nurse, I went into every room.
+Die Patienten haben geschlafen, und alle Geräte haben funktioniert. || The patients were asleep, and all the devices were working.
+Nur die Kaffeemaschine hatte keinen Notstrom. || Only the coffee machine had no emergency power.
+
+„Wer hat hier so kleine, warme Hände?“, habe ich gefragt. || "Who has such small, warm hands here?" I asked.
+
+Dann habe ich ihr alles erzählt, und Tanja hat gelächelt. || Then I told her everything, and Tanja smiled.
+
+„Frau Böhm in Zimmer sechs ist 91“, hat sie gesagt. || "Mrs Böhm in room six is 91," she said.
+„Sie war hier vierzig Jahre lang Nachtschwester.“ || "She was a night nurse here for forty years."
+
+Ich habe die Tür von Zimmer sechs ganz leise aufgemacht. || I opened the door of room six very quietly.
+Frau Böhm war im Bett und hatte die Augen zu. || Mrs Böhm was in bed and had her eyes closed.
+
+„Sie schläft“, habe ich geflüstert. || "She is asleep," I whispered.
+
+„Natürlich“, hat Tanja gesagt. „Mit Schuhen.“ || "Of course," said Tanja. "With her shoes on."
+==words==
+ausgehen (ist ausgegangen) | to go out (light)
+gerade | just then
+der Flur, Flure | corridor
+der Notstrom | emergency power
+gleich | in a moment
+laut | loud, out loud
+zählen (gezählt) | to count
+jemand | someone
+Keine Angst. | Don't be afraid.
+die Stimme, Stimmen | voice
+dauern (dauert) | to take (time)
+angehen (ist angegangen) | to come on (light)
+leer | empty
+die Pflegerin, Pflegerinnen | nurse (woman)
+das Gerät, Geräte | device
+funktionieren (funktioniert) | to work
+die Kaffeemaschine, Kaffeemaschinen | coffee machine
+erzählen (erzählt) | to tell
+lächeln (gelächelt) | to smile
+die Nachtschwester, Nachtschwestern | night nurse
+leise | quiet, quietly
+aufmachen (aufgemacht) | to open
+die Augen zu haben (hatte … zu) | to have one's eyes closed
+flüstern (geflüstert) | to whisper
+natürlich | of course
+der Schuh, Schuhe | shoe
+==questions==
+? Was ist in den zwölf Sekunden passiert?
+- Der Arzt ist im Dunkeln hingefallen.
+* Jemand hat den Arzt beruhigt.
+- Alle Patienten sind aufgewacht.
+! "Bei fünf hat jemand meine Hand genommen" and "Keine Angst, junger Mann".
+? Was hat nach zwölf Sekunden noch nicht funktioniert?
+- Das Licht im Flur.
+- Die Geräte der Patienten.
+* Die Kaffeemaschine.
+! "Nur die Kaffeemaschine hatte keinen Notstrom."
+? Warum hat Frau Böhm Schuhe an?
+* Sie war gerade noch im Flur.
+- Sie möchte am Morgen nach Hause.
+- Sie hat im Bett kalte Füße.
+! "Sie war hier vierzig Jahre lang Nachtschwester." She did one more short shift and is only pretending to sleep.
+==note==
+Light goes "an" and "aus": Das Licht ist ausgegangen. Das Licht ist wieder angegangen.

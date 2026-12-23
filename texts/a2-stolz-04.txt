@@ -1,0 +1,100 @@
+title: Der Cousin mit den Komplimenten
+title_en: The cousin with the compliments
+level: A2
+kind: classic
+series: Stolz und Vorurteil (leicht erzählt)
+part: 4
+author: Jane Austen
+year: 1813
+adapted: frei und gekürzt nacherzählt
+intro: The man who will inherit the house comes to dinner, and he has practised for it.
+grammar: wenn/dass clauses · modal verbs · dative verbs (gehören, einfallen)
+---
+„Heute Abend kommt ein Gast“, sagt Herr Bennet beim Frühstück. || "A guest is coming this evening," says Mr Bennet at breakfast.
+„Es ist mein Cousin, Herr Collins. Er ist Pfarrer. || "It's my cousin, Mr Collins. He is a clergyman.
+Wenn ich tot bin, gehört ihm dieses Haus. || When I'm dead, this house will belong to him.
+Er kann euch dann vor die Tür setzen, wann immer er will.“ || Then he can throw you out whenever he wants."
+
+„Sprich nicht von diesem schrecklichen Menschen!“, ruft seine Frau. || "Don't talk about that dreadful man!" cries his wife.
+
+Herr Bennet liest einen Brief von Collins vor. || Mr Bennet reads out a letter from Collins.
+Der Brief ist sehr lang und sehr höflich. || The letter is very long and very polite.
+Collins entschuldigt sich, weil er das Haus später bekommt. || Collins apologises because he will get the house later.
+„Ist er ein kluger Mann, Papa?“, fragt Elizabeth. || "Is he a clever man, Papa?" asks Elizabeth.
+
+„Ich glaube nicht, mein Kind. Ich freue mich schon sehr auf ihn.“ || "I don't think so, my child. I'm looking forward to him very much."
+
+Collins ist jung, dick und immer ernst. || Collins is young, fat and always serious.
+Er lobt das Zimmer, den Tisch und die Suppe. || He praises the room, the table and the soup.
+Am meisten aber lobt er Lady Catherine de Bourgh. || But most of all he praises Lady Catherine de Bourgh.
+Die reiche alte Dame hat ihm seine Stelle gegeben. || The rich old lady gave him his post.
+
+„Lady Catherine war sogar schon in meinem Haus!“, erzählt er stolz. || "Lady Catherine has even been in my house!" he says proudly.
+„Sie hat in meinen Schrank gesehen und ein neues Brett empfohlen.“ || "She looked into my cupboard and recommended a new shelf."
+
+„Ein Brett!“, sagt Herr Bennet. „Wie freundlich von ihr.“ || "A shelf!" says Mr Bennet. "How kind of her."
+
+„Ich mache ihr gern kleine Komplimente“, sagt Collins. || "I like to pay her little compliments," says Collins.
+
+„Das können Sie bestimmt sehr gut“, sagt Herr Bennet. || "I'm sure you do that very well," says Mr Bennet.
+„Fallen sie Ihnen sofort ein, oder üben Sie vorher zu Hause?“ || "Do they come to you on the spot, or do you practise at home first?"
+
+„Meistens sofort. Aber manchmal schreibe ich abends ein paar auf. || "Mostly on the spot. But sometimes I write a few down in the evening.
+Es darf natürlich niemand merken, dass ich geübt habe.“ || Of course nobody must notice that I have practised."
+
+Herr Bennet trinkt seinen Wein und ist sehr zufrieden. || Mr Bennet drinks his wine and is very content.
+Sein Cousin ist noch dümmer als sein Brief. || His cousin is even more foolish than his letter.
+
+Nach dem Essen spricht Collins allein mit Frau Bennet. || After dinner Collins speaks to Mrs Bennet alone.
+Er möchte eine von ihren Töchtern heiraten, am liebsten Jane. || He would like to marry one of her daughters, preferably Jane.
+So bleibt das Haus in der Familie. || That way the house will stay in the family.
+„Jane ist vielleicht bald verlobt“, sagt Frau Bennet schnell. || "Jane may soon be engaged," Mrs Bennet says quickly.
+„Aber Elizabeth ist noch frei.“ || "But Elizabeth is still free."
+
+Collins sieht kurz ins Feuer und denkt nach. || Collins looks into the fire for a moment and thinks.
+Nach drei Sekunden liebt er Elizabeth. || Three seconds later he loves Elizabeth.
+==words==
+der Gast, Gäste | guest
+der Pfarrer, Pfarrer | clergyman, vicar
+gehören + Dativ (gehört) | to belong to
+vor die Tür setzen | to throw out (of a house)
+vorlesen (liest vor) | to read out
+höflich | polite
+sich entschuldigen (entschuldigt sich) | to apologise
+klug | clever
+sich freuen auf (freue mich auf) | to look forward to
+loben (lobt) | to praise
+am meisten | most of all
+die Stelle, Stellen | post, job
+sogar | even
+stolz | proud, proudly
+der Schrank, Schränke | cupboard
+das Brett, Bretter | shelf, board
+empfehlen (empfohlen) | to recommend
+das Kompliment, Komplimente | compliment
+bestimmt | surely, certainly
+einfallen (fallen ein) + Dativ | to occur to someone
+üben (geübt) | to practise
+vorher | beforehand
+meistens | mostly
+aufschreiben (schreibe auf) | to write down
+zufrieden | content, satisfied
+am liebsten | preferably, most of all
+verlobt | engaged (to marry)
+nachdenken (denkt nach) | to think, reflect
+==questions==
+? Warum freut sich Herr Bennet auf seinen Cousin?
+- Collins bringt der Familie viel Geld mit.
+- Collins ist ein kluger und lustiger Mann.
+* Collins ist dumm, und Herr Bennet lacht gern.
+! "Ich glaube nicht, mein Kind. Ich freue mich schon sehr auf ihn." He hopes to laugh at him.
+? Was soll niemand über die Komplimente wissen?
+* Collins schreibt manche schon vorher auf.
+- Collins sagt sie nur zu reichen Damen.
+- Collins hat sie von Lady Catherine gelernt.
+! "Es darf natürlich niemand merken, dass ich geübt habe."
+? Warum möchte Collins jetzt Elizabeth heiraten?
+- Er hat sie schon vor dem Essen geliebt.
+* Jane ist vielleicht nicht mehr frei.
+- Lady Catherine hat sie ihm empfohlen.
+! "Jane ist vielleicht bald verlobt … Aber Elizabeth ist noch frei." He needs three seconds to change his mind.

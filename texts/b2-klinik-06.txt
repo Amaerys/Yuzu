@@ -1,0 +1,99 @@
+title: Das Fenster
+title_en: The window
+level: B2
+kind: hospital
+intro: Eight people discuss what a silent woman wants, and the answer is in her own handwriting.
+grammar: Konjunktiv II for a presumed will · passive · nominal style
+---
+Um den Tisch saßen acht Personen, und die neunte, um die es ging, lag zwei Türen weiter am Beatmungsgerät. || Eight people sat around the table, and the ninth, the one it was all about, lay two doors away on a ventilator.
+Elisabeth Harms, 79, ehemalige Klavierlehrerin, hatte vor zwölf Tagen eine schwere Hirnblutung erlitten. || Elisabeth Harms, 79, a former piano teacher, had suffered a severe brain haemorrhage twelve days earlier.
+Die Neurologin fasste zusammen, dass eine Rückkehr des Bewusstseins nach menschlichem Ermessen nicht mehr zu erwarten sei. || The neurologist summed up that, as far as anyone can judge, a return of consciousness was no longer to be expected.
+Zwei Untersuchungen und eine unabhängige Zweitmeinung seien zu demselben Ergebnis gekommen. || Two examinations and an independent second opinion, she said, had come to the same result.
+
+Auf dem Tisch lag die Patientenverfügung, vier Seiten, unterschrieben vor sechs Jahren. || On the table lay the living will, four pages, signed six years ago.
+Künstliche Beatmung und Ernährung wurden darin für den Fall abgelehnt, dass sie das Bewusstsein aller Wahrscheinlichkeit nach nie wiedererlangen werde. || In it, artificial ventilation and feeding were refused in the event that she would in all probability never regain consciousness.
+„Damit ist die Sache doch klar“, sagte der Oberarzt der Intensivstation. || "Then the matter is clear," said the senior physician of the intensive care unit.
+„Klar ist hier gar nichts“, sagte ihr Sohn Martin. || "Nothing at all is clear here," said her son Martin.
+
+Er war als Bevollmächtigter eingesetzt und durfte also für sie sprechen. || He had been appointed as her authorised representative and so was allowed to speak for her.
+„Dieses Formular hat sie im Wartezimmer angekreuzt, zwischen zwei Zeitschriften“, sagte er. || "She ticked the boxes on that form in a waiting room, between two magazines," he said.
+„Meine Mutter hat ihr ganzes Leben lang nie aufgegeben.“ || "My mother has never given up in her whole life."
+„Ich will, dass alles getan wird, was möglich ist.“ || "I want everything that is possible to be done."
+
+Die Moderatorin des Ethikkomitees ließ den Satz eine Weile stehen. || The moderator of the ethics committee let the sentence stand for a while.
+Dann erinnerte sie daran, dass das Komitee nichts entscheiden, sondern nur eine Empfehlung geben könne. || Then she reminded everyone that the committee could not decide anything but only give a recommendation.
+„Herr Harms, ich frage Sie nicht, was Sie wollen, denn das haben Sie deutlich gesagt.“ || "Mr Harms, I'm not asking you what you want, because you have said that clearly."
+„Ich frage Sie, was Ihre Mutter sagen würde, wenn sie sich für fünf Minuten zu uns setzen könnte.“ || "I'm asking you what your mother would say if she could sit down with us for five minutes."
+
+Er öffnete den Mund und schloss ihn wieder. || He opened his mouth and closed it again.
+„Sie würde fragen, warum acht Leute über sie reden und keiner das Fenster aufmacht“, sagte er dann. || "She would ask why eight people are talking about her and nobody is opening the window," he said then.
+Einige lächelten, er nicht. || Some smiled; he didn't.
+
+Die Pflegerin, die Frau Harms in den Nächten betreute, hatte bisher geschwiegen. || The nurse who looked after Ms Harms at night had been silent until now.
+„Haben Sie die letzte Seite gelesen?“, fragte sie leise. || "Have you read the last page?" she asked quietly.
+Dort, unter der Unterschrift, standen drei handgeschriebene Zeilen, die im Scan der Akte abgeschnitten waren. || There, under the signature, were three handwritten lines that had been cut off in the scan in the file.
+Martin Harms las sie laut vor. || Martin Harms read them aloud.
+„Falls Martin sagt, ich hätte nie aufgegeben: Aufhören ist etwas anderes.“ || "In case Martin says I never gave up: stopping is something different."
+„Jedes Stück hat einen letzten Takt, und danach nimmt man die Hände von den Tasten.“ || "Every piece has a last bar, and after that you take your hands off the keys."
+
+Lange sagte niemand etwas. || For a long time nobody said anything.
+Schließlich empfahl das Komitee einstimmig, das Therapieziel zu ändern. || Finally the committee unanimously recommended changing the goal of treatment.
+Die Beatmung solle beendet werden, Atemnot und Unruhe werde man mit Medikamenten zuverlässig lindern. || Ventilation was to be ended; breathlessness and restlessness would be reliably relieved with medication.
+Ein Gericht müsse nicht eingeschaltet werden, da sich der Bevollmächtigte und die Ärzte über den Willen der Patientin einig seien. || A court did not need to be involved, since the representative and the doctors agreed on what the patient wanted.
+„Sind wir uns einig?“, fragte die Moderatorin. || "Are we agreed?" asked the moderator.
+Martin Harms nickte, stand auf und ging hinüber zu Zimmer sieben. || Martin Harms nodded, stood up and went over to room seven.
+
+Als die Pflegerin eine Viertelstunde später nach ihnen sah, saß er neben dem Bett und hielt die Hand seiner Mutter. || When the nurse looked in on them a quarter of an hour later, he was sitting beside the bed, holding his mother's hand.
+Es war kalt im Zimmer, denn das Fenster stand weit offen. || It was cold in the room, because the window was wide open.
+==words==
+das Beatmungsgerät, Beatmungsgeräte | ventilator
+ehemalig | former
+die Hirnblutung, Hirnblutungen | brain haemorrhage
+erleiden (erlitten) | to suffer
+zusammenfassen (fasste zusammen) | to sum up
+das Bewusstsein | consciousness
+nach menschlichem Ermessen | as far as anyone can judge
+die Patientenverfügung, Patientenverfügungen | living will, advance directive
+künstlich | artificial
+aller Wahrscheinlichkeit nach | in all probability
+wiedererlangen | to regain
+der Bevollmächtigte, Bevollmächtigten | authorised representative
+einsetzen als (eingesetzt) | to appoint as
+ankreuzen (angekreuzt) | to tick, mark with a cross
+aufgeben (aufgegeben) | to give up
+das Ethikkomitee, Ethikkomitees | ethics committee
+die Empfehlung, Empfehlungen | recommendation
+betreuen | to look after
+die Akte, Akten | file
+abschneiden (abgeschnitten) | to cut off
+der Takt, Takte | here: bar (in music)
+die Taste, Tasten | key (of a piano)
+einstimmig | unanimous(ly)
+das Therapieziel, Therapieziele | goal of treatment
+lindern | to relieve
+die Unruhe | restlessness
+einschalten (eingeschaltet) | here: to bring in, involve
+sich einig sein | to agree
+==questions==
+? Welche Aufgabe hat das Ethikkomitee?
+- Es entscheidet anstelle der Familie.
+- Es prüft, ob die Diagnose stimmt.
+* Es gibt den Beteiligten einen Rat.
+! "... dass das Komitee nichts entscheiden, sondern nur eine Empfehlung geben könne."
+? Was will die Moderatorin mit ihrer Frage erreichen?
+* Der Sohn soll den Willen der Mutter ausdrücken, nicht seinen.
+- Der Sohn soll zugeben, dass er das Formular nicht kennt.
+- Der Sohn soll seine Rolle an das Komitee abgeben.
+! "Ich frage Sie, was Ihre Mutter sagen würde, wenn sie sich für fünf Minuten zu uns setzen könnte."
+? Warum kannten die meisten die drei Zeilen nicht?
+- Die Pflegerin hatte sie absichtlich verschwiegen.
+* In der Kopie der Akte fehlten sie.
+- Der Sohn hatte sie vor der Sitzung entfernt.
+! "... drei handgeschriebene Zeilen, die im Scan der Akte abgeschnitten waren."
+? Was zeigt das offene Fenster am Schluss?
+- Die Pflegerin hat vergessen, es zu schließen.
+- Der Sohn ärgert sich über die Entscheidung.
+* Der Sohn handelt jetzt so, wie sie es gewollt hätte.
+! Earlier: "Sie würde fragen, warum ... keiner das Fenster aufmacht." Now "das Fenster stand weit offen."
+==note==
+In Germany a valid Patientenverfügung that fits the situation is binding. The Bevollmächtigte (chosen by the patient) or Betreuer (appointed by a court) must express the patient's will, not their own. The Betreuungsgericht is needed for such decisions when they and the doctor disagree about that will.

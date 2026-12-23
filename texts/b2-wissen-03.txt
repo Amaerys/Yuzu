@@ -1,0 +1,96 @@
+title: Bitte nicht gähnen
+title_en: Please don't yawn
+level: B2
+kind: knowledge
+intro: You have done it all your life, you may do it before the end of this page, and nobody knows for sure why.
+grammar: Konjunktiv I in hypotheses · conditional sentences without wenn · passive
+---
+Wahrscheinlich werden Sie gähnen, bevor Sie diesen Text zu Ende gelesen haben. || You will probably yawn before you have read this text to the end.
+Nehmen Sie es nicht persönlich, ich tue es auch nicht. || Don't take it personally; I won't either.
+Schon das Wort genügt bei vielen Menschen. || With many people the word alone is enough.
+
+Fangen wir mit der Erklärung an, die fast jeder kennt: Man gähne, weil dem Gehirn Sauerstoff fehle. || Let's begin with the explanation that almost everyone knows: that you yawn because the brain is short of oxygen.
+Sie klingt vernünftig, steht in unzähligen Ratgebern und ist höchstwahrscheinlich falsch. || It sounds sensible, it is in countless advice books, and it is most probably wrong.
+1987 ließ der amerikanische Psychologe Robert Provine Studierende verschiedene Gasgemische einatmen. || In 1987 the American psychologist Robert Provine had students breathe in various gas mixtures.
+Mit mehr Kohlendioxid atmeten sie schneller, aber sie gähnten nicht häufiger, und reiner Sauerstoff machte das Gähnen auch nicht seltener. || With more carbon dioxide they breathed faster, but they did not yawn more often, and pure oxygen did not make yawning any rarer either.
+Selbst körperliche Anstrengung, bei der sie doppelt so schnell atmeten, änderte daran nichts. || Even physical exertion, during which they breathed twice as fast, changed nothing.
+Außerdem gähnen schon Ungeborene im Mutterleib, wo es bekanntlich keine Luft gibt. || Besides, even unborn babies yawn in the womb, where, as we know, there is no air.
+
+Gut belegt ist dagegen, wann wir gähnen, nämlich vor allem bei Übergängen. || What is well documented, on the other hand, is when we yawn, namely above all at transitions.
+Wir tun es nach dem Aufwachen, vor dem Einschlafen und immer dann, wenn unsere Aufmerksamkeit nachlässt, obwohl wir wach bleiben müssten. || We do it after waking up, before falling asleep, and whenever our attention slackens although we ought to stay awake.
+Aber auch manche Sportler gähnen vor dem Wettkampf, und Hunde tun es häufig, wenn sie angespannt sind. || But some athletes also yawn before a competition, and dogs often do it when they are tense.
+Mit Langeweile allein lässt sich das nicht erklären. || That can't be explained by boredom alone.
+
+Was also bringt es? || So what is it good for?
+Eine Gruppe von Forschern vermutet, das Gähnen kühle das Gehirn. || One group of researchers suspects that yawning cools the brain.
+Für diese These spricht, dass in Versuchen weniger gegähnt wurde, wenn die Teilnehmer sich etwas Kaltes an die Stirn hielten. || One thing in favour of this theory is that in experiments there was less yawning when the participants held something cold to their foreheads.
+Kritiker wenden ein, der Effekt sei winzig und lasse sich auch mit Müdigkeit erklären. || Critics object that the effect is tiny and can also be explained by tiredness.
+Andere nehmen an, das Gähnen mache uns wacher, doch auch dafür sind die Messungen widersprüchlich. || Others assume that yawning makes us more awake, but for that, too, the measurements are contradictory.
+Vielleicht hat es sogar mehrere Aufgaben oder heute gar keine mehr. || Perhaps it even has several functions, or no longer has any at all today.
+
+Noch rätselhafter ist die Ansteckung. || Even more puzzling is the contagion.
+Je nach Studie gähnt etwa die Hälfte der Erwachsenen mit, wenn sie andere gähnen sieht, während kleine Kinder erstaunlich unempfindlich dafür sind. || Depending on the study, about half of adults yawn along when they see others yawning, whereas small children are surprisingly insensitive to it.
+Ansteckend wirkt es erst ab einem Alter von etwa vier oder fünf Jahren. || It only becomes contagious from the age of about four or five.
+Daraus wurde geschlossen, das Mitgähnen sei ein Zeichen von Mitgefühl, und tatsächlich fanden einige Forscher, dass man sich bei Verwandten und Freunden leichter ansteckt als bei Fremden. || From this it was concluded that yawning along is a sign of empathy, and indeed some researchers found that you catch it more easily from relatives and friends than from strangers.
+Andere Untersuchungen konnten den Zusammenhang nicht bestätigen. || Other studies could not confirm the connection.
+Vielleicht schauen wir vertrauten Gesichtern nur genauer zu. || Perhaps we simply watch familiar faces more closely.
+
+Für die Klinik gilt eine einfache Regel. || For the hospital a simple rule applies.
+Wer gähnt, ist fast immer nur müde. || Anyone who yawns is almost always just tired.
+Tritt das Gähnen aber ohne Müdigkeit und auffallend oft auf, kann es zum Beispiel an einem Medikament liegen, etwa an bestimmten Antidepressiva, oder selten an einer Krankheit des Gehirns. || But if yawning occurs without tiredness and strikingly often, the cause can be a medicine, for example, such as certain antidepressants, or rarely a disease of the brain.
+
+Der Stand der Wissenschaft lautet also: Wir gähnen, seit es uns gibt, und wissen nicht genau, warum. || So the state of science is this: we have been yawning for as long as we have existed, and we don't know exactly why.
+Sollten Sie bis hierher durchgehalten haben, ohne zu gähnen, sind Sie entweder sehr ausgeschlafen oder jünger als vier. || If you have held out this far without yawning, you are either very well rested or younger than four.
+==words==
+gähnen | to yawn
+unzählig | countless
+der Ratgeber, Ratgeber | advice book
+das Gasgemisch, Gasgemische | gas mixture
+das Kohlendioxid | carbon dioxide
+das Ungeborene, Ungeborenen | unborn baby
+der Mutterleib | womb
+bekanntlich | as is well known
+belegt | documented, supported by evidence
+der Übergang, Übergänge | transition
+nachlassen (lässt nach) | to slacken, ease off
+der Wettkampf, Wettkämpfe | competition
+angespannt | tense
+die These, Thesen | theory, claim
+sprechen für (spricht für) | to speak in favour of
+einwenden (wenden ein) | to object
+winzig | tiny
+widersprüchlich | contradictory
+rätselhaft | puzzling
+die Ansteckung, Ansteckungen | contagion, infection
+unempfindlich für | insensitive to
+schließen aus (geschlossen) | to conclude from
+das Mitgefühl | empathy, sympathy
+vertraut | familiar
+auftreten (tritt auf) | to occur, appear
+auffallend | strikingly
+liegen an | to be due to
+durchhalten (durchgehalten) | to hold out
+ausgeschlafen | well rested
+==questions==
+? Was zeigte der Versuch von 1987?
+- Mehr Kohlendioxid löst sofort Gähnen aus.
+- Reiner Sauerstoff lässt das Gähnen verschwinden.
+* Die Zusammensetzung der Luft ändert am Gähnen nichts.
+! "... aber sie gähnten nicht häufiger, und reiner Sauerstoff machte das Gähnen auch nicht seltener."
+? Welche Aussage gilt laut Text als gut gesichert?
+* Wir gähnen oft beim Wechsel zwischen Wachen und Schlafen.
+- Wir gähnen, damit unser Gehirn kühler wird.
+- Wir gähnen, weil wir für andere Mitgefühl empfinden.
+! "Gut belegt ist dagegen, wann wir gähnen, nämlich vor allem bei Übergängen."
+? Was ist am Zusammenhang zwischen Gähnen und Mitgefühl umstritten?
+- Ob Erwachsene sich überhaupt anstecken lassen.
+* Ob Nähe oder nur genaueres Hinsehen die Ursache ist.
+- Ob kleine Kinder schon im Mutterleib gähnen.
+! "Vielleicht schauen wir vertrauten Gesichtern nur genauer zu."
+? Wann sollte man in der Klinik beim Gähnen nachfragen?
+- Wenn jemand nach einer langen Nacht gähnt.
+- Wenn jemand beim Gespräch mitgähnt.
+* Wenn jemand oft gähnt, ohne müde zu sein.
+! "Tritt das Gähnen aber ohne Müdigkeit und auffallend oft auf, kann es zum Beispiel an einem Medikament liegen ..."
+==note==
+Watch the verbs that mark how sure someone is: es ist belegt (proven), man vermutet / nimmt an (suspected), Kritiker wenden ein (objection). After them, Konjunktiv I (kühle, sei) keeps the writer neutral.

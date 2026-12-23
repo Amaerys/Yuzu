@@ -1,0 +1,84 @@
+title: Das letzte Brot
+title_en: The last loaf
+level: A1
+kind: funny
+intro: Sunday, noon, an empty fridge. And where have all the people gone?
+grammar: ist zu, ist offen · alle, niemand · vor mir, im Regal
+---
+Es ist Sonntag, zwölf Uhr. || It is Sunday, twelve o'clock.
+Ich habe Hunger, aber mein Kühlschrank ist leer. || I am hungry, but my fridge is empty.
+Nur eine Zitrone liegt da. || Only a lemon is lying there.
+Kein Problem, denke ich. Ich gehe einkaufen. || No problem, I think. I'll go shopping.
+
+Der Supermarkt ist zu. || The supermarket is closed.
+Der zweite Supermarkt ist auch zu. || The second supermarket is closed too.
+Die Bäckerei ist nur bis elf Uhr offen. || The bakery is only open until eleven.
+Die Straße ist leer. Wo sind die Leute? || The street is empty. Where are all the people?
+
+Da kommt ein Mann mit Hund. || Then a man with a dog comes along.
+„Entschuldigung, ist etwas passiert?“, frage ich. || "Excuse me, has something happened?" I ask.
+
+„Ja“, sagt er. „Heute ist Sonntag.“ || "Yes," he says. "Today is Sunday."
+
+„Und wo kaufe ich Brot?“ || "And where do I buy bread?"
+
+„An der Tankstelle.“ || "At the petrol station."
+
+Da sind sie also, die Leute! || So that's where they are, all the people!
+Sie kaufen Milch, Chips und Pizza. || They are buying milk, crisps and pizza.
+Niemand kauft Benzin. || Nobody is buying petrol.
+
+Ich warte zwanzig Minuten. || I wait twenty minutes.
+Im Regal liegt noch ein Brot. || There is still one loaf on the shelf.
+Vor mir steht nur ein Mann. || Only one man is standing in front of me.
+Er nimmt das Brot, bezahlt und geht zur Tür. || He takes the loaf, pays and goes to the door.
+
+Jetzt sehe ich sein Gesicht. || Now I see his face.
+Das ist mein Bäcker. || That is my baker.
+==words==
+letzte | last
+das Brot, Brote | bread, loaf
+der Kühlschrank, Kühlschränke | fridge
+leer | empty
+die Zitrone, Zitronen | lemon
+denken (ich denke) | to think
+einkaufen gehen (ich gehe einkaufen) | to go shopping
+zu | closed
+zweite | second
+bis | until
+offen | open
+Entschuldigung | excuse me, sorry
+ist etwas passiert? | has something happened?
+kaufen (ich kaufe) | to buy
+die Tankstelle, Tankstellen | petrol station, gas station
+also | so
+die Chips (Plural) | crisps, potato chips
+niemand | nobody
+das Benzin | petrol, gas
+warten (ich warte) | to wait
+das Regal, Regale | shelf
+noch | still
+vor mir | in front of me
+stehen (steht) | to stand
+bezahlen (bezahlt) | to pay
+sehen (ich sehe) | to see
+das Gesicht, Gesichter | face
+der Bäcker, Bäcker | baker
+==questions==
+? Warum ist die Straße leer?
+* Es ist Sonntag, und alles ist zu.
+- Es ist Nacht, und alle schlafen.
+- Es ist kalt, und es regnet.
+! "Heute ist Sonntag." That is the whole explanation.
+? Was machen die Leute an der Tankstelle?
+- Sie kaufen Benzin.
+* Sie kaufen Essen.
+- Sie suchen den Bäcker.
+! "Sie kaufen Milch, Chips und Pizza. Niemand kauft Benzin."
+? Warum ist das Ende komisch?
+- Der Bäcker verkauft hier Brot.
+- Der Bäcker hat einen Hund.
+* Der Bäcker hat selbst kein Brot.
+! "Er nimmt das Brot … Das ist mein Bäcker." Even the baker needs the petrol station on a Sunday.
+==note==
+In Germany nearly all shops are closed on Sunday. Petrol stations, shops in big railway stations and some bakeries (for a few hours) are open.

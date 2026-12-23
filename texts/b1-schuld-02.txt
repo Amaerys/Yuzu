@@ -1,0 +1,97 @@
+title: Ein Mann mit einem Knopf
+title_en: A man with one button
+level: B1
+kind: classic
+series: Schuld und Sühne (leicht erzählt)
+part: 2
+author: Fjodor Dostojewski
+year: 1866
+adapted: frei und gekürzt nacherzählt
+intro: In a cellar bar, a drunken civil servant tells a stranger the worst thing he has ever done.
+grammar: Präteritum · Plusquamperfekt · weil, obwohl, während
+---
+Raskolnikow ging nie in Kneipen, aber an diesem Abend stieg er in einen Keller hinunter und bestellte Bier. || Raskolnikow never went to bars, but that evening he went down into a cellar and ordered beer.
+Nach dem ersten Glas wurden seine Gedanken klar. || After the first glass his thoughts became clear.
+„Alles Unsinn“, sagte er sich. „Ich war nur hungrig.“ || "All nonsense," he told himself. "I was just hungry."
+
+Am Nebentisch saß ein Mann von etwa fünfzig Jahren mit einem geschwollenen, gelben Gesicht. || At the next table sat a man of about fifty with a swollen, yellow face.
+An seinem alten schwarzen Frack hing nur noch ein einziger Knopf, und den hatte er sorgfältig zugemacht. || On his old black tailcoat only a single button was left, and he had done it up carefully.
+„Darf ich Sie ansprechen, mein Herr?“, fragte er feierlich. „Marmeladow, Beamter. Ich trinke, weil ich leiden will.“ || "May I address you, sir?" he asked solemnly. "Marmeladow, civil servant. I drink because I want to suffer."
+
+Die anderen Gäste lachten, denn sie kannten seine Reden schon. || The other guests laughed, for they already knew his speeches.
+„Armut ist keine Schande“, fuhr er fort. „Aber das Elend, mein Herr, das Elend ist eine. || "Poverty is no disgrace," he went on. "But misery, sir, misery is one.
+Wer arm ist, hat noch seinen Stolz. Im Elend hat man gar nichts mehr.“ || A poor man still has his pride. In misery you have nothing left at all."
+
+Er erzählte von seiner Frau Katerina Iwanowna, die aus einer guten Familie kam und nun Blut hustete. || He told of his wife Katerina Iwanowna, who came from a good family and was now coughing blood.
+Sie hatte drei kleine Kinder in die Ehe gebracht, und er hatte eine Tochter, Sonja. || She had brought three small children into the marriage, and he had a daughter, Sonja.
+„Vor einem Monat bekam ich meine Stelle zurück! Meine Frau kochte Kaffee mit echter Sahne und nannte mich ihren Schatz.“ || "A month ago I got my post back! My wife made coffee with real cream and called me her darling."
+
+„Und dann?“ || "And then?"
+
+„Dann stahl ich nachts mein eigenes Gehalt aus ihrer Truhe. Seit fünf Tagen trinke ich.“ || "Then one night I stole my own salary out of her trunk. I have been drinking for five days."
+
+Er schwieg eine Weile und sah in sein leeres Glas. || He was silent for a while and looked into his empty glass.
+„Als die Kinder drei Tage nichts gegessen hatten, sagte meine Frau böse Worte zu Sonja. || "When the children had eaten nothing for three days, my wife said cruel words to Sonja.
+Sonja nahm ihr Tuch und ging hinaus, auf die Straße, um das zu verkaufen, was ihr noch geblieben war. || Sonja took her shawl and went out, onto the streets, to sell what she still had left.
+Spät am Abend legte sie dreißig Rubel auf den Tisch, ganz still, und drehte ihr Gesicht zur Wand. || Late in the evening she put thirty roubles on the table, quite silently, and turned her face to the wall.
+Und ich, mein Herr? Ich lag betrunken daneben.“ || And I, sir? I was lying there drunk."
+
+Diesmal lachte niemand. || This time nobody laughed.
+„Heute war ich bei ihr und bat um Geld“, flüsterte Marmeladow. || "I went to see her today and asked for money," whispered Marmeladow.
+„Sie gab mir ihre letzten dreißig Kopeken und sagte kein Wort. Dieses Glas hier, das ist von ihr.“ || "She gave me her last thirty kopecks and didn't say a word. This glass here is from her."
+
+Raskolnikow brachte ihn nach Hause, weil er allein kaum stehen konnte. || Raskolnikow took him home, because he could hardly stand on his own.
+In einem Durchgangszimmer, in dem es nach Rauch und Armut roch, lief eine dünne Frau mit roten Wangen auf und ab. || In a walk-through room that smelled of smoke and poverty, a thin woman with red cheeks was walking up and down.
+„Wo ist das Geld?“, schrie sie, packte ihren Mann an den Haaren und zog ihn durch das Zimmer. || "Where is the money?" she screamed, grabbed her husband by the hair and dragged him across the room.
+„Das tut mir gut, mein Herr!“, rief er, während sein Kopf auf den Boden schlug. „Das ist ein Genuss!“ || "This does me good, sir!" he cried, while his head knocked on the floor. "This is a pleasure!"
+
+Raskolnikow legte heimlich sein letztes Kleingeld auf das Fensterbrett und ging. || Raskolnikow secretly put the last of his change on the windowsill and left.
+Schon auf der Treppe ärgerte er sich darüber, weil er das Geld selbst brauchte. || He was annoyed about it before he was even down the stairs, because he needed the money himself.
+„Sie haben ja ihre Sonja“, dachte er bitter. „Sie haben geweint, und dann haben sie sich daran gewöhnt. Der Mensch gewöhnt sich an alles.“ || "After all, they have their Sonja," he thought bitterly. "They wept, and then they got used to it. Man gets used to everything."
+==words==
+der Knopf, Knöpfe | button
+die Kneipe, Kneipen | bar, pub
+geschwollen | swollen
+der Frack, Fräcke | tailcoat
+sorgfältig | careful(ly)
+jemanden ansprechen | to address someone, start talking to someone
+feierlich | solemn(ly)
+der Beamte, Beamten | civil servant
+leiden | to suffer
+die Armut | poverty
+die Schande | disgrace, shame
+fortfahren (fuhr fort) | to go on, to continue
+das Elend | misery, destitution
+der Stolz | pride
+husten | to cough
+die Ehe, Ehen | marriage
+die Sahne | cream
+stehlen (stahl) | to steal
+das Gehalt, Gehälter | salary
+die Truhe, Truhen | trunk, chest
+das Tuch, Tücher | shawl, cloth
+flüstern | to whisper
+das Durchgangszimmer, - | room that others walk through
+die Wange, Wangen | cheek
+packen | to grab
+der Genuss, Genüsse | pleasure, delight
+heimlich | secret(ly)
+das Kleingeld | small change
+das Fensterbrett, Fensterbretter | windowsill
+sich gewöhnen (an + Akk.) | to get used (to)
+==questions==
+? Woher hatte Marmeladow das Geld, um fünf Tage lang zu trinken?
+- Er hat seinen schwarzen Frack verkauft.
+* Er hat es heimlich seiner Frau weggenommen.
+- Er hat es sich von den Gästen geliehen.
+! "Dann stahl ich nachts mein eigenes Gehalt aus ihrer Truhe. Seit fünf Tagen trinke ich." He is drinking away the wages his family needs.
+? Was tat Marmeladow, als Sonja mit den dreißig Rubeln kam?
+* Er lag betrunken im selben Zimmer.
+- Er nahm das Geld und ging trinken.
+- Er weinte und bat sie um Verzeihung.
+! "Und ich, mein Herr? Ich lag betrunken daneben." That is the shame he cannot stop talking about.
+? Warum ärgert sich Raskolnikow auf der Treppe?
+- Weil Katerina Iwanowna ihn angeschrien hat.
+- Weil Marmeladow ihn belogen hat.
+* Weil er sein letztes Geld verschenkt hat.
+! "Schon auf der Treppe ärgerte er sich darüber, weil er das Geld selbst brauchte."

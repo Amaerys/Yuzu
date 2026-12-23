@@ -1,0 +1,105 @@
+title: Das Nachtbuch
+title_en: The night book
+level: A2
+kind: mystery
+series: Zimmer 13
+part: 7
+intro: Uwe has the key. What he keeps behind the door has been waiting for thirty-two years.
+grammar: Perfekt · Präteritum: war, hatte · dass-Sätze · zwei-Wege-Präpositionen
+---
+In der vierten Nacht haben wir einen neuen Patienten in Zimmer 9. || On the fourth night we have a new patient in room 9.
+Leon ist siebzehn und ist mit dem Snowboard gestürzt. || Leon is seventeen and has had a fall on his snowboard.
+Sein Bauch war im Ultraschall normal, aber er muss eine Nacht bleiben. || His abdomen looked normal on the ultrasound, but he has to stay for one night.
+„Nur die linke Schulter tut weh“, sagt er. „Dabei war sie auf dem Röntgenbild okay.“ || "Only my left shoulder hurts," he says. "Even though it was okay on the X-ray."
+
+Kurz vor drei nimmt Uwe einen Schlüssel aus der Tasche. || Shortly before three Uwe takes a key out of his pocket.
+Wir schieben den Schrank zur Seite, und er öffnet die graue Tür. || We push the cupboard aside, and he opens the grey door.
+
+Ich habe Staub erwartet, aber das Zimmer ist warm und sauber. || I expected dust, but the room is warm and clean.
+Das Bett ist frisch gemacht, und an der Wand ist ein roter Knopf. || The bed is freshly made, and on the wall there is a red button.
+
+„Das machst du?“, frage ich. || "You do this?" I ask.
+
+„Jeden Morgen, nach dem Dienst.“ || "Every morning, after my shift."
+
+Unter dem Bett liegt noch ein Knopf, ein kleiner schwarzer. || Under the bed there is another button, a small black one.
+„Der ist von einem Mantel“, sagt Uwe. „Aber nicht von mir.“ || "That's from a coat," says Uwe. "But not mine."
+Ich stecke ihn in die Tasche. || I put it in my pocket.
+
+Dann nimmt Uwe ein altes Buch aus dem Nachttisch. || Then Uwe takes an old book out of the bedside table.
+Es ist das Nachtbuch von 1994, und ich lese die letzte Seite. || It is the night book from 1994, and I read the last page.
+
+„Nacht vom 14. Januar, Zimmer 13, Tobias Winter. || "Night of 14 January, room 13, Tobias Winter.
+3:10 Uhr: Arzt gerufen. || 3:10: Doctor called.
+3:20 Uhr: Arzt wieder gerufen. || 3:20: Doctor called again.
+3:30 Uhr: Arzt zum dritten Mal gerufen. || 3:30: Doctor called for the third time.
+3:55 Uhr: Arzt ist da. Martha Sander.“ || 3:55: Doctor is here. Martha Sander."
+
+„Sie hat gerufen“, sage ich. „Dreimal!“ || "She did call," I say. "Three times!"
+
+„Ich weiß. Ich war dabei“, sagt Uwe. || "I know. I was there," says Uwe.
+„Ich war zwanzig und noch in der Ausbildung. || "I was twenty and still in training.
+Der Chef hat mich gefragt, und ich hatte Angst. || The boss asked me, and I was afraid.
+Ich habe gesagt, dass ich nichts gesehen habe.“ || I said that I hadn't seen anything."
+
+Seine Stimme ist trocken wie immer, aber seine Hände zittern. || His voice is dry as always, but his hands are shaking.
+
+„Und wer war der Arzt?“ || "And who was the doctor?"
+
+„Das muss er dir selbst sagen.“ || "He has to tell you that himself."
+
+In der hinteren Wand ist eine zweite Tür. || In the back wall there is a second door.
+Dahinter höre ich Schritte, langsam und leise. || Behind it I hear footsteps, slow and quiet.
+Uwe sieht auf die Uhr. || Uwe looks at the clock.
+„Sie ist pünktlich“, sagt er. || "She's on time," he says.
+==words==
+stürzen (ist gestürzt) | to fall (badly)
+der Bauch, Bäuche | belly, abdomen
+der Ultraschall | ultrasound
+die Schulter, Schultern | shoulder
+wehtun (tut weh) | to hurt
+dabei | here: even though, and yet
+das Röntgenbild, Röntgenbilder | X-ray image
+der Schlüssel, Schlüssel | key
+die Tasche, Taschen | pocket; bag
+öffnen | to open
+der Staub | dust
+erwarten (hat erwartet) | to expect
+sauber | clean
+frisch | fresh, freshly
+stecken | to put, stick (into something)
+der Nachttisch, Nachttische | bedside table
+das Nachtbuch, Nachtbücher | night book (nurses' record of the night)
+zum dritten Mal | for the third time
+dreimal | three times
+dabei sein (war dabei) | to be there, be present
+die Ausbildung, Ausbildungen | (vocational) training
+trocken | dry
+wie immer | as always
+zittern | to shake, tremble
+hinter- (in der hinteren Wand) | back, rear
+dahinter | behind it
+pünktlich | on time
+==questions==
+? Was beweist das Nachtbuch?
+* Martha hat den Arzt mehr als einmal gerufen.
+- Der Arzt ist sofort zu Tobias gekommen.
+- Martha hat erst um 3:55 Uhr gerufen.
+! "Arzt gerufen … wieder gerufen … zum dritten Mal gerufen."
+? Warum hat Uwe damals nicht die Wahrheit gesagt?
+- Er hat in dieser Nacht nichts gesehen.
+- Martha hat ihn um Hilfe gebeten.
+* Er war jung und hatte Angst vor dem Chef.
+! "Ich war zwanzig und noch in der Ausbildung. Der Chef hat mich gefragt, und ich hatte Angst."
+? Was wissen wir über den schwarzen Knopf?
+- Uwe hat ihn am Morgen verloren.
+* Eine andere Person war mit einem Mantel im Zimmer.
+- Er gehört zu der alten Rufanlage.
+! "Der ist von einem Mantel … Aber nicht von mir."
+? Wer hat wahrscheinlich das siebte Fenster zugemacht (Teil 4)?
+- Frau Kröger, weil ihr kalt war
+* Uwe, weil er morgens das Zimmer macht
+- Leon, weil er schlafen wollte
+! He looks after the room "Jeden Morgen, nach dem Dienst."
+==note==
+"Knopf" is one word for two things: the button you press and the button on a coat.

@@ -1,0 +1,118 @@
+title: Der Geisterpatient
+title_en: The ghost patient
+level: B2
+kind: mystery
+series: Die Akte Lindner
+part: 3
+intro: When a patient exists only on paper, it is usually about money, and this time the money flows the wrong way.
+grammar: Konjunktiv II · passive with "lassen" · genitive · obituary and business letter style
+---
+Wenn ein Patient nur auf dem Papier existiert, geht es fast immer um Geld. || When a patient exists only on paper, it is almost always about money.
+Ein Geisterpatient isst nichts, hustet nicht und lässt sich trotzdem jeden Monat abrechnen. || A ghost patient eats nothing, does not cough and can still be billed for every month.
+Meine neue Theorie lautete daher: Der Chefarzt hatte betrogen. || So my new theory was this: the head physician had committed fraud.
+Sein Motiv lag auf der Hand, denn Chefärzte haben Häuser, Autos und manchmal Schulden. || His motive was obvious, since head physicians have houses, cars and sometimes debts.
+So etwas war mir schon einmal begegnet. || I had come across that kind of thing once before.
+In einer Klinik, deren Namen ich nicht nennen darf, war ein Mann noch drei Jahre nach seiner Beerdigung am Knie operiert worden. || In a hospital whose name I am not allowed to mention, a man had had an operation on his knee three years after his funeral.
+
+Leider ließ sich mein Hauptverdächtiger nicht lange verdächtigen. || Unfortunately my prime suspect could not be suspected for long.
+In einem Leipziger Zeitungsband vom Dezember 1943 fand ich eine Todesanzeige. || In a bound volume of a Leipzig newspaper from December 1943 I found a death notice.
+
+Beim Luftangriff vom 4. Dezember verloren wir unseren verehrten Chefarzt, Herrn Dr. Konrad Harnisch, im sechzigsten Lebensjahr. || In the air raid of 4 December we lost our esteemed head physician, Dr Konrad Harnisch, in the sixtieth year of his life.
+Er war ein Mann der Ordnung und der wenigen Worte. || He was a man of order and of few words.
+Die Belegschaft der Heilstätte Birkenried. || The staff of the Birkenried sanatorium.
+
+1954 war Dr. Harnisch also seit fast elf Jahren tot, was die Leitung eines Sanatoriums erheblich erschwert. || So in 1954 Dr Harnisch had been dead for almost eleven years, which makes running a sanatorium considerably harder.
+Irgendjemand anders musste seinen Stempel besessen haben. || Somebody else must have had his stamp.
+
+Ich ließ Milan die alten Rechnungsbücher aus Karton 88 holen. || I had Milan fetch the old account books from box 88.
+Dort wurde es interessant, soweit Rechnungsbücher das können. || That is where it got interesting, as far as account books can.
+Von Oktober 1931 bis Oktober 1932 hatte eine Krankenkasse für den Patienten Lindner gezahlt, danach stand dort neun Jahre lang nichts. || From October 1931 to October 1932 a health insurer had paid for the patient Lindner; after that there was nothing for nine years.
+Im großen Aufnahmebuch war die Spalte „Abgang“ hinter seinem Namen leer geblieben. || In the big admissions register the column "Departure" after his name had been left empty.
+Auf dem Papier hatte Johannes Lindner die Heilstätte nie verlassen. || On paper, Johannes Lindner had never left the sanatorium.
+
+Im Februar 1942 tauchte er dann plötzlich wieder auf: „Lindner, Zimmer 12, Selbstzahler, bar.“ || Then in February 1942 he suddenly turned up again: "Lindner, room 12, self-paying, cash."
+Von da an wurde sein Bett Monat für Monat bezahlt, pünktlich und ohne eine einzige Ausnahme. || From then on his bed was paid for month after month, punctually and without a single exception.
+Die letzte Zahlung stammte vom 31. März 1945, als in ganz Sachsen vermutlich sonst niemand mehr an Rechnungen dachte. || The last payment dated from 31 March 1945, when probably nobody else in all of Saxony was still thinking about bills.
+Damit war auch meine zweite Theorie erledigt. || That finished off my second theory as well.
+Ein Betrüger lässt sich Geld geben, aber dieser hier brachte welches. || A fraudster has money given to him, but this one brought some.
+
+„Und 1987?“, fragte Milan. || "And 1987?" asked Milan.
+Für das Jahr 1987 gab es keine Rechnung, dafür aber zwei Listen, die einander widersprachen. || For 1987 there was no bill, but there were two lists that contradicted each other.
+In der täglichen Bettenstatistik stand von Oktober bis Dezember hinter Zimmer 12 jedes Mal: „frei“. || In the daily bed statistics, from October to December, it said every time after room 12: "vacant".
+Die Küche hingegen hatte jeden Abend ein Abendbrot dorthin geschickt, und es war jeden Abend unberührt zurückgekommen. || The kitchen, on the other hand, had sent a supper there every evening, and every evening it had come back untouched.
+Erst ab dem 10. November waren die Teller leer. || Only from 10 November on were the plates empty.
+„Ein Patient, den es nicht gibt“, sagte Milan langsam, „bekommt nach vier Wochen Appetit.“ || "A patient who doesn't exist," Milan said slowly, "gets his appetite back after four weeks."
+Diesmal schlug er keinen Vampir vor. || This time he did not suggest a vampire.
+
+Am Freitag scannte er die übrigen Akten der Kriegsjahre, und kurz vor Feierabend rief er mich zu sich. || On Friday he was scanning the other files from the war years, and shortly before the end of the day he called me over.
+„Hier stimmt etwas nicht“, sagte er. || "Something's not right here," he said.
+Seit Februar 1942 trugen alle Patientenakten einen neuen Stempel, auf dem unter dem Namen „Chefarzt“ stand. || Since February 1942 all the patient files had carried a new stamp, with "Head Physician" under the name.
+Nur ein einziger Patient bekam weiterhin den alten, und das war Lindner. || Only one single patient went on getting the old one, and that was Lindner.
+
+Wer etwas Neues anschafft, hinterlässt im Archiv eine Bestellung. || Anyone who buys something new leaves an order in the archive.
+Nach einer Stunde hielt ich den Durchschlag eines Briefes vom 2. Februar 1942 in der Hand. || An hour later I was holding the carbon copy of a letter dated 2 February 1942.
+
+Sehr geehrte Herren, mein Unterschriftenstempel ist seit dem 20. Januar nicht mehr auffindbar. || Dear Sirs, my signature stamp has been impossible to find since 20 January.
+Ich bitte Sie, umgehend einen neuen anzufertigen, und zwar mit dem Zusatz „Chefarzt“, damit eine Verwechslung ausgeschlossen ist. || I ask you to make a new one without delay, with the addition "Head Physician", so that any confusion is ruled out.
+Hochachtungsvoll, Dr. Harnisch. || Yours faithfully, Dr Harnisch.
+
+Darunter hatte er für sein Büro mit Bleistift einen Satz notiert, der nicht für die Firma bestimmt war: || Below it he had pencilled a sentence for his office that was not meant for the company:
+„Nach dem alten ist nicht zu suchen.“ || "The old one is not to be looked for."
+
+Ich las diesen Satz dreimal. || I read that sentence three times.
+So schreibt niemand, der etwas verloren hat. || Nobody who has lost something writes like that.
+So schreibt jemand, der ganz genau weiß, wo es ist. || That is how someone writes who knows exactly where it is.
+==words==
+abrechnen | to bill, invoice
+auf der Hand liegen (lag) | to be obvious
+lauten (lautete) | to be, read (of a text or theory)
+betrügen (hatte betrogen) | to cheat, commit fraud
+der Hauptverdächtige, Hauptverdächtigen | prime suspect
+die Todesanzeige, Todesanzeigen | death notice
+der Luftangriff, Luftangriffe | air raid
+verehrt | esteemed
+die Belegschaft, Belegschaften | workforce, staff
+erheblich | considerably
+erschweren (erschwert) | to make more difficult
+das Rechnungsbuch, Rechnungsbücher | account book
+die Spalte, Spalten | column (on a page)
+der Abgang, Abgänge | departure, leaving
+auftauchen (tauchte auf) | to turn up, appear
+der Selbstzahler, Selbstzahler | self-paying patient
+bar | (in) cash
+erledigt | done, finished off
+der Betrüger, Betrüger | fraudster
+einander widersprechen (widersprachen) | to contradict each other
+unberührt | untouched
+der Feierabend, Feierabende | end of the working day
+anschaffen (schafft an) | to buy, acquire
+hinterlassen (hinterlässt) | to leave behind
+der Durchschlag, Durchschläge | carbon copy
+auffindbar | findable, to be found
+umgehend | without delay
+der Zusatz, Zusätze | addition
+ausgeschlossen | ruled out
+bestimmt für | intended, meant for
+==questions==
+? Warum gibt die Erzählerin den Verdacht gegen Dr. Harnisch als Betrüger auf?
+- Er hat das Geld schon 1943 zurückgezahlt.
+* Er war 1954 tot, und außerdem wurde für Lindner bezahlt.
+- Seine Belegschaft hat ihn immer sehr verehrt.
+! „Ein Betrüger lässt sich Geld geben, aber dieser hier brachte welches.“
+? Was zeigt das Aufnahmebuch über den ersten Lindner?
+* Sein Weggang wurde nie eingetragen.
+- Er ist im Oktober 1932 gestorben.
+- Er war von Anfang an Selbstzahler.
+! „… die Spalte ‚Abgang‘ hinter seinem Namen (war) leer geblieben.“
+? Was ist 1987 an Zimmer 12 seltsam?
+- Es wurde bezahlt, obwohl dort niemand lag.
+- Der Patient bekam gar nichts zu essen.
+* Es galt als frei, bekam aber jeden Abend Essen.
+! „In der täglichen Bettenstatistik stand … ‚frei‘. Die Küche hingegen hatte jeden Abend ein Abendbrot dorthin geschickt.“
+? Wie versteht die Erzählerin den Bleistiftsatz des Chefarztes?
+- Er hat den Stempel selbst vernichtet.
+* Er wusste, wer den alten Stempel hatte oder wo er war.
+- Er fand die Suche zu teuer und zu mühsam.
+! „So schreibt jemand, der ganz genau weiß, wo es ist.“
+==note==
+"ist nicht zu suchen" (sein + zu + infinitive) is the short, cold form for "must not / need not be looked for". You will meet it in hospital instructions: "Der Patient ist nüchtern zu lassen."

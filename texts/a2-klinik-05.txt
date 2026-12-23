@@ -1,0 +1,93 @@
+title: Seite elf
+title_en: Page eleven
+level: A2
+kind: hospital
+intro: Mrs Winter has printed out the internet, and the right answer is in there, crossed out.
+grammar: Perfekt · weil · sollen · auch wenn
+---
+Frau Winter hat sich gesetzt und einen dicken Ordner auf den Tisch gelegt. || Mrs Winter sat down and put a thick folder on the table.
+
+„Ich habe im Internet gesucht“, hat sie gesagt. || "I have searched on the internet," she said.
+„Ich habe drei Krankheiten. Vielleicht vier.“ || "I have three diseases. Perhaps four."
+
+„Danke, das lese ich gleich“, habe ich gesagt. || "Thank you, I'll read that in a moment," I said.
+„Aber erzählen Sie bitte zuerst: Was ist anders als früher?“ || "But please tell me first: what is different from before?"
+
+„Ich bin immer müde. Mir ist kalt, auch wenn andere schwitzen. || "I am always tired. I am cold even when others are sweating.
+Und ich habe sechs Kilo zugenommen, aber ich esse wie immer.“ || And I have gained six kilos, but I eat the same as always."
+
+„Und was denken Sie selbst?“ || "And what do you think yourself?"
+
+Sie hat den Ordner aufgemacht. || She opened the folder.
+
+„Seite zwei“, hat sie gesagt. „Eine Krankheit aus dem Regenwald.“ || "Page two," she said. "A disease from the rainforest."
+
+„Waren Sie denn im Regenwald?“ || "Have you been to the rainforest?"
+
+„Nein. Aber ich war im Zoo.“ || "No. But I have been to the zoo."
+
+Ich habe weitergelesen. || I read on.
+Auf Seite elf war ein Wort dick durchgestrichen: Schilddrüse. || On page eleven a word was crossed out heavily: thyroid.
+
+„Warum haben Sie das durchgestrichen?“ || "Why did you cross that out?"
+
+„Weil es so langweilig war.“ || "Because it was so boring."
+
+Wir haben Blut abgenommen, und nach zwei Tagen hatte ich das Ergebnis. || We took blood, and after two days I had the result.
+
+„Ihre Schilddrüse arbeitet zu langsam“, habe ich erklärt. || "Your thyroid is working too slowly," I explained.
+„Das können wir gut behandeln. || "We can treat that well.
+Sie nehmen jeden Morgen eine Tablette, eine halbe Stunde vor dem Frühstück.“ || You take one tablet every morning, half an hour before breakfast."
+
+„Dann hatte ich also recht!“ || "So I was right!"
+
+„Ja“, habe ich gesagt. „Auf Seite elf.“ || "Yes," I said. "On page eleven."
+
+„Soll ich beim nächsten Mal nicht mehr suchen?“ || "Should I stop searching next time?"
+
+„Doch. Aber fangen Sie bitte mit den langweiligen Krankheiten an.“ || "No, do search. But please start with the boring diseases."
+==words==
+sich setzen (hat sich gesetzt) | to sit down
+dick | thick; here also: heavily
+der Ordner, Ordner | folder, binder
+die Krankheit, Krankheiten | disease, illness
+vielleicht | perhaps
+gleich | in a moment
+erzählen | to tell
+anders als früher | different from before
+Mir ist kalt. | I am cold.
+schwitzen | to sweat
+zunehmen (zugenommen) | to gain weight
+selbst | yourself, myself
+aufmachen (aufgemacht) | to open
+der Regenwald, Regenwälder | rainforest
+weiterlesen (weitergelesen) | to read on
+durchstreichen (durchgestrichen) | to cross out
+die Schilddrüse, Schilddrüsen | thyroid gland
+langweilig | boring
+Blut abnehmen (abgenommen) | to take blood
+das Ergebnis, Ergebnisse | result
+langsam | slow, slowly
+behandeln | to treat
+recht haben (hatte recht) | to be right
+beim nächsten Mal | next time
+doch | yes, on the contrary (answer to a negative question)
+anfangen (fangen … an) | to start
+==questions==
+? Was hat der Arzt zuerst gemacht?
+* Er hat nach den Beschwerden gefragt.
+- Er hat den ganzen Ordner gelesen.
+- Er hat sofort Blut abgenommen.
+! "Aber erzählen Sie bitte zuerst: Was ist anders als früher?"
+? Warum hat Frau Winter die richtige Krankheit durchgestrichen?
+- Sie hatte Angst vor dieser Krankheit.
+* Sie hat sie nicht interessant gefunden.
+- Sie hat das Wort nicht verstanden.
+! "Weil es so langweilig war."
+? Was meint der Arzt mit seinem letzten Satz?
+- Das Internet macht die Menschen krank.
+- Seltene Krankheiten gibt es nur im Regenwald.
+* Meistens ist es etwas Normales.
+! "Fangen Sie bitte mit den langweiligen Krankheiten an." Boring diseases are the common ones.
+==note==
+"Doch" answers a negative question with yes: Soll ich nicht mehr suchen? Doch! = Yes, you should.

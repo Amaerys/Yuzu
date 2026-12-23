@@ -1,0 +1,80 @@
+title: Das da, bitte
+title_en: That one there, please
+level: A1
+kind: funny
+intro: You know the word for a bread roll. Germany does not agree.
+grammar: am Montag, am Mittwoch · ein, eine · Verb auf Platz zwei
+---
+Mein Deutschbuch sagt: Das ist ein Brötchen. || My German book says: this is a bread roll, a "Brötchen".
+Das Wort ist schwer, aber ich lerne es. || The word is hard, but I am learning it.
+
+Am Montag bin ich in Berlin. || On Monday I am in Berlin.
+„Ein Brötchen, bitte“, sage ich in der Bäckerei. || "A Brötchen, please," I say in the bakery.
+
+„Sie meinen eine Schrippe“, sagt die Frau. || "You mean a Schrippe," says the woman.
+
+Gut. Ich schreibe „Schrippe“ in mein Heft. || Fine. I write "Schrippe" in my notebook.
+
+Am Mittwoch bin ich in München. || On Wednesday I am in Munich.
+„Eine Schrippe, bitte!“ || "A Schrippe, please!"
+Plötzlich ist es sehr still. || Suddenly it is very quiet.
+
+„Das ist eine Semmel“, sagt der Mann langsam. || "That is a Semmel," says the man slowly.
+
+Am Freitag bin ich in Stuttgart. || On Friday I am in Stuttgart.
+„Eine Semmel, bitte.“ || "A Semmel, please."
+
+„Wir haben nur Weckle“, sagt die Verkäuferin und lacht. || "We only have Weckle," says the shop assistant and laughs.
+
+In meinem Heft stehen jetzt vier Wörter für Brötchen. || There are now four words for bread roll in my notebook.
+Ich habe Hunger und keine Lust mehr. || I am hungry and I have had enough.
+
+Am Samstag bin ich in Hamburg. || On Saturday I am in Hamburg.
+Ich zeige mit dem Finger. „Das da, bitte.“ || I point with my finger. "That one there, please."
+
+„Gern“, sagt der Bäcker. || "Of course," says the baker.
+„Sie sind von hier, oder?“ || "You're from here, aren't you?"
+==words==
+das Brötchen, Brötchen | bread roll (standard word)
+das Wort, Wörter | word
+schwer | hard, difficult
+lernen (ich lerne) | to learn
+die Bäckerei, Bäckereien | bakery
+meinen (Sie meinen) | to mean
+die Schrippe, Schrippen | bread roll (Berlin)
+schreiben (ich schreibe) | to write
+das Heft, Hefte | notebook, exercise book
+plötzlich | suddenly
+still | quiet, silent
+die Semmel, Semmeln | bread roll (Bavaria, Austria)
+langsam | slow, slowly
+nur | only
+das Weckle, Weckle | bread roll (around Stuttgart)
+die Verkäuferin, Verkäuferinnen | (female) shop assistant
+lachen (lacht) | to laugh
+Hunger haben | to be hungry
+keine Lust mehr haben | to have had enough, not feel like it any more
+zeigen (ich zeige) | to point, show
+der Finger, Finger | finger
+das da | that one there
+gern | gladly; here: of course
+der Bäcker, Bäcker | baker
+von hier sein | to be from here
+==questions==
+? Was sagt man in München zum Brötchen?
+- Schrippe
+* Semmel
+- Weckle
+! "Das ist eine Semmel", says the man in Munich.
+? Warum ist es in München plötzlich still?
+* Er sagt ein Wort aus Berlin.
+- Er spricht viel zu leise.
+- Die Bäckerei ist schon zu.
+! He asks for "Eine Schrippe, bitte!", the Berlin word, in Munich.
+? Warum denkt der Bäcker: Der Mann ist von hier?
+- Er kennt vier Wörter.
+- Er hat ein Heft.
+* Er sagt nur: „Das da, bitte.“
+! "Ich zeige mit dem Finger. 'Das da, bitte.'" Few words, no mistakes.
+==note==
+Start a sentence with the day and the verb still comes second: Am Montag bin ich in Berlin. "Brötchen" is understood everywhere, even in Munich.

@@ -1,0 +1,92 @@
+title: Kein Zug
+title_en: No train
+level: A1
+kind: mystery
+series: Das Haus am Kanal
+part: 9
+intro: An old newspaper and one step too far backwards show Nora where the photo really comes from.
+grammar: es gibt + accusative · müssen, wollen · vorne, hinten, oben
+---
+In der Kiste liegt auch eine alte Zeitung. || There is also an old newspaper in the box.
+Sie ist vom 16. Februar 1979. || It is from 16 February 1979.
+Das ist das Datum auf dem Foto! || That is the date on the photo!
+
+Nora liest: „Zu viel Schnee! || Nora reads: "Too much snow!
+Im Norden fährt seit drei Tagen kein Zug.“ || In the north no train has run for three days."
+
+Kein Zug. || No train.
+Es gibt also keinen Zug um neun Uhr. || So there is no nine o'clock train.
+Hauke lügt. || Hauke is lying.
+
+Nora nimmt das Handy und macht das Bild groß. || Nora takes her phone and makes the picture bigger.
+Oben am Fenster ist etwas Weißes. || Up at the window there is something white.
+Ist das ein Vorhang? || Is that a curtain?
+Vorne liegt ein Schatten im Schnee. || In front a shadow is lying on the snow.
+Es ist eine Frau mit einer Kamera. || It is a woman with a camera.
+Nummer fünf macht das Foto! || Number five is taking the photo!
+
+Wo steht Klara genau? || Where exactly is Klara standing?
+Nora will den Platz finden. || Nora wants to find the place.
+Sie steht im Garten und hält das Handy hoch. || She stands in the garden and holds up her phone.
+Das Haus ist zu groß. Sie muss zurück. || The house is too big. She has to go back.
+Ein Schritt. Noch ein Schritt. || One step. Another step.
+Fast ist das Bild richtig. || The picture is almost right.
+
+„Halt!“, ruft Ole von seinem Boot. || "Stop!" shouts Ole from his boat.
+
+Nora dreht sich um. || Nora turns round.
+Da ist der Kanal, direkt hinter ihr. || There is the canal, right behind her.
+
+„Aber Klara steht noch weiter hinten“, sagt Nora. || "But Klara is standing even further back," says Nora.
+„Das geht nicht. Da ist nur Wasser.“ || "That's not possible. There is only water there."
+
+„Heute ja“, sagt Ole. „Aber im Februar?“ || "Today, yes," says Ole. "But in February?"
+==words==
+die Kiste, Kisten | box, chest
+die Zeitung, Zeitungen | newspaper
+das Datum, Daten | date
+der Schnee | snow
+im Norden | in the north
+fahren (fährt) | to go, run (train)
+seit drei Tagen | for three days
+es gibt | there is, there are
+also | so, therefore
+lügen | to lie, not tell the truth
+groß machen | to make bigger, zoom in
+etwas Weißes | something white
+der Vorhang, Vorhänge | curtain
+vorne | in front
+der Schatten, Schatten | shadow
+die Kamera, Kameras | camera
+genau | exactly
+finden | to find
+der Platz, Plätze | place, spot
+hochhalten (hält hoch) | to hold up
+zurück | back, backwards
+der Schritt, Schritte | step
+fast | almost
+richtig | right, correct
+halt | stop
+sich umdrehen (dreht sich um) | to turn round
+direkt | directly, right
+hinter | behind
+weiter hinten | further back
+das geht nicht | that is not possible
+==questions==
+? Woher weiß Nora, dass Hauke lügt?
+- Klara ist auf dem Foto.
+- Ole hat auch eine Zeitung.
+* Im Februar 1979 fährt kein Zug.
+! "Im Norden fährt seit drei Tagen kein Zug." So nobody can take a train at nine.
+? Wer macht das Foto?
+* Klara
+- Ilse
+- Ole
+! "Es ist eine Frau mit einer Kamera. Nummer fünf macht das Foto!" Ole told Nora the name of number five.
+? Wo steht Klara mit der Kamera?
+- im Garten am Haus
+* auf dem Kanal
+- oben am Fenster
+! "Aber Klara steht noch weiter hinten. … Da ist nur Wasser." Think about what a canal looks like in a very cold February.
+==note==
+Northern Germany really had such a winter: in the middle of February 1979 a second great snowstorm hit the north. The town, the newspaper and the train are invented.

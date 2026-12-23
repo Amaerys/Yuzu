@@ -1,0 +1,91 @@
+title: Fünf Allergien, ein Wunsch
+title_en: Five allergies, one wish
+level: A1
+kind: hospital
+intro: Mrs Albrecht counts her allergies on one hand, and the fifth one has a name and four legs.
+grammar: gegen + accusative · Haben Sie …? · dürfen, müssen
+---
+Frau Albrecht hat morgen eine Operation. || Mrs Albrecht has an operation tomorrow.
+Ich habe heute viele Fragen. || I have many questions today.
+
+„Haben Sie Allergien?“ || "Do you have any allergies?"
+
+„Ja“, sagt sie. „Fünf.“ || "Yes," she says. "Five."
+
+Sie hebt eine Hand und zählt. || She raises one hand and counts.
+
+„Gegen Penicillin. Dann bekomme ich rote Flecken. || "To penicillin. Then I get red spots.
+Gegen Nüsse. Dann wird mein Hals dick. || To nuts. Then my throat swells up.
+Gegen Pflaster. Dann juckt die Haut. || To plasters. Then my skin itches.
+Gegen Bienen. Und gegen Katzen.“ || To bees. And to cats."
+
+Ich schreibe alles auf. Das ist sehr wichtig. || I write everything down. That is very important.
+
+„Haben Sie noch Fragen?“ || "Do you have any more questions?"
+
+„Nein. Aber ich habe einen Wunsch“, sagt sie. || "No. But I have a wish," she says.
+„Ich möchte Minka sehen.“ || "I would like to see Minka."
+
+„Ist Minka Ihre Tochter?“ || "Is Minka your daughter?"
+
+„Nein. Minka ist meine Katze.“ || "No. Minka is my cat."
+
+„Frau Albrecht, seit wann haben Sie die Katzenallergie?“ || "Mrs Albrecht, how long have you had the cat allergy?"
+
+„Seit zehn Jahren.“ || "For ten years."
+
+„Und wie alt ist Minka?“ || "And how old is Minka?"
+
+„Zehn“, sagt Frau Albrecht. || "Ten," says Mrs Albrecht.
+
+Katzen dürfen nicht ins Krankenhaus. || Cats are not allowed in the hospital.
+Aber der Sohn schickt ein Foto. || But the son sends a photo.
+Frau Albrecht sieht das Foto lange an und lächelt. || Mrs Albrecht looks at the photo for a long time and smiles.
+
+Dann muss sie niesen. || Then she has to sneeze.
+==words==
+die Operation, Operationen | operation
+die Allergie, Allergien | allergy
+heben (hebt) | to raise
+zählen | to count
+gegen | against; (allergic) to
+bekommen | to get
+der Fleck, Flecken | spot, blotch
+die Nuss, Nüsse | nut
+dick werden (wird dick) | to swell up
+der Hals, Hälse | throat, neck
+das Pflaster, Pflaster | plaster, adhesive tape
+jucken (juckt) | to itch
+die Haut | skin
+die Biene, Bienen | bee
+die Katze, Katzen | cat
+aufschreiben (schreibe … auf) | to write down
+wichtig | important
+der Wunsch, Wünsche | wish
+die Tochter, Töchter | daughter
+seit wann | since when, how long
+die Katzenallergie | cat allergy
+dürfen (dürfen nicht) | to be allowed to (must not)
+der Sohn, Söhne | son
+schicken | to send
+ansehen (sieht … an) | to look at
+lächeln | to smile
+niesen | to sneeze
+==questions==
+? Frau Albrecht isst Nüsse. Was passiert?
+- Sie bekommt rote Flecken.
+* Ihr Hals wird dick.
+- Ihre Haut juckt.
+! "Gegen Nüsse. Dann wird mein Hals dick."
+? Warum fragt der Arzt: „Wie alt ist Minka?“
+* Er denkt: Die Allergie kommt von Minka.
+- Er denkt: Minka muss auch zum Arzt.
+- Er denkt: Minka kann allein kommen.
+! The allergy is ten years old ("Seit zehn Jahren") and so is the cat ("Zehn").
+? Was ist am Ende komisch?
+- Der Sohn bringt die Katze ins Zimmer.
+- Frau Albrecht findet das Foto nicht schön.
+* Sie sieht nur ein Foto und muss niesen.
+! "Frau Albrecht sieht das Foto lange an" and then: "Dann muss sie niesen."
+==note==
+After "Haben Sie Allergien?" always ask what happens: "Was passiert dann?" The answers here are good models.

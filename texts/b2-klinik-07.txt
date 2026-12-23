@@ -1,0 +1,99 @@
+title: Seite zwei
+title_en: Page two
+level: B2
+kind: hospital
+intro: Fourteen hours, one missing test, and a doctor who has to tell the story of her own mistake.
+grammar: Plusquamperfekt · Konjunktiv II of the past (hätte … müssen) · passive
+---
+Donnerstag, 16 Uhr, Hörsaal zwei: Morbiditäts- und Mortalitätskonferenz. || Thursday, 4 p.m., lecture hall two: morbidity and mortality conference.
+Die Regeln standen wie immer auf der ersten Folie: Wir suchen Ursachen, keine Schuldigen. || The rules were on the first slide, as always: We are looking for causes, not for culprits.
+In der dritten Reihe lachte jemand leise, wie immer an dieser Stelle. || In the third row someone laughed quietly, as always at this point.
+
+Vorgestellt wurde der Fall einer 29-jährigen Patientin, die an einem Samstagabend mit Unterbauchschmerzen und Übelkeit in die Notaufnahme gekommen war. || The case presented was that of a 29-year-old patient who had come to the emergency department on a Saturday evening with lower abdominal pain and nausea.
+Blutdruck und Puls waren normal, der Bauch weich, das Wartezimmer überfüllt. || Blood pressure and pulse were normal, the abdomen soft, the waiting room overcrowded.
+In der Akte war vermerkt worden: „Schwangerschaft: nein.“ || In the file it had been noted: "Pregnancy: no."
+Unter dem Verdacht auf einen Magen-Darm-Infekt wurde sie mit einem Mittel gegen Übelkeit nach Hause geschickt. || On suspicion of a gastrointestinal infection she was sent home with something for the nausea.
+
+Vierzehn Stunden später brach sie in ihrer Küche zusammen. || Fourteen hours later she collapsed in her kitchen.
+Bei der Ankunft im Schockraum war der Blutdruck kaum noch messbar, und im Ultraschall fand sich reichlich freie Flüssigkeit im Bauch. || On arrival in the resuscitation room her blood pressure was barely measurable, and the ultrasound showed plenty of free fluid in the abdomen.
+Der Schwangerschaftstest, der nun endlich gemacht wurde, war positiv. || The pregnancy test, which was now finally done, was positive.
+Die Diagnose lautete: geplatzte Eileiterschwangerschaft. || The diagnosis was a ruptured tubal pregnancy.
+In einer Notoperation musste der betroffene Eileiter entfernt werden; die Patientin überlebte. || In an emergency operation the affected fallopian tube had to be removed; the patient survived.
+
+„Woher stammte denn die Angabe, sie sei nicht schwanger?“, fragte jemand. || "So where did the information come from that she wasn't pregnant?" someone asked.
+„Von der Patientin selbst“, sagte die Vortragende. || "From the patient herself," said the speaker.
+„Sie hatte gesagt, das könne nicht sein, sie trage eine Spirale.“ || "She had said that it couldn't be; she had a coil."
+Eine Gynäkologin stand auf. || A gynaecologist stood up.
+„Mit einer Spirale wird man sehr selten schwanger“, sagte sie. || "With a coil, women very rarely get pregnant," she said.
+„Wenn es aber doch passiert, sitzt die Schwangerschaft auffallend oft außerhalb der Gebärmutter.“ || "But if it does happen after all, the pregnancy is strikingly often located outside the uterus."
+„Der Satz hätte uns also nicht beruhigen dürfen, er hätte uns alarmieren müssen.“ || "So that sentence should not have reassured us; it should have alarmed us."
+
+An der Tafel entstand nun eine Liste der Ursachen. || A list of causes now took shape on the board.
+Im Computer gab es für die Schwangerschaft nur ein Feld mit Ja und Nein, aber keines für „nicht getestet“. || In the computer there was only a yes/no field for pregnancy, but none for "not tested".
+Zwei Kollegen waren krank, und in jener Stunde warteten 31 Patienten. || Two colleagues were ill, and in that hour 31 patients were waiting.
+Außerdem hatte bei der Übergabe niemand nachgefragt, weil „Magen-Darm“ so überzeugend klang. || Besides, nobody had asked any questions at handover, because "stomach bug" sounded so convincing.
+
+„Das sind alles Entschuldigungen“, rief der Mann aus der dritten Reihe. || "Those are all excuses," called the man from the third row.
+„Wer war denn der zuständige Arzt?“ || "Who was the doctor responsible?"
+Es wurde so still, dass man den Beamer hörte. || It went so quiet that you could hear the projector.
+„Ich“, sagte die Vortragende, „und ich möchte trotzdem, dass wir über das Feld im Computer sprechen.“ || "I was," said the speaker, "and I would still like us to talk about the field in the computer."
+„Mich können Sie heute austauschen, das Feld ist morgen noch da.“ || "You can replace me today; the field will still be there tomorrow."
+
+Beschlossen wurden drei Maßnahmen. || Three measures were decided on.
+Bei jeder Patientin im gebärfähigen Alter, die über Bauchschmerzen klagt, wird künftig mit ihrem Einverständnis ein Schwangerschaftstest gemacht, unabhängig von Verhütung und eigener Einschätzung. || From now on, every patient of childbearing age who complains of abdominal pain will, with her consent, be given a pregnancy test, regardless of contraception and her own assessment.
+Das Feld bekommt eine dritte Möglichkeit, und bei der Übergabe wird gefragt, was noch gegen die Diagnose spricht. || The field gets a third option, and at handover someone asks what still speaks against the diagnosis.
+
+Zum Schluss zeigte die Vortragende noch einmal den ersten Bericht aus der Notaufnahme. || At the end the speaker showed the first report from the emergency department once more.
+Auf Seite eins stand die falsche Diagnose, und auf Seite zwei hatte die Pflegekraft an jenem Abend notiert: „Patientin fragt, ob man nicht einen Test machen sollte.“ || On page one stood the wrong diagnosis, and on page two the nurse had noted that evening: "Patient asks whether a test shouldn't be done."
+==words==
+der Hörsaal, Hörsäle | lecture hall
+die Folie, Folien | slide
+der Schuldige, Schuldigen | culprit, guilty person
+der Unterbauch | lower abdomen
+überfüllt | overcrowded
+vermerken | to note, record
+der Magen-Darm-Infekt, Magen-Darm-Infekte | gastrointestinal infection, stomach bug
+zusammenbrechen (brach zusammen) | to collapse
+messbar | measurable
+platzen (geplatzt) | to burst, rupture
+der Eileiter, Eileiter | fallopian tube
+die Eileiterschwangerschaft, Eileiterschwangerschaften | tubal (ectopic) pregnancy
+stammen von / aus | to come from
+die Vortragende, Vortragenden | speaker (woman giving a talk)
+die Spirale, Spiralen | coil, IUD
+auffallend | strikingly
+die Gebärmutter | uterus
+beruhigen | to reassure, calm
+die Übergabe, Übergaben | handover
+nachfragen (nachgefragt) | to ask further questions
+überzeugend | convincing
+zuständig | responsible, in charge
+austauschen | to replace
+die Maßnahme, Maßnahmen | measure
+im gebärfähigen Alter | of childbearing age
+das Einverständnis | consent
+die Verhütung | contraception
+die Einschätzung, Einschätzungen | assessment
+==questions==
+? Warum war die Angabe „Schwangerschaft: nein“ irreführend?
+- Die Patientin hatte absichtlich gelogen.
+* Es war eine Vermutung und kein Testergebnis.
+- Der Test war falsch abgelesen worden.
+! "Sie hatte gesagt, das könne nicht sein, sie trage eine Spirale." The test was done only fourteen hours later.
+? Was erklärt die Gynäkologin über die Spirale?
+- Sie schützt zuverlässig vor einer Eileiterschwangerschaft.
+- Sie macht einen Schwangerschaftstest unbrauchbar.
+* Kommt es trotzdem zur Schwangerschaft, ist die Lage oft gefährlich.
+! "Wenn es aber doch passiert, sitzt die Schwangerschaft auffallend oft außerhalb der Gebärmutter."
+? Warum spricht die Vortragende weiter über das Computerfeld?
+* Es kann denselben Fehler bei anderen wieder auslösen.
+- Sie will verbergen, dass sie selbst zuständig war.
+- Die Technik soll allein die Schuld bekommen.
+! "Mich können Sie heute austauschen, das Feld ist morgen noch da."
+? Was macht den letzten Satz so bitter?
+- Die Pflegekraft hatte die Patientin nicht ernst genommen.
+- Die Patientin hatte den Test damals abgelehnt.
+* Die Patientin selbst hatte die richtige Idee gehabt.
+! "Patientin fragt, ob man nicht einen Test machen sollte."
+==note==
+"Hätte … müssen/dürfen" is how German talks about past mistakes: er hätte uns alarmieren müssen = it should have alarmed us. The modal verb stays in the infinitive at the very end.

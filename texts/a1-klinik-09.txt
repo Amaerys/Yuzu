@@ -1,0 +1,88 @@
+title: Zu hoch
+title_en: Too high
+level: A1
+kind: funny
+intro: Mr Vogel's blood pressure is high, but then he takes a good look at the doctor.
+grammar: imperative with Sie · Wie viel, Wie lange · aussehen
+---
+„Ich messe jetzt Ihren Blutdruck“, sage ich. || "I am going to take your blood pressure now," I say.
+„Sitzen Sie bitte ruhig und sprechen Sie nicht.“ || "Please sit still and don't talk."
+
+„Natürlich“, sagt Herr Vogel. „Kein Wort.“ || "Of course," says Mr Vogel. "Not a word."
+
+„Bitte nicht sprechen.“ || "Please don't talk."
+
+„Nein, nein. Ich bin ganz ruhig.“ || "No, no. I am completely calm."
+
+Das Gerät zeigt 170 zu 95. || The device shows 170 over 95.
+
+„Das ist zu hoch“, sage ich. „Wir warten fünf Minuten.“ || "That is too high," I say. "We'll wait five minutes."
+
+Wir warten. || We wait.
+Herr Vogel sagt nichts und sieht mich an. || Mr Vogel says nothing and looks at me.
+Dann messe ich noch einmal: 135 zu 80. || Then I measure again: 135 over 80.
+
+„Viel besser“, sage ich. || "Much better," I say.
+
+„Und Sie?“, fragt Herr Vogel. „Sie sehen müde aus.“ || "And you?" asks Mr Vogel. "You look tired."
+
+Ich lache und messe meinen Blutdruck. || I laugh and take my own blood pressure.
+Das Gerät zeigt 165 zu 100. || The device shows 165 over 100.
+Jetzt lacht niemand. || Now nobody is laughing.
+
+„Wie viel Kaffee trinken Sie am Tag?“, fragt er. || "How much coffee do you drink a day?" he asks.
+
+„Fünf oder sechs Tassen.“ || "Five or six cups."
+
+„Und wie lange schlafen Sie?“ || "And how long do you sleep?"
+
+Ich antworte nicht. Er schüttelt den Kopf. || I don't answer. He shakes his head.
+
+„Weniger Kaffee, mehr Schlaf“, sagt Herr Vogel. || "Less coffee, more sleep," says Mr Vogel.
+„Kommen Sie bitte in einer Woche wieder.“ || "Please come back in a week."
+==words==
+messen (messe) | to measure
+der Blutdruck | blood pressure
+ruhig | calm, still
+sprechen | to speak
+natürlich | of course
+kein Wort | not a word
+das Gerät, Geräte | device
+zeigen | to show
+170 zu 95 | 170 over 95
+hoch | high
+warten | to wait
+ansehen (sieht … an) | to look at
+noch einmal | once more
+besser | better
+aussehen (sehen … aus) | to look, appear
+müde | tired
+lachen | to laugh
+niemand | nobody
+am Tag | a day, per day
+die Tasse, Tassen | cup
+wie lange | how long
+schlafen | to sleep
+antworten | to answer
+den Kopf schütteln | to shake one's head
+weniger | less
+der Schlaf | sleep
+wiederkommen (kommen … wieder) | to come back
+==questions==
+? Was macht Herr Vogel beim ersten Mal falsch?
+- Er trinkt Kaffee.
+* Er spricht zu viel.
+- Er steht immer auf.
+! The doctor has to say it twice: "Bitte nicht sprechen."
+? Warum lacht am Ende niemand?
+- Herr Vogel ist jetzt sehr müde.
+- Das Gerät ist leider kaputt.
+* Der Arzt hat hohen Blutdruck.
+! "Das Gerät zeigt 165 zu 100. Jetzt lacht niemand."
+? Was ist am Ende anders als am Anfang?
+* Der Patient spricht wie ein Arzt.
+- Der Arzt trinkt keinen Kaffee mehr.
+- Der Patient muss im Krankenhaus bleiben.
+! Mr Vogel asks the questions now and says: "Kommen Sie bitte in einer Woche wieder."
+==note==
+Blood pressure is read with "zu": 135 zu 80 (hundertfünfunddreißig zu achtzig).

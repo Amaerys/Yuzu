@@ -1,0 +1,110 @@
+title: Zwei Handschriften
+title_en: Two handwritings
+level: B1
+kind: classic
+series: Dr. Jekyll und Mr. Hyde (leicht erzählt)
+part: 5
+author: Robert Louis Stevenson
+year: 1886
+adapted: frei und gekürzt nacherzählt
+intro: The murderer has written a polite farewell letter, and a clerk with good eyes takes a closer look.
+grammar: Präteritum · indirect questions with ob · Plusquamperfekt · nachdem
+---
+Am späten Nachmittag klingelte Utterson bei Dr. Jekyll. || Late in the afternoon Utterson rang Dr Jekyll's bell.
+Poole führte ihn über den Hof in das alte Laborgebäude, das der Anwalt noch nie betreten hatte. || Poole led him across the yard into the old laboratory building, which the lawyer had never entered before.
+Oben, hinter einer roten Tür, lag das Arbeitszimmer des Arztes. || Upstairs, behind a red door, was the doctor's study.
+Dort saß Jekyll dicht am Feuer und sah todkrank aus. || There sat Jekyll, close to the fire, looking deathly ill.
+Er stand nicht auf, sondern gab seinem Freund nur eine kalte Hand. || He did not get up but only gave his friend a cold hand.
+
+„Du hast es gehört?“, fragte Utterson, nachdem Poole gegangen war. || "You have heard?" asked Utterson after Poole had gone.
+
+„Man hat es auf dem Platz ausgerufen“, sagte Jekyll. „Ich habe es bis in mein Esszimmer gehört.“ || "They were shouting it in the square," said Jekyll. "I heard it all the way into my dining room."
+
+„Ich muss eins wissen“, sagte der Anwalt. „Du bist doch nicht so verrückt, diesen Kerl zu verstecken?“ || "I must know one thing," said the lawyer. "You are not mad enough to be hiding this fellow?"
+
+„Ich schwöre dir, dass ich ihn nie wiedersehen werde“, rief Jekyll. „Es ist vorbei. || "I swear to you that I shall never see him again," cried Jekyll. "It is over.
+Er ist in Sicherheit, und niemand wird je wieder von ihm hören.“ || He is safe, and no one will ever hear of him again."
+
+„Du scheinst dir sehr sicher zu sein“, sagte Utterson. || "You seem to be very sure," said Utterson.
+
+Der Arzt zögerte und gab ihm dann einen Brief. || The doctor hesitated and then gave him a letter.
+„Den habe ich heute bekommen. Ich weiß nicht, ob ich ihn der Polizei zeigen soll.“ || "I received this today. I don't know whether I should show it to the police."
+Die Schrift war steil und seltsam, und unten stand der Name Edward Hyde. || The handwriting was upright and strange, and at the bottom stood the name Edward Hyde.
+Hyde dankte dem Arzt für seine Güte und schrieb, dass er einen sicheren Fluchtweg hatte. || Hyde thanked the doctor for his kindness and wrote that he had a safe way of escape.
+Utterson war erleichtert. „Wie ist er gekommen? Mit der Post?“ || Utterson was relieved. "How did it come? By post?"
+
+„Nein, jemand hat ihn abgegeben.“ || "No, someone delivered it by hand."
+
+Als der Anwalt ging, fragte er Poole nach dem Boten. || On his way out the lawyer asked Poole about the messenger.
+„Heute wurde kein Brief abgegeben“, sagte der alte Diener. „Da bin ich ganz sicher.“ || "No letter was delivered today," said the old servant. "I am quite sure of that."
+
+Sofort kam die Angst zurück. || At once the fear came back.
+
+Am Abend saß Utterson mit seinem Mitarbeiter Mr. Guest am Kamin. || In the evening Utterson sat by the fire with his clerk, Mr Guest.
+Guest interessierte sich für Handschriften, und er war ein Mann, der schweigen konnte. || Guest was interested in handwriting, and he was a man who could keep a secret.
+„Das hier hat ein Mörder geschrieben“, sagte Utterson und legte den Brief auf den Tisch. || "A murderer wrote this," said Utterson, and laid the letter on the table.
+Guest las ihn mit großem Vergnügen. „Nein, verrückt ist er nicht. Aber es ist eine merkwürdige Schrift.“ || Guest read it with great pleasure. "No, he isn't mad. But it is an odd hand."
+
+In diesem Moment brachte ein Diener eine Einladung von Dr. Jekyll herein. || At that moment a servant brought in an invitation from Dr Jekyll.
+„Darf ich die auch einmal sehen?“, fragte Guest. || "May I see that one too?" asked Guest.
+Er legte die beiden Blätter nebeneinander und verglich sie lange. || He laid the two sheets side by side and compared them for a long time.
+
+„Nun?“, fragte Utterson. || "Well?" asked Utterson.
+
+„Die Schriften sind sich sehr ähnlich“, sagte Guest vorsichtig. „Eigentlich sind sie gleich. Nur die Neigung ist anders.“ || "The two hands are very alike," said Guest carefully. "In fact, they are the same. Only the slant is different."
+
+„Ich würde an Ihrer Stelle nicht darüber sprechen“, sagte Utterson. || "I wouldn't talk about this if I were you," said Utterson.
+
+„Das hatte ich auch nicht vor“, sagte Guest. || "I had no intention of doing so," said Guest.
+
+Als Utterson allein war, schloss er den Brief in den Safe. || When Utterson was alone, he locked the letter in the safe.
+„Henry Jekyll fälscht einen Brief für einen Mörder“, dachte er, und ihm wurde eiskalt. || "Henry Jekyll forges a letter for a murderer," he thought, and he went ice cold.
+==words==
+die Handschrift, Handschriften | handwriting
+der Hof, Höfe | yard, courtyard
+betreten | to enter
+todkrank | deathly ill
+ausrufen (hat ausgerufen) | to shout out, announce
+verrückt | mad, crazy
+der Kerl, Kerle | fellow, guy
+verstecken | to hide
+schwören (schwöre) | to swear
+scheinen | to seem
+steil | steep; of handwriting: upright
+die Güte | kindness
+der Fluchtweg, Fluchtwege | way of escape
+erleichtert | relieved
+abgeben (hat abgegeben) | to hand in, deliver
+der Bote, Boten | messenger
+der Mitarbeiter, Mitarbeiter | employee; here: clerk
+schweigen | to stay silent, keep a secret
+das Vergnügen | pleasure
+merkwürdig | odd, strange
+nebeneinander | side by side
+vergleichen (verglich) | to compare
+ähnlich | similar
+die Neigung, Neigungen | slant
+an Ihrer Stelle | in your place, if I were you
+vorhaben (hatte vor) | to intend, plan
+fälschen | to forge
+==questions==
+? Was soll der Brief von Hyde beweisen?
+- Dass Hyde den Mord nicht begangen hat.
+* Dass Hyde für immer verschwunden ist.
+- Dass Hyde noch Geld von Jekyll braucht.
+! "Hyde dankte dem Arzt für seine Güte und schrieb, dass er einen sicheren Fluchtweg hatte." So nobody needs to look for him any more.
+? Warum bekommt Utterson wieder Angst, als er mit Poole spricht?
+* Er merkt, dass Jekyll ihn belogen hat.
+- Er erfährt, dass Hyde noch im Haus ist.
+- Er hört, dass die Polizei schon da war.
+! "Heute wurde kein Brief abgegeben": Jekyll said that someone had delivered it.
+? Was entdeckt Mr. Guest?
+- Nach seiner Schrift ist Hyde verrückt.
+- Die Einladung ist gar nicht von Dr. Jekyll.
+* Beide Texte kommen wohl von derselben Hand.
+! "Eigentlich sind sie gleich. Nur die Neigung ist anders."
+? Welche Erklärung hat Utterson am Ende?
+- Hyde hat Jekylls Schrift genau studiert.
+* Jekyll hat den Brief geschrieben, um Hyde zu schützen.
+- Guest hat sich geirrt und versteht nichts davon.
+! "Henry Jekyll fälscht einen Brief für einen Mörder": it is a clever conclusion, and still not the whole truth.

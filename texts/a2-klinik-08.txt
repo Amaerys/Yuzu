@@ -1,0 +1,95 @@
+title: Eins, null, eins, null
+title_en: One, zero, one, zero
+level: A2
+kind: hospital
+intro: Mrs Hartmann may go home with a simple plan, but first her grandson puts a full plastic bag on the table.
+grammar: Perfekt · aber, weil, wenn · dative with Mir ist …
+---
+Frau Hartmann war bei uns, weil ihr oft schwindelig war. || Mrs Hartmann was with us because she often felt dizzy.
+Nach fünf Tagen durfte sie wieder nach Hause. || After five days she was allowed to go home again.
+Zusammen haben wir ihren Medikationsplan gelesen. || We read her medication plan together.
+
+„Hier steht eins, null, eins, null“, habe ich erklärt. || "It says one, zero, one, zero here," I explained.
+„Das heißt: eine Tablette am Morgen und eine am Abend.“ || "That means: one tablet in the morning and one in the evening."
+
+„Das klingt wie ein langweiliges Fußballspiel“, hat sie gesagt. || "That sounds like a boring football match," she said.
+
+„Haben Sie zu Hause noch andere Tabletten?“ || "Do you have any other tablets at home?"
+
+„Nur ein paar.“ || "Just a few."
+
+Ihr Enkel hat eine große Tüte auf den Tisch gestellt. Sie war voll. || Her grandson put a big bag on the table. It was full.
+Wir haben alles sortiert. || We sorted everything.
+Zwei Schachteln hatten verschiedene Namen, aber den gleichen Wirkstoff. || Two boxes had different names but the same active ingredient.
+Es war ein Mittel gegen hohen Blutdruck. || It was a medicine for high blood pressure.
+
+„Haben Sie beide genommen?“ || "Have you been taking both?"
+
+„Natürlich. Zwei Ärzte, zwei Schachteln.“ || "Of course. Two doctors, two boxes."
+
+„Dann war es zu viel. Vielleicht war Ihnen deshalb so schwindelig. || "Then it was too much. Perhaps that is why you felt so dizzy.
+Bitte nehmen Sie nur noch die Tabletten auf diesem Plan. || Please take only the tablets on this plan from now on.
+Und zeigen Sie ihn bitte auch Ihrem Hausarzt.“ || And please show it to your GP too."
+
+Ganz unten in der Tüte war noch eine gelbe Schachtel. || At the very bottom of the bag there was one more box, a yellow one.
+
+„Und die hier?“ || "And this one?"
+
+„Die ist für den Hund.“ || "That one is for the dog."
+
+„Nimmt er die Tabletten jeden Tag?“ || "Does he take the tablets every day?"
+
+„Nein“, hat Frau Hartmann gesagt. „Er mag sie nicht.“ || "No," said Mrs Hartmann. "He doesn't like them."
+
+„Aber die Schachtel ist fast leer. Wer nimmt sie dann?“ || "But the box is almost empty. Who takes them, then?"
+
+Frau Hartmann hat aus dem Fenster gesehen. || Mrs Hartmann looked out of the window.
+
+„Schönes Wetter heute“, hat sie gesagt. || "Lovely weather today," she said.
+==words==
+Mir ist schwindelig. (ihr war schwindelig) | I feel dizzy.
+dürfen (durfte) | to be allowed to
+der Medikationsplan, Medikationspläne | medication plan
+Hier steht … | It says here …
+erklären (erklärt) | to explain
+Das heißt … | That means …
+klingen (klingt) | to sound
+langweilig | boring
+ein paar | a few
+der Enkel, Enkel | grandson
+die Tüte, Tüten | (plastic) bag
+sortieren (sortiert) | to sort
+die Schachtel, Schachteln | box, packet
+verschieden | different
+gleich | same
+der Wirkstoff, Wirkstoffe | active ingredient
+das Mittel, Mittel | medicine, remedy
+der Blutdruck | blood pressure
+beide | both
+vielleicht | perhaps
+deshalb | that is why
+zeigen | to show
+der Hausarzt, Hausärzte | GP, family doctor
+ganz unten | at the very bottom
+gelb | yellow
+der Hund, Hunde | dog
+mögen (mag) | to like
+fast leer | almost empty
+==questions==
+? Was bedeutet „eins, null, eins, null“?
+- Jeden zweiten Tag eine Tablette nehmen.
+* Morgens eine und abends eine Tablette nehmen.
+- Eine Tablette mittags und eine nachts nehmen.
+! "Das heißt: eine Tablette am Morgen und eine am Abend." The order is morning, noon, evening, night.
+? Warum war Frau Hartmann wahrscheinlich so schwindelig?
+* Sie hat zweimal das gleiche Mittel genommen.
+- Sie hat ihre Tabletten oft vergessen.
+- Sie hat zu Hause zu wenig getrunken.
+! "Zwei Schachteln hatten verschiedene Namen, aber den gleichen Wirkstoff."
+? Was denkt der Arzt am Ende wahrscheinlich?
+- Der Enkel hat die gelbe Schachtel verloren.
+- Der Hund ist nicht mehr krank.
+* Frau Hartmann nimmt die Hundetabletten.
+! The box is almost empty, the dog doesn't like them, and she suddenly talks about the weather.
+==note==
+German medication plans have four columns: morgens, mittags, abends, zur Nacht. So 1-0-1-0 is morning and evening.

@@ -1,0 +1,87 @@
+title: Mir ist so blümerant
+title_en: I feel so "blümerant"
+level: B1
+kind: hospital
+intro: A foreign doctor may watch for a week but touch nothing, and then he asks the one question nobody else dares to ask.
+grammar: Präteritum · obwohl · relative clauses · im + noun from a verb (im Stehen)
+---
+Tarek Mansour durfte eine Woche lang alles sehen und nichts anfassen. || Tarek Mansour was allowed to see everything and touch nothing for a week.
+So funktioniert eine Hospitation: Man läuft mit, hört zu und steht im Weg. || That is how a work-shadowing week goes: you follow along, you listen and you stand in the way.
+In seiner Heimat war er seit sechs Jahren Internist, doch hier trug er ein Schild, auf dem nur „Gast“ stand. || Back home he had been an internist for six years, but here he wore a badge that only said "Guest".
+
+Am Montag verstand er ungefähr jedes dritte Wort. || On Monday he understood roughly every third word.
+Gegen elf Uhr kam ihm auf dem Flur ein Pfleger entgegen und rief: „Mahlzeit!“ || Around eleven a nurse came towards him in the corridor and called, "Mahlzeit!"
+„Guten Appetit“, antwortete Tarek höflich, obwohl nirgends Essen zu sehen war. || "Enjoy your meal," Tarek answered politely, although there was no food to be seen anywhere.
+Der Pfleger lachte noch, als sich die Aufzugtür hinter ihm schloss. || The nurse was still laughing when the lift door closed behind him.
+
+Am Mittwoch lag in Zimmer neun Frau Böttcher, die zu Hause gestürzt war. || On Wednesday, Mrs Böttcher, who had had a fall at home, was lying in room nine.
+„Wie geht es Ihnen heute?“, fragte der Oberarzt. || "How are you today?" asked the senior physician.
+„Ach, mir ist immer so blümerant“, sagte sie. || "Oh, I always feel so blümerant," she said.
+Der Oberarzt nickte, die Assistenzärztin nickte, und der Student schrieb etwas auf. || The senior physician nodded, the junior doctor nodded, and the student wrote something down.
+
+Tarek suchte das Wort heimlich auf seinem Handy, aber er schrieb es falsch und fand nur Blumen. || Tarek secretly looked for the word on his phone, but he spelled it wrong and found only flowers.
+Eigentlich sollte ein Gast während der Visite keine Fragen stellen. || Really, a guest wasn't supposed to ask questions during the ward round.
+„Entschuldigung“, sagte er, „was bedeutet blümerant?“ || "Excuse me," he said, "what does blümerant mean?"
+
+Es wurde still, und der Student hörte auf zu schreiben. || It went quiet, and the student stopped writing.
+„Na ja, irgendwie komisch“, sagte die Assistenzärztin und sah die Patientin an. „Oder?“ || "Well, sort of funny," said the junior doctor and looked at the patient. "Right?"
+„Mir wird schwarz vor Augen“, erklärte Frau Böttcher. „Immer, wenn ich aufstehe.“ || "Everything goes black," explained Mrs Böttcher. "Every time I stand up."
+„Aber das sage ich doch schon seit drei Tagen!“ || "But I've been saying that for three days!"
+
+Sie maßen ihren Blutdruck zuerst im Liegen und danach im Stehen. || They measured her blood pressure first lying down and then standing.
+Im Stehen fiel er so stark, dass sie schwankte. || When she stood, it dropped so much that she swayed.
+Tarek hielt sie fest, obwohl er nichts anfassen durfte. || Tarek held on to her, although he wasn't allowed to touch anything.
+Der Grund stand in ihrer Akte: Kurz vor dem Sturz hatte sie stärkere Tabletten gegen hohen Blutdruck bekommen. || The reason was in her file: shortly before the fall she had been given stronger tablets for high blood pressure.
+
+Am Freitag gab ihm der Oberarzt zum Abschied die Hand. || On Friday the senior physician shook his hand to say goodbye.
+„Bewerben Sie sich bei uns“, sagte er. || "Apply for a job with us," he said.
+„Keiner von uns hatte das Wort richtig verstanden, aber nur Sie haben es zugegeben.“ || "None of us had properly understood the word, but only you admitted it."
+
+Auf dem Flur kam Tarek wieder der Pfleger entgegen. || In the corridor the nurse came towards Tarek again.
+Es war zwanzig nach elf. „Mahlzeit!“, rief Tarek, und diesmal war er der Erste. || It was twenty past eleven. "Mahlzeit!" called Tarek, and this time he was the first.
+==words==
+anfassen | to touch
+die Hospitation, Hospitationen | work shadowing, observing
+im Weg stehen | to be in the way
+die Heimat | home country
+das Schild, Schilder | badge, sign
+ungefähr | roughly
+der Flur, Flure | corridor
+der Pfleger, Pfleger | (male) nurse
+entgegenkommen + Dat. (kam entgegen) | to come towards
+Mahlzeit! | greeting between colleagues around midday
+nirgends | nowhere
+der Aufzug, Aufzüge | lift, elevator
+stürzen (ist gestürzt) | to fall
+der Oberarzt, Oberärzte | senior physician
+blümerant | (old, colloquial) dizzy, faint, queasy
+nicken (nickte) | to nod
+heimlich | secretly
+die Visite, Visiten | ward round
+irgendwie | somehow, sort of
+mir wird schwarz vor Augen | everything goes black
+messen (maßen) | to measure
+schwanken (schwankte) | to sway
+festhalten (hielt fest) | to hold on to
+die Akte, Akten | file, record
+der Abschied, Abschiede | goodbye
+sich bewerben | to apply (for a job)
+zugeben (zugegeben) | to admit
+==questions==
+? Warum findet Tarek das Wort nicht auf seinem Handy?
+- Er hat auf der Station kein Internet.
+* Er hat das Wort falsch geschrieben.
+- Das Wort gibt es im Deutschen nicht.
+! "... aber er schrieb es falsch und fand nur Blumen." He guessed from the sound: "Blume" = flower.
+? Was war wahrscheinlich der Grund für den Sturz von Frau Böttcher?
+- Sie hatte zu wenig gegessen und getrunken.
+- Sie hatte zu Hause schlechtes Licht.
+* Sie bekam zu starke Medikamente.
+! "Kurz vor dem Sturz hatte sie stärkere Tabletten gegen hohen Blutdruck bekommen."
+? Was gefällt dem Oberarzt an Tarek?
+* Er sagt offen, wenn er etwas nicht versteht.
+- Er kennt mehr alte Wörter als die anderen.
+- Er hat die Patientin schneller untersucht.
+! "Keiner von uns hatte das Wort richtig verstanden, aber nur Sie haben es zugegeben."
+==note==
+"Mahlzeit!" is a midday greeting at work, not a comment on food. The right reply is simply "Mahlzeit!".

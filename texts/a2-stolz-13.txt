@@ -1,0 +1,101 @@
+title: Lydia
+title_en: Lydia
+level: A2
+kind: classic
+series: Stolz und Vorurteil (leicht erzählt)
+part: 13
+author: Jane Austen
+year: 1813
+adapted: frei und gekürzt nacherzählt
+intro: A letter ruins the holiday, and somebody pays a very large bill in secret.
+grammar: Perfekt · dass clauses, wissen, wo/wie …
+---
+Zwei Tage später bekommt Elizabeth im Hotel einen Brief von Jane. || Two days later Elizabeth gets a letter from Jane at the hotel.
+Lydia, die jüngste Schwester, ist mit Wickham weggelaufen. || Lydia, the youngest sister, has run away with Wickham.
+Niemand weiß, wo sie sind, und verheiratet sind sie nicht. || Nobody knows where they are, and they are not married.
+Das ist eine Katastrophe für die ganze Familie. || That is a disaster for the whole family.
+
+Da geht die Tür auf, und Darcy steht im Zimmer. || Then the door opens, and Darcy is standing in the room.
+„Was ist passiert? Sind Sie krank?“ || "What has happened? Are you ill?"
+
+„Lydia ist weg, mit Wickham“, sagt Elizabeth und weint. || "Lydia has gone, with Wickham," says Elizabeth, crying.
+„Ich habe gewusst, wie er ist. Und ich habe es niemandem gesagt.“ || "I knew what he is like. And I told nobody."
+
+Darcy geht hin und her und hört kaum zu. || Darcy walks up and down and hardly listens.
+„Sie möchten jetzt sicher allein sein“, sagt er ernst und geht. || "You would surely like to be alone now," he says gravely, and leaves.
+
+„Den sehe ich nie wieder“, denkt Elizabeth. || "I shall never see him again," thinks Elizabeth.
+Gerade jetzt merkt sie, dass sie ihn liebt. || Just now she realises that she loves him.
+
+Zu Hause liegt Frau Bennet mit ihren Nerven im Bett. || At home Mrs Bennet is in bed with her nerves.
+Alle haben Schuld, nur sie nicht. || Everyone is to blame except her.
+Herr Bennet sucht Lydia in London und kommt ohne sie zurück. || Mr Bennet looks for Lydia in London and comes back without her.
+
+„Ich war ein schlechter Vater“, sagt er. „Das tut mir jetzt weh.“ || "I have been a bad father," he says. "It hurts me now."
+
+„Sei nicht so streng mit dir, Papa.“ || "Don't be so hard on yourself, Papa."
+
+„Keine Angst, Lizzy. So etwas dauert bei mir nie lange.“ || "Don't worry, Lizzy. With me that sort of thing never lasts long."
+
+Dann schreibt der Onkel aus London: Er hat sie gefunden! || Then their uncle writes from London: he has found them!
+Wickham heiratet Lydia, und er will nur wenig Geld. || Wickham will marry Lydia, and he wants only a little money.
+
+„Zu wenig“, sagt Herr Bennet. „So billig ist Wickham nicht. || "Too little," says Mr Bennet. "Wickham isn't that cheap.
+Da hat jemand viel bezahlt.“ || Somebody has paid a lot."
+
+Frau Bennet aber springt aus dem Bett. || But Mrs Bennet jumps out of bed.
+„Eine verheiratete Tochter, und sie ist erst sechzehn! Was zieht sie an?“ || "A married daughter, and she's only sixteen! What is she going to wear?"
+
+Bald kommt Lydia zu Besuch und zeigt allen ihren Ring. || Soon Lydia comes to visit and shows everyone her ring.
+„Mein Wickham ist der schönste Mann in England! || "My Wickham is the handsomest man in England!
+Auch Herr Darcy war bei der Hochzeit. Oh! Das ist ja ein Geheimnis!“ || Mr Darcy was at the wedding too. Oh! But that's a secret!"
+
+Elizabeth schreibt sofort an ihre Tante, und die Antwort ist lang. || Elizabeth writes to her aunt at once, and the answer is long.
+Darcy hat die beiden in London gesucht und gefunden. || Darcy looked for the two of them in London and found them.
+Er hat alle Schulden von Wickham bezahlt, und die waren hoch. || He paid all of Wickham's debts, and they were large.
+„Und warum macht er das?“, fragt die Tante am Ende. || "And why does he do that?" her aunt asks at the end.
+„Sicher nicht für Lydia.“ || "Surely not for Lydia."
+==words==
+weglaufen (ist weggelaufen) | to run away
+die Katastrophe, Katastrophen | disaster
+aufgehen (geht auf) | to open
+kaum | hardly
+gerade jetzt | just now
+merken (merkt) | to realise, notice
+wissen (gewusst) | to know
+Schuld haben | to be to blame
+wehtun + Dativ (tut weh) | to hurt
+streng | strict, hard
+so etwas | that sort of thing
+dauern (dauert) | to last
+finden (gefunden) | to find
+billig | cheap
+bezahlen (bezahlt) | to pay
+springen (springt) | to jump
+anziehen (zieht an) | to put on, wear
+zu Besuch kommen | to come to visit
+der Ring, Ringe | ring
+das Geheimnis, Geheimnisse | secret
+die Schulden (Plural) | debts
+hoch (waren hoch) | high, large
+==questions==
+? Warum fühlt sich Elizabeth schuldig?
+- Sie hat Lydia zu Wickham gebracht.
+- Sie hat Janes Brief zu spät gelesen.
+* Sie hat niemandem etwas über Wickham gesagt.
+! "Ich habe gewusst, wie er ist. Und ich habe es niemandem gesagt."
+? Warum glaubt Herr Bennet, dass jemand bezahlt hat?
+* Wickham heiratet nicht für so wenig Geld.
+- Der Onkel hat ihm eine Rechnung geschickt.
+- Lydia trägt einen sehr teuren Ring.
+! "So billig ist Wickham nicht. Da hat jemand viel bezahlt."
+? Wie erfährt Elizabeth von Darcys Hilfe?
+- Darcy erzählt es ihr selbst im Hotel.
+* Lydia redet zu viel und sagt es.
+- Wickham schreibt ihr einen langen Brief.
+! "Auch Herr Darcy war bei der Hochzeit. Oh! Das ist ja ein Geheimnis!" After that Elizabeth asks her aunt.
+? Was meint die Tante mit „Sicher nicht für Lydia“?
+- Darcy hat Wickham immer gern gemocht.
+- Darcy hat nur an seine Schwester gedacht.
+* Darcy hat es für Elizabeth gemacht.
+! "Und warum macht er das? Sicher nicht für Lydia."

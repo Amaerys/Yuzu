@@ -1,0 +1,92 @@
+title: Drei Tütchen Zucker
+title_en: Three packets of sugar
+level: A1
+kind: mystery
+series: Das Haus am Kanal
+part: 5
+intro: Visitors come for coffee, and one of them wants to buy the house today.
+grammar: war · possessives (ihre Hand, seine Stimme) · du and Sie
+---
+Am Nachmittag kommt Besuch. || In the afternoon visitors come.
+Gerda bringt Kuchen, und sie ist nicht allein. || Gerda brings cake, and she is not alone.
+
+„Hauke Jansen“, sagt der alte Mann. || "Hauke Jansen," says the old man.
+„Ich war hier Polizist. Vierzig Jahre.“ || "I was a policeman here. Forty years."
+
+Seine Stimme ist laut, und sein Blick ist kalt. || His voice is loud, and his look is cold.
+Nora kocht Kaffee. || Nora makes coffee.
+
+„Ich kaufe das Haus“, sagt Hauke. || "I'm buying the house," says Hauke.
+„Heute. Ich zahle gut. Fahr nach Hause, Mädchen.“ || "Today. I pay well. Go home, girl."
+
+Nora legt das Foto auf den Tisch. || Nora puts the photo on the table.
+Plötzlich ist es sehr still. || Suddenly it is very quiet.
+
+„Wer ist die Frau ohne Gesicht?“, fragt Nora. || "Who is the woman without a face?" asks Nora.
+
+Gerda lächelt, aber ihre Hand zittert. || Gerda smiles, but her hand is shaking.
+„Das weiß ich nicht, Kind.“ || "I don't know, child."
+
+„Und hier steht: Wir sind fünf. || "And it says here: There are five of us.
+Aber ich sehe nur vier.“ || But I only see four."
+
+„Das ist ein Fehler“, sagt Hauke. || "That is a mistake," says Hauke.
+
+„Hier ist alles gut“, sagt Gerda. || "Everything is fine here," says Gerda.
+
+Hauke nimmt Zucker für seinen Kaffee. || Hauke takes sugar for his coffee.
+Ein Tütchen. Zwei Tütchen. Drei. || One packet. Two packets. Three.
+Nora denkt an ihren ersten Abend. || Nora thinks of her first evening.
+Die Tasse war warm. || The cup was warm.
+Und da waren drei leere Zuckertütchen. || And there were three empty sugar packets.
+
+Um fünf Uhr gehen die beiden. || At five o'clock the two of them leave.
+Gerda winkt und lächelt. || Gerda waves and smiles.
+Nora räumt den Tisch ab. || Nora clears the table.
+Das Foto ist weg. || The photo is gone.
+==words==
+der Nachmittag, Nachmittage | afternoon
+der Besuch, Besuche | visit, visitors
+bringen | to bring
+der Polizist, Polizisten | policeman
+die Stimme, Stimmen | voice
+laut | loud
+der Blick, Blicke | look, glance
+Kaffee kochen | to make coffee
+kaufen | to buy
+zahlen | to pay
+das Mädchen, Mädchen | girl
+legen | to lay, put
+der Tisch, Tische | table
+plötzlich | suddenly
+ohne | without
+das Gesicht, Gesichter | face
+zittern | to shake, tremble
+wissen (weiß) | to know (a fact)
+der Fehler, Fehler | mistake
+das Tütchen, Tütchen | small packet
+der Zucker | sugar
+denken an | to think of
+leer | empty
+die beiden | the two of them
+winken | to wave
+den Tisch abräumen (räumt ab) | to clear the table
+weg | gone, away
+==questions==
+? Was will Hauke heute?
+- Er will das Foto kaufen.
+* Er will das Haus kaufen.
+- Er will ein Haus verkaufen.
+! "Ich kaufe das Haus", sagt Hauke. "Heute. Ich zahle gut."
+? Warum denkt Nora an ihren ersten Abend?
+* Hauke nimmt drei Tütchen Zucker.
+- Gerda bringt wieder einen Kuchen.
+- Der Kaffee von Hauke ist kalt.
+! "Und da waren drei leere Zuckertütchen." Whoever drank that first coffee takes his sugar like Hauke.
+? Wann ist das Foto weg?
+- vor dem Besuch
+- am ersten Abend
+* nach dem Besuch
+! "Um fünf Uhr gehen die beiden." Then Nora clears the table: "Das Foto ist weg."
+==note==
+"War" is the past of "ist": Die Tasse ist warm. Die Tasse war warm. Hauke says "du" to Nora without asking. That is not polite between adults.

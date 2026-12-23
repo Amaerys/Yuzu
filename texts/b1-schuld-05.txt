@@ -1,0 +1,109 @@
+title: Der Haken
+title_en: The hook
+level: B1
+kind: classic
+series: Schuld und Sühne (leicht erzählt)
+part: 5
+author: Fjodor Dostojewski
+year: 1866
+adapted: frei und gekürzt nacherzählt
+intro: The murderer is still in the flat when the doorbell rings.
+grammar: Präteritum · während · Konjunktiv II · indirect questions
+---
+Raskolnikow stürzte zur Tür und legte den Haken vor. || Raskolnikow rushed to the door and put the hook across.
+„Nein, wieder falsch! Ich muss doch hinaus!“ || "No, wrong again! I have to get out!"
+Er machte die Tür wieder auf und horchte ins Treppenhaus. || He opened the door again and listened into the stairwell.
+
+Ganz unten kam jemand die Treppe herauf. || Right at the bottom someone was coming up the stairs.
+Raskolnikow wusste sofort, dass dieser Mensch hierher wollte, in den vierten Stock. || Raskolnikow knew at once that this person was coming here, to the fourth floor.
+Er hörte schwere, langsame Schritte, und dann hörte er schon, wie der Mann schnaufte. || He heard heavy, slow steps, and then he could already hear the man puffing.
+Es war wie in einem Traum, in dem man verfolgt wird und die Füße nicht heben kann. || It was like a dream in which you are being chased and cannot lift your feet.
+
+Im letzten Moment schloss er die Tür und legte den Haken lautlos in den Ring. || At the last moment he closed the door and laid the hook silently in the ring.
+Nun standen sie sich gegenüber, der eine draußen, der andere drinnen, und nur ein Stück Holz trennte sie. || Now they stood facing each other, one outside, one inside, and only a piece of wood separated them.
+
+Die Klingel schepperte. || The bell clattered.
+„Schlafen die, oder sind sie tot?“, brummte der dicke Mann. „He, Aljona Iwanowna, alte Hexe! Machen Sie auf!“ || "Are they asleep, or are they dead?" grumbled the fat man. "Hey, Aljona Iwanowna, you old witch! Open up!"
+Er zog wütend am Griff, und Raskolnikow sah, wie der Haken im Ring tanzte. || He pulled furiously at the handle, and Raskolnikow saw how the hook danced in the ring.
+Er hielt die Axt fest in der Hand und wusste nicht, ob er schreien oder lachen sollte. || He held the axe tight in his hand and did not know whether he should scream or laugh.
+
+Da kam ein zweiter Mann die Treppe herauf, ein junger. || Then a second man came up the stairs, a young one.
+„Niemand zu Hause?“, fragte er. „Seltsam. Die Alte geht doch nie aus.“ || "Nobody home?" he asked. "Strange. The old woman never goes out."
+
+„Mich hat sie selbst für diese Uhrzeit bestellt!“ || "She told me herself to come at this time!"
+
+„Warten Sie!“, rief der Junge plötzlich. „Sehen Sie, wie sich die Tür bewegt? || "Wait!" the young man suddenly cried. "Do you see how the door moves?
+Sie ist nicht abgeschlossen, da ist nur ein Haken davor. Und einen Haken kann man nur von innen vorlegen!“ || It isn't locked, there's only a hook across it. And a hook can only be put on from inside!"
+
+„Also ist jemand zu Hause?“ || "So someone is at home?"
+
+„Ja, und macht nicht auf. Da stimmt etwas nicht. Bleiben Sie hier, ich hole den Hausmeister!“ || "Yes, and isn't opening. Something is wrong here. You stay, I'll fetch the caretaker!"
+
+Der Dicke blieb allein und zog noch einmal ganz leise an der Klingel, als wollte er etwas prüfen. || The fat man stayed alone and pulled the bell once more, very quietly, as if he wanted to test something.
+Raskolnikow hätte am liebsten durch die Tür gerufen: „Ich bin hier!“ || Raskolnikow would have loved to shout through the door: "I'm in here!"
+Aber die Minuten vergingen, und der Mann wurde ungeduldig. || But the minutes passed, and the man grew impatient.
+„Zum Teufel!“, sagte er und ging ebenfalls hinunter. || "To hell with it!" he said and went down as well.
+
+Raskolnikow öffnete, schloss die Tür hinter sich und lief los. || Raskolnikow opened, closed the door behind him and started running.
+Er war schon im dritten Stock, als unten laute Stimmen zu hören waren. || He was already on the third floor when loud voices could be heard below.
+Sie kamen zurück, und es gab nur diese eine Treppe. || They were coming back, and there was only this one staircase.
+
+Doch im zweiten Stock stand die leere Wohnung offen, in der die Maler gearbeitet hatten. || But on the second floor the empty flat where the painters had been working stood open.
+Der Boden war frisch gestrichen, und in der Mitte stand ein Topf mit Farbe. || The floor was freshly painted, and in the middle stood a pot of paint.
+Er drückte sich hinter die Tür, während die Männer an ihm vorbei nach oben stiegen. || He pressed himself behind the door while the men climbed past him on their way up.
+Dann schlich er hinaus und ging langsam durch das Tor, wie einer, der Zeit hat. || Then he crept out and walked slowly through the gate, like someone who has plenty of time.
+
+Zu Hause legte er die Axt wieder unter die Bank des Hausmeisters, und niemand sah ihn dabei. || At home he put the axe back under the caretaker's bench, and nobody saw him do it.
+Alles lag wieder an seinem Platz. || Everything was back in its place.
+Nur für sich selbst fand Raskolnikow in dieser Nacht keinen mehr. || Only for himself, that night, Raskolnikow could no longer find one.
+==words==
+der Haken, - | hook (on a door)
+stürzen (zu + Dat.) | to rush (to)
+den Haken vorlegen (legte vor) | to put the hook across
+das Treppenhaus, Treppenhäuser | stairwell
+schnaufen | to puff, to breathe heavily
+verfolgen (wird verfolgt) | to chase
+heben | to lift
+sich gegenüberstehen (standen sich gegenüber) | to stand facing each other
+trennen | to separate
+scheppern | to clatter, to rattle
+brummen | to grumble
+die Hexe, Hexen | witch
+der Griff, Griffe | handle
+jemanden bestellen | to tell someone to come (here)
+sich bewegen | to move
+abschließen (abgeschlossen) | to lock
+von innen | from inside
+Da stimmt etwas nicht. | Something is wrong there.
+holen | to fetch
+prüfen | to check, to test
+am liebsten | most of all, would love to
+vergehen (vergingen) | to pass (time)
+ungeduldig | impatient
+Zum Teufel! | To hell with it!
+ebenfalls | also, as well
+der Topf, Töpfe | pot
+sich drücken (hinter + Akk.) | to press oneself (behind)
+schleichen (schlich) | to creep
+das Tor, Tore | gate
+==questions==
+? Woran merkt der junge Mann, dass jemand in der Wohnung ist?
+- Er hört Schritte hinter der Tür.
+* Der Haken ist von innen vorgelegt.
+- Er sieht Licht unter der Tür.
+! "Einen Haken kann man nur von innen vorlegen!"
+? Warum kann Raskolnikow die Wohnung verlassen?
+- Der Hausmeister hat die Männer weggeschickt.
+- Er benutzt eine zweite Treppe im Haus.
+* Der dicke Mann will nicht mehr warten.
+! "Der Mann wurde ungeduldig", and he "ging ebenfalls hinunter."
+? Was rettet ihn auf der Treppe?
+* Eine offene Wohnung, die gerade leer ist.
+- Zwei Maler, die ihm die Tür öffnen.
+- Ein Tor, durch das niemand gehen darf.
+! "Im zweiten Stock stand die leere Wohnung offen", and he hides behind its door.
+? Was bedeutet der letzte Satz?
+- Sein Zimmer ist ihm jetzt zu klein geworden.
+- Er hat die Axt an einen falschen Platz gelegt.
+* Er kommt innerlich nicht mehr zur Ruhe.
+! "Alles lag wieder an seinem Platz. Nur für sich selbst fand Raskolnikow … keinen mehr." The place is meant figuratively.

@@ -1,0 +1,97 @@
+title: Ein Plan mit Regen
+title_en: A plan with rain
+level: A2
+kind: classic
+series: Stolz und Vorurteil (leicht erzählt)
+part: 3
+author: Jane Austen
+year: 1813
+adapted: frei und gekürzt nacherzählt
+intro: A mother uses the weather as a weapon, and it works a little too well.
+grammar: weil/wenn clauses · Perfekt · in, über, zu
+---
+Bingleys Schwester Caroline lädt Jane zum Essen ein. || Bingley's sister Caroline invites Jane to dinner.
+„Kann ich mit dem Wagen fahren?“, fragt Jane. || "Can I take the carriage?" asks Jane.
+
+„Nein, du nimmst das Pferd“, sagt ihre Mutter. || "No, you'll take the horse," says her mother.
+„Es regnet bald. Dann musst du dort schlafen.“ || "It will rain soon. Then you'll have to sleep there."
+
+Der Plan ist sehr gut, denn es regnet den ganzen Abend. || The plan is very good, because it rains all evening.
+Am nächsten Morgen kommt ein Brief: Jane ist krank und hat Fieber. || The next morning a letter comes: Jane is ill and has a fever.
+„Bravo, meine Liebe“, sagt Herr Bennet zu seiner Frau. || "Bravo, my dear," says Mr Bennet to his wife.
+„Wenn Jane stirbt, dann stirbt sie wenigstens für Herrn Bingley.“ || "If Jane dies, at least she'll be dying for Mr Bingley."
+
+„Ach was, an einer Erkältung stirbt man nicht“, sagt Frau Bennet. || "Nonsense, people don't die of a cold," says Mrs Bennet.
+
+Elizabeth macht sich Sorgen und will sofort zu ihrer Schwester. || Elizabeth is worried and wants to go to her sister at once.
+Weil kein Pferd frei ist, geht sie zu Fuß. || Because no horse is free, she goes on foot.
+Fünf Kilometer läuft sie allein über nasse Felder. || She walks five kilometres alone across wet fields.
+In Netherfield sind ihre Schuhe braun und ihre Wangen rot. || At Netherfield her shoes are brown and her cheeks are red.
+
+„Haben Sie dieses Kleid gesehen?“, fragt Caroline Herrn Darcy später. || "Did you see that dress?" Caroline asks Mr Darcy later.
+„Es war ganz schmutzig! Und diese Haare!“ || "It was completely dirty! And that hair!"
+Caroline möchte Darcy nämlich selbst heiraten. || Caroline, you see, would like to marry Darcy herself.
+„Gestern haben Ihnen ihre Augen noch gefallen“, sagt sie. „Und heute?“ || "Yesterday you still liked her eyes," she says. "And today?"
+
+„Heute waren sie noch schöner“, sagt Darcy. || "Today they were even more beautiful," says Darcy.
+Danach spricht Caroline lange nicht mehr. || After that Caroline doesn't speak for a long time.
+
+Elizabeth bleibt fünf Tage bei Jane in Netherfield. || Elizabeth stays with Jane at Netherfield for five days.
+Am Abend sitzen alle zusammen, und Darcy schreibt einen Brief. || In the evening they all sit together, and Darcy is writing a letter.
+„Sie schreiben so schnell!“, sagt Caroline. || "You write so fast!" says Caroline.
+
+„Nein“, sagt Darcy. „Ich schreibe eher langsam.“ || "No," says Darcy. "I write rather slowly."
+
+Elizabeth lacht. „Haben Sie auch Fehler, Herr Darcy?“ || Elizabeth laughs. "Do you have any faults, Mr Darcy?"
+
+„Ja. Ich kann schlecht vergessen“, sagt er ernst. || "Yes. I'm bad at forgetting," he says seriously.
+„Wenn ich jemanden nicht mehr mag, dann bleibt das so.“ || "If I stop liking someone, it stays that way."
+
+„Das ist wirklich ein Fehler“, sagt sie. „Aber er ist leider nicht lustig.“ || "That really is a fault," she says. "But unfortunately it isn't a funny one."
+
+Darcy sieht sie lange an. || Darcy looks at her for a long time.
+„Er sucht einen Fehler an mir“, denkt Elizabeth. || "He's looking for a fault in me," thinks Elizabeth.
+Sie versteht Menschen sehr gut, aber heute irrt sie sich. || She understands people very well, but today she is wrong.
+==words==
+einladen (lädt ein) | to invite
+der Wagen, Wagen | carriage (today: car)
+das Pferd, Pferde | horse
+den ganzen Abend | all evening
+das Fieber | fever
+sterben an + Dativ (stirbt) | to die of
+wenigstens | at least
+ach was | nonsense
+die Erkältung, Erkältungen | a cold
+sich Sorgen machen (macht sich) | to be worried
+zu Fuß | on foot
+nass | wet
+das Feld, Felder | field
+die Wange, Wangen | cheek
+schmutzig | dirty
+selbst | herself, oneself
+noch schöner | even more beautiful
+bleiben (bleibt) | to stay
+eher | rather
+der Fehler, Fehler | fault, mistake
+vergessen | to forget
+ernst | serious, seriously
+wirklich | really
+leider | unfortunately
+lustig | funny
+sich irren (irrt sich) | to be wrong
+==questions==
+? Warum soll Jane das Pferd nehmen?
+- Das Pferd ist viel schneller als der Wagen.
+* Sie soll in Netherfield bleiben, weil es regnet.
+- Der Vater braucht den Wagen an diesem Tag.
+! "Es regnet bald. Dann musst du dort schlafen." That is exactly what her mother wants.
+? Warum spricht Caroline schlecht über Elizabeth?
+- Sie hat Angst, dass Jane noch kränker wird.
+- Sie mag keine Gäste in ihrem Haus.
+* Sie will Darcy selbst haben.
+! "Caroline möchte Darcy nämlich selbst heiraten."
+? Warum sieht Darcy Elizabeth so lange an?
+* Sie gefällt ihm, aber das merkt sie nicht.
+- Er findet ihr schmutziges Kleid sehr lustig.
+- Er sucht einen Fehler und findet keinen.
+! "Aber heute irrt sie sich." She thinks he is looking for faults, but he finds her eyes "noch schöner".

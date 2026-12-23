@@ -1,0 +1,86 @@
+title: Der Plan
+title_en: The floor plan
+level: A2
+kind: mystery
+series: Zimmer 13
+part: 2
+intro: The plan of the ward has a gap, and the senior doctor asks one strange question.
+grammar: von … bis · als (one time in the past) · Dativ am Ende, im Zimmer · ausmachen, zuhalten
+---
+Ich glaube Uwe nicht und nehme den Plan von der Wand. || I don't believe Uwe and take the plan off the wall.
+Die Zimmer gehen von 1 bis 12, und dann kommt sofort die 14. || The rooms go from 1 to 12, and then straight away comes 14.
+
+„Siehst du?“, sagt Uwe. „Keine 13.“ || "You see?" says Uwe. "No 13."
+„Das ist in vielen Häusern so, weil die Leute Angst vor der Zahl haben.“ || "It's like that in many buildings, because people are afraid of the number."
+
+„Und warum hat sie dann eine Lampe?“ || "Then why does it have a lamp?"
+
+Er wischt den Tee vom Tisch und sagt nichts. || He wipes the tea off the table and says nothing.
+
+Ich laufe mit der Taschenlampe durch den Flur. || I walk through the corridor with the torch.
+Links ist Zimmer 12, rechts ist Zimmer 14. || On the left is room 12, on the right is room 14.
+Am Ende steht nur ein großer Schrank mit Bettwäsche. || At the end there is only a big cupboard with bed linen.
+
+Als ich zurückgekommen bin, war das Licht immer noch an. || When I came back, the light was still on.
+Dann, um 3:25 Uhr, ist es plötzlich ausgegangen. || Then, at 3:25, it suddenly went out.
+
+„Hast du es ausgemacht?“, frage ich. || "Did you turn it off?" I ask.
+
+„Das geht von hier nicht“, sagt Uwe. „Das kann man nur im Zimmer machen.“ || "You can't do that from here," says Uwe. "You can only do it in the room."
+Dann hört er seinen eigenen Satz und wird noch blasser. || Then he hears his own sentence and turns even paler.
+
+Um halb sieben kommt Dr. Reuter, unser Oberarzt. || At half past six Dr Reuter comes, our senior doctor.
+Er ist schmal und höflich und trägt einen langen, schwarzen Mantel. || He is thin and polite and wears a long black coat.
+Im Flur ist es warm, aber er hält den Mantel mit einer Hand zu. || It is warm in the corridor, but he holds the coat closed with one hand.
+
+„Guten Morgen, Frau Haddad. War die Nacht ruhig?“ || "Good morning, Ms Haddad. Was the night quiet?"
+
+„Ja“, sage ich. „Zwei Patienten hatten Schmerzen, sonst war nichts.“ || "Yes," I say. "Two patients were in pain, otherwise there was nothing."
+
+„Gut.“ Er geht zur Tür, aber dort bleibt er stehen. || "Good." He goes to the door, but there he stops.
+Er sieht mich nicht an, als er fragt: || He doesn't look at me when he asks:
+„Auch um zehn nach drei?“ || "At ten past three, too?"
+==words==
+glauben (+ Dativ) | to believe (someone)
+der Plan, Pläne | (floor) plan
+sofort | immediately, straight away
+die Angst, Ängste (vor + Dativ) | fear (of)
+die Zahl, Zahlen | number
+wischen | to wipe
+die Taschenlampe, Taschenlampen | torch, flashlight
+der Flur, Flure | corridor
+das Ende, Enden | end
+der Schrank, Schränke | cupboard
+die Bettwäsche | bed linen
+immer noch | still
+plötzlich | suddenly
+ausgehen (ist ausgegangen) | to go out (a light)
+ausmachen (hat ausgemacht) | to turn off
+eigen | own
+der Satz, Sätze | sentence
+blass (blasser) | pale
+der Oberarzt, Oberärzte | senior doctor, consultant
+schmal | thin, narrow
+höflich | polite
+der Mantel, Mäntel | coat
+zuhalten (hält zu) | to hold closed
+der Schmerz, Schmerzen | pain
+stehen bleiben (bleibt stehen) | to stop, stand still
+==questions==
+? Wie erklärt Uwe, dass die Nummer 13 fehlt?
+* Viele Menschen mögen diese Zahl nicht.
+- Der Plan ist alt und hat einen Fehler.
+- Das Zimmer ist jetzt ein Schrank.
+! "… weil die Leute Angst vor der Zahl haben."
+? Das Licht ist um 3:25 Uhr ausgegangen. Was bedeutet das?
+- Uwe hat es von seinem Platz ausgemacht.
+- Die alte Lampe ist jetzt kaputt.
+* Jemand war in dem Zimmer und hat es ausgemacht.
+! "Das kann man nur im Zimmer machen."
+? Was ist an Dr. Reuters Frage besonders?
+- Er fragt nur nach zwei Patienten.
+* Er nennt genau die Uhrzeit von dem Licht.
+- Er möchte wissen, wer Schmerzen hatte.
+! Samira has told him nothing, yet he asks: "Auch um zehn nach drei?"
+==note==
+"als" = when, for one moment in the past: "Als ich zurückgekommen bin, war das Licht immer noch an." The verb goes to the end.

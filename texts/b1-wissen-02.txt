@@ -1,0 +1,85 @@
+title: Die Hand mit den Ringen
+title_en: The hand with the rings
+level: B1
+kind: knowledge
+intro: A professor sees a light that should not be there, and for weeks he tells nobody, not even his wife.
+grammar: Präteritum · relative clauses · Konjunktiv II past · dass-clauses
+---
+Am Abend des 8. November 1895 bemerkte Wilhelm Conrad Röntgen ein Licht, das es nicht geben durfte. || On the evening of 8 November 1895, Wilhelm Conrad Röntgen noticed a light that should not have existed.
+Er war Professor für Physik in Würzburg und arbeitete allein in seinem dunklen Labor. || He was a professor of physics in Würzburg and was working alone in his dark laboratory.
+Vor ihm stand eine Röhre aus Glas, durch die er Strom schickte und die er mit schwarzem Karton bedeckt hatte. || In front of him stood a glass tube through which he sent electricity and which he had covered with black cardboard.
+Kein Licht konnte heraus. Trotzdem leuchtete etwas weiter weg ein besonderer Schirm. || No light could get out. Yet a little further away a special screen was glowing.
+
+Röntgen stellte ein dickes Buch dazwischen, dann ein Stück Holz, aber das Leuchten blieb. || Röntgen put a thick book in between, then a piece of wood, but the glow remained.
+Als er seine Hand vor den Schirm hielt, sah er darauf die Schatten seiner eigenen Knochen. || When he held his hand in front of the screen, he saw on it the shadows of his own bones.
+
+Ein anderer wäre vielleicht auf die Straße gelaufen, aber Röntgen sagte niemandem etwas. || Someone else might have run out into the street, but Röntgen told nobody anything.
+In den nächsten Wochen aß und schlief er sogar oft im Labor. || Over the next few weeks he often even ate and slept in the laboratory.
+Seiner Frau erklärte er nur, was die Leute wohl bald sagen würden: Der Röntgen ist verrückt geworden. || To his wife he only explained what people would probably soon be saying: Röntgen has gone mad.
+
+Kurz vor Weihnachten durfte Anna Bertha endlich sehen, womit ihr Mann seine Nächte verbrachte. || Shortly before Christmas Anna Bertha was finally allowed to see what her husband was spending his nights on.
+Sie musste ihre Hand viele Minuten lang ganz ruhig auf eine Fotoplatte legen. || She had to keep her hand completely still on a photographic plate for many minutes.
+Auf dem Bild waren dünne graue Knochen zu sehen, und an einem Finger saß dunkel und schwer ihr Schmuck. || In the picture you could see thin grey bones, and on one finger, dark and heavy, sat her jewellery.
+Sie soll erschrocken gesagt haben, dass sie ihren eigenen Tod gesehen hat. || She is supposed to have said in shock that she had seen her own death.
+Ob dieser Satz wirklich gefallen ist, weiß man nicht. || Whether that sentence was really spoken, nobody knows.
+
+Schon im Januar schrieben Zeitungen in vielen Ländern über die Strahlen, die durch den Körper gehen. || By January newspapers in many countries were writing about the rays that pass through the body.
+Fast sofort suchten Ärzte damit nach Kugeln und gebrochenen Knochen. || Almost at once doctors used them to look for bullets and broken bones.
+Wie gefährlich die Strahlen waren, verstand man erst später, und mehrere der ersten Ärzte verloren dadurch ihre Finger. || How dangerous the rays were was understood only later, and several of the first doctors lost their fingers because of them.
+
+Röntgen hätte sehr reich werden können. || Röntgen could have become very rich.
+Aber er wollte kein Patent, damit jeder seine Entdeckung benutzen konnte. || But he didn't want a patent, so that everyone could use his discovery.
+1901 bekam er den ersten Nobelpreis für Physik, und das Geld schenkte er seiner alten Universität in Würzburg. || In 1901 he received the first Nobel Prize in Physics, and he gave the money to his old university in Würzburg.
+
+Er selbst sprach immer nur von „X-Strahlen“, weil X in der Mathematik für etwas Unbekanntes steht. || He himself only ever spoke of "X-rays", because in mathematics X stands for something unknown.
+Auf Englisch heißen sie noch heute so. || In English that is still their name today.
+Die Deutschen aber hörten nicht auf ihn: Wer sich hier den Arm bricht, wird geröntgt. || But the Germans didn't listen to him: here, if you break your arm, you get "röntgened".
+==words==
+bemerken (bemerkte) | to notice
+das Labor, Labore | laboratory
+die Röhre, Röhren | tube
+der Strom | electricity
+der Karton, Kartons | cardboard
+bedecken (bedeckt) | to cover
+leuchten (leuchtete) | to glow, shine
+der Schirm, Schirme | (here) screen
+dazwischen | in between
+der Schatten, Schatten | shadow
+der Knochen, Knochen | bone
+verrückt | mad, crazy
+Zeit verbringen mit (verbrachte) | to spend time on
+die Fotoplatte, Fotoplatten | photographic plate
+der Schmuck | jewellery
+erschrocken | shocked, frightened
+er/sie soll gesagt haben | he/she is supposed to have said
+ein Satz fällt (ist gefallen) | a sentence is spoken
+der Strahl, Strahlen | ray
+die Kugel, Kugeln | bullet
+die Entdeckung, Entdeckungen | discovery
+schenken (schenkte) | to give (as a present)
+unbekannt | unknown
+stehen für | to stand for
+röntgen (geröntgt) | to X-ray
+==questions==
+? Warum war das Licht am 8. November so seltsam?
+* Aus der bedeckten Röhre konnte kein normales Licht kommen.
+- In dem Labor gab es an diesem Abend keinen Strom.
+- Röntgen hatte den Schirm kurz vorher zerstört.
+! "Kein Licht konnte heraus. Trotzdem leuchtete etwas weiter weg ein besonderer Schirm."
+? Was weiß man über den berühmten Satz von Anna Bertha?
+- Sie hat ihn später in einem Buch erklärt.
+- Röntgen hat ihn für die Zeitung erfunden.
+* Es ist nicht sicher, dass sie ihn gesagt hat.
+! "Ob dieser Satz wirklich gefallen ist, weiß man nicht."
+? Warum wollte Röntgen kein Patent?
+- Er hielt seine Strahlen für zu gefährlich.
+* Alle sollten die Strahlen frei nutzen können.
+- Er hatte schon genug Geld vom Nobelpreis.
+! "Aber er wollte kein Patent, damit jeder seine Entdeckung benutzen konnte." The prize came years later.
+? Was ist der Witz im letzten Satz?
+- Im Deutschen bricht man sich öfter den Arm.
+* Sein Name wurde gegen seinen Wunsch zu einem Verb.
+- Auf Englisch benutzt man heute auch seinen Namen.
+! "Wer sich hier den Arm bricht, wird geröntgt." röntgen, röntgte, geröntgt is a normal verb.
+==note==
+"sollen" + Perfekt infinitive reports a rumour: "Sie soll gesagt haben …" = she is said to have said, but nobody can swear to it.

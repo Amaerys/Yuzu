@@ -1,0 +1,86 @@
+title: Weiße Schuhe
+title_en: White shoes
+level: A1
+kind: hospital
+intro: On your first day, a nurse with thirty years on the ward looks at your new shoes and says one word.
+grammar: present tense · mein/meine, Ihr · Welche …?
+---
+Es ist Montag, sieben Uhr. || It is Monday, seven o'clock.
+Ich bin neu auf Station vier. || I am new on ward four.
+Mein Kittel ist zu groß, und meine Schuhe sind weiß. || My white coat is too big, and my shoes are white.
+
+„Guten Morgen“, sage ich. „Ich bin der neue Arzt.“ || "Good morning," I say. "I am the new doctor."
+
+Frau Wolf ist Pflegerin. || Ms Wolf is a nurse.
+Sie arbeitet hier schon dreißig Jahre. || She has been working here for thirty years.
+Sie sieht meine Schuhe an. || She looks at my shoes.
+
+„Weiß?“, fragt sie. „Mutig.“ || "White?" she asks. "Brave."
+
+Ich verstehe das nicht. Ich sage: „Danke.“ || I don't understand that. I say, "Thank you."
+
+Dann klingelt ein Telefon. || Then a phone rings.
+Alle sehen mich an. || Everyone looks at me.
+
+„Das ist jetzt Ihr Telefon“, sagt Frau Wolf. || "That is your phone now," says Ms Wolf.
+
+Zimmer drei braucht eine Tablette. || Room three needs a tablet.
+Zimmer fünf braucht Wasser. || Room five needs water.
+Zimmer acht braucht einen Eimer, sofort. || Room eight needs a bucket, right now.
+Ich laufe, aber ich bin zu langsam. || I run, but I am too slow.
+
+Um neun Uhr bin ich wieder da. || At nine o'clock I am back.
+Meine Schuhe sind nicht mehr weiß. || My shoes are no longer white.
+
+Frau Wolf fragt nichts. || Ms Wolf asks nothing.
+Sie öffnet einen Schrank. || She opens a cupboard.
+Dort stehen zehn Paar Schuhe, und alle sind schwarz. || Ten pairs of shoes stand there, and all of them are black.
+
+„Welche Größe haben Sie?“, fragt sie. || "What size are you?" she asks.
+==words==
+neu | new
+die Station, Stationen | ward
+der Kittel, Kittel | doctor's white coat
+zu groß | too big
+der Schuh, Schuhe | shoe
+weiß | white
+der Arzt, Ärzte | doctor
+die Pflegerin, Pflegerinnen | nurse (woman)
+schon | already
+ansehen (sieht … an) | to look at
+mutig | brave
+verstehen | to understand
+klingeln | to ring
+alle | everyone; all of them
+das Zimmer, Zimmer | room
+brauchen | to need
+die Tablette, Tabletten | tablet, pill
+der Eimer, Eimer | bucket
+sofort | at once, right now
+laufen | to run
+langsam | slow
+wieder da | back again
+nicht mehr | no longer
+öffnen | to open
+der Schrank, Schränke | cupboard
+das Paar, Paare | pair
+schwarz | black
+die Größe, Größen | size
+==questions==
+? Was findet Frau Wolf „mutig“?
+- Den großen Kittel.
+* Die weißen Schuhe.
+- Das neue Telefon.
+! She looks at the shoes first: "Sie sieht meine Schuhe an. Weiß?, fragt sie. Mutig."
+? Warum sind die Schuhe um neun Uhr nicht mehr weiß?
+* Der Arzt kommt zu spät mit dem Eimer.
+- Der Arzt kauft neue, schwarze Schuhe.
+- Frau Wolf hat kein Wasser für die Schuhe.
+! "Zimmer acht braucht einen Eimer, sofort. Ich laufe, aber ich bin zu langsam." You can guess the rest.
+? Was macht Frau Wolf am Ende?
+- Sie putzt die weißen Schuhe.
+- Sie bringt den Eimer weg.
+* Sie gibt dem Arzt andere Schuhe.
+! She opens a cupboard full of black shoes and asks: "Welche Größe haben Sie?"
+==note==
+"Auf Station" (no article) is the normal way to say "on the ward": Ich bin auf Station vier.

@@ -1,0 +1,105 @@
+title: Besuch von oben
+title_en: A visit from on high
+level: A2
+kind: classic
+series: Stolz und Vorurteil (leicht erzählt)
+part: 14
+author: Jane Austen
+year: 1813
+adapted: frei und gekürzt nacherzählt
+intro: Lady Catherine travels a long way to forbid something that hasn't even happened.
+grammar: wenn/dass clauses · Perfekt · dative verbs
+---
+Im September kommt Bingley zurück nach Netherfield. || In September Bingley comes back to Netherfield.
+Eine Woche später sind er und Jane verlobt. || A week later he and Jane are engaged.
+
+„Ihr passt gut zusammen“, sagt Herr Bennet zu Jane. || "You suit each other well," Mr Bennet says to Jane.
+„Ihr seid beide so nett, dass euch jeder Koch bestiehlt.“ || "You are both so nice that every cook will steal from you."
+
+Kurz danach hält ein großer Wagen vor dem Haus. || Soon after that a large carriage stops in front of the house.
+Lady Catherine kommt herein, ohne Einladung und ohne „Guten Tag“. || Lady Catherine comes in, without an invitation and without a "good day".
+„Ihr Garten ist sehr klein“, sagt sie zu Elizabeth. „Zeigen Sie ihn mir!“ || "Your garden is very small," she says to Elizabeth. "Show it to me!"
+
+Draußen bleibt sie stehen. „Sie wissen, warum ich hier bin.“ || Outside she stops. "You know why I am here."
+
+„Nein“, sagt Elizabeth, „das weiß ich leider nicht.“ || "No," says Elizabeth, "unfortunately I don't."
+
+„Die Leute sagen, dass Sie meinen Neffen heiraten wollen! || "People say that you want to marry my nephew!
+Das ist natürlich eine Lüge.“ || That is of course a lie."
+
+„Wenn es eine Lüge ist, warum machen Sie dann so eine weite Reise?“ || "If it is a lie, why do you make such a long journey?"
+
+Lady Catherine wird rot. „Sind Sie mit ihm verlobt?“ || Lady Catherine turns red. "Are you engaged to him?"
+
+Elizabeth möchte nicht antworten, aber sie will auch nicht lügen. „Nein.“ || Elizabeth doesn't want to answer, but she doesn't want to lie either. "No."
+
+„Gut! Und versprechen Sie mir, dass Sie ihn nie heiraten?“ || "Good! And do you promise me that you will never marry him?"
+
+„Nein. Das verspreche ich Ihnen nicht.“ || "No. That I do not promise you."
+
+„Er soll meine Tochter heiraten! Das wollte ich schon, als er ein Baby war. || "He is to marry my daughter! I wanted that back when he was a baby.
+Und wer sind Sie? Eine junge Frau ohne Geld und ohne Namen!“ || And who are you? A young woman with no money and no name!"
+
+„Hat er Ihre Tochter schon gefragt?“, sagt Elizabeth freundlich. || "Has he asked your daughter yet?" says Elizabeth pleasantly.
+„Wenn ja, müssen Sie keine Angst vor mir haben.“ || "If he has, you needn't be afraid of me."
+
+„Ich grüße Ihre Mutter nicht!“, ruft Lady Catherine und steigt in den Wagen. || "I send no regards to your mother!" cries Lady Catherine and climbs into the carriage.
+
+Am nächsten Tag hat Herr Bennet einen Brief von Collins in der Hand. || The next day Mr Bennet has a letter from Collins in his hand.
+„Lizzy, setz dich, das ist sehr lustig! || "Lizzy, sit down, this is very funny!
+Collins schreibt, dass Darcy dich heiraten will. Darcy! || Collins writes that Darcy wants to marry you. Darcy!
+Der Mann hat dich in seinem Leben noch nie richtig angesehen!“ || The man has never once in his life really looked at you!"
+
+Elizabeth muss lachen, aber sie möchte lieber weinen. || Elizabeth has to laugh, but she would rather cry.
+„Ja, Papa. Sehr lustig.“ || "Yes, Papa. Very funny."
+
+„Dafür leben wir doch“, sagt der Vater zufrieden. || "That's what we live for, after all," says her father contentedly.
+„Heute lachen die Nachbarn über uns, und morgen lachen wir über sie.“ || "Today the neighbours laugh at us, and tomorrow we laugh at them."
+
+Lady Catherine aber fährt direkt zu ihrem Neffen nach London. || But Lady Catherine drives straight to her nephew in London.
+Sie erzählt ihm jedes Wort von Elizabeth. || She tells him every word Elizabeth said.
+Das ist der größte Fehler in ihrem Leben. || It is the biggest mistake of her life.
+==words==
+verlobt | engaged (to marry)
+zusammenpassen (passt zusammen) | to suit each other
+der Koch, Köche | cook
+bestehlen (bestiehlt) | to steal from someone
+halten (hält) | to stop
+die Einladung, Einladungen | invitation
+draußen | outside
+stehen bleiben (bleibt stehen) | to stop, stand still
+der Neffe, Neffen | nephew
+die Lüge, Lügen | lie
+weit (eine weite Reise) | far, long (journey)
+lügen | to lie, tell a lie
+versprechen (verspreche) | to promise
+schon, als | back when, even when
+freundlich | friendly, pleasantly
+wenn ja | if so
+jemanden grüßen (grüße) | to send regards to, greet
+steigen in + Akkusativ (steigt) | to climb into, get into
+richtig | here: properly, really
+dafür | for that
+zufrieden | content, contentedly
+direkt | directly, straight
+==questions==
+? Warum ist die Reise von Lady Catherine nicht logisch?
+* Sie nennt es eine Lüge und kommt trotzdem.
+- Sie will den Garten sehen und bleibt im Haus.
+- Sie sucht ihren Neffen und fährt zu ihm.
+! "Wenn es eine Lüge ist, warum machen Sie dann so eine weite Reise?"
+? Was sagt Elizabeth zu Lady Catherine?
+- Sie ist schon heimlich mit Darcy verlobt.
+- Sie will Darcy auf keinen Fall heiraten.
+* Sie verspricht ihr nichts über die Zukunft.
+! "Nein. Das verspreche ich Ihnen nicht."
+? Warum möchte Elizabeth weinen, wenn ihr Vater lacht?
+- Sie hat Angst vor den Nachbarn.
+* Sie liebt Darcy, und er weiß das nicht.
+- Sie findet den Brief von Collins zu lang.
+! "Elizabeth muss lachen, aber sie möchte lieber weinen." To him the idea is only a joke.
+? Warum ist der Besuch bei Darcy für Lady Catherine ein Fehler?
+- Darcy ist gerade nicht in London.
+- Darcy will jetzt ihre Tochter heiraten.
+* Darcy hört, dass Elizabeth nicht Nein gesagt hat.
+! "Sie erzählt ihm jedes Wort von Elizabeth." So he learns that Elizabeth would not promise to refuse him.

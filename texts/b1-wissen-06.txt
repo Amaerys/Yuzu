@@ -1,0 +1,89 @@
+title: Das schönste Schiff des Königs
+title_en: The king's most beautiful ship
+level: B1
+kind: knowledge
+intro: Stockholm, 10 August 1628: the king's magnificent new warship sets sail, and several men on shore already fear how this will end.
+grammar: Präteritum · Plusquamperfekt · damit · passive
+---
+Am 10. August 1628 standen Tausende Menschen am Hafen von Stockholm, um das neue Schiff des Königs zu sehen. || On 10 August 1628 thousands of people stood at the harbour of Stockholm to see the king's new ship.
+Die Vasa trug 64 Kanonen und Hunderte von bunten Holzfiguren. || The Vasa carried 64 cannons and hundreds of brightly coloured wooden figures.
+Sie sollte die Feinde Schwedens erschrecken, bevor überhaupt jemand schoss. || She was meant to frighten Sweden's enemies before anyone even fired a shot.
+
+Einige Männer am Ufer sahen allerdings nicht glücklich aus. || Some men on the shore, however, did not look happy.
+Sie hatten im Sommer einen Test gemacht, bei dem dreißig Matrosen auf dem Deck hin und her liefen. || In the summer they had done a test in which thirty sailors ran back and forth across the deck.
+Das Schiff schwankte dabei so stark, dass der Admiral nach dem dritten Mal aufhören ließ. || The ship rolled so heavily that the admiral had the test stopped after the third time.
+Er hatte Angst, dass es schon im Hafen umkippen würde. || He was afraid that it would tip over right there in the harbour.
+Aber der König war im Krieg und schrieb ungeduldige Briefe, und niemand wollte ihm die Wahrheit sagen. || But the king was away at war, writing impatient letters, and nobody wanted to tell him the truth.
+
+Also fuhr die Vasa los. || So the Vasa set off.
+Ein erster Windstoß drückte sie zur Seite, doch sie richtete sich langsam wieder auf. || A first gust of wind pushed her to one side, but she slowly righted herself.
+Der zweite war viel stärker. || The second was much stronger.
+Durch die offenen Luken der Kanonen lief Wasser hinein, und vor den Augen der ganzen Stadt sank das Schiff. || Water ran in through the open gunports, and before the eyes of the whole city the ship sank.
+Es war nur etwa 1300 Meter weit gekommen, und ungefähr dreißig Menschen starben. || It had only got about 1,300 metres, and around thirty people died.
+
+Natürlich suchte man einen Schuldigen. || Naturally, they looked for someone to blame.
+Der Kapitän schwor, dass die Kanonen richtig befestigt waren und dass niemand betrunken gewesen war. || The captain swore that the cannons had been properly fastened and that nobody had been drunk.
+Die Schiffbauer erklärten, dass sie nur die Maße benutzt hatten, die der König genehmigt hatte. || The shipbuilders explained that they had only used the measurements the king had approved.
+Der verantwortliche Meister war praktischerweise schon seit einem Jahr tot. || The master shipbuilder responsible had, conveniently, already been dead for a year.
+Und den König selbst konnte man schlecht fragen, ob er vielleicht schuld war. || And one could hardly ask the king himself whether he was perhaps to blame.
+Am Ende wurde niemand bestraft. || In the end nobody was punished.
+
+Das Schiff lag 333 Jahre lang im kalten, dunklen Wasser vor der Stadt. || The ship lay in the cold, dark water off the city for 333 years.
+Die kleinen Tiere, die im Meer sonst das Holz fressen, leben dort nicht, weil das Wasser zu wenig Salz hat. || The little creatures that normally eat wood in the sea don't live there, because the water has too little salt.
+1956 fand ein Mann das Wrack, der jahrelang danach gesucht hatte, und 1961 wurde es gehoben. || In 1956 a man who had been searching for it for years found the wreck, and in 1961 it was raised.
+Es war fast vollständig. || It was almost complete.
+
+Heute hat die Vasa ihr eigenes Museum, das zu den beliebtesten in Skandinavien gehört. || Today the Vasa has her own museum, which is one of the most popular in Scandinavia.
+Die Schiffe, die gut gebaut waren, segelten, kämpften, wurden alt und verschwanden. || The ships that were well built sailed, fought, grew old and disappeared.
+Geblieben ist das eine, das nicht einmal eine halbe Stunde lang funktioniert hat. || What has remained is the one that didn't even work for half an hour.
+==words==
+der Hafen, Häfen | harbour
+die Kanone, Kanonen | cannon
+der Feind, Feinde | enemy
+erschrecken | to frighten
+schießen (schoss) | to shoot, fire
+das Ufer, Ufer | shore
+der Windstoß, Windstöße | gust of wind
+der Matrose, Matrosen | sailor
+hin und her | back and forth
+schwanken (schwankte) | to roll, sway
+umkippen | to tip over
+ungeduldig | impatient
+die Wahrheit, Wahrheiten | truth
+sich aufrichten (richtete auf) | to right oneself, sit up
+die Luke, Luken | hatch, (here) gunport
+sinken (sank) | to sink
+der Schuldige, Schuldigen | person to blame
+schwören (schwor) | to swear
+befestigen (befestigt) | to fasten
+das Maß, Maße | measurement
+genehmigen (genehmigt) | to approve
+verantwortlich | responsible
+bestrafen (bestraft) | to punish
+das Wrack, Wracks | wreck
+heben (gehoben) | to raise, lift
+vollständig | complete
+beliebt | popular
+kämpfen (kämpften) | to fight
+nicht einmal | not even
+==questions==
+? Was zeigte der Test im Sommer?
+- Die Matrosen waren zu langsam für den Krieg.
+- Die Kanonen waren nicht gut befestigt.
+* Das Schiff lag nicht sicher im Wasser.
+! "Das Schiff schwankte dabei so stark, dass der Admiral nach dem dritten Mal aufhören ließ."
+? Warum fuhr die Vasa trotzdem los?
+* Keiner traute sich, dem König das Problem zu nennen.
+- Der König hatte den Test selbst gesehen und gelobt.
+- Man hatte das Problem kurz vorher gelöst.
+! "... und niemand wollte ihm die Wahrheit sagen."
+? Warum wurde am Ende niemand bestraft?
+- Alle Verantwortlichen waren mit dem Schiff gesunken.
+* Jeder konnte die Schuld weitergeben, bis hin zum König.
+- Der Kapitän gab zu, dass er betrunken gewesen war.
+! "Und den König selbst konnte man schlecht fragen, ob er vielleicht schuld war."
+? Was findet der Text am Ende komisch?
+- Das Museum ist teurer als damals das Schiff.
+- Die guten Schiffe liegen noch immer im Meer.
+* Das schlechteste Schiff hat am längsten überlebt.
+! "Geblieben ist das eine, das nicht einmal eine halbe Stunde lang funktioniert hat."

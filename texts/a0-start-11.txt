@@ -1,0 +1,73 @@
+title: Zimmer neun
+title_en: Room nine
+level: A1
+kind: hospital
+series: Erste Texte
+part: 11
+intro: One in the morning on the ward, and a call from a room with no patient.
+grammar: Uhrzeit · kommen Sie! · kein Patient
+---
+Es ist ein Uhr in der Nacht. || It is one o'clock at night.
+Ich bin Ärztin auf Station drei. || I am a doctor on ward three.
+Alle Patienten schlafen. || All the patients are asleep.
+
+Das Telefon klingelt. || The phone rings.
+„Kommen Sie bitte“, sagt ein Mann leise. „Zimmer neun.“ || "Please come," says a man quietly. "Room nine."
+
+Ich frage Ines, die Krankenschwester. || I ask Ines, the nurse.
+„Wer liegt in Zimmer neun?“ || "Who is in room nine?"
+
+„Niemand“, sagt sie. „Das Zimmer ist leer.“ || "Nobody," she says. "The room is empty."
+
+Ich gehe zu Zimmer neun. || I walk to room nine.
+Der Flur ist dunkel. || The corridor is dark.
+Unter der Tür ist Licht. || There is light under the door.
+
+Ich öffne die Tür. || I open the door.
+Da sitzt Karim, der Pfleger. || There sits Karim, the nurse.
+Er hat zwei Tassen und Kuchen. || He has two cups and cake.
+
+„Pst!“, sagt er. „Tür zu! || "Shh!" he says. "Close the door!
+Nur hier ist der Kaffee gut.“ || Only in here is the coffee good."
+==words==
+ein Uhr | one o'clock
+in der Nacht | at night
+die Ärztin, Ärztinnen | (female) doctor
+die Station, Stationen | ward
+der Patient, Patienten | patient
+schlafen | to sleep
+klingeln (klingelt) | to ring
+leise | quiet, quietly
+die Krankenschwester, Krankenschwestern | (female) nurse
+liegen (liegt) | to lie; here: be in bed (as a patient)
+niemand | nobody
+leer | empty
+gehen (ich gehe) | to go, walk
+der Flur, Flure | corridor
+dunkel | dark
+unter der Tür | under the door
+das Licht, Lichter | light
+öffnen (ich öffne) | to open
+der Pfleger, Pfleger | (male) nurse
+die Tasse, Tassen | cup
+der Kuchen, Kuchen | cake
+pst! | shh!
+nur | only
+==questions==
+? Wer ist am Telefon?
+- Ines, die Krankenschwester
+* Karim, der Pfleger
+- Ein Patient
+! "Da sitzt Karim, der Pfleger." He is the man who said "Kommen Sie bitte."
+? Was sagt Ines über Zimmer neun?
+- Dort schläft ein Mann.
+- Dort ist immer Licht.
+* Dort liegt kein Patient.
+! "Niemand. Das Zimmer ist leer."
+? Warum sitzt Karim in Zimmer neun?
+* Er trinkt dort Kaffee.
+- Er ist krank und müde.
+- Er hilft dort einem Patienten.
+! "Pst! Tür zu! Nur hier ist der Kaffee gut." It is a secret coffee room.
+==note==
+"Krankenschwester" and "Pfleger" are the everyday words. The official job title today is "Pflegefachfrau" or "Pflegefachmann".

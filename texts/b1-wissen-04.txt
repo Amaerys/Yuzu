@@ -1,0 +1,86 @@
+title: Das Buch, das niemand lesen kann
+title_en: The book nobody can read
+level: B1
+kind: knowledge
+intro: Six hundred years old, about 240 pages, a clear and patient handwriting, and not one word that anyone understands.
+grammar: relative clauses · obwohl · passive (wurde gefunden) · könnte
+---
+In einer Bibliothek der Universität Yale liegt ein kleines Buch, das noch niemand gelesen hat. || In a library at Yale University lies a small book that nobody has ever read.
+Es ist nicht verboten, und es ist auch nicht kaputt. || It isn't forbidden, and it isn't damaged either.
+Man kann jeden Buchstaben deutlich sehen, aber keiner weiß, in welcher Sprache es geschrieben ist. || You can see every letter clearly, but nobody knows what language it is written in.
+
+Das Buch hat ungefähr 240 Seiten, und die Handschrift darin ist rund und ruhig. || The book has about 240 pages, and the handwriting in it is round and calm.
+Korrekturen fallen kaum auf, als wäre der Text für den Schreiber völlig vertraut gewesen. || You hardly notice any corrections, as if the text had been completely familiar to the writer.
+Daneben sind Pflanzen gemalt, die auch Fachleute meistens nicht sicher erkennen. || Next to the text are painted plants which even experts mostly cannot identify with certainty.
+Weiter hinten sieht man Sterne, Kreise und kleine nackte Frauen, die in grünem Wasser baden. || Further on you see stars, circles and small naked women bathing in green water.
+
+2009 wurde das Pergament untersucht, und das Ergebnis war klar: Es stammt aus der Zeit zwischen 1404 und 1438. || In 2009 the parchment was examined, and the result was clear: it dates from between 1404 and 1438.
+Im 17. Jahrhundert gehörte das Buch einem Alchemisten in Prag, der es nicht verstand und deshalb Hilfe suchte. || In the 17th century the book belonged to an alchemist in Prague who didn't understand it and therefore looked for help.
+In einem alten Brief steht, dass Kaiser Rudolf II. einmal 600 Dukaten dafür bezahlt haben soll. || An old letter says that Emperor Rudolf II is supposed to have once paid 600 ducats for it.
+Danach verschwand es für lange Zeit, bis es 1912 der Buchhändler Wilfrid Voynich in Italien kaufte. || After that it disappeared for a long time, until the bookseller Wilfrid Voynich bought it in Italy in 1912.
+Seitdem trägt es seinen Namen, obwohl er selbst kein Wort darin lesen konnte. || It has carried his name ever since, although he himself couldn't read a word of it.
+
+Viele haben es nach ihm versucht. || Many have tried since.
+Einer von ihnen war William Friedman, der im Zweiten Weltkrieg mit seinem Team eine japanische Geheimschrift gelöst hatte. || One of them was William Friedman, who with his team had solved a Japanese cipher in the Second World War.
+An diesem Buch arbeitete er jahrelang, und er fand die Lösung nicht. || He worked on this book for years, and he didn't find the solution.
+
+Es gibt drei große Vermutungen. || There are three main theories.
+Der Text könnte eine Geheimschrift sein, eine unbekannte Sprache oder einfach Unsinn, mit dem jemand viel Geld verdienen wollte. || The text could be a cipher, an unknown language, or simply nonsense with which someone wanted to make a lot of money.
+Gegen den Unsinn spricht, dass sich die Wörter in vielem wie eine echte Sprache verhalten. || What speaks against nonsense is that in many ways the words behave like a real language.
+Für den Unsinn spricht, dass sich manche Wörter mehrmals direkt hintereinander wiederholen. || What speaks for nonsense is that some words are repeated several times in a row.
+
+Fast jedes Jahr meldet jemand, dass er das Rätsel gelöst hat. || Almost every year someone announces that they have solved the riddle.
+Bisher konnte keine dieser Lösungen die Fachleute überzeugen. || So far none of these solutions has been able to convince the experts.
+Heute steht das ganze Buch im Internet, und jeder darf es kostenlos ansehen. || Today the whole book is on the internet, and anyone may look at it for free.
+Wahrscheinlich ist es das einzige Buch der Welt, bei dem alle Leser genau gleich weit gekommen sind. || It is probably the only book in the world in which all readers have got exactly equally far.
+==words==
+der Buchstabe, Buchstaben | letter (of the alphabet)
+deutlich | clear(ly)
+die Handschrift, Handschriften | handwriting; manuscript
+kaum | hardly
+vertraut | familiar
+die Pflanze, Pflanzen | plant
+der Kreis, Kreise | circle
+nackt | naked
+das Pergament, Pergamente | parchment
+stammen aus | to date from, come from
+gehören + Dat. (gehörte) | to belong to
+der Kaiser, Kaiser | emperor
+verschwinden (verschwand) | to disappear
+der Buchhändler, Buchhändler | bookseller
+seitdem | since then
+die Geheimschrift, Geheimschriften | cipher, secret writing
+lösen (gelöst) | to solve
+die Lösung, Lösungen | solution
+die Vermutung, Vermutungen | guess, theory
+der Unsinn | nonsense
+sprechen für / gegen | to be an argument for / against
+sich verhalten wie | to behave like
+hintereinander | in a row
+das Rätsel, Rätsel | riddle, mystery
+die Fachleute (Pl.) | experts
+überzeugen | to convince
+kostenlos | free of charge
+==questions==
+? Warum kann niemand das Buch lesen?
+- Die Schrift ist nach so langer Zeit zu blass.
+* Man kennt weder die Schrift noch die Sprache.
+- Die Bibliothek zeigt nur einzelne Seiten davon.
+! "Man kann jeden Buchstaben deutlich sehen, aber keiner weiß, in welcher Sprache es geschrieben ist."
+? Woher hat das Buch seinen Namen?
+* Von einem Mann, der es 1912 gekauft hat.
+- Von dem Menschen, der es geschrieben hat.
+- Von einem Kaiser, der viel dafür bezahlt hat.
+! "... bis es 1912 der Buchhändler Wilfrid Voynich in Italien kaufte. Seitdem trägt es seinen Namen."
+? Was spricht dagegen, dass der Text nur Unsinn ist?
+- Einige Fachleute haben schon mehrere Seiten übersetzt.
+- Ein Kaiser hat früher viel Geld dafür bezahlt.
+* Die Wörter zeigen Muster wie in einer echten Sprache.
+! "Gegen den Unsinn spricht, dass sich die Wörter in vielem wie eine echte Sprache verhalten."
+? Was meint der letzte Satz?
+- Die meisten Leser geben nach der Hälfte auf.
+* Bis heute hat keiner auch nur ein Stück verstanden.
+- Alle Leser finden am Ende dieselbe Lösung.
+! "... bei dem alle Leser genau gleich weit gekommen sind." All of them are still on page one.
+==note==
+"bezahlt haben soll" = is said to have paid. With "sollen" the writer reports what others claim and doesn't vouch for it.

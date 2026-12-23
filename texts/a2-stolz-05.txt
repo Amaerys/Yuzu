@@ -1,0 +1,96 @@
+title: Ein schönes Gesicht
+title_en: A handsome face
+level: A2
+kind: classic
+series: Stolz und Vorurteil (leicht erzählt)
+part: 5
+author: Jane Austen
+year: 1813
+adapted: frei und gekürzt nacherzählt
+intro: A charming officer tells Elizabeth a secret, just a little too quickly.
+grammar: Perfekt with haben and sein · als + noun · dative after seit, von, bei
+---
+Am nächsten Tag gehen die Schwestern nach Meryton. || The next day the sisters walk to Meryton.
+Lydia und Kitty, die zwei jüngsten, suchen dort immer Offiziere. || Lydia and Kitty, the two youngest, always look for officers there.
+Heute finden sie einen neuen. Er heißt Wickham. || Today they find a new one. His name is Wickham.
+Er ist schön, höflich und lacht mit allen. || He is handsome, polite and laughs with everyone.
+
+Da kommen Bingley und Darcy auf ihren Pferden. || Then Bingley and Darcy come along on their horses.
+Darcy sieht Wickham, und Wickham sieht Darcy. || Darcy sees Wickham, and Wickham sees Darcy.
+Ein Mann wird rot, der andere wird weiß. || One man turns red, the other turns white.
+„Was ist zwischen den beiden passiert?“, fragt sich Elizabeth. || "What has happened between those two?" Elizabeth wonders.
+
+Am Abend sind alle bei ihrer Tante eingeladen. || In the evening they are all invited to their aunt's house.
+Wickham setzt sich neben Elizabeth. || Wickham sits down next to Elizabeth.
+„Kennen Sie Herrn Darcy gut?“, fragt er leise. || "Do you know Mr Darcy well?" he asks quietly.
+
+„Gut genug“, sagt sie. „Ich war fünf Tage mit ihm in einem Haus. || "Well enough," she says. "I was in the same house with him for five days.
+Ich finde ihn sehr unangenehm.“ || I find him very unpleasant."
+
+Wickham lächelt traurig. || Wickham smiles sadly.
+„Ich kenne ihn seit meiner Kindheit“, sagt er. || "I have known him since my childhood," he says.
+„Mein Vater hat für seinen Vater gearbeitet. || "My father worked for his father.
+Der alte Herr Darcy hat mich wie einen Sohn geliebt. || Old Mr Darcy loved me like a son.
+Er wollte mir eine gute Stelle als Pfarrer geben. || He wanted to give me a good post as a clergyman.
+Aber dann ist er gestorben, und sein Sohn hat Nein gesagt.“ || But then he died, and his son said no."
+
+„Das ist ja schrecklich! Das müssen alle wissen!“ || "But that's terrible! Everyone must know about this!"
+
+„Nein, nein“, sagt Wickham. „Ich habe seinen Vater geliebt. || "No, no," says Wickham. "I loved his father.
+Deshalb sage ich nie etwas Schlechtes über den Sohn.“ || That's why I never say anything bad about the son."
+Dann spricht er noch eine Stunde schlecht über den Sohn. || Then he speaks badly of the son for another hour.
+Elizabeth hört nur seine schöne Stimme und merkt es nicht. || Elizabeth hears only his beautiful voice and doesn't notice.
+
+Vor dem Schlafen erzählt sie Jane alles. || Before going to sleep she tells Jane everything.
+Jane denkt immer nur das Beste von den Menschen. || Jane always thinks only the best of people.
+„Vielleicht hat einer den anderen falsch verstanden“, sagt sie. || "Perhaps one of them misunderstood the other," she says.
+
+„Nein, Jane. Wickham sagt die Wahrheit. Man sieht es in seinem Gesicht.“ || "No, Jane. Wickham is telling the truth. You can see it in his face."
+
+„Und was sieht man in Darcys Gesicht?“ || "And what can you see in Darcy's face?"
+
+„Dass er lügt“, sagt Elizabeth sofort. || "That he lies," says Elizabeth at once.
+
+Elizabeth ist klug, und sie weiß es. || Elizabeth is clever, and she knows it.
+Das ist manchmal gefährlicher, als wenn man dumm ist. || Sometimes that is more dangerous than being stupid.
+==words==
+die jüngste, die jüngsten | the youngest
+der Offizier, Offiziere | officer (army)
+werden (wird rot) | to become, turn (red)
+zwischen | between
+die beiden | the two of them
+passieren (ist passiert) | to happen
+sich fragen (fragt sich) | to wonder
+eingeladen sein | to be invited
+sich setzen (setzt sich) | to sit down
+neben | next to
+leise | quiet, quietly
+unangenehm | unpleasant
+lächeln (lächelt) | to smile
+traurig | sad, sadly
+die Kindheit | childhood
+sterben (ist gestorben) | to die
+deshalb | that's why
+etwas Schlechtes | something bad
+merken (merkt) | to notice
+das Beste | the best
+die Wahrheit | the truth
+das Gesicht, Gesichter | face
+lügen (lügt) | to lie, tell a lie
+gefährlich (gefährlicher) | dangerous
+==questions==
+? Was sagt Wickham über Darcy?
+- Darcy hat ihm viel Geld gestohlen.
+* Darcy hat ihm die gute Stelle nicht gegeben.
+- Darcy hat als Kind nie mit ihm gespielt.
+! "Er wollte mir eine gute Stelle als Pfarrer geben. Aber dann ist er gestorben, und sein Sohn hat Nein gesagt."
+? Wickham sagt: „Ich sage nie etwas Schlechtes über den Sohn.“ Stimmt das?
+- Ja, denn er hat den Vater sehr geliebt.
+- Ja, er spricht nur gut über Herrn Darcy.
+* Nein, er redet sehr lange schlecht über ihn.
+! "Dann spricht er noch eine Stunde schlecht über den Sohn."
+? Warum glaubt Elizabeth dem Offizier?
+* Sein Gesicht und seine Stimme gefallen ihr.
+- Ihre Tante kennt ihn seit vielen Jahren.
+- Jane hat die gleiche Geschichte gehört.
+! "Man sieht es in seinem Gesicht." She has no real proof, only his looks and his voice.

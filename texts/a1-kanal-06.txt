@@ -1,0 +1,87 @@
+title: Das Zimmer oben
+title_en: The room upstairs
+level: A1
+kind: mystery
+series: Das Haus am Kanal
+part: 6
+intro: Nora finds the key to the locked room and an answer, but only for one day.
+grammar: war · der/die/das with things in the house · darum
+---
+Das Foto ist weg. || The photo is gone.
+Aber Nora hat noch das Bild auf dem Handy. || But Nora still has the picture on her phone.
+Und jetzt weiß sie etwas. || And now she knows something.
+Hauke war am ersten Abend hier im Haus. || Hauke was here in the house on the first evening.
+Darum war Gerda so langsam! || That is why Gerda was so slow!
+Aber was sucht Hauke? || But what is Hauke looking for?
+
+Nora sucht auch. || Nora searches too.
+In der Küche steht eine alte Teedose. || In the kitchen there is an old tea tin.
+In der Dose ist kein Tee. || There is no tea in the tin.
+Da liegt ein kleiner Schlüssel. || A small key is lying there.
+
+Nora läuft nach oben. Der Schlüssel passt! || Nora runs upstairs. The key fits!
+Im Zimmer ist kein Mensch. || There is nobody in the room.
+Da sind nur ein Stuhl, ein Schrank und eine Lampe. || There are only a chair, a wardrobe and a lamp.
+Die Lampe steht am Fenster. || The lamp is standing at the window.
+Am Stecker ist eine Zeitschaltuhr. || On the plug there is a timer.
+Sie macht das Licht jeden Abend an und aus. || It turns the light on and off every evening.
+Klick. || Click.
+
+Nora lacht laut. || Nora laughs out loud.
+„Nur eine Uhr! Kein Geist!“ || "Just a clock! No ghost!"
+
+Sie zieht den Stecker aus der Wand. || She pulls the plug out of the wall.
+Dann schließt sie die Tür ab. || Then she locks the door.
+
+Am nächsten Abend steht Nora im Garten. || The next evening Nora is standing in the garden.
+Es ist kalt und still. || It is cold and quiet.
+Die Kirchenuhr schlägt neun. || The church clock strikes nine.
+Oben geht das Licht an. || Upstairs the light goes on.
+Es fällt genau auf den Apfelbaum. || It falls exactly on the apple tree.
+
+Und der Schlüssel ist in Noras Hand. || And the key is in Nora's hand.
+==words==
+weg | gone
+das Bild, Bilder | picture
+wissen (weiß) | to know (a fact)
+darum | that is why
+suchen | to look for, search
+die Teedose, Teedosen | tea tin
+die Dose, Dosen | tin, can
+der Schlüssel, Schlüssel | key
+passen (passt) | to fit
+nach oben | upstairs, up
+der Stuhl, Stühle | chair
+der Schrank, Schränke | wardrobe, cupboard
+die Lampe, Lampen | lamp
+das Fenster, Fenster | window
+der Stecker, Stecker | plug
+die Zeitschaltuhr, Zeitschaltuhren | timer (for a lamp)
+ausmachen (macht aus) | to turn off
+lachen | to laugh
+der Geist, Geister | ghost
+ziehen | to pull
+abschließen (schließt ab) | to lock
+am nächsten Abend | the next evening
+schlagen (schlägt) | to strike
+angehen (geht an) | to go on (light)
+fallen auf (fällt auf) | to fall on
+genau | exactly
+==questions==
+? Warum war Gerda am ersten Abend so langsam?
+- Gerda war alt und sehr müde.
+* Hauke war noch im Haus.
+- Der Weg war dunkel und nass.
+! "Hauke war am ersten Abend hier im Haus. Darum war Gerda so langsam!" She gave him time.
+? Warum lacht Nora im Zimmer?
+- Sie findet dort einen Geist.
+- Sie findet das alte Foto.
+* Sie findet nur eine Uhr.
+! "Nur eine Uhr! Kein Geist!" The timer explains the light and the click.
+? Was ist am Ende komisch?
+* Das Licht geht an, aber der Stecker war nicht in der Wand.
+- Das Licht geht nicht an, aber der Stecker ist in der Wand.
+- Das Licht geht an, aber die Kirchenuhr ist kaputt.
+! "Sie zieht den Stecker aus der Wand." and then "Oben geht das Licht an." So somebody was in the locked room.
+==note==
+Two verbs to keep apart: "Nora macht das Licht an" (a person does it), but "Das Licht geht an" (it happens).

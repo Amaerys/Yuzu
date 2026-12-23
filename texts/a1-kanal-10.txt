@@ -1,0 +1,89 @@
+title: Nicht der Baum
+title_en: Not the tree
+level: A1
+kind: mystery
+series: Das Haus am Kanal
+part: 10
+intro: Something is missing in the old photo, and one sentence makes Gerda stop smiling.
+grammar: müssen, können · es gibt keinen · imperative with Sie
+---
+Im Februar ist auf dem Kanal Eis. || In February there is ice on the canal.
+Klara steht also auf dem Eis. || So Klara is standing on the ice.
+Nora zittert. Ihr ist kalt. || Nora is shivering. She feels cold.
+
+Sie sieht das Bild noch einmal an. || She looks at the picture once more.
+Etwas fehlt. || Something is missing.
+Da sind das Haus, der Schnee, der Garten. || There are the house, the snow, the garden.
+Aber es gibt keinen Apfelbaum! || But there is no apple tree!
+Nora denkt an das Schild: „März 1979“. || Nora thinks of the sign: "March 1979".
+
+Sie ruft in Hamburg an. || She phones Hamburg.
+Sie spricht lange mit einer alten Frau. || She talks for a long time with an old woman.
+Dann ruft sie die Polizei an. || Then she phones the police.
+Nicht Hauke. Die Polizei in der großen Stadt. || Not Hauke. The police in the big city.
+
+Am Morgen kommt Gerda mit Apfelkuchen. || In the morning Gerda comes with apple cake.
+
+„Danke, ich habe keinen Hunger“, sagt Nora. || "Thank you, I'm not hungry," says Nora.
+„Ich mache jetzt den Garten neu. || "I'm redoing the garden now.
+Der Baum ist alt. Er muss weg.“ || The tree is old. It has to go."
+
+Gerda lächelt nicht mehr. || Gerda is not smiling any more.
+Der Teller fällt auf den Boden und ist kaputt. || The plate falls on the floor and is broken.
+
+„Nicht der Baum!“, schreit sie. || "Not the tree!" she screams.
+Nora hört zum ersten Mal ihre echte Stimme. || For the first time Nora hears her real voice.
+
+Dann ist das Lächeln wieder da. || Then the smile is back again.
+„Er ist doch so schön, Kind“, sagt Gerda leise. || "But it is so beautiful, child," says Gerda quietly.
+
+„Gut, wir können morgen Abend sprechen. || "Fine, we can talk tomorrow evening.
+Kommen Sie um halb neun“, sagt Nora. || Come at half past eight," says Nora.
+„Sie, Hauke und Ole.“ || "You, Hauke and Ole."
+==words==
+das Eis | ice
+zittern | to shiver, tremble
+Ihr ist kalt. | She feels cold.
+ansehen (sieht an) | to look at
+noch einmal | once more
+denken an | to think of
+fehlen | to be missing
+der Apfelbaum, Apfelbäume | apple tree
+das Schild, Schilder | sign
+anrufen (ruft an) | to phone, call
+die Polizei | police
+keinen Hunger haben | not to be hungry
+neu machen | to redo, renew
+Er muss weg. | It has to go.
+nicht mehr | not any more
+der Teller, Teller | plate
+fallen (fällt) | to fall
+der Boden, Böden | floor
+kaputt | broken
+schreien (schreit) | to scream, shout
+zum ersten Mal | for the first time
+echt | real, genuine
+die Stimme, Stimmen | voice
+das Lächeln | smile
+wieder | again
+doch | but, after all (softens a sentence)
+leise | quietly
+sprechen (spricht) | to talk, speak
+==questions==
+? Was fehlt auf dem alten Foto?
+- der Kanal
+* der Apfelbaum
+- das Haus
+! "Aber es gibt keinen Apfelbaum!" The tree is younger than the photo, but only by a month.
+? Welche Polizei ruft Nora an?
+* die Polizei in der großen Stadt
+- den alten Polizisten Hauke
+- die Polizei in Grausiel
+! "Nicht Hauke. Die Polizei in der großen Stadt."
+? Warum schreit Gerda?
+- Nora isst ihren Kuchen nicht.
+- Der schöne Teller ist kaputt.
+* Nora will den Baum nicht mehr.
+! "Der Baum ist alt. Er muss weg." After this sentence the smile is gone and the plate falls.
+==note==
+"Ihr ist kalt" means "she feels cold", and "Mir ist kalt" means "I'm cold". "Sie ist kalt" would say that she is a cold person.

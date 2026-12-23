@@ -1,0 +1,92 @@
+title: Ihre Absage vom letzten Jahr
+title_en: Your rejection from last year
+level: B1
+kind: letter
+intro: A doctor applies for the second time to the hospital that turned her down because of her German.
+grammar: Perfekt in letters · um … zu · formal phrases · würde + infinitive
+---
+Bewerbung als Assistenzärztin in der Abteilung für Innere Medizin || Application as a junior doctor in the department of internal medicine
+
+Sehr geehrte Frau Dr. Winter, || Dear Dr Winter,
+
+vor vierzehn Monaten habe ich mich schon einmal bei Ihnen beworben, und Sie haben mir abgesagt. || fourteen months ago I applied to you once before, and you turned me down.
+Sie fanden meine Zeugnisse gut, aber mein Deutsch reichte für die Arbeit auf der Station noch nicht. || You found my certificates good, but my German was not yet good enough for work on the ward.
+Sie hatten recht. Ich habe Ihren Brief damals mit dem Wörterbuch gelesen. || You were right. At the time I read your letter with a dictionary.
+
+Heute bewerbe ich mich noch einmal, denn seitdem hat sich viel geändert. || Today I am applying again, because much has changed since then.
+Im März habe ich die Fachsprachprüfung bestanden, und seit September habe ich die Approbation. || In March I passed the medical language exam, and since September I have had my full licence to practise.
+Vorher habe ich in meiner Heimat drei Jahre in der Notaufnahme eines großen Krankenhauses gearbeitet. || Before that I worked for three years in my home country in the emergency department of a large hospital.
+Dort habe ich gelernt, ruhig zu bleiben, während alle gleichzeitig reden. || There I learned to stay calm while everyone talks at the same time.
+
+Wichtiger als diese Papiere war für mich aber etwas anderes. || More important to me than these papers, however, was something else.
+Um die Sprache der Patienten zu verstehen, habe ich acht Monate lang in einem Pflegeheim geholfen. || To understand the language of patients, I helped out in a nursing home for eight months.
+Dort lebte Frau Otto, eine frühere Lehrerin, die vierundneunzig, streng und fast blind war. || A former teacher named Mrs Otto lived there, who was ninety-four, strict and almost blind.
+Sie konnte mich kaum sehen, aber sie hörte jeden falschen Artikel. || She could hardly see me, but she heard every wrong article.
+Von ihr weiß ich, dass der Satz „Es geht schon“ meistens bedeutet, dass es nicht geht. || From her I know that the sentence "I'll manage" usually means that the person can't.
+Das stand in keinem meiner Bücher. || That was in none of my books.
+
+An Ihrer Klinik gefällt mir besonders, dass neue Ärzte in den ersten Monaten von erfahrenen Kollegen begleitet werden. || What I especially like about your hospital is that new doctors are supported by experienced colleagues in the first months.
+Ich frage nach, wenn ich etwas nicht verstehe, und ich schreibe meine Fehler auf. || I ask when I don't understand something, and I write down my mistakes.
+Das Heft, das ich dafür benutze, ist inzwischen mein drittes. || The notebook I use for this is my third by now.
+
+Ich könnte ab dem 1. Februar bei Ihnen anfangen. || I could start with you from 1 February.
+Meinen Lebenslauf und meine Zeugnisse finden Sie im Anhang. || You will find my CV and my certificates attached.
+Über eine Einladung zu einem persönlichen Gespräch würde ich mich sehr freuen. || I would be very pleased to be invited to an interview.
+
+Mit freundlichen Grüßen || Yours sincerely,
+Leila Karimi || Leila Karimi
+
+PS: Ihren ersten Brief habe ich aufgehoben. || PS: I have kept your first letter.
+Damals habe ich alle Wörter unterstrichen, die ich nicht kannte, und es waren dreiundzwanzig. || At the time I underlined all the words I didn't know, and there were twenty-three.
+Heute stört mich nur noch eines davon: „leider“. || Today only one of them still bothers me: "unfortunately".
+==words==
+die Bewerbung, Bewerbungen | application
+die Abteilung, Abteilungen | department
+sich bewerben (beworben) | to apply
+absagen + Dat. (abgesagt) | to turn down
+die Absage, Absagen | rejection
+das Zeugnis, Zeugnisse | certificate
+reichen (reichte) | to be enough
+seitdem | since then
+sich ändern (geändert) | to change
+die Fachsprachprüfung, Fachsprachprüfungen | medical language exam
+bestehen (bestanden) | to pass (an exam)
+die Approbation, Approbationen | full licence to practise medicine
+die Heimat | home country
+gleichzeitig | at the same time
+das Pflegeheim, Pflegeheime | nursing home
+streng | strict
+kaum | hardly
+erfahren | experienced
+begleiten (begleitet) | to accompany, support
+nachfragen (frage nach) | to ask (to make sure)
+das Heft, Hefte | notebook, exercise book
+der Lebenslauf, Lebensläufe | CV
+der Anhang, Anhänge | attachment
+die Einladung, Einladungen | invitation
+aufheben (aufgehoben) | to keep
+unterstreichen (unterstrichen) | to underline
+stören (stört) | to bother
+==questions==
+? Warum hat die Klinik Frau Karimi beim ersten Mal nicht genommen?
+- Ihre Zeugnisse waren nicht gut genug.
+* Sie konnte noch nicht gut genug Deutsch.
+- Ihr fehlte die Erfahrung in der Notaufnahme.
+! "... aber mein Deutsch reichte für die Arbeit auf der Station noch nicht."
+? Warum hat sie im Pflegeheim gearbeitet?
+- Sie musste dort für die Approbation arbeiten.
+- Sie wollte einer früheren Lehrerin danken.
+* Sie wollte lernen, wie Patienten wirklich sprechen.
+! "Um die Sprache der Patienten zu verstehen, habe ich acht Monate lang in einem Pflegeheim geholfen."
+? Was hat Frau Otto ihr beigebracht?
+* Dass Menschen oft nicht sagen, wie schlecht es ihnen geht.
+- Dass man alte Menschen nicht beim Reden stören darf.
+- Dass Artikel im Alltag nicht sehr wichtig sind.
+! "... dass der Satz „Es geht schon“ meistens bedeutet, dass es nicht geht."
+? Was meint sie mit dem letzten Satz?
+- Sie versteht das Wort „leider“ immer noch nicht.
+* Sie hofft, dass sie dieses Mal keine Absage bekommt.
+- Sie findet, dass der erste Brief unhöflich war.
+! "Heute stört mich nur noch eines davon: „leider“." Leider is the word that every rejection contains.
+==note==
+Fixed phrases to steal for a real application: "Meinen Lebenslauf finden Sie im Anhang." and "Über eine Einladung zu einem persönlichen Gespräch würde ich mich sehr freuen." The PS is hers: a real application usually has none.

@@ -1,0 +1,91 @@
+title: Der Zug um acht
+title_en: The eight o'clock train
+level: A1
+kind: mystery
+series: Das Haus am Kanal
+part: 1
+intro: Nora arrives in a small town at night, and a stranger is already waiting for her with a smile.
+grammar: present tense · ich, du, sie · separable verbs (aussteigen)
+---
+Es ist acht Uhr abends. || It is eight o'clock in the evening.
+Es ist Oktober, und es regnet. || It is October and it is raining.
+Der Zug hält in Grausiel. || The train stops in Grausiel.
+Nur Nora steigt aus. || Only Nora gets off.
+
+Nora ist 24 Jahre alt. || Nora is 24 years old.
+Sie hat einen Koffer und einen Schlüssel. || She has a suitcase and a key.
+Der Schlüssel ist für das Haus von Großtante Ilse. || The key is for Great-aunt Ilse's house.
+Ilse ist seit drei Wochen tot. || Ilse has been dead for three weeks.
+
+Am Bahnhof steht eine alte Frau. || An old woman is standing at the station.
+Sie hat keinen Schirm, aber sie lächelt. || She has no umbrella, but she is smiling.
+
+„Du bist Nora“, sagt sie. || "You are Nora," she says.
+„Du hast die Augen von Helga.“ || "You have Helga's eyes."
+
+Helga ist Noras Oma. || Helga is Nora's grandma.
+
+„Ich bin Gerda, deine Nachbarin. || "I am Gerda, your neighbour.
+Komm, Kind, ich kenne den Weg.“ || Come, child, I know the way."
+
+Gerda geht langsam, sehr langsam. || Gerda walks slowly, very slowly.
+Links ist der Kanal. Das Wasser ist schwarz. || On the left is the canal. The water is black.
+
+„Ist es noch weit?“, fragt Nora. || "Is it still far?" asks Nora.
+
+„Nein, nein“, sagt Gerda. „Hier ist alles gut.“ || "No, no," says Gerda. "Everything is fine here."
+
+Um halb neun ist Nora endlich im Haus. || At half past eight Nora is finally in the house.
+Sie ist allein. Sie macht das Licht an. || She is alone. She turns on the light.
+In der Küche steht eine Tasse Kaffee. || In the kitchen there is a cup of coffee.
+Nora nimmt die Tasse in die Hand. || Nora takes the cup in her hand.
+Der Kaffee ist noch warm. || The coffee is still warm.
+==words==
+der Zug, Züge | train
+regnen | to rain
+halten (hält) | to stop
+aussteigen (steigt aus) | to get off, get out
+der Koffer, Koffer | suitcase
+der Schlüssel, Schlüssel | key
+die Großtante, Großtanten | great-aunt
+seit drei Wochen | for three weeks
+tot | dead
+der Bahnhof, Bahnhöfe | station
+der Schirm, Schirme | umbrella
+lächeln | to smile
+das Auge, Augen | eye
+die Oma, Omas | grandma
+die Nachbarin, Nachbarinnen | neighbour (woman)
+kennen | to know (a person or place)
+der Weg, Wege | way, path
+langsam | slow, slowly
+links | on the left
+der Kanal, Kanäle | canal
+schwarz | black
+weit | far
+halb neun | half past eight
+endlich | finally, at last
+allein | alone
+anmachen (macht an) | to turn on
+das Licht, Lichter | light
+die Küche, Küchen | kitchen
+die Tasse, Tassen | cup
+noch | still
+==questions==
+? Warum hat Nora einen Schlüssel?
+* Er ist für das Haus von Ilse.
+- Er ist für das Haus von Gerda.
+- Er ist für ihren Koffer.
+! "Der Schlüssel ist für das Haus von Großtante Ilse." The key belongs to the dead great-aunt's house.
+? Wer ist Gerda?
+- Noras Oma
+- Noras Großtante
+* Noras Nachbarin
+! "Ich bin Gerda, deine Nachbarin." Nachbarin = (female) neighbour.
+? Was ist in der Küche komisch?
+- Das Licht ist schon an.
+* Der Kaffee ist noch warm.
+- Die Tasse ist leer.
+! "Der Kaffee ist noch warm." Ilse has been dead for three weeks, so somebody else was just here.
+==note==
+"Halb neun" is 8:30, not 9:30. German counts towards the next hour: half of the way to nine.

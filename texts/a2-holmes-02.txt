@@ -1,0 +1,95 @@
+title: Ein Stiefvater aus Indien
+title_en: A stepfather from India
+level: A2
+kind: classic
+series: Sherlock Holmes: Das gefleckte Band (leicht erzählt)
+part: 2
+author: Arthur Conan Doyle
+year: 1892
+adapted: frei und gekürzt nacherzählt
+intro: Helen Stoner describes her home: an old house, a violent man and two very unusual pets.
+grammar: Perfekt (haben/sein) · war, hatte, wollte, musste · wenn, als · Dativ (bei, mit, nach, seit, vor)
+---
+Das ist die Geschichte der Dame, in ihren eigenen Worten. || This is the lady's story, in her own words.
+
+Ich heiße Helen Stoner und wohne in Stoke Moran, südlich von London. || My name is Helen Stoner and I live in Stoke Moran, south of London.
+Das alte Haus gehört meinem Stiefvater, Dr. Roylott. || The old house belongs to my stepfather, Dr Roylott.
+Früher war seine Familie reich, aber jetzt hat er nur noch Schulden. || His family used to be rich, but now all he has is debts.
+
+Als junger Mann hat er in Indien als Arzt gearbeitet. || As a young man he worked in India as a doctor.
+Dort hat er meine Mutter geheiratet. || He married my mother there.
+Meine Schwester Julia und ich waren Zwillinge und damals zwei Jahre alt. || My sister Julia and I were twins, two years old at the time.
+Einmal war er so wütend, dass er seinen Diener getötet hat. || Once he was so furious that he killed his servant.
+Dafür war er lange im Gefängnis. || He was in prison for a long time for that.
+
+Später sind wir alle nach England gekommen. || Later we all came to England.
+Vor acht Jahren ist meine Mutter bei einem Zugunglück gestorben. || Eight years ago my mother died in a train accident.
+Sie hatte viel Geld, und dieses Geld bekommt jetzt er. || She had a lot of money, and now he gets this money.
+Aber wenn eine Tochter heiratet, muss er ihr jedes Jahr einen Teil geben. || But when a daughter marries, he has to give her a share every year.
+
+Nach dem Unglück hat er sich sehr verändert. || After the accident he changed a great deal.
+Er streitet mit allen Leuten im Dorf. || He quarrels with everyone in the village.
+Letzte Woche hat er den Schmied in den Fluss geworfen. || Last week he threw the blacksmith into the river.
+Freunde hat er keine, nur ein paar fahrende Leute. || He has no friends, only a few travelling people.
+Sie dürfen mit ihren Zelten in seinem Park wohnen. || They are allowed to live in his park with their tents.
+
+Außerdem liebt er Tiere aus Indien. || Besides that, he loves animals from India.
+Ein Gepard und ein Pavian laufen frei durch den Garten. || A cheetah and a baboon run free in the garden.
+Bei uns wollte deshalb niemand arbeiten, und wir mussten alles selbst machen. || Because of that nobody wanted to work for us, and we had to do everything ourselves.
+Julia war erst dreißig, als sie gestorben ist. || Julia was only thirty when she died.
+
+Hier hat Holmes ein Auge aufgemacht. || Here Holmes opened one eye.
+„Ihre Schwester ist also tot?“ || "So your sister is dead?"
+
+„Ja, seit zwei Jahren. || "Yes, for two years now.
+Sie wollte heiraten, und mein Stiefvater hatte nichts dagegen. || She wanted to marry, and my stepfather had nothing against it.
+Zwei Wochen vor der Hochzeit ist es dann passiert.“ || Then, two weeks before the wedding, it happened."
+
+„Bitte erzählen Sie das ganz genau.“ || "Please tell us that very precisely."
+
+„Das ist leicht“, hat sie gesagt. „Ich denke jede Nacht daran.“ || "That is easy," she said. "I think of it every night."
+==words==
+eigen (in ihren eigenen Worten) | own (in her own words)
+südlich von | south of
+gehören (gehört) | to belong to
+der Stiefvater, Stiefväter | stepfather
+die Schulden (Plural) | debts
+heiraten (hat geheiratet) | to marry
+der Zwilling, Zwillinge | twin
+wütend | furious
+der Diener, Diener | servant
+töten (hat getötet) | to kill
+das Gefängnis, Gefängnisse | prison
+das Zugunglück, Zugunglücke | train accident
+der Teil, Teile | part, share
+sich verändern (hat sich verändert) | to change
+streiten (streitet) | to quarrel
+der Schmied, Schmiede | blacksmith
+der Fluss, Flüsse | river
+werfen (hat geworfen) | to throw
+fahrende Leute | travelling people (living on the road)
+das Zelt, Zelte | tent
+außerdem | besides, also
+der Gepard, Geparden | cheetah
+der Pavian, Paviane | baboon
+deshalb | because of that
+die Hochzeit, Hochzeiten | wedding
+passieren (ist passiert) | to happen
+nichts dagegen haben | to have nothing against it
+daran denken | to think of it
+==questions==
+? Was verliert Dr. Roylott, wenn eine Tochter heiratet?
+- Das alte Haus in Stoke Moran.
+- Seine Tiere aus Indien.
+* Einen Teil von seinem Geld.
+! "Wenn eine Tochter heiratet, muss er ihr jedes Jahr einen Teil geben."
+? Warum mussten die Schwestern im Haus alles selbst machen?
+* Die Leute im Dorf hatten Angst.
+- Dr. Roylott wollte Geld sparen.
+- Die Schwestern haben gern gearbeitet.
+! A violent owner and a cheetah and a baboon in the garden: "Bei uns wollte deshalb niemand arbeiten."
+? Wann ist Julia gestorben?
+- Bei dem Zugunglück vor acht Jahren.
+* Kurz bevor sie heiraten wollte.
+- Zwei Jahre nach ihrer Hochzeit.
+! "Zwei Wochen vor der Hochzeit ist es dann passiert."

@@ -1,0 +1,109 @@
+title: Noch einmal
+title_en: Once more
+level: A2
+kind: classic
+series: Stolz und Vorurteil (leicht erzählt)
+part: 15
+author: Jane Austen
+year: 1813
+adapted: frei und gekürzt nacherzählt
+intro: Two proud people go for a walk, and Mr Bennet gets his last word.
+grammar: all of A2: Perfekt · wenn/weil · dative and accusative pronouns
+---
+Ein paar Tage später kommt Bingley zu Besuch und bringt Darcy mit. || A few days later Bingley comes to visit and brings Darcy along.
+Sie gehen alle spazieren, und bald ist Elizabeth mit Darcy allein. || They all go for a walk, and soon Elizabeth is alone with Darcy.
+
+„Ich muss Ihnen danken“, sagt sie schnell. || "I must thank you," she says quickly.
+„Sie haben Lydia geholfen. Ich weiß alles.“ || "You helped Lydia. I know everything."
+
+„Das sollten Sie nicht wissen“, sagt Darcy leise. || "You weren't supposed to know that," says Darcy quietly.
+„Ihre Familie muss mir nicht danken. Ich habe nur an Sie gedacht.“ || "Your family needn't thank me. I was thinking only of you."
+
+Elizabeth sagt nichts. || Elizabeth says nothing.
+
+„Im April haben Sie Nein gesagt“, sagt er. || "In April you said no," he says.
+„Meine Gefühle sind noch die gleichen. Und Ihre? || "My feelings are still the same. And yours?
+Sagen Sie es mir bitte, dann frage ich nie wieder.“ || Please tell me, then I'll never ask again."
+
+„Meine sind nicht mehr die gleichen“, sagt sie. „Zum Glück.“ || "Mine are no longer the same," she says. "Luckily."
+
+Da lacht Darcy, laut und lange. || Then Darcy laughs, loud and long.
+„Meine Tante war bei mir“, erzählt er. || "My aunt came to see me," he tells her.
+„Sie war so böse, weil Sie ihr nichts versprochen haben. || "She was so angry because you wouldn't promise her anything.
+Da hatte ich wieder Hoffnung. || That gave me hope again.
+Wenn Sie mich hassen, sagen Sie das ja jedem ins Gesicht.“ || If you hate me, you say so to everybody's face, after all."
+
+„Richtig“, sagt Elizabeth. „Ihnen habe ich es ja auch gesagt.“ || "True," says Elizabeth. "I said it to yours too, after all."
+
+„Ich war zu stolz“, sagt er. || "I was too proud," he says.
+
+„Ja. Und ich habe immer alles besser gewusst.“ || "Yes. And I always knew better about everything."
+
+„Darf ich jetzt du sagen?“ || "May I say du now?"
+
+„Gern. Aber noch nicht vor Mama. Sie muss zuerst sitzen.“ || "Please do. But not in front of Mama yet. She has to be sitting down first."
+
+Am Abend geht Elizabeth zu ihrem Vater in die Bibliothek. || In the evening Elizabeth goes to her father in the library.
+
+„Darcy?“, ruft er. „Lizzy, du hasst den Mann doch! || "Darcy?" he cries. "Lizzy, but you hate the man!
+Er ist reich, gut. Aber macht dich ein großer Wagen glücklich?“ || He's rich, fine. But will a big carriage make you happy?"
+
+„Ich liebe ihn, Papa“, sagt sie und erzählt ihm alles, auch von Lydia. || "I love him, Papa," she says and tells him everything, about Lydia too.
+
+„Er hat das bezahlt? Wunderbar! Dann muss ich nicht sparen. || "He paid for that? Wonderful! Then I don't have to save up.
+Morgen biete ich ihm das Geld an. || Tomorrow I'll offer him the money.
+Er sagt Nein, weil er dich so liebt, und ich bin fertig.“ || He'll say no because he loves you so much, and I'm done."
+Dann nimmt er ihre Hand. „Einem anderen gebe ich dich nicht, Lizzy.“ || Then he takes her hand. "I'm not giving you to any other man, Lizzy."
+
+Frau Bennet hört die Nachricht und sagt fünf Minuten nichts. || Mrs Bennet hears the news and says nothing for five minutes.
+„Er ist so reich!“, ruft sie dann. „Was isst er gern?“ || "He is so rich!" she cries then. "What does he like to eat?"
+
+Herr Bennet nimmt wieder sein Buch. || Mr Bennet picks up his book again.
+„Wenn noch ein Mann für Mary oder Kitty kommt, schickt ihn herein. || "If another man comes for Mary or Kitty, send him in.
+Ich habe gerade Zeit.“ || I'm free at the moment."
+==words==
+mitbringen (bringt mit) | to bring along
+danken + Dativ | to thank
+sollen (sollten nicht) | to be supposed to (weren't supposed to)
+denken an + Akkusativ (gedacht) | to think of
+das Gefühl, Gefühle | feeling
+die gleichen | the same
+nie wieder | never again
+zum Glück | luckily
+versprechen (versprochen) | to promise
+die Hoffnung, Hoffnungen | hope
+hassen | to hate
+jemandem etwas ins Gesicht sagen | to say something to someone's face
+alles besser wissen (gewusst) | to always know better
+du sagen | to use the informal "du"
+glücklich machen (macht glücklich) | to make happy
+wunderbar | wonderful
+sparen | to save (money)
+anbieten (biete an) | to offer
+fertig | finished, done
+die Nachricht, Nachrichten | news, message
+hereinschicken (schickt herein) | to send in
+gerade | at the moment
+==questions==
+? Was meint Elizabeth mit „Zum Glück“?
+- Sie liebt Darcy nicht und ist froh darüber.
+* Sie hat Darcy früher gehasst und liebt ihn jetzt.
+- Sie freut sich, dass Lydia verheiratet ist.
+! "Meine sind nicht mehr die gleichen." In April her answer was no, so a change is good news.
+? Warum hatte Darcy wieder Hoffnung?
+- Bingley hat ihm von Elizabeths Gefühlen erzählt.
+- Elizabeth hat ihm einen langen Brief geschrieben.
+* Elizabeth hat seiner Tante nichts versprochen.
+! "Sie war so böse, weil Sie ihr nichts versprochen haben. Da hatte ich wieder Hoffnung."
+? Warum will Herr Bennet Darcy das Geld anbieten?
+* Er weiß, dass Darcy es nicht nimmt.
+- Er hat das Geld von Wickham bekommen.
+- Er möchte vor Darcy keine Schulden haben.
+! "Er sagt Nein, weil er dich so liebt, und ich bin fertig."
+? Was denkt Frau Bennet jetzt über Darcy?
+- Sie findet ihn immer noch schrecklich.
+* Sie findet ihn plötzlich wunderbar.
+- Sie möchte ihn lieber für Mary haben.
+! "Er ist so reich! Was isst er gern?" On the first evening she still said: "Dieser Darcy ist schrecklich!"
+==note==
+Until now Elizabeth and Darcy have said "Sie", as strangers did. English has only "you", so the step from "Sie" to "du" is an addition of this German version.

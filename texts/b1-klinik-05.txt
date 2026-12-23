@@ -1,0 +1,87 @@
+title: Der linke Schuh
+title_en: The left shoe
+level: B1
+kind: hospital
+intro: An old man with pneumonia insists on going home before six o'clock, and he won't say why.
+grammar: Präteritum · dass-clauses · als + Konjunktiv II · indirect questions
+---
+„Ich gehe jetzt nach Hause“, sagte Herr Krüger und zog den rechten Schuh an. || "I'm going home now," said Mr Krüger and put on his right shoe.
+Er war einundachtzig, und die Ärzte hatten am Mittag eine Lungenentzündung festgestellt. || He was eighty-one, and at midday the doctors had found he had pneumonia.
+Die Assistenzärztin Nora Weiss erklärte ihm, dass er Sauerstoff und Antibiotika brauchte. || The junior doctor, Nora Weiss, explained to him that he needed oxygen and antibiotics.
+Sie sagte ihm auch, dass er ohne Behandlung sterben könnte. || She also told him that he could die without treatment.
+„Das habe ich verstanden“, antwortete er. „Geben Sie mir den Zettel.“ || "I've understood that," he answered. "Give me the paper."
+
+Für solche Fälle gibt es ein Formular, auf dem steht: Entlassung gegen ärztlichen Rat. || For such cases there is a form that says: discharge against medical advice.
+Ein Patient darf gehen, wenn er die Folgen versteht, auch wenn seine Entscheidung unvernünftig ist. || A patient may leave if he understands the consequences, even if his decision is unreasonable.
+Herr Krüger war klar im Kopf, und auf Nora warteten noch elf andere Patienten. || Mr Krüger was clear in his mind, and eleven other patients were still waiting for Nora.
+Es wäre sehr einfach gewesen, ihm den Stift zu geben. || It would have been very easy to give him the pen.
+
+Stattdessen setzte sie sich auf den Stuhl neben dem Bett. || Instead she sat down on the chair beside the bed.
+„Wer wartet zu Hause auf Sie?“, fragte sie. || "Who is waiting for you at home?" she asked.
+„Niemand“, sagte er, aber er sagte es zu schnell. || "Nobody," he said, but he said it too quickly.
+Dann sah er auf die Uhr, zum vierten Mal, seit sie im Zimmer war. || Then he looked at the clock, for the fourth time since she had come into the room.
+„Was passiert um sechs?“, fragte Nora. || "What happens at six?" asked Nora.
+
+Herr Krüger hielt den linken Schuh in der Hand, als wäre er sehr schwer. || Mr Krüger held the left shoe in his hand as if it were very heavy.
+„Um sechs wird es dunkel“, sagte er leise. „Dann sucht mich meine Frau.“ || "At six it gets dark," he said quietly. "Then my wife starts looking for me."
+„Sie weiß nicht mehr, wie man den Herd ausmacht. Aber sie weiß noch, wie man ihn anmacht.“ || "She no longer knows how to turn the stove off. But she still knows how to turn it on."
+
+Seit drei Jahren pflegte er sie allein, und er hatte keinem Menschen davon erzählt. || He had been caring for her alone for three years, and he hadn't told a soul.
+Er hatte Angst, dass man sie ihm wegnehmen würde. || He was afraid that they would take her away from him.
+
+Nora telefonierte vierzig Minuten lang. || Nora was on the phone for forty minutes.
+Zuerst sprach sie mit einer Nachbarin, die einen Schlüssel hatte, und dann mit dem Sozialdienst der Klinik. || First she spoke to a neighbour who had a key, and then to the hospital's social service.
+Um halb sechs stand Frau Krüger im Mantel auf der Station, und in das Zimmer wurde ein zweites Bett geschoben. || At half past five Mrs Krüger was standing on the ward in her coat, and a second bed was pushed into the room.
+Der linke Schuh stand wieder unter dem Stuhl. || The left shoe was back under the chair.
+
+Frau Krüger nahm die Hand ihres Mannes und betrachtete lange den Schlauch an seiner Nase. || Mrs Krüger took her husband's hand and looked for a long time at the tube at his nose.
+„Der arme Mann“, sagte sie zu Nora. „Hat er denn niemanden?“ || "The poor man," she said to Nora. "Doesn't he have anyone?"
+„Doch“, sagte Herr Krüger. „Seit zweiundfünfzig Jahren.“ || "Yes, I do," said Mr Krüger. "For fifty-two years now."
+==words==
+anziehen (zog an) | to put on
+die Lungenentzündung, Lungenentzündungen | pneumonia
+feststellen (festgestellt) | to find, establish
+der Sauerstoff | oxygen
+die Behandlung, Behandlungen | treatment
+der Zettel, Zettel | piece of paper
+die Entlassung, Entlassungen | discharge
+gegen ärztlichen Rat | against medical advice
+die Folge, Folgen | consequence
+die Entscheidung, Entscheidungen | decision
+unvernünftig | unreasonable
+der Stift, Stifte | pen
+stattdessen | instead
+leise | quiet(ly)
+der Herd, Herde | stove, cooker
+ausmachen / anmachen | to turn off / to turn on
+pflegen (pflegte) | to care for, nurse
+wegnehmen + Dat. | to take away from
+die Nachbarin, Nachbarinnen | neighbour (female)
+der Sozialdienst, Sozialdienste | social service
+schieben (geschoben) | to push
+betrachten (betrachtete) | to look at closely
+der Schlauch, Schläuche | tube
+doch | yes (contradicting a "no")
+==questions==
+? Warum könnte Herr Krüger trotz seiner Krankheit nach Hause gehen?
+- Er ist nur leicht krank und braucht wenig Hilfe.
+* Er versteht die Gefahr und darf selbst entscheiden.
+- Die Ärztin hat keine Zeit mehr für ihn.
+! "Ein Patient darf gehen, wenn er die Folgen versteht, auch wenn seine Entscheidung unvernünftig ist."
+? Woran merkt Nora, dass etwas nicht stimmt?
+* Er antwortet zu schnell und sieht ständig auf die Uhr.
+- Er hat den falschen Schuh zuerst angezogen.
+- Seine Frau hat schon mehrmals auf der Station angerufen.
+! "... aber er sagte es zu schnell. Dann sah er auf die Uhr, zum vierten Mal."
+? Warum hat Herr Krüger vorher niemandem von seiner Frau erzählt?
+- Er wollte der Klinik kein Geld bezahlen.
+- Er hat mit der Nachbarin gestritten.
+* Er fürchtete, dass man sie von ihm trennt.
+! "Er hatte Angst, dass man sie ihm wegnehmen würde."
+? Was zeigt die Frage von Frau Krüger am Ende?
+- Sie macht mit ihrem Mann einen Witz.
+* Sie erkennt ihren eigenen Mann nicht.
+- Sie glaubt, dass ihn keiner besucht hat.
+! "Der arme Mann. Hat er denn niemanden?" She speaks of him as a stranger, although she holds his hand.
+==note==
+"Doch" is the yes that answers a negative question: "Hat er niemanden?" "Doch." (Yes, he does.)

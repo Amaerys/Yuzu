@@ -1,0 +1,93 @@
+title: Schwester Martha
+title_en: Nurse Martha
+level: A2
+kind: mystery
+series: Zimmer 13
+part: 6
+intro: Ms Kröger puts down her crossword and tells a story from January 1994.
+grammar: Perfekt mit sein und haben · dass-Sätze · als · Imperativ
+---
+„Weg von der Tür!“ || "Get away from the door!"
+Uwe steht im Flur. Zum ersten Mal ist er laut. || Uwe is standing in the corridor. For the first time he is loud.
+Die Klinke bewegt sich nicht mehr. || The handle stops moving.
+Hinter der Tür gehen langsame Schritte weg, und dann ist alles still. || Behind the door slow footsteps go away, and then everything is silent.
+
+„Wer ist da drin?“, frage ich. || "Who is in there?" I ask.
+
+„Niemand.“ || "Nobody."
+
+„Uwe, Niemand hat gerade mit mir gesprochen.“ || "Uwe, Nobody has just spoken to me."
+
+Er schiebt den Schrank zurück und sieht plötzlich alt aus. || He pushes the cupboard back and suddenly looks old.
+„Morgen Nacht zeige ich dir alles“, sagt er. „Aber sag Dr. Reuter nichts.“ || "Tomorrow night I'll show you everything," he says. "But don't tell Dr Reuter anything."
+
+Um halb vier muss ich Dr. Reuter anrufen, weil ein Patient Fieber hat. || At half past three I have to phone Dr Reuter because a patient has a fever.
+Es klingelt nur einmal. || It rings only once.
+
+„Habe ich Sie geweckt?“, frage ich. || "Did I wake you?" I ask.
+
+„Nein“, sagt er. „Um diese Zeit schlafe ich nie.“ || "No," he says. "I never sleep at this time."
+
+Am Morgen setze ich mich zu Frau Kröger ans Bett. || In the morning I sit down by Ms Kröger's bed.
+„Sie wohnen schon immer hier“, sage ich. „Was ist in Zimmer 13 passiert?“ || "You've always lived here," I say. "What happened in room 13?"
+
+Sie legt ihr Kreuzworträtsel weg. „Endlich fragt mich jemand!“ || She puts her crossword away. "At last someone is asking me!"
+
+„Das war im Januar 1994“, erzählt sie. || "It was in January 1994," she says.
+„Tobias Winter war sechzehn. Er ist mit dem Schlitten gegen einen Baum gefahren. || "Tobias Winter was sixteen. He crashed into a tree on his sledge.
+In der Nacht ist er in Zimmer 13 gestorben. || That night he died in room 13.
+In der Zeitung hat gestanden, dass die Nachtschwester keinen Arzt gerufen hat.“ || The newspaper said that the night nurse hadn't called a doctor."
+
+„Und das stimmt nicht?“ || "And that's not true?"
+
+„Schwester Martha hat schon bei einem Husten den Arzt gerufen! || "Nurse Martha called the doctor even for a cough!
+Aber sie hat ihre Arbeit verloren, und das Zimmer war danach immer zu.“ || But she lost her job, and after that the room was always closed."
+
+„Und wer war damals der Arzt?“ || "And who was the doctor back then?"
+
+Frau Kröger sieht zur Tür und spricht leiser. || Ms Kröger looks at the door and lowers her voice.
+„Kindchen, der ist immer noch hier.“ || "My girl, he is still here."
+==words==
+weg von … ! | away from … !
+zum ersten Mal | for the first time
+nicht mehr | no longer
+niemand | nobody
+gerade | just (now)
+zurückschieben (schiebt zurück) | to push back
+aussehen (sieht aus) | to look (tired, old …)
+das Fieber | fever
+klingeln | to ring
+wecken (hat geweckt) | to wake (someone) up
+passieren (ist passiert) | to happen
+das Kreuzworträtsel, Kreuzworträtsel | crossword puzzle
+endlich | at last, finally
+erzählen | to tell (a story)
+der Schlitten, Schlitten | sledge
+gegen (+ Akkusativ) | against, into
+sterben (ist gestorben) | to die
+die Zeitung, Zeitungen | newspaper
+In der Zeitung hat gestanden, dass … | The newspaper said that …
+die Schwester, Schwestern | sister; here: nurse (older word for a female nurse)
+das stimmt (nicht) | that is (not) true
+der Husten | cough
+verlieren (hat verloren) | to lose
+danach | after that
+damals | back then
+==questions==
+? Was ist komisch, als Samira Dr. Reuter anruft?
+- Er ist böse, weil sie ihn geweckt hat.
+* Er ist mitten in der Nacht wach.
+- Er geht nicht ans Telefon.
+! "Nein … Um diese Zeit schlafe ich nie."
+? Was hat 1994 in der Zeitung gestanden?
+- Der Arzt ist zu spät gekommen.
+- Tobias ist auf dem Weg ins Krankenhaus gestorben.
+* Die Nachtschwester hat keine Hilfe geholt.
+! "In der Zeitung hat gestanden, dass die Nachtschwester keinen Arzt gerufen hat."
+? Warum glaubt Frau Kröger das nicht?
+* Martha hat immer sehr schnell den Arzt gerufen.
+- Martha war in dieser Nacht nicht im Dienst.
+- Martha hatte in der Nacht selbst Husten.
+! "Schwester Martha hat schon bei einem Husten den Arzt gerufen!"
+==note==
+"Schwester" for a nurse is old-fashioned; people who train today become "Pflegefachfrau / Pflegefachmann". Many older patients still say "Schwester".

@@ -1,0 +1,107 @@
+title: Im Dom
+title_en: In the cathedral
+level: B2
+kind: classic
+series: Der Prozess (leichter erzählt)
+part: 9
+author: Franz Kafka
+year: 1925
+adapted: frei und gekürzt nacherzählt
+intro: In an empty cathedral somebody calls K. by his name and tells him the story of a door.
+grammar: Konjunktiv II of the past (hätte … tun können) · als habe er · present tense inside a story
+---
+Für die Bank sollte K. einem italienischen Geschäftsfreund den Dom zeigen. || For the bank K. was to show the cathedral to an Italian business associate.
+Kurz bevor er aufbrach, rief Leni an und sagte, man hetze ihn. || Shortly before he set out, Leni rang and said that they were hunting him.
+Um zehn Uhr war er pünktlich am Treffpunkt, doch der Italiener kam nicht. || At ten he was at the meeting point on time, but the Italian did not come.
+Draußen regnete es, und im Dom war es so dunkel, dass K. die Bilder mit der Taschenlampe absuchen musste. || Outside it was raining, and in the cathedral it was so dark that K. had to search the paintings with his torch.
+Außer ihm waren nur eine alte Frau da und ein hinkender Kirchendiener, der stumm in irgendeine Richtung zeigte. || Apart from him there were only an old woman and a limping sexton, who pointed silently in some direction or other.
+
+Da bemerkte er an einer Säule eine kleine Kanzel, über der eine Lampe brannte. || Then on a pillar he noticed a small pulpit with a lamp burning above it.
+Ein junger Geistlicher stieg hinauf, obwohl niemand da war, dem er hätte predigen können. || A young clergyman climbed up, although there was nobody there he could have preached to.
+K. machte sich leise auf den Weg zum Ausgang. || K. quietly set off towards the exit.
+Er hatte ihn fast erreicht, als eine kräftige Stimme durch die leere Kirche rief: „Josef K.!“ || He had almost reached it when a powerful voice called through the empty church: "Josef K.!"
+Noch hätte er so tun können, als habe er nichts gehört. || He could still have pretended that he had heard nothing.
+Er drehte sich um. || He turned round.
+
+Der Geistliche stellte sich als Gefängniskaplan vor. || The clergyman introduced himself as the prison chaplain.
+Um K.s Prozess stehe es schlecht, sagte er, man halte ihn für schuldig. || K.'s trial was going badly, he said; people considered him guilty.
+„Aber ich habe nichts getan“, wandte K. ein. „Man hat sich in mir geirrt.“ || "But I haven't done anything," K. objected. "They have made a mistake about me."
+So redeten die Schuldigen gewöhnlich auch, antwortete der Geistliche. || That was how the guilty usually talked too, replied the clergyman.
+Dann kam er herunter und gab K. die kleine Lampe zu tragen, und sie gingen im dunklen Seitenschiff auf und ab. || Then he came down and gave K. the little lamp to carry, and they walked up and down in the dark side aisle.
+K. gestand, dass er ihm mehr vertraue als allen anderen vom Gericht. || K. confessed that he trusted him more than anyone else from the court.
+Darin täusche er sich, sagte der Geistliche und erzählte ihm eine Geschichte. || In that he was deceiving himself, said the clergyman, and told him a story.
+
+Das Tor zum Gesetz wird von einem Türhüter bewacht. || The gate to the law is guarded by a doorkeeper.
+Ein Mann vom Land möchte hinein, aber der Türhüter sagt, jetzt gehe es nicht, später vielleicht. || A man from the country wants to go in, but the doorkeeper says that it is not possible now, perhaps later.
+Weil das Tor offen steht, versucht der Mann hineinzuschauen. || Because the gate is open, the man tries to look inside.
+Da lacht der Türhüter: Er solle es doch probieren, nur stehe vor jedem weiteren Saal ein neuer Türhüter, und jeder sei mächtiger als der vorige. || The doorkeeper laughs: let him try, only there was a new doorkeeper outside every further hall, and each was more powerful than the last.
+Also beschließt der Mann, lieber auf die Erlaubnis zu warten, und bekommt einen Hocker. || So the man decides that he would rather wait for permission, and is given a stool.
+
+Er wartet Tage, dann Jahre. || He waits for days, then years.
+Alles, was er besitzt, schenkt er dem Türhüter, und dieser nimmt es an, damit der Mann sich später nichts vorwerfen muss. || Everything he owns he gives to the doorkeeper, who accepts it so that the man will have nothing to reproach himself with later.
+Zuletzt bittet er sogar die Flöhe im Pelzkragen des Türhüters um Hilfe. || In the end he even asks the fleas in the doorkeeper's fur collar for help.
+Als er alt und fast blind ist und bald sterben muss, stellt er noch eine einzige Frage. || When he is old and almost blind and must soon die, he asks one last question.
+Alle Menschen wollten doch zum Gesetz, warum sei dann in all den Jahren kein anderer gekommen? || Everyone wanted to reach the law, so why had nobody else come in all these years?
+„Dieser Eingang war nur für dich bestimmt“, sagt der Türhüter und geht, um das Tor zu schließen. || "This entrance was meant only for you," says the doorkeeper, and goes to close the gate.
+
+„Dann hat er den Mann betrogen!“, rief K. sofort. || "Then he cheated the man!" K. cried at once.
+So einfach sei das nicht, meinte der Geistliche. || It was not that simple, said the clergyman.
+Lange sprachen sie darüber, ob der Mann getäuscht worden sei oder vielleicht der Türhüter, und zu jeder Deutung gab es eine Gegenmeinung. || They talked for a long time about whether the man had been deceived or perhaps the doorkeeper, and for every interpretation there was an opposing view.
+Was der Türhüter sage, müsse man gar nicht für wahr halten, erklärte der Geistliche am Ende, sondern nur für notwendig. || One did not have to consider what the doorkeeper said true at all, the clergyman explained in the end, but only necessary.
+K. fand das traurig, denn dann beruhte die ganze Welt auf einer Lüge. || K. found that sad, for then the whole world was based on a lie.
+
+Die Lampe in seiner Hand war längst ausgegangen. || The lamp in his hand had gone out long ago.
+Er müsse zurück in die Bank, sagte K. und hoffte ein wenig, dass man ihn aufhalten werde. || He had to get back to the bank, said K., and hoped a little that he would be stopped.
+Doch das Gericht wollte nichts von ihm, es nahm ihn auf, wenn er kam, und ließ ihn gehen, wenn er ging. || But the court wanted nothing from him; it received him when he came and let him go when he went.
+Den Ausgang musste er sich im Dunkeln selbst suchen, immer an der Wand entlang. || He had to find the exit by himself in the dark, always along the wall.
+==words==
+der Geschäftsfreund, Geschäftsfreunde | business associate
+aufbrechen (aufbrach) | to set out
+hetzen | to hunt, to chase; to rush somebody
+absuchen | to search (an area)
+hinken (hinkend) | to limp
+der Kirchendiener, Kirchendiener | sexton, church attendant
+die Säule, Säulen | pillar, column
+die Kanzel, Kanzeln | pulpit
+der Geistliche, Geistlichen | clergyman
+predigen | to preach
+der Gefängniskaplan, Gefängniskapläne | prison chaplain
+einwenden (wandte ein) | to object
+das Seitenschiff, Seitenschiffe | side aisle (of a church)
+sich täuschen | to be mistaken
+jemanden täuschen (getäuscht) | to deceive somebody
+der Türhüter, Türhüter | doorkeeper
+bewachen (bewacht) | to guard
+der Hocker, Hocker | stool
+sich etwas vorwerfen | to reproach oneself with something
+der Floh, Flöhe | flea
+der Pelzkragen, Pelzkragen | fur collar
+bestimmt für + Akk. | meant for, intended for
+betrügen (betrogen) | to cheat
+die Deutung, Deutungen | interpretation
+notwendig | necessary
+beruhen auf + Dat. (beruhte) | to be based on
+aufhalten | here: to stop, to hold back
+==questions==
+? Woran erkennt man, dass K. nicht zufällig im Dom ist?
+- Der Italiener hat ihm vorher einen Brief geschrieben.
+* Der Geistliche kennt seinen Namen und seinen Prozess.
+- Der Kirchendiener hat die Tür hinter ihm geschlossen.
+! "als eine kräftige Stimme durch die leere Kirche rief: „Josef K.!“" The chaplain belongs to the court and was expecting him.
+? Warum geht der Mann vom Land nicht einfach durch das Tor?
+- Das Tor ist immer verschlossen.
+- Die anderen Wartenden lassen ihn nicht vor.
+* Er hat Angst vor den nächsten Türhütern und wartet lieber.
+! "Also beschließt der Mann, lieber auf die Erlaubnis zu warten": the gate stands open, only the warning keeps him outside.
+? Was ist das Überraschende an der letzten Antwort des Türhüters?
+* Der Eingang war allein für diesen Mann gedacht.
+- Der Eingang führte nie wirklich zum Gesetz.
+- Der Eingang bleibt auch nach seinem Tod offen.
+! "Dieser Eingang war nur für dich bestimmt": he waited all his life outside his own door.
+? Was sagt der Geistliche über die Worte des Türhüters?
+- Sie sind falsch und deshalb gefährlich.
+- Sie sind wahr, aber schwer zu verstehen.
+* Sie müssen nicht wahr sein, nur notwendig.
+! "müsse man gar nicht für wahr halten, erklärte der Geistliche am Ende, sondern nur für notwendig": necessity replaces truth, which K. finds sad.
+==note==
+Kafka published the story of the doorkeeper separately in 1915 under the title "Vor dem Gesetz". The full original is only about two pages long, so it is a good first piece of real Kafka.

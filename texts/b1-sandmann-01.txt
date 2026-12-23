@@ -1,0 +1,92 @@
+title: Schritte auf der Treppe
+title_en: Footsteps on the stairs
+level: B1
+kind: classic
+series: Der Sandmann (leicht erzählt)
+part: 1
+author: E. T. A. Hoffmann
+year: 1816
+adapted: frei und gekürzt nacherzählt
+intro: A student writes home about a man who sold him nothing, and about what used to come up the stairs at nine o'clock.
+grammar: ich-narrator in the Präteritum · wenn and als · relative clauses
+---
+Lieber Lothar, sicher seid ihr alle böse, weil ich so lange nicht geschrieben habe. || Dear Lothar, surely you are all angry because I haven't written for so long.
+Auch Clara denkt vielleicht, dass ich meine Verlobte hier an der Universität vergesse. || Perhaps Clara, too, thinks that I am forgetting my fiancée here at the university.
+Das stimmt nicht. Aber mir ist etwas Schreckliches passiert. || That isn't true. But something terrible has happened to me.
+
+Vor ein paar Tagen, mittags um zwölf, kam ein Mann in mein Zimmer, der Barometer verkaufte. || A few days ago, at twelve noon, a man who was selling barometers came into my room.
+Ich kaufte nichts und drohte, ihn die Treppe hinunterzuwerfen. Da ging er von selbst. || I bought nothing and threatened to throw him down the stairs. So he left of his own accord.
+Du lachst jetzt, ich höre es bis hierher. || You are laughing now, I can hear it from here.
+Lach ruhig, aber lies weiter, denn ich muss dir von meiner Kindheit erzählen. || Go ahead and laugh, but read on, because I have to tell you about my childhood.
+
+Als wir klein waren, saßen wir abends oft bei unserem Vater. || When we were small we often sat with our father in the evening.
+Er rauchte seine Pfeife und erzählte uns wunderbare Geschichten. || He smoked his pipe and told us wonderful stories.
+Aber an manchen Abenden war er stumm, und unsere Mutter war traurig. || But on some evenings he was silent, and our mother was sad.
+Sobald es neun Uhr schlug, rief sie: „Ins Bett, Kinder! Der Sandmann kommt!“ || As soon as the clock struck nine she called: "To bed, children! The Sandman is coming!"
+Und wirklich hörte ich dann jedes Mal langsame, schwere Schritte auf der Treppe. || And really, each time I then heard slow, heavy footsteps on the stairs.
+
+„Mama, wer ist denn dieser Sandmann, der uns immer von Papa wegschickt?“, fragte ich einmal. || "Mama, who is this Sandman who always sends us away from Papa?" I asked once.
+
+„Es gibt keinen Sandmann, Nathanael“, sagte sie. „Ich meine nur, dass ihr müde seid und kleine Augen habt.“ || "There is no Sandman, Nathanael," she said. "I only mean that you are tired and can't keep your eyes open."
+
+Das glaubte ich ihr nicht, denn ich hörte ihn ja kommen. || I didn't believe her, for I could hear him coming, after all.
+Also fragte ich die alte Frau, die auf meine kleine Schwester aufpasste. || So I asked the old woman who looked after my little sister.
+„Das ist ein böser Mann“, sagte sie. || "He is a wicked man," she said.
+„Er kommt zu Kindern, die nicht schlafen wollen, und wirft ihnen Sand in die Augen. || "He comes to children who won't go to sleep and throws sand in their eyes.
+Dann nimmt er die Augen mit und füttert damit seine Jungen, die oben auf dem Mond in einem Nest sitzen.“ || Then he takes the eyes away and feeds them to his young, who sit in a nest up on the moon."
+
+Von da an zitterte ich, wenn abends die Treppe knarrte. || From then on I trembled when the stairs creaked in the evening.
+Als ich zehn war, glaubte ich nicht mehr an das Nest auf dem Mond. || When I was ten I no longer believed in the nest on the moon.
+Aber der Mann, der zu meinem Vater kam, blieb für mich der Sandmann, und ich wollte endlich sein Gesicht sehen. || But the man who came to my father remained the Sandman for me, and I wanted to see his face at last.
+
+Eines Abends versteckte ich mich im Zimmer meines Vaters hinter einem Vorhang. || One evening I hid behind a curtain in my father's room.
+Die Schritte kamen näher, und mein Herz schlug so laut, dass ich Angst hatte, man könnte es hören. || The footsteps came closer, and my heart was beating so loudly that I was afraid someone might hear it.
+Dann ging die Tür auf. || Then the door opened.
+Vorsichtig sah ich hinaus, und da stand er mitten im Zimmer, hell im Licht der Lampe. || Carefully I looked out, and there he stood in the middle of the room, bright in the light of the lamp.
+Der Sandmann war der alte Rechtsanwalt Coppelius, der manchmal bei uns zu Mittag aß. || The Sandman was the old lawyer Coppelius, who sometimes had lunch with us.
+==words==
+böse sein | to be angry
+die Verlobte, Verlobten | fiancée
+drohen | to threaten
+hinunterwerfen (hinunterzuwerfen) | to throw down
+von selbst | of one's own accord, by itself
+lach ruhig | go ahead and laugh
+die Kindheit | childhood
+die Pfeife, Pfeifen | pipe
+stumm | silent, mute
+sobald | as soon as
+es schlägt neun (schlug) | the clock strikes nine
+der Sandmann | the Sandman (brings sleep to children)
+der Schritt, Schritte | footstep
+wegschicken (wegschickt) | to send away
+aufpassen auf (passte auf) | to look after
+füttern | to feed
+das Junge, Jungen | young one (of an animal)
+das Nest, Nester | nest
+zittern | to tremble
+knarren | to creak
+sich verstecken | to hide
+der Vorhang, Vorhänge | curtain
+näher | closer
+schlagen (schlug) | to beat, strike
+aufgehen (ging auf) | to open
+vorsichtig | careful
+der Rechtsanwalt, Rechtsanwälte | lawyer
+==questions==
+? Wie erklärt die Mutter das Wort „Sandmann“?
+- Es ist der Name eines späten Gastes.
+* Es ist nur ein Ausdruck für müde Augen.
+- Es ist ein böser Mann vom Mond.
+! "Ich meine nur, dass ihr müde seid und kleine Augen habt." Yet somebody does come up the stairs, and she does not say who.
+? Warum versteckt sich Nathanael hinter dem Vorhang?
+- Er will hören, was der Vater über ihn sagt.
+- Er hat Angst, allein in seinem Bett zu schlafen.
+* Er will wissen, wer der Mann auf der Treppe ist.
+! "ich wollte endlich sein Gesicht sehen"
+? Warum ist das Ende der Szene so unheimlich?
+* Das Monster ist ein Mann, den er längst kennt.
+- Das Zimmer ist leer, obwohl er Schritte hört.
+- Der Vater ist selbst der böse Sandmann.
+! "Der Sandmann war der alte Rechtsanwalt Coppelius, der manchmal bei uns zu Mittag aß."
+==note==
+This is a shortened, freely told version of Hoffmann's story in seven chapters, in modern German. The writer of the letter is the student Nathanael. "Als" is for one time in the past (als ich zehn war), "wenn" for every time (wenn die Treppe knarrte).

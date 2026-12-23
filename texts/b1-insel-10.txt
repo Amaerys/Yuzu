@@ -1,0 +1,107 @@
+title: Siebenundzwanzig
+title_en: Twenty-seven
+level: B1
+kind: mystery
+series: Die Insel ohne Uhren
+part: 10
+intro: Twenty-seven people have to get out into the snow, and there is no time for shoes.
+grammar: Präteritum · Relativsätze mit wer · ohne … zu · Plusquamperfekt
+---
+Ich lief hinaus und schlug mit der Faust auf den roten Schalter. || I ran out and hit the red switch with my fist.
+Der Motor verstummte, und alle Lampen gingen aus. || The engine fell silent, and all the lamps went out.
+Dann riss ich die große Tür auf, und der Sturm kam herein wie ein alter Freund. || Then I tore open the big door, and the storm came in like an old friend.
+
+„Raus!“, schrie ich. „Alle raus, sofort!“ || "Out!" I shouted. "Everybody out, now!"
+
+Niemand bewegte sich außer Wiebke, die neben der Praxistür geschlafen hatte. || Nobody moved except Wiebke, who had been sleeping next to the door of the practice.
+Sie hörte das Piepen, stand auf und schlug mit einem Stuhl das nächste Fenster ein, ohne eine einzige Frage zu stellen. || She heard the beeping, got up and smashed the nearest window with a chair without asking a single question.
+
+Bis zum Bootsschuppen waren es zwanzig Meter. || It was twenty metres to the boat shed.
+Wer gehen konnte, ging, und die anderen zogen wir auf ihren Decken durch den Schnee. || Those who could walk walked, and the others we pulled through the snow on their blankets.
+Onno war so schwer, dass wir ihn zu dritt ziehen mussten. || Onno was so heavy that it took three of us to pull him.
+Nach dem fünften Mal spürte ich meine Füße nicht mehr, und das war eine Erleichterung. || After the fifth trip I could no longer feel my feet, and that was a relief.
+
+Jelto trug ich auf dem Arm. || Jelto I carried in my arms.
+Auf halbem Weg fielen ihm die Augen zu. || Halfway there his eyes fell shut.
+„Nicht schlafen“, sagte ich. „Es ist gleich Morgen.“ || "Don't sleep," I said. "It's nearly morning."
+
+Ich hatte den Satz nicht geplant. || I had not planned the sentence.
+Wahrscheinlich gibt es in so einer Nacht nichts anderes, was man einem Kind sagen kann. || Probably there is nothing else you can say to a child on a night like that.
+
+„Sie haben die Zahl vergessen“, murmelte Jelto. || "You forgot the number," Jelto mumbled.
+
+An der Tür des Schuppens stand Theda Folkerts mit einer Taschenlampe. || Theda Folkerts was standing at the door of the shed with a torch.
+Sie wusste nicht mehr, was man mit einem Schlüssel macht, aber eine Klasse zählen konnte sie noch. || She no longer knew what one does with a key, but she could still count a class.
+„Mit mir sechsundzwanzig“, sagte sie. „Es fehlt jemand.“ || "Twenty-six including me," she said. "Somebody is missing."
+Sie leuchtete in jedes Gesicht. || She shone the light into every face.
+„Antje“, sagte sie dann. || "Antje," she said then.
+
+Wir sahen zurück zum Kurhaus. || We looked back at the spa hall.
+Im Flur, gleich neben der Hauptuhr, stand die Kellertür offen. || In the corridor, right next to the master clock, the cellar door stood open.
+Ich war schon auf dem Weg, als Wiebke mich mit beiden Händen am Arm festhielt. || I was already on my way when Wiebke grabbed my arm with both hands.
+
+„Nein“, sagte sie. „Einer hat gereicht.“ || "No," she said. "One was enough."
+
+Sie hatte recht, und ich hasste sie dafür. || She was right, and I hated her for it.
+Der Motor stand zwar still, aber das Gas war noch im Keller. || The engine had stopped, but the gas was still in the cellar.
+Wer ohne Atemschutz in so einen Raum geht, rettet niemanden, sondern legt sich nur daneben. || Whoever goes into a room like that without breathing apparatus saves nobody, but only lies down alongside.
+
+Da kam Enno vom Hafen heraufgelaufen, weil er gesehen hatte, dass die Lichter ausgegangen waren. || Then Enno came running up from the harbour, because he had seen that the lights had gone out.
+Er gehörte zur freiwilligen Feuerwehr, die ihre Atemschutzgeräte im Schuppen aufbewahrte. || He belonged to the volunteer fire brigade, which kept its breathing apparatus in the shed.
+Ich half ihm mit der Maske, und er ging allein hinein. || I helped him with the mask, and he went in alone.
+
+Ich blieb draußen, und es ist die einzige Entscheidung auf dieser Insel, die ich nicht bereue. || I stayed outside, and it is the only decision on that island that I do not regret.
+Trotzdem höre ich noch heute, wie Theda Folkerts neben mir leise die Sekunden zählte. || Even so, I can still hear Theda Folkerts next to me, quietly counting the seconds.
+
+Bei zweihundertzwölf trat Enno aus der Tür und trug die Bürgermeisterin über der Schulter. || At two hundred and twelve Enno stepped out of the door, carrying the mayor over his shoulder.
+Sie atmete. || She was breathing.
+
+„Wo hat sie gelegen?“, fragte ich. || "Where was she lying?" I asked.
+
+Enno nahm die Maske ab, und sein Gesicht war nass. || Enno took off the mask, and his face was wet.
+„Genau da, wo er gelegen hat“, sagte er. || "Exactly where he was lying," he said.
+==words==
+die Faust, Fäuste | fist
+verstummen (verstummte) | to fall silent
+aufreißen (riss auf) | to tear open
+einschlagen (schlug ein) | to smash, break in
+ohne … zu | without …ing
+zu dritt | three of us together
+spüren (spürte) | to feel
+die Erleichterung, Erleichterungen | relief
+zufallen (fielen zu) | to fall shut
+murmeln (murmelte) | to mumble
+der Schuppen, Schuppen | shed
+fehlen (fehlt) | to be missing
+leuchten (leuchtete) | to shine (a light)
+recht haben (hatte recht) | to be right
+zwar … aber | it is true that … but
+der Atemschutz | breathing protection, breathing apparatus
+retten (rettet) | to save, rescue
+die freiwillige Feuerwehr | volunteer fire brigade
+aufbewahren (bewahrte auf) | to keep, store
+die Entscheidung, Entscheidungen | decision
+bereuen (bereue) | to regret
+treten (trat) | to step
+abnehmen (nahm ab) | to take off
+==questions==
+? Was tut Herr Brandt als Erstes?
+- Er trägt den Jungen in den Bootsschuppen.
+* Er schaltet draußen den Generator aus.
+- Er sucht im Keller nach der Bürgermeisterin.
+! "Ich lief hinaus und schlug mit der Faust auf den roten Schalter."
+? Warum sagt Jelto: „Sie haben die Zahl vergessen“?
+* Der Arzt sagt denselben Satz wie der Mann im Traum.
+- Der Arzt hat nicht gemerkt, dass jemand fehlt.
+- Der Junge will, dass der Arzt seine Schritte zählt.
+! "Nicht schlafen, es ist gleich Morgen" is word for word the sentence from the dream; only the number is missing.
+? Warum geht Herr Brandt nicht in den Keller?
+- Er findet, dass Antje selbst schuld ist.
+- Enno hat ihm verboten, das Haus zu betreten.
+* Ohne Maske würde er dort selbst bewusstlos werden.
+! "Wer ohne Atemschutz in so einen Raum geht, rettet niemanden, sondern legt sich nur daneben."
+? Was verrät Ennos letzter Satz?
+- Er hat die Bürgermeisterin nicht erkannt.
+* Er hat Dr. Vries damals im Keller gefunden.
+- Er hat in der Nacht am selben Ort geschlafen.
+! "Genau da, wo er gelegen hat." "He" can only be the man without shoes.

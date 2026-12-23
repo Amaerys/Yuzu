@@ -1,0 +1,71 @@
+title: Karte aus Berlin
+title_en: Postcard from Berlin
+level: A1
+kind: letter
+series: Erste Texte
+part: 9
+intro: A friendly postcard, until you read the last line.
+grammar: ein, eine, einen · er spielt · morgen komme ich
+---
+Liebe Lea, || Dear Lea,
+
+ich bin in Berlin. || I am in Berlin.
+Das Hotel ist billig. || The hotel is cheap.
+Mein Zimmer hat ein Bett, einen Tisch und ein Radio. || My room has a bed, a table and a radio.
+Das Radio ist kaputt. || The radio is broken.
+
+Das Wetter ist schlecht, und der Kaffee auch. || The weather is bad, and so is the coffee.
+Aber die Stadt ist toll. || But the city is great.
+
+Mein Nachbar ist Musiker. || My neighbour is a musician.
+Er heißt Anton und spielt Trompete. || His name is Anton and he plays the trumpet.
+Er spielt sehr gut. || He plays very well.
+Er spielt jede Nacht. || He plays every night.
+Um zwei Uhr. Um drei Uhr. Um vier Uhr. || At two o'clock. At three o'clock. At four o'clock.
+
+Heute ist es endlich ruhig. || Today it is quiet at last.
+Morgen komme ich nach Hause. || Tomorrow I am coming home.
+
+Dein Max || Yours, Max
+
+PS: Brauchst du eine Trompete? || PS: Do you need a trumpet?
+==words==
+die Karte, Karten | card; here: postcard
+liebe Lea | dear Lea (to a woman)
+billig | cheap
+das Bett, Betten | bed
+der Tisch, Tische | table
+das Radio, Radios | radio
+kaputt | broken
+das Wetter | weather
+schlecht | bad
+die Stadt, Städte | city, town
+toll | great
+der Nachbar, Nachbarn | neighbour
+der Musiker, Musiker | musician
+spielen (spielt) | to play
+die Trompete, Trompeten | trumpet
+jede Nacht | every night
+endlich | at last, finally
+ruhig | quiet
+morgen | tomorrow
+nach Hause | home (going there)
+brauchen (brauchst du) | to need
+==questions==
+? Wie findet Max die Stadt?
+- Er findet sie schlecht.
+* Er findet sie toll.
+- Er findet sie billig.
+! "Aber die Stadt ist toll." The weather and the coffee are bad, not the city.
+? Was ist in der Nacht das Problem?
+* Der Nachbar macht Musik.
+- Das Radio ist laut.
+- Das Bett ist kaputt.
+! "Er spielt jede Nacht. Um zwei Uhr. Um drei Uhr."
+? Warum ist es heute ruhig?
+- Anton ist zu Hause.
+- Das Radio ist kaputt.
+* Max hat die Trompete.
+! "Brauchst du eine Trompete?" Max suddenly has one to give away.
+==note==
+"Morgen" with a small m is "tomorrow", "der Morgen" is "the morning". Start with the time and the verb comes next: Morgen komme ich.

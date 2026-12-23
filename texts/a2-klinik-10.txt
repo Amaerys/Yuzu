@@ -1,0 +1,94 @@
+title: Der Kaffee war schlecht
+title_en: The coffee was bad
+level: A2
+kind: letter
+intro: A thank-you card from a man who does not like writing thank-you cards.
+grammar: Perfekt · dass, weil · als in comparisons
+---
+Liebes Team von Station vier, || Dear team of ward four,
+
+ich schreibe nicht gern Karten. || I don't like writing cards.
+Aber meine Tochter hat gesagt, dass ich das tun muss. || But my daughter said that I have to.
+Sie hat recht, und das ärgert mich. || She is right, and that annoys me.
+
+Zuerst die Wahrheit: Der Kaffee war schlecht, und das Bett war zu kurz. || First the truth: the coffee was bad, and the bed was too short.
+Herr Krause im Nachbarbett hat lauter geschnarcht als mein Traktor. || Mr Krause in the next bed snored louder than my tractor.
+Ich habe mich jeden Tag beschwert, manchmal zweimal. || I complained every day, sometimes twice.
+
+Aber ich denke auch oft an die Nacht vor der Operation. || But I also often think of the night before the operation.
+Ich konnte nicht schlafen, weil ich Angst hatte. || I could not sleep because I was afraid.
+Also habe ich geklingelt und gesagt, dass mein Kissen zu hart ist. || So I rang the bell and said that my pillow was too hard.
+
+Die Pflegerin hat das Kissen nicht einmal angesehen. || The nurse did not even look at the pillow.
+Sie hat sich auf den Stuhl gesetzt und ist zehn Minuten geblieben. || She sat down on the chair and stayed for ten minutes.
+Wir haben nicht gesprochen. Das war besser als jede Tablette. || We did not talk. That was better than any tablet.
+
+Ich danke Ihnen allen für Ihre Hilfe und Ihre Geduld. || I thank you all for your help and your patience.
+Meinem Knie geht es gut. || My knee is doing well.
+Gestern bin ich ohne Stock bis zum Bäcker gegangen. || Yesterday I walked to the baker's without a stick.
+
+Mit dieser Karte bekommen Sie ein Kilo guten Kaffee. || With this card you are getting a kilo of good coffee.
+Bitte trinken Sie ihn selbst, und geben Sie ihn nicht der Küche. || Please drink it yourselves, and don't give it to the kitchen.
+
+Ich hoffe, dass wir uns nie wiedersehen. || I hope that we never see each other again.
+Bitte nehmen Sie das nicht persönlich. || Please don't take that personally.
+
+Mit freundlichen Grüßen || Yours sincerely,
+Walter Grau, Zimmer neun || Walter Grau, room nine
+
+PS: Herr Krause schnarcht auch zu Hause. || PS: Mr Krause snores at home too.
+Ich habe ihn am Sonntag besucht. || I visited him on Sunday.
+==words==
+gern | gladly (ich schreibe gern = I like writing)
+recht haben (hat recht) | to be right
+ärgern (ärgert) | to annoy
+die Wahrheit, Wahrheiten | truth
+schlecht | bad
+das Nachbarbett, Nachbarbetten | next bed
+schnarchen (geschnarcht) | to snore
+lauter als | louder than
+der Traktor, Traktoren | tractor
+sich beschweren (hat sich beschwert) | to complain
+manchmal | sometimes
+denken an (denke an) | to think of
+also | so
+klingeln (geklingelt) | to ring the bell
+das Kissen, Kissen | pillow
+hart | hard
+nicht einmal | not even
+sich setzen (hat sich gesetzt) | to sit down
+bleiben (ist geblieben) | to stay
+danken (danke Ihnen) | to thank
+die Geduld | patience
+das Knie, Knie | knee
+der Stock, Stöcke | walking stick
+der Bäcker, Bäcker | baker, baker's shop
+selbst | yourselves
+hoffen | to hope
+sich wiedersehen | to see each other again
+persönlich nehmen | to take personally
+Mit freundlichen Grüßen | Yours sincerely
+besuchen (besucht) | to visit
+==questions==
+? Warum hat Herr Grau in der Nacht wirklich geklingelt?
+- Sein Kissen war zu hart.
+- Herr Krause war zu laut.
+* Er hatte vor der Operation Angst.
+! "Ich konnte nicht schlafen, weil ich Angst hatte. Also habe ich geklingelt …" The pillow was only an excuse.
+? Wie hat die Pflegerin ihm geholfen?
+* Sie ist einfach bei ihm geblieben.
+- Sie hat ihm eine Tablette gebracht.
+- Sie hat ihm ein neues Kissen geholt.
+! "Sie hat sich auf den Stuhl gesetzt und ist zehn Minuten geblieben."
+? Warum möchte er das Team nie wiedersehen?
+- Er war mit der Arbeit nicht zufrieden.
+* Er möchte nicht wieder krank sein.
+- Er zieht bald in eine andere Stadt.
+! "Bitte nehmen Sie das nicht persönlich." He means the hospital, not the people.
+? Was zeigt das PS?
+- Herr Krause liegt immer noch im Krankenhaus.
+- Herr Grau beschwert sich jetzt bei Herrn Krause.
+* Aus den zwei Männern sind Freunde geworden.
+! "Ich habe ihn am Sonntag besucht."
+==note==
+A German letter goes on with a small letter after the greeting and its comma: "Liebes Team, ich schreibe …"

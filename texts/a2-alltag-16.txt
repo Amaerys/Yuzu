@@ -1,0 +1,90 @@
+title: Ein Stern
+title_en: One star
+level: A2
+kind: funny
+intro: No reception, no buffet, and a cat in the bed. The hotel has an interesting answer.
+grammar: Perfekt · dass · weil · dative after von, mit, bei
+---
+Hotel Waldblick: ein Stern von fünf || Hotel Waldblick: one star out of five
+Bewertung von Thomas K. || Review by Thomas K.
+
+Ich bin am Freitag um elf Uhr abends angekommen. || I arrived on Friday at eleven at night.
+Eine Rezeption habe ich nicht gefunden. || I didn't find a reception.
+Eine alte Dame im Bademantel hat mir die Tür aufgemacht. || An old lady in a dressing gown opened the door for me.
+Sie hat gefragt: „Kommst du von Dieter?“ || She asked: "Are you from Dieter?"
+Ich habe Ja gesagt, weil ich müde war. || I said yes because I was tired.
+
+Das Zimmer war klein und hatte keine Nummer. || The room was small and had no number.
+Im Bett war schon eine Katze. || There was already a cat in the bed.
+Zum Frühstück musste ich in der Küche sitzen. || For breakfast I had to sit in the kitchen.
+Ein Buffet war nicht da, nur Eier und viele Fragen über mein Leben. || There was no buffet, only eggs and a lot of questions about my life.
+Am Ende wollte niemand meine Kreditkarte sehen. || In the end nobody wanted to see my credit card.
+Das ist nicht professionell. Nie wieder! || That is not professional. Never again!
+
+Antwort vom Hotel || Reply from the hotel
+
+Lieber Herr K., || Dear Mr K.,
+vielen Dank für Ihre Bewertung. || thank you very much for your review.
+Am Freitag haben wir bis Mitternacht auf Sie gewartet. || On Friday we waited for you until midnight.
+Unser Hotel hat eine Rezeption, ein Buffet und keine Katze. || Our hotel has a reception, a buffet and no cat.
+Es liegt in der Waldstraße 12. || It is at Waldstraße 12.
+Sie haben in der Waldstraße 21 geschlafen. || You slept at Waldstraße 21.
+
+Dort wohnt Frau Huber. || Mrs Huber lives there.
+Sie ist 84 Jahre alt und vermietet keine Zimmer. || She is 84 years old and does not rent out rooms.
+Sie hat gedacht, dass Sie ein Freund von ihrem Enkel Dieter sind. || She thought that you were a friend of her grandson Dieter.
+Dieter hat uns alles erzählt. Er lacht immer noch. || Dieter told us everything. He is still laughing.
+
+Frau Huber hat Ihre Bewertung auch gelesen. || Mrs Huber has read your review too.
+Sie sagt, dass Sie gern wiederkommen dürfen. || She says that you are welcome to come back.
+Die Katze hat nichts dagegen. || The cat has nothing against it.
+Von Frau Huber bekommen Sie vier Sterne. || From Mrs Huber you get four stars.
+Ein Stern fehlt, weil Sie Ihre Tasse nicht gespült haben. || One star is missing because you didn't wash your cup.
+==words==
+der Stern, Sterne | star
+die Bewertung, Bewertungen | review, rating
+ankommen (bin angekommen) | to arrive
+die Rezeption, Rezeptionen | reception
+die Dame, Damen | lady
+der Bademantel, Bademäntel | dressing gown, bathrobe
+aufmachen (hat aufgemacht) | to open
+das Frühstück | breakfast
+das Ei, Eier | egg
+die Frage, Fragen | question
+am Ende | in the end
+niemand | nobody
+die Kreditkarte, Kreditkarten | credit card
+Nie wieder! | Never again!
+die Antwort, Antworten | answer, reply
+Mitternacht | midnight
+warten auf (haben gewartet) | to wait for
+liegen (liegt) | to be (situated)
+vermieten (vermietet) | to rent out
+denken (hat gedacht) | to think
+der Enkel, Enkel | grandson
+immer noch | still
+gern wiederkommen dürfen | to be welcome to come back
+nichts dagegen haben | to have nothing against it
+fehlen (fehlt) | to be missing
+spülen (haben gespült) | to wash (dishes)
+==questions==
+? Wo hat Thomas K. geschlafen?
+- In einem Zimmer im Hotel Waldblick
+* Bei einer alten Frau zu Hause
+- Bei seinem alten Freund Dieter
+! „Sie haben in der Waldstraße 21 geschlafen. Dort wohnt Frau Huber.“
+? Warum hat Frau Huber ihn ins Haus gelassen?
+- Sie arbeitet manchmal für das Hotel.
+- Sie wollte ihr Zimmer vermieten.
+* Sie hat geglaubt, dass er Dieter kennt.
+! „Sie hat gedacht, dass Sie ein Freund von ihrem Enkel Dieter sind.“
+? Warum wollte niemand seine Kreditkarte sehen?
+* Es war gar kein Hotel.
+- Das Hotel nimmt nur Bargeld.
+- Die Dame hat sie vergessen.
+! Mrs Huber „vermietet keine Zimmer“. He was a guest in a private home.
+? Wie findet Frau Huber ihren Gast?
+- Sehr schlecht, er darf nicht mehr kommen
+* Ziemlich gut, aber nicht sehr ordentlich
+- Perfekt, sie hat gar keine Kritik
+! „vier Sterne“ of five. „Ein Stern fehlt, weil Sie Ihre Tasse nicht gespült haben.“

@@ -1,0 +1,84 @@
+title: Zimmer 14
+title_en: Room 14
+level: A2
+kind: everyday
+intro: Karim has waited six weeks for this appointment, and he has brought everything. Really everything.
+grammar: Perfekt · separable verbs · dative after mit, auf, in
+---
+Karim Haddad ist neu in Leipzig. || Karim Haddad is new in Leipzig.
+Er muss seine neue Wohnung anmelden, wie alle Leute in Deutschland. || He has to register his new flat, like everyone in Germany.
+Sechs Wochen hat er auf diesen Termin gewartet. || He has waited six weeks for this appointment.
+Seine Kollegin hat ihm gesagt: „Nimm alles mit. Wirklich alles.“ || His colleague told him: "Take everything with you. Really everything."
+
+Am Dienstag sitzt er um 8:10 Uhr im Bürgerbüro, Zimmer 14. || On Tuesday at 8:10 he is sitting in the citizens' office, room 14.
+Hinter dem Schreibtisch sitzt Frau Lindner. || Behind the desk sits Ms Lindner.
+Es ist noch früh, aber sie sieht schon müde aus. || It is still early, but she already looks tired.
+
+„Ihren Pass, bitte.“ || "Your passport, please."
+Karim legt den Pass auf den Tisch. || Karim puts the passport on the table.
+„Und die Bestätigung vom Vermieter?“ || "And the confirmation from the landlord?"
+Die hat er auch, sogar mit einer Kopie. || He has that too, even with a copy.
+„Haben Sie das Formular schon ausgefüllt?“ || "Have you filled in the form yet?"
+„Ja, und auch unterschrieben“, sagt Karim. || "Yes, and signed it too," says Karim.
+
+Zum ersten Mal lächelt Frau Lindner. || For the first time Ms Lindner smiles.
+Dann drückt sie auf eine Taste, aber der Drucker macht nichts. || Then she presses a key, but the printer does nothing.
+„Wir haben kein Papier mehr“, sagt sie. || "We have no paper left," she says.
+„Kommen Sie bitte nächste Woche wieder.“ || "Please come back next week."
+
+Einen Moment lang ist es sehr still. || For a moment it is very quiet.
+Dann öffnet Karim seinen Rucksack. || Then Karim opens his backpack.
+Er holt hundert weiße Blätter heraus und legt sie neben den Pass. || He takes out a hundred white sheets and puts them next to the passport.
+Der Drucker macht ein Geräusch und arbeitet wieder. || The printer makes a noise and works again.
+
+„Jetzt brauche ich nur noch einen Stift“, sagt Frau Lindner und sucht auf dem Tisch. || "Now I just need a pen," says Ms Lindner, searching on the desk.
+„Blau oder schwarz?“, fragt Karim. || "Blue or black?" asks Karim.
+
+Frau Lindner unterschreibt langsam. || Ms Lindner signs slowly.
+Sie sieht den Stift an, das Papier und dann den jungen Mann. || She looks at the pen, the paper and then the young man.
+„Herr Haddad“, sagt sie, „suchen Sie vielleicht Arbeit?“ || "Mr Haddad," she says, "are you by any chance looking for work?"
+==words==
+anmelden | to register
+der Termin, Termine | appointment
+warten auf (hat gewartet) | to wait for
+mitnehmen (nimm … mit) | to take along
+wirklich | really
+das Bürgerbüro, Bürgerbüros | citizens' office
+der Schreibtisch, Schreibtische | desk
+aussehen (sieht … aus) | to look, seem
+der Pass, Pässe | passport
+die Bestätigung, Bestätigungen | confirmation
+der Vermieter, Vermieter | landlord
+sogar | even
+das Formular, Formulare | form
+ausfüllen (hat ausgefüllt) | to fill in
+unterschreiben (hat unterschrieben) | to sign
+lächeln (lächelt) | to smile
+drücken (drückt) | to press
+die Taste, Tasten | key, button
+der Drucker, Drucker | printer
+wiederkommen (kommen … wieder) | to come back
+der Rucksack, Rucksäcke | backpack
+herausholen (holt … heraus) | to take out
+das Blatt, Blätter | sheet (of paper)
+das Geräusch, Geräusche | noise, sound
+der Stift, Stifte | pen
+ansehen (sieht … an) | to look at
+==questions==
+? Was hat die Kollegin Karim geraten?
+* Er soll alle Papiere mitnehmen.
+- Er soll früh aufstehen.
+- Er soll freundlich lächeln.
+! „Nimm alles mit. Wirklich alles.“
+? Warum soll Karim nächste Woche wiederkommen?
+- Eine Unterschrift fehlt.
+- Sein Pass ist zu alt.
+* Der Drucker hat kein Papier.
+! „Wir haben kein Papier mehr“, sagt sie.
+? Warum fragt Frau Lindner am Ende nach Arbeit?
+- Sie muss das für das Formular wissen.
+* Sie findet, dass Karim sehr gut organisiert ist.
+- Sie glaubt, dass er kein Geld hat.
+! He had the paper and even two pens: „Blau oder schwarz?“ She would like such a colleague.
+==note==
+For the Anmeldung you need your passport or ID and the Wohnungsgeberbestätigung, a form that the landlord signs. The law gives you two weeks after moving in; if no appointment is free, book the first one you can get.

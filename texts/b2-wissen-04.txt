@@ -1,0 +1,91 @@
+title: Der grüne Klumpen
+title_en: The green lump
+level: B2
+kind: knowledge
+intro: For months nobody in the museum noticed that the ugliest thing from the shipwreck was a machine.
+grammar: Plusquamperfekt · participles as adjectives · Konjunktiv I in reports
+---
+Im Jahr 1900 suchten griechische Schwammtaucher vor der kleinen Insel Antikythera Schutz vor einem Sturm. || In 1900 Greek sponge divers sought shelter from a storm off the small island of Antikythera.
+Einer von ihnen tauchte hinunter und kam entsetzt wieder nach oben. || One of them dived down and came back up horrified.
+Er soll von einem Haufen toter Menschen und Pferde auf dem Meeresgrund berichtet haben. || He is said to have reported a heap of dead people and horses on the seabed.
+Es waren Statuen, die Ladung eines Schiffes, das im ersten Jahrhundert vor Christus gesunken war. || They were statues, the cargo of a ship that had sunk in the first century BC.
+
+Im Museum von Athen kümmerte man sich um die Schönheiten aus Marmor und Bronze. || In the museum in Athens people attended to the beauties of marble and bronze.
+Ein grünlicher Klumpen, etwa so groß wie ein dickes Buch, blieb unbeachtet, bis er auseinanderbrach. || A greenish lump, about the size of a thick book, remained unnoticed until it broke apart.
+Im Mai 1902 fiel jemandem auf, dass in seinem Inneren ein Zahnrad steckte. || In May 1902 someone noticed that there was a gearwheel inside it.
+Das war ungefähr so, als hätte man in einem römischen Grab einen Reißverschluss gefunden. || That was roughly as if a zip had been found in a Roman grave.
+Manche hielten das Gerät deshalb für ein späteres Stück, das zufällig an derselben Stelle ins Meer gefallen sei. || Some therefore thought the device was a later piece that had happened to fall into the sea at the same spot.
+
+Erst Röntgenaufnahmen in den Siebzigerjahren und vor allem eine Computertomografie im Jahr 2005 machten das Innere sichtbar. || Only X-rays in the 1970s and above all a CT scan in 2005 made the inside visible.
+Erhalten sind 82 Bruchstücke mit dreißig Zahnrädern aus Bronze. || What survives is 82 fragments with thirty bronze gearwheels.
+An der Seite befand sich vermutlich eine Kurbel. || On the side there was presumably a crank.
+Wer daran drehte, ließ die Zeit laufen: Zeiger gaben an, wo Sonne und Mond am gewählten Tag am Himmel standen und welche Mondphase herrschte. || Whoever turned it made time run: pointers showed where the sun and moon stood in the sky on the chosen day and what phase the moon was in.
+Auf der Rückseite sagte eine Spirale mit 223 Monaten voraus, wann mit Finsternissen zu rechnen war. || On the back, a spiral of 223 months predicted when eclipses were to be expected.
+Eine kleine Scheibe zeigte sogar an, in welchem Jahr die Olympischen Spiele stattfanden. || One small dial even showed in which year the Olympic Games took place.
+
+Am meisten staunen Fachleute über den Mond. || What amazes experts most is the moon.
+Von der Erde aus gesehen bewegt er sich mal schneller, mal langsamer. || Seen from the earth, it moves sometimes faster, sometimes more slowly.
+Der unbekannte Mechaniker hat das nachgebaut, indem er zwei leicht versetzte Räder durch einen Stift und einen Schlitz verband. || The unknown mechanic reproduced this by connecting two slightly offset wheels with a pin and a slot.
+Vergleichbar komplizierte Getriebe tauchen in Europa erst mit den großen Uhren des Mittelalters wieder auf, mehr als tausend Jahre später. || Comparably complicated gear systems do not appear again in Europe until the great clocks of the Middle Ages, more than a thousand years later.
+
+Vieles bleibt umstritten. || Much remains disputed.
+Die einen datieren das Gerät auf die Zeit um 200 vor Christus, die anderen auf die letzten Jahrzehnte vor dem Untergang des Schiffes. || Some date the device to around 200 BC, others to the last few decades before the ship went down.
+Dass es auch die Planeten darstellte, legen Inschriften nahe, doch die entsprechenden Räder fehlen weitgehend, und jede Rekonstruktion ist eine begründete Vermutung. || Inscriptions suggest that it also showed the planets, but the wheels for this are largely missing, and every reconstruction is an educated guess.
+Selbst darüber, ob ein bestimmter Ring 354 oder 365 Löcher hatte, wird bis heute gestritten. || Even about whether a certain ring had 354 or 365 holes, people are still arguing today.
+Ein Einzelstück war es vermutlich nicht, denn Cicero erwähnt ganz ähnliche Apparate. || It was probably not a one-off, because Cicero mentions very similar devices.
+Von wem das Gerät stammt, weiß niemand, auch wenn gern berühmte Namen wie Archimedes und Hipparch genannt werden. || Who made the device nobody knows, even if people like to mention famous names such as Archimedes and Hipparchus.
+
+Auf den Platten des Gehäuses fanden sich auch Tausende winziger Buchstaben. || On the plates of the case there were also thousands of tiny letters.
+Offenbar handelt es sich um eine Beschreibung des Geräts, also um eine Art Bedienungsanleitung. || Apparently it is a description of the device, in other words a kind of instruction manual.
+Und wie es bei Bedienungsanleitungen so ist: Der Teil, den man bräuchte, fehlt. || And as is the way with instruction manuals: the part you would need is missing.
+==words==
+der Klumpen, Klumpen | lump
+der Schwammtaucher, Schwammtaucher | sponge diver
+entsetzt | horrified
+der Haufen, Haufen | heap
+der Meeresgrund | seabed
+die Ladung, Ladungen | cargo
+sinken (gesunken) | to sink
+unbeachtet | unnoticed
+auseinanderbrechen (brach auseinander) | to break apart
+das Zahnrad, Zahnräder | gearwheel, cog
+der Reißverschluss, Reißverschlüsse | zip
+das Bruchstück, Bruchstücke | fragment
+die Kurbel, Kurbeln | crank
+der Zeiger, Zeiger | pointer, hand
+voraussagen (sagte voraus) | to predict
+die Finsternis, Finsternisse | here: eclipse
+rechnen mit | to expect, reckon with
+versetzt | here: offset
+der Stift, Stifte | here: pin
+der Schlitz, Schlitze | slot
+das Getriebe, Getriebe | gear system
+umstritten | disputed
+der Untergang, Untergänge | sinking
+die Inschrift, Inschriften | inscription
+nahelegen (legen nahe) | to suggest
+das Einzelstück, Einzelstücke | one-off, only piece of its kind
+das Gehäuse, Gehäuse | case, housing
+winzig | tiny
+die Bedienungsanleitung, Bedienungsanleitungen | instruction manual
+==questions==
+? Was hatte der Taucher in Wirklichkeit gesehen?
+* Kunstwerke aus einem gesunkenen Schiff.
+- Opfer eines erst kurz zurückliegenden Unglücks.
+- Reste eines antiken Friedhofs an der Küste.
+! "Es waren Statuen, die Ladung eines Schiffes ..."
+? Warum hielten manche das Gerät für jünger, als es ist?
+- Die Bronze war kaum beschädigt.
+- Die Inschriften waren in moderner Sprache verfasst.
+* Man traute der Antike so eine Technik nicht zu.
+! "Das war ungefähr so, als hätte man in einem römischen Grab einen Reißverschluss gefunden."
+? Wozu dienten der Stift und der Schlitz?
+- Sie hielten das Gehäuse beim Transport zusammen.
+* Sie ahmten die ungleichmäßige Bewegung des Mondes nach.
+- Sie stellten den Zeiger für die Spiele zurück.
+! "... bewegt er sich mal schneller, mal langsamer. Der unbekannte Mechaniker hat das nachgebaut ..."
+? Welche Frage ist laut Text noch offen?
+- Ob das Gerät überhaupt Zahnräder enthielt.
+- Ob das Gerät den Stand der Sonne anzeigte.
+* Wie die Planeten im Gerät dargestellt wurden.
+! "... doch die entsprechenden Räder fehlen weitgehend, und jede Rekonstruktion ist eine begründete Vermutung."

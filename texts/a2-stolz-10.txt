@@ -1,0 +1,108 @@
+title: Der falsche Antrag
+title_en: The wrong proposal
+level: A2
+kind: classic
+series: Stolz und Vorurteil (leicht erzählt)
+part: 10
+author: Jane Austen
+year: 1813
+adapted: frei und gekürzt nacherzählt
+intro: The proudest man in England says I love you, and does it as badly as possible.
+grammar: dass clauses · Perfekt · modal verbs in the past
+---
+Darcy kommt jetzt oft in das Haus von Collins. || Darcy now often comes to Collins's house.
+Er sitzt zehn Minuten da, sagt fast nichts und geht wieder. || He sits there for ten minutes, says almost nothing and leaves again.
+Niemand weiß, was er will. || Nobody knows what he wants.
+
+Eines Tages geht Elizabeth mit Darcys Cousin im Park spazieren. || One day Elizabeth goes for a walk in the park with Darcy's cousin.
+„Darcy ist ein guter Freund“, erzählt der Cousin. || "Darcy is a good friend," the cousin tells her.
+„Im Winter hat er einem Freund geholfen. Der wollte die falsche Frau heiraten.“ || "In the winter he helped a friend. He was about to marry the wrong woman."
+
+„Warum war sie falsch?“ || "Why was she wrong?"
+
+„Ich glaube, die Familie war ein Problem.“ || "I believe the family was a problem."
+
+Elizabeth weiß sofort: Das waren Bingley und Jane. || Elizabeth knows at once: that was Bingley and Jane.
+Sie bekommt Kopfschmerzen und bleibt am Abend allein im Haus. || She gets a headache and stays in the house alone in the evening.
+Da klingelt es, und Darcy kommt herein. || Then the bell rings, and Darcy comes in.
+
+Er setzt sich, steht wieder auf und geht hin und her. || He sits down, gets up again and walks up and down.
+„Es geht nicht mehr“, sagt er plötzlich. || "I can't go on like this," he says suddenly.
+„Ich habe gegen meine Gefühle gekämpft, und ich habe verloren. || "I have fought against my feelings, and I have lost.
+Ich liebe Sie.“ || I love you."
+
+Elizabeth ist so überrascht, dass sie nichts sagt. || Elizabeth is so surprised that she says nothing.
+Darcy denkt, dass das ein gutes Zeichen ist, und redet weiter. || Darcy thinks that this is a good sign, and goes on talking.
+Leider spricht er jetzt nicht mehr nur von Liebe. || Unfortunately he now no longer speaks only of love.
+Er spricht von ihrer Mutter, ihren Schwestern und ihrem kleinen Haus. || He speaks of her mother, her sisters and her small house.
+Das alles ist für ihn sehr schlimm, aber er will sie trotzdem heiraten. || All that is very bad for him, but he wants to marry her anyway.
+
+„Normalerweise sagt man jetzt Danke“, sagt Elizabeth. || "Normally one says thank you at this point," says Elizabeth.
+„Aber ich kann nicht. Meine Antwort ist Nein.“ || "But I can't. My answer is no."
+
+Darcy wird weiß. „Und warum sind Sie so unhöflich?“ || Darcy turns white. "And why are you so impolite?"
+
+„Sie sagen mir, dass Sie mich lieben, aber nicht lieben wollen! || "You tell me that you love me but don't want to love me!
+War das höflich? Und meine Schwester ist wegen Ihnen unglücklich!“ || Was that polite? And my sister is unhappy because of you!"
+
+„Ja, ich habe die beiden getrennt“, sagt er. „Und ich bin froh.“ || "Yes, I separated the two of them," he says. "And I'm glad."
+
+„Und was haben Sie mit dem armen Wickham gemacht?“ || "And what did you do to poor Wickham?"
+
+„Der arme Wickham!“, ruft Darcy. „Ja, er hatte es wirklich sehr schwer!“ || "Poor Wickham!" cries Darcy. "Yes, he really had a very hard time!"
+
+„Ich kenne Sie jetzt ein halbes Jahr“, sagt Elizabeth. || "I have known you for half a year now," says Elizabeth.
+„Aber schon nach einem Monat war mir klar: Sie heirate ich nie.“ || "But after only one month it was clear to me: I will never marry you."
+
+„Danke, das reicht“, sagt Darcy. „Ich wünsche Ihnen alles Gute.“ || "Thank you, that is enough," says Darcy. "I wish you all the best."
+Die Tür geht zu. || The door closes.
+Elizabeth setzt sich und weint, und sie weiß nicht genau, warum. || Elizabeth sits down and cries, and she doesn't know exactly why.
+==words==
+der Antrag, Anträge | proposal (of marriage)
+dasitzen (sitzt da) | to sit there
+eines Tages | one day
+helfen + Dativ (geholfen) | to help
+falsch | wrong
+die Kopfschmerzen (Plural) | headache
+überrascht | surprised
+klingeln (es klingelt) | to ring
+hereinkommen (kommt herein) | to come in
+hin und her | up and down, back and forth
+kämpfen (gekämpft) gegen + Akkusativ | to fight against
+verlieren (verloren) | to lose
+das Zeichen, Zeichen | sign
+weiterreden (redet weiter) | to go on talking
+schlimm | bad
+trotzdem | anyway, all the same
+normalerweise | normally
+unhöflich | impolite
+unglücklich | unhappy
+trennen (getrennt) | to separate
+froh | glad
+es schwer haben (hatte es schwer) | to have a hard time
+halb (ein halbes Jahr) | half
+klar (war mir klar) | clear
+zugehen (geht zu) | to close
+weinen (weint) | to cry
+genau | exactly
+==questions==
+? Wer war der Freund in der Geschichte von Darcys Cousin?
+* Bingley
+- Wickham
+- Collins
+! "Elizabeth weiß sofort: Das waren Bingley und Jane."
+? Welchen Fehler macht Darcy bei seinem Antrag?
+- Er sagt nicht, dass er Elizabeth liebt.
+* Er redet schlecht über ihre Familie.
+- Er fragt zuerst ihren Vater.
+! "Er spricht von ihrer Mutter, ihren Schwestern und ihrem kleinen Haus. Das alles ist für ihn sehr schlimm."
+? Warum ist Elizabeth so böse auf Darcy?
+- Er ist oft gekommen und hat nichts gesagt.
+- Er hat ihren Brief an Jane gelesen.
+* Er hat Jane sehr unglücklich gemacht.
+! "Meine Schwester ist wegen Ihnen unglücklich!" And he admits it: "Ja, ich habe die beiden getrennt."
+? Meint Darcy den Satz über den „armen Wickham“ ernst?
+- Ja, denn Wickham hatte wirklich viel Pech.
+* Nein, er ist böse und meint das Gegenteil.
+- Nein, er kennt Wickham fast gar nicht.
+! "Ja, er hatte es wirklich sehr schwer!" He says it with bitter irony.

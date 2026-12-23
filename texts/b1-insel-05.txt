@@ -1,0 +1,112 @@
+title: Die falsche Frage
+title_en: The wrong question
+level: B1
+kind: mystery
+series: Die Insel ohne Uhren
+part: 5
+intro: The doctor may ask one question and get an honest answer. He wastes it.
+grammar: Konjunktiv II · Präteritum · relative clauses · man + modal verb
+---
+Am Donnerstag brachte die Postbotin ein Paket, das an Dr. Vries adressiert war. || On Thursday the postwoman brought a parcel that was addressed to Dr Vries.
+Auf dem Lieferschein stand: Bestellt am 1. Dezember, Expressversand. || On the delivery note it said: Ordered 1 December, express delivery.
+Express bedeutete auf Grevenoog, dass ein Paket nur sechs Wochen brauchte. || On Grevenoog, express meant that a parcel took only six weeks.
+
+Darin lag ein weißes Gerät, das ungefähr so groß wie eine Seifendose war. || In it was a white device about the size of a soap dish.
+Ich hielt es für einen Rauchmelder, schaltete es ein und stellte es in der Teeküche auf das Regal. || I took it for a smoke alarm, switched it on and put it on the shelf in the little kitchen.
+Die Anleitung warf ich weg, ohne sie zu lesen. || I threw the instructions away without reading them.
+Ich hätte nur die erste Zeile lesen müssen. || I would only have had to read the first line.
+
+In der Mittagspause setzte sich Wiebke zu mir, was sie bis dahin nie getan hatte. || In the lunch break Wiebke sat down with me, which she had never done until then.
+„Sie dürfen mich etwas fragen“, sagte sie. || "You may ask me something," she said.
+„Eine einzige Frage, und ich werde ehrlich antworten.“ || "One single question, and I will answer honestly."
+
+„Warum nur eine?“ || "Why only one?"
+
+„War das Ihre Frage?“ || "Was that your question?"
+
+„Nein“, sagte ich schnell. || "No," I said quickly.
+
+Sie wartete und drehte dabei ihren Schlüsselbund, an dem ein winziger Schlüssel aus Messing hing. || She waited, turning her bunch of keys, on which hung a tiny brass key.
+Ich hätte fragen können, wo Dr. Vries war. || I could have asked where Dr Vries was.
+Heute glaube ich, dass sie es mir gesagt hätte. || Today I believe that she would have told me.
+Aber ich sah durch das Fenster die Schuluhr und fragte: „Warum stehen alle Uhren auf derselben Minute?“ || But through the window I saw the school clock and asked: "Why have all the clocks stopped at the same minute?"
+
+Ihr Gesicht schloss sich wie eine Tür. || Her face closed like a door.
+„Weil es eigentlich nur eine Uhr gibt“, sagte sie. || "Because there is really only one clock," she said.
+„Die Hauptuhr hängt unten im Flur und schickt jede Minute ein Signal durch ein Kabel an alle anderen.“ || "The master clock hangs downstairs in the corridor and sends a signal through a cable to all the others every minute."
+„Wenn sie stehen bleibt, bleibt die ganze Insel stehen.“ || "When it stops, the whole island stops."
+
+„Und warum ist sie stehen geblieben?“ || "And why did it stop?"
+
+„Das wäre die richtige Frage gewesen“, sagte sie und spülte ihre Tasse ab. || "That would have been the right question," she said, and washed up her cup.
+
+Später ging ich in den Flur hinunter und fand die Hauptuhr hinter einer Glastür, die abgeschlossen war. || Later I went down to the corridor and found the master clock behind a glass door that was locked.
+Siebzehn nach vier. || Seventeen minutes past four.
+Es roch noch ein wenig nach Motor, wie in einer alten Garage. || It still smelled a little of engine, as in an old garage.
+Gleich daneben führte eine Tür in den Keller. || Right next to it a door led to the cellar.
+
+Draußen an der Hauswand kniete Enno mit einem Schraubenzieher vor einem roten Schalter. || Outside, Enno was kneeling at the wall of the house with a screwdriver, in front of a red switch.
+Alles an dieser Wand war rostig, nur der Schalter glänzte wie neu. || Everything on that wall was rusty, only the switch shone like new.
+
+„Wofür ist der?“, fragte ich. || "What's that for?" I asked.
+
+„Für den Generator. Damit kann man ihn von hier draußen ausschalten.“ || "For the generator. You can switch it off with that from out here."
+
+„Und seit wann gibt es ihn?“ || "And how long has it been there?"
+
+„Seit Dezember.“ || "Since December."
+
+„Wozu braucht man den Schalter denn hier draußen?“ || "But what do you need the switch out here for?"
+
+Enno drehte die letzte Schraube fest und sah mich dabei nicht an. || Enno tightened the last screw and did not look at me while he did it.
+„Damit keiner mehr runtermuss“, sagte er. || "So that nobody has to go down there any more," he said.
+==words==
+adressiert an | addressed to
+der Lieferschein, Lieferscheine | delivery note
+der Expressversand | express delivery
+die Seifendose, Seifendosen | soap dish, soap box
+der Rauchmelder, Rauchmelder | smoke alarm
+die Teeküche, Teeküchen | small staff kitchen
+die Anleitung, Anleitungen | instructions
+wegwerfen (warf weg) | to throw away
+einzig | single, only
+ehrlich | honest, honestly
+der Schlüsselbund, Schlüsselbunde | bunch of keys
+winzig | tiny
+das Messing | brass
+stehen bleiben (stehen geblieben) | to stop
+die Hauptuhr, Hauptuhren | master clock
+das Kabel, Kabel | cable
+abspülen (spülte ab) | to wash up, rinse
+abschließen (abgeschlossen) | to lock
+knien (kniete) | to kneel
+der Schraubenzieher, Schraubenzieher | screwdriver
+der Schalter, Schalter | switch
+rostig | rusty
+glänzen (glänzte) | to shine
+festdrehen (drehte fest) | to tighten
+die Schraube, Schrauben | screw
+runtermüssen (runtermuss) | to have to go down (spoken German)
+==questions==
+? Was macht Herr Brandt mit dem weißen Gerät?
+- Er schickt es an die Firma zurück.
+- Er gibt es Wiebke, weil er es nicht kennt.
+* Er schaltet es ein und liest die Anleitung nicht.
+! "Die Anleitung warf ich weg, ohne sie zu lesen."
+? Welche Frage hätte Herr Brandt heute lieber gestellt?
+* Wo Dr. Vries ist.
+- Warum Wiebke so ehrlich ist.
+- Wem der kleine Schlüssel gehört.
+! "Ich hätte fragen können, wo Dr. Vries war." Ich hätte ... können = I could have ...
+? Warum zeigen alle Uhren dieselbe Zeit?
+- Jemand hat sie nacheinander mit der Hand angehalten.
+* Sie bekommen ihr Signal alle von einer einzigen Uhr.
+- Sie sind im Winter alle vom Frost kaputtgegangen.
+! "Die Hauptuhr ... schickt jede Minute ein Signal durch ein Kabel an alle anderen."
+? Was verrät Enno mit seinem letzten Satz?
+- Dass der Keller seit dem Sturm unter Wasser steht.
+- Dass der Generator im Winter nicht mehr läuft.
+* Dass im Keller schon einmal etwas Schlimmes passiert ist.
+! "Damit keiner mehr runtermuss." Mehr = any more: before December, somebody had to go down.
+==note==
+Networks of one master clock (Hauptuhr) and many slave clocks (Nebenuhren) are real; stations, schools and towns used them for decades.

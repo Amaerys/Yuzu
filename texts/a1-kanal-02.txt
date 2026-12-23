@@ -1,0 +1,91 @@
+title: Klick
+title_en: Click
+level: A1
+kind: mystery
+series: Das Haus am Kanal
+part: 2
+intro: The house is empty, so who turns on the light upstairs at nine o'clock?
+grammar: kein, keine, keinen · separable verbs (angehen) · questions with wer, wie
+---
+Wer trinkt hier Kaffee? || Who is drinking coffee here?
+Neben der Tasse liegen drei leere Zuckertütchen. || Next to the cup are three empty sugar packets.
+
+„Hallo?“, ruft Nora. „Ist da jemand?“ || "Hello?" calls Nora. "Is anybody there?"
+Niemand antwortet. Das Haus ist leer. || Nobody answers. The house is empty.
+
+Da klingelt das Handy. Es ist Oma. || Then her phone rings. It is Grandma.
+
+„Wie ist das Haus, Kind?“ || "How is the house, child?"
+
+„Es ist alt und kalt. Kennst du es?“ || "It is old and cold. Do you know it?"
+
+„Nein“, sagt Oma schnell. || "No," says Grandma quickly.
+„Ich kenne Grausiel nicht. || "I don't know Grausiel.
+Ich kenne dort keinen Menschen. Schlaf gut!“ || I don't know anyone there. Sleep well!"
+
+Noras Koffer steht noch draußen im Garten. || Nora's suitcase is still outside in the garden.
+Sie geht hinaus und holt ihn. || She goes out and gets it.
+Es ist dunkel. Die Kirchenuhr schlägt neun. || It is dark. The church clock strikes nine.
+Da geht oben im Haus ein Licht an. || At that moment a light goes on upstairs in the house.
+
+Noras Herz schlägt schnell. || Nora's heart beats fast.
+Sie läuft ins Haus und die Treppe hoch. || She runs into the house and up the stairs.
+Oben ist eine Tür. Sie ist zu. || Upstairs there is a door. It is shut.
+Aber unter der Tür sieht Nora Licht. || But under the door Nora sees light.
+
+„Wer ist da?“, ruft sie. || "Who is there?" she calls.
+
+Niemand antwortet. Alles ist still. || Nobody answers. Everything is quiet.
+Nora wartet zehn Minuten vor der Tür. || Nora waits outside the door for ten minutes.
+Dann hört sie etwas im Zimmer. || Then she hears something in the room.
+Klick. || Click.
+Das Licht ist aus. || The light is off.
+==words==
+neben | next to
+leer | empty
+das Zuckertütchen, Zuckertütchen | small packet of sugar
+rufen | to call, shout
+jemand | somebody
+niemand | nobody
+antworten | to answer
+klingeln | to ring
+das Handy, Handys | mobile phone
+schnell | quick, fast
+dort | there
+draußen | outside
+der Garten, Gärten | garden
+hinausgehen (geht hinaus) | to go out
+holen | to fetch, get
+dunkel | dark
+die Kirchenuhr, Kirchenuhren | church clock
+schlagen (schlägt) | to strike (clock), to beat (heart)
+angehen (geht an) | to go on (light)
+oben | upstairs, at the top
+das Herz, Herzen | heart
+laufen (läuft) | to run
+die Treppe, Treppen | stairs
+die Tür, Türen | door
+zu | shut, closed
+still | quiet, silent
+warten | to wait
+hören | to hear
+das Zimmer, Zimmer | room
+aus | off (light)
+==questions==
+? Was sagt Oma über Grausiel?
+- Sie ist oft dort.
+* Sie kennt dort niemanden.
+- Sie findet es schön.
+! "Ich kenne dort keinen Menschen." = I don't know a single person there.
+? Wo ist Nora um neun Uhr?
+- in der Küche
+- oben im Haus
+* draußen im Garten
+! "Sie geht hinaus und holt ihn." She is outside getting her suitcase when the clock strikes nine.
+? Was passiert nach zehn Minuten?
+* Das Licht geht aus.
+- Die Tür geht auf.
+- Das Handy klingelt.
+! "Klick. Das Licht ist aus." The door stays shut, only the light changes.
+==note==
+"Angehen" splits in a sentence: Das Licht geht an. The small word goes to the end.

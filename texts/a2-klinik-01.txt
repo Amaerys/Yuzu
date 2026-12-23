@@ -1,0 +1,95 @@
+title: Strahlt es aus?
+title_en: Does it radiate?
+level: A2
+kind: hospital
+intro: A man who can neither sit nor lie down is asked whether his pain radiates, and he misunderstands completely.
+grammar: Perfekt · seit + dative · questions for taking a history
+---
+Herr Dietz ist um sechs Uhr früh in die Notaufnahme gekommen. || Mr Dietz came to the emergency department at six in the morning.
+Er konnte nicht sitzen und nicht liegen. || He could not sit and could not lie down.
+Er ist im Zimmer hin und her gelaufen. || He walked up and down in the room.
+
+„Seit wann haben Sie die Schmerzen?“, habe ich gefragt. || "How long have you had the pain?" I asked.
+
+„Seit vier Uhr. Ich bin davon aufgewacht.“ || "Since four o'clock. It woke me up."
+
+„Wie stark sind sie, von null bis zehn?“ || "How strong is it, from zero to ten?"
+
+„Neun. Sie kommen und gehen, wie Wellen.“ || "Nine. It comes and goes, like waves."
+
+„Und strahlen die Schmerzen aus?“ || "And does the pain radiate?"
+
+Er ist stehen geblieben. || He stopped walking.
+
+„Strahlen? Ich war noch nie in einem Atomkraftwerk!“ || "Radiate? I have never been in a nuclear power plant!"
+
+„Ich meine: Bleibt der Schmerz an einer Stelle, oder wandert er?“ || "I mean: does the pain stay in one place, or does it move?"
+
+„Ach so. Er geht vom Rücken bis in die Leiste.“ || "Oh, I see. It goes from my back down to my groin."
+
+„Hatten Sie Fieber? Haben Sie Blut im Urin gesehen?“ || "Have you had a fever? Have you seen blood in your urine?"
+
+„Kein Fieber. Aber der Urin war dunkler als sonst.“ || "No fever. But my urine was darker than usual."
+
+Ich habe ihm etwas gegen die Schmerzen gegeben. || I gave him something for the pain.
+Auf dem Bild haben wir dann einen Nierenstein gesehen. || On the scan we then saw a kidney stone.
+
+„Er ist klein und kommt wahrscheinlich von selbst heraus“, habe ich erklärt. || "It is small and will probably come out by itself," I explained.
+„Aber wenn Sie Fieber bekommen, kommen Sie bitte sofort wieder.“ || "But if you get a fever, please come back at once."
+
+Drei Tage später war er wieder da. || Three days later he was back.
+In der Hand hatte er ein Glas mit dem Stein. || In his hand he had a jar with the stone in it.
+
+„Nur vier Millimeter“, hat er leise gesagt. || "Only four millimetres," he said quietly.
+„Ich habe allen erzählt, dass er so groß wie eine Kartoffel ist.“ || "I told everyone that it is as big as a potato."
+
+„Keine Sorge“, habe ich gesagt. „Ich habe Schweigepflicht.“ || "Don't worry," I said. "I am bound by confidentiality."
+==words==
+die Notaufnahme, Notaufnahmen | emergency department
+hin und her laufen (ist gelaufen) | to walk up and down
+seit wann | since when, how long
+der Schmerz, Schmerzen | pain
+aufwachen (ist aufgewacht) | to wake up
+stark | strong
+die Welle, Wellen | wave
+ausstrahlen (strahlen aus) | to radiate (pain)
+strahlen | to radiate, to beam
+stehen bleiben (ist stehen geblieben) | to stop, stand still
+das Atomkraftwerk, Atomkraftwerke | nuclear power plant
+die Stelle, Stellen | spot, place
+wandern | to hike; here: to move around
+Ach so. | Oh, I see.
+der Rücken, Rücken | back
+die Leiste, Leisten | groin
+das Fieber | fever
+der Urin | urine
+dunkler als sonst | darker than usual
+etwas gegen die Schmerzen | something for the pain
+der Nierenstein, Nierensteine | kidney stone
+wahrscheinlich | probably
+von selbst | by itself
+herauskommen (kommt heraus) | to come out
+erklären (erklärt) | to explain
+leise | quiet, quietly
+erzählen (erzählt) | to tell
+die Kartoffel, Kartoffeln | potato
+Keine Sorge. | Don't worry.
+die Schweigepflicht | medical confidentiality
+==questions==
+? Was hat Herr Dietz zuerst falsch verstanden?
+- Das Wort „Welle“.
+* Das Wort „ausstrahlen“.
+- Das Wort „Nierenstein“.
+! He thinks of radioactivity: "Ich war noch nie in einem Atomkraftwerk!"
+? Wann soll Herr Dietz sofort wiederkommen?
+- Wenn der Stein herauskommt.
+- Wenn er nicht schlafen kann.
+* Wenn er Fieber bekommt.
+! "Aber wenn Sie Fieber bekommen, kommen Sie bitte sofort wieder." Fever plus a stone is an emergency.
+? Warum spricht der Arzt am Ende von der Schweigepflicht?
+* Herr Dietz hat vor anderen übertrieben.
+- Herr Dietz hat den Stein verloren.
+- Herr Dietz hat Angst vor der Operation.
+! He told everyone the stone is as big as a potato: "Ich habe allen erzählt, dass er so groß wie eine Kartoffel ist."
+==note==
+If a patient does not know "ausstrahlen", ask: Bleibt der Schmerz an einer Stelle, oder wandert er?

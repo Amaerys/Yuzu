@@ -1,0 +1,67 @@
+title: Die Fünf
+title_en: The five
+level: A1
+kind: mystery
+series: Erste Texte
+part: 5
+intro: The building has four floors. The lift has five buttons.
+grammar: Zahlen 1 bis 5 · hat · die Tür geht auf
+---
+Das Haus hat vier Etagen. || The building has four floors.
+Ich wohne in Etage vier. || I live on floor four.
+Das ist ganz oben. || That is right at the top.
+
+Aber der Lift ist komisch. || But the lift is strange.
+Er hat fünf Knöpfe: eins, zwei, drei, vier, fünf. || It has five buttons: one, two, three, four, five.
+
+Heute bin ich allein im Lift. || Today I am alone in the lift.
+Ich drücke die Fünf. || I press the five.
+Der Lift fährt. Eins, zwei, drei, vier … || The lift moves. One, two, three, four …
+
+Die Tür geht auf. || The door opens.
+Der Flur ist lang und dunkel. || The corridor is long and dark.
+Da ist ein Tisch, und da sitzt eine Frau. || There is a table, and a woman is sitting there.
+
+„Guten Tag“, sagt sie. || "Hello," she says.
+„Sie kommen spät.“ || "You are late."
+==words==
+das Haus, Häuser | house, building
+die Etage, Etagen | floor, storey
+wohnen (ich wohne) | to live (somewhere)
+ganz oben | right at the top
+der Lift, Lifte | lift, elevator
+komisch | strange, odd
+der Knopf, Knöpfe | button
+heute | today
+allein | alone
+drücken (ich drücke) | to press
+fahren (fährt) | to go, drive, move
+die Fünf | the (number) five
+die Tür, Türen | door
+aufgehen (geht auf) | to open (by itself)
+der Flur, Flure | corridor, hallway
+lang | long
+dunkel | dark
+der Tisch, Tische | table
+sitzen (sitzt) | to sit
+Guten Tag | hello (in the daytime)
+kommen (Sie kommen) | to come
+spät | late
+==questions==
+? Was ist am Lift komisch?
+- Er ist sehr alt.
+- Er fährt nicht.
+* Er hat einen Knopf zu viel.
+! "Das Haus hat vier Etagen", but the lift "hat fünf Knöpfe".
+? Wie ist der Flur?
+* Lang und dunkel
+- Kurz und dunkel
+- Lang und warm
+! "Der Flur ist lang und dunkel."
+? Was sagt die Frau?
+- Sie kommen zu früh.
+* Sie kommen zu spät.
+- Sie sind hier falsch.
+! "Sie kommen spät." She was waiting for him.
+==note==
+"Aufgehen" splits in two: Die Tür geht auf. The small part goes to the end of the sentence. Many German verbs do this.

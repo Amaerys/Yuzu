@@ -1,0 +1,101 @@
+title: Das Wort mit den 63 Buchstaben
+title_en: The word with 63 letters
+level: B2
+kind: knowledge
+intro: German doesn't have long words. It has short words that refuse to let go of each other.
+grammar: compound nouns · linking letters (Fugenelemente) · Genitiv chains
+---
+Wer Deutsch lernt, begegnet früher oder später einem Wort, das nicht in die Zeile passt. || Anyone who learns German will sooner or later meet a word that doesn't fit on the line.
+Meistens steht es auf einem Formular, und meistens ist es genau das Formular, das man nicht dabeihat. || Usually it is on a form, and usually it is exactly the form you don't have with you.
+Mark Twain spottete schon 1880, manche deutschen Wörter seien so lang, dass sie eine Perspektive hätten. || As early as 1880 Mark Twain mocked that some German words were so long that they had a perspective.
+
+Dabei ist das Prinzip einfach. || Yet the principle is simple.
+Das Englische stellt Substantive nebeneinander und lässt höflich eine Lücke, das Deutsche klebt sie zusammen. || English puts nouns next to each other and politely leaves a gap; German glues them together.
+Regiert wird das Ganze vom letzten Teil: Er bestimmt, worum es geht, und er bestimmt auch den Artikel. || The whole thing is ruled by the last part: it decides what the word is about, and it also decides the article.
+Eine Hauskatze ist eine Katze, ein Katzenhaus ist ein Haus. || A Hauskatze (house cat) is a cat; a Katzenhaus (cat house) is a house.
+Deshalb liest man lange Wörter am besten von hinten, so wie man eine Leiche im Krimi zuerst an den Schuhen erkennt. || That is why it is best to read long words from the back, just as you first recognise a body in a crime novel by its shoes.
+Betont wird dagegen normalerweise der erste Teil. || The stress, on the other hand, is normally on the first part.
+
+Etwas heikler ist die Frage, was die Teile miteinander zu tun haben, denn das verrät das Wort nicht. || Somewhat trickier is the question of what the parts have to do with each other, because the word doesn't reveal that.
+Orangensaft wird aus Orangen gemacht, Hustensaft hilft gegen Husten. || Orange juice is made from oranges; Hustensaft (cough syrup) helps against coughs.
+Ein Schweineschnitzel besteht aus Schwein, ein Kinderschnitzel zum Glück nicht aus Kindern. || A Schweineschnitzel consists of pork; a Kinderschnitzel (children's portion), fortunately, does not consist of children.
+Hier hilft keine Regel, sondern nur Lebenserfahrung. || No rule helps here, only experience of life.
+
+Und dann ist da noch der Klebstoff. || And then there is the glue.
+Zwischen den Teilen steht oft ein kleiner Laut, zum Beispiel ein s oder ein n. || Between the parts there is often a little sound, for example an s or an n.
+Oft sieht er aus wie ein Genitiv oder ein Plural, aber verlassen darf man sich darauf nicht. || It often looks like a genitive or a plural, but you mustn't rely on that.
+Die Liebe bekommt im Genitiv kein s, der Liebesbrief hat trotzdem eins. || Die Liebe (love) gets no s in the genitive; the Liebesbrief (love letter) has one all the same.
+Nach Endungen wie -ung, -heit und -keit steht das s dagegen fast immer. || After endings such as -ung, -heit and -keit, on the other hand, the s is almost always there.
+
+Damit sind wir bereit für den Endgegner. || With that we are ready for the final boss.
+1999 bekam das Land Mecklenburg-Vorpommern ein Gesetz, dessen Kurzbezeichnung folgendes Wort enthielt: Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz. || In 1999 the state of Mecklenburg-Vorpommern got a law whose short title contained the following word: Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz.
+Das sind 63 Buchstaben, und es handelte sich, wie gesagt, um die Kurzbezeichnung. || That is 63 letters, and it was, as mentioned, the short title.
+Als der Name im Landtag vorgestellt wurde, soll gelacht worden sein. || When the name was presented in the state parliament, there is said to have been laughter.
+Der zuständige Minister entschuldigte sich für die möglicherweise übertriebene Länge. || The minister responsible apologised for the possibly excessive length.
+
+Lesen wir also von hinten. || So let's read from the back.
+Es geht um ein Gesetz. || It is about a law.
+Es regelt eine Übertragung, nämlich die von Aufgaben. || It regulates a transfer, namely of tasks.
+Diese Aufgaben bestehen in einer Überwachung. || These tasks consist of monitoring.
+Überwacht wird die Etikettierung, und etikettiert wird Rindfleisch. || What is monitored is labelling, and what is labelled is beef.
+Kurz: Das Gesetz legt fest, welche Behörde kontrolliert, ob auf dem Rindfleisch das richtige Etikett klebt. || In short: the law lays down which authority checks whether the beef has the right label on it.
+Nach dem Rinderwahnsinn wollte man schließlich wissen, woher das Steak kam. || After mad cow disease, after all, people wanted to know where their steak came from.
+
+2013 wurde das Gesetz aufgehoben, weil es nicht mehr gebraucht wurde. || In 2013 the law was repealed because it was no longer needed.
+Zeitungen in aller Welt meldeten, das Deutsche habe sein längstes Wort verloren. || Newspapers all over the world reported that German had lost its longest word.
+Das ist natürlich Unsinn, denn ein längstes Wort gibt es nicht. || That is nonsense, of course, because there is no longest word.
+Man kann ja jederzeit noch etwas ankleben, zum Beispiel die Aufhebung. || You can always glue something else on, for example the repeal (die Aufhebung).
+Das Wort wäre dann weiblich, noch ein bisschen länger und bräuchte garantiert ein neues Formular. || The word would then be feminine, a little longer still, and would be guaranteed to need a new form.
+==words==
+begegnen (+ Dativ) | to meet, come across
+das Substantiv, Substantive | noun
+die Lücke, Lücken | gap
+kleben | to stick, glue
+regieren | to rule
+betonen | to stress
+heikel | tricky, delicate
+verraten (verrät) | to reveal
+der Klebstoff, Klebstoffe | glue
+der Laut, Laute | sound
+sich verlassen auf | to rely on
+die Endung, Endungen | ending
+der Endgegner, Endgegner | final boss (in a game)
+enthalten (enthielt) | to contain
+es handelt sich um | it is, we are dealing with
+der Landtag, Landtage | state parliament
+die Übertragung, Übertragungen | transfer
+bestehen in | to consist of, lie in
+die Überwachung, Überwachungen | monitoring
+die Etikettierung, Etikettierungen | labelling
+das Rindfleisch | beef
+festlegen (legt fest) | to lay down, determine
+die Behörde, Behörden | authority, public office
+der Rinderwahnsinn | mad cow disease
+aufheben (aufgehoben) | here: to repeal
+der Unsinn | nonsense
+ankleben | to glue on
+spotten (spottete) | to mock
+übertrieben | excessive, exaggerated
+==questions==
+? Woran erkennt man den Artikel eines langen Wortes?
+- Am ersten Teil, der auch betont wird.
+* Am letzten Teil, der die Bedeutung bestimmt.
+- Am kleinen Laut, der die Teile verbindet.
+! "Er bestimmt, worum es geht, und er bestimmt auch den Artikel", said of the last part.
+? Was zeigen die Beispiele mit Saft und Schnitzel?
+* Die Beziehung zwischen den Teilen muss man kennen.
+- Der erste Teil nennt immer das Material.
+- Nur Lebensmittel lassen sich so verbinden.
+! "... was die Teile miteinander zu tun haben, denn das verrät das Wort nicht."
+? Was regelte das Gesetz mit dem langen Namen?
+- Wie Rinder im Stall gehalten werden müssen.
+- Woher das Land sein Rindfleisch kaufen darf.
+* Wer die Etiketten auf dem Rindfleisch kontrolliert.
+! "Das Gesetz legt fest, welche Behörde kontrolliert, ob auf dem Rindfleisch das richtige Etikett klebt."
+? Warum gibt es laut Text kein längstes deutsches Wort?
+- Weil lange Wörter seit 2013 verboten sind.
+* Weil man jedes Wort weiter verlängern kann.
+- Weil sich die Zeitungen nicht einigen konnten.
+! "Man kann ja jederzeit noch etwas ankleben ..."
+==note==
+Take the monster apart like this: Rindfleisch + etikettierung-s + überwachung-s + aufgaben + übertragung-s + gesetz. Only three linking s, each after -ung.

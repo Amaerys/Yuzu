@@ -1,0 +1,93 @@
+title: Neunzig Sekunden
+title_en: Ninety seconds
+level: A2
+kind: hospital
+intro: Seven people in white walk in, say something in Latin and leave; the patient looks at the clock.
+grammar: Perfekt · wenn · dative after neben, in, mit
+---
+Um acht Uhr sind sieben Leute in mein Zimmer gekommen. || At eight o'clock seven people came into my room.
+Ich hatte noch Zahnpasta am Kinn. || I still had toothpaste on my chin.
+
+„Guten Morgen, Frau Neumann. Das ist die Visite“, hat der Oberarzt gesagt. || "Good morning, Mrs Neumann. This is the ward round," said the senior doctor.
+Dann hat er nur noch mit den anderen gesprochen. || After that he only talked to the others.
+
+„Zweiter Tag nach Appendektomie, afebril, Wunde reizlos.“ || "Second day after appendectomy, afebrile, wound unremarkable."
+
+Sechs Leute haben genickt. Ich auch. || Six people nodded. So did I.
+
+„Haben Sie noch Fragen?“, hat er gefragt. || "Do you have any questions?" he asked.
+
+„Ja, ich …“ || "Yes, I …"
+
+„Sehr schön. Weiter so!“ || "Very good. Keep it up!"
+
+Dann waren alle wieder weg. || Then they were all gone again.
+Ich habe auf die Uhr gesehen: neunzig Sekunden. || I looked at the clock: ninety seconds.
+
+Zehn Minuten später ist die junge Assistenzärztin zurückgekommen. || Ten minutes later the young junior doctor came back.
+Sie hat sich auf einen Stuhl neben mein Bett gesetzt. || She sat down on a chair next to my bed.
+
+„Haben Sie vorhin alles verstanden?“ || "Did you understand everything just now?"
+
+„Ich habe ‚Frau Neumann‘ verstanden. Das bin ich.“ || "I understood 'Mrs Neumann'. That's me."
+
+Sie hat gelacht. || She laughed.
+
+„Also: Wir haben Ihren Blinddarm herausgenommen. || "So: we have taken out your appendix.
+Sie haben kein Fieber, und die Wunde sieht gut aus. || You have no fever, and the wound looks good.
+Heute dürfen Sie wieder normal essen. || Today you may eat normally again.
+Wenn alles so gut bleibt, können Sie übermorgen nach Hause.“ || If everything stays this good, you can go home the day after tomorrow."
+
+„Warum hat er das nicht gesagt?“ || "Why didn't he say that?"
+
+„Er hat es gesagt“, hat sie geantwortet. „Nur nicht auf Deutsch.“ || "He did say it," she answered. "Just not in German."
+
+Am nächsten Morgen war ich bereit. || The next morning I was ready.
+In der Hand hatte ich einen Zettel mit neun Fragen. || In my hand I had a piece of paper with nine questions.
+Der Oberarzt hat auf den Zettel gesehen und dann auf die Uhr. || The senior doctor looked at the paper and then at the clock.
+
+Ich auch. || So did I.
+==words==
+die Zahnpasta | toothpaste
+das Kinn, Kinne | chin
+die Visite, Visiten | ward round
+der Oberarzt, Oberärzte | senior doctor, consultant
+die Appendektomie, Appendektomien | appendectomy (doctors' word)
+afebril | without fever (doctors' word)
+die Wunde, Wunden | wound
+reizlos | not red or swollen (wound)
+nicken (genickt) | to nod
+Weiter so! | Keep it up!
+weg | gone
+die Uhr, Uhren | clock, watch
+die Assistenzärztin, Assistenzärztinnen | junior doctor (woman)
+zurückkommen (ist zurückgekommen) | to come back
+sich setzen (hat sich gesetzt) | to sit down
+vorhin | just now, a while ago
+lachen (gelacht) | to laugh
+der Blinddarm, Blinddärme | appendix (everyday word)
+herausnehmen (herausgenommen) | to take out
+das Fieber | fever
+aussehen (sieht … aus) | to look, appear
+dürfen | to be allowed to
+übermorgen | the day after tomorrow
+bereit | ready
+der Zettel, Zettel | piece of paper, note
+==questions==
+? Warum hat Frau Neumann bei der Visite genickt?
+- Sie hat alles gut verstanden.
+* Alle anderen haben es auch gemacht.
+- Der Oberarzt hat sie etwas gefragt.
+! "Sechs Leute haben genickt. Ich auch." But later she admits that she only understood her name.
+? Was hat die Assistenzärztin gemacht?
+- Sie hat Frau Neumann noch einmal untersucht.
+- Sie hat Frau Neumann nach Hause geschickt.
+* Sie hat alles in einfachen Worten erklärt.
+! "Wir haben Ihren Blinddarm herausgenommen. Sie haben kein Fieber …"
+? Was ist am nächsten Morgen wahrscheinlich passiert?
+* Die Visite hat länger gedauert.
+- Die Visite ist nicht gekommen.
+- Frau Neumann hat noch geschlafen.
+! She was "bereit" and had "einen Zettel mit neun Fragen". That takes more than ninety seconds.
+==note==
+Doctors say Appendektomie, patients say "Blinddarm-OP". Good ward German means knowing both words.

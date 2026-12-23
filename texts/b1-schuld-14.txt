@@ -1,0 +1,102 @@
+title: Der Schmetterling und die Kerze
+title_en: The moth and the candle
+level: B1
+kind: classic
+series: Schuld und Sühne (leicht erzählt)
+part: 14
+author: Fjodor Dostojewski
+year: 1866
+adapted: frei und gekürzt nacherzählt
+intro: Porfiri has a surprise waiting behind a door, but a bigger one comes in through another.
+grammar: Präteritum · lassen + Infinitiv · Konjunktiv II · Passiv
+---
+Am nächsten Morgen ging Raskolnikow in Porfiris Büro und wollte nur ein Papier wegen der Uhr abgeben. || The next morning Raskolnikow went to Porfiri's office and only meant to hand in a paper about the watch.
+„Setzen Sie sich, mein Lieber!“, rief Porfiri fröhlich. „Rauchen Sie? Ich sollte es lassen, sagt der Arzt.“ || "Sit down, my dear fellow!" cried Porfiri cheerfully. "Do you smoke? I should give it up, says the doctor."
+
+„Sie reden absichtlich über Kleinigkeiten“, sagte Raskolnikow. „Und dann, ganz plötzlich, schlagen Sie zu. Fragen Sie mich, oder lassen Sie mich gehen!“ || "You are talking about trifles on purpose," said Raskolnikow. "And then, quite suddenly, you strike. Question me or let me go!"
+
+Porfiri lachte, bis ihm die Tränen kamen, und rollte wie ein Ball durch das Zimmer. || Porfiri laughed until he cried and rolled about the room like a ball.
+„Fragen? Wozu denn? Nehmen wir an, ich halte jemanden für den Mörder. || "Question? What for? Let us suppose I take someone for the murderer.
+Warum sollte ich ihn verhaften? Im Gefängnis hätte er ja endlich seine Ruhe! || Why should I arrest him? In prison he would finally have some peace!
+Nein, ich lasse ihn frei herumlaufen, aber er soll wissen, dass ich alles weiß. || No, I let him walk about freely, but he should know that I know everything.
+Haben Sie schon einmal einen Schmetterling an einer Kerze gesehen? || Have you ever seen a moth at a candle?
+Er fliegt immer engere Kreise, und am Ende fliegt er mir direkt in den Mund!“ || He flies in ever tighter circles, and in the end he flies right into my mouth!"
+
+Raskolnikow schwieg, und sein Mund war trocken. || Raskolnikow was silent, and his mouth was dry.
+„Er weiß nichts“, dachte er. „Er will mir nur Angst machen.“ || "He knows nothing," he thought. "He only wants to frighten me."
+Dann schlug er mit der Faust auf den Tisch. || Then he banged his fist on the table.
+„Schluss! Wenn Sie einen Beweis haben, verhaften Sie mich! Aber quälen lasse ich mich nicht!“ || "Enough! If you have proof, arrest me! But I won't let myself be tormented!"
+
+„Leise, leise!“, flüsterte Porfiri besorgt und lief nach Wasser. „Man hört uns ja. Sie machen sich noch krank. || "Quietly, quietly!" whispered Porfiri anxiously and ran for water. "People can hear us. You'll make yourself ill.
+Ich weiß doch, wie Sie abends in die Wohnung gegangen sind, wie Sie geklingelt und nach dem Blut gefragt haben.“ || I do know how you went to the flat in the evening, how you rang the bell and asked about the blood."
+
+„Sie lügen!“, schrie Raskolnikow. „Sie spielen mit mir!“ || "You're lying!" screamed Raskolnikow. "You're playing with me!"
+
+„Ich meine es gut mit Ihnen. Möchten Sie nicht meine kleine Überraschung sehen?“ || "I mean well by you. Wouldn't you like to see my little surprise?"
+Porfiri zeigte kichernd auf eine geschlossene Tür. „Sie sitzt dort drüben, und ich habe sie eingeschlossen.“ || Giggling, Porfiri pointed to a closed door. "It's sitting over there, and I have locked it in."
+
+In diesem Moment gab es Lärm auf dem Flur. || At that moment there was a noise in the corridor.
+Die andere Tür flog auf, und ein junger, blasser Mann in Arbeitskleidung drängte sich herein. || The other door flew open, and a pale young man in work clothes pushed his way in.
+Es war Nikolai, einer der beiden Maler. || It was Nikolai, one of the two painters.
+Er fiel mitten im Büro auf die Knie. „Ich bin schuldig! Ich bin der Mörder!“ || In the middle of the office he fell to his knees. "I am guilty! I am the murderer!"
+
+Porfiri stand mit offenem Mund da. || Porfiri stood there with his mouth open.
+„Es ist noch zu früh!“, rief er wütend. „Wer hat dich gefragt?“ || "It's too early!" he cried furiously. "Who asked you?"
+Dann erinnerte er sich an seinen Gast und schob ihn höflich zur Tür. || Then he remembered his guest and politely pushed him towards the door.
+
+„Das hatten Sie wohl nicht erwartet“, sagte Raskolnikow, der wieder lächeln konnte. || "I suppose you didn't expect that," said Raskolnikow, who was able to smile again.
+
+„Sie auch nicht, mein Lieber. Sehen Sie, wie Ihre Hand zittert!“ || "Neither did you, my dear fellow. Look how your hand is trembling!"
+
+„Ihre auch, Porfiri Petrowitsch. Und die Überraschung wollen Sie mir nicht zeigen?“ || "So is yours, Porfiri Petrowitsch. And you won't show me the surprise?"
+
+Erst später klopfte die Überraschung selbst an Raskolnikows Tür. || Only later did the surprise itself knock at Raskolnikow's door.
+Es war der fremde Mann im langen Mantel, der ihn einen Mörder genannt hatte. || It was the stranger in the long coat who had called him a murderer.
+Er hatte an jenem Abend vor dem Haus gestanden, als Raskolnikow nach dem Blut fragte, und Porfiri alles erzählt. || He had been standing outside the building on the evening when Raskolnikow asked about the blood, and had told Porfiri everything.
+Nun verbeugte er sich tief, bis zum Boden. || Now he bowed low, down to the floor.
+„Verzeihen Sie mir“, sagte er. „Ich habe schlecht von Ihnen gedacht.“ || "Forgive me," he said. "I thought ill of you."
+==words==
+der Schmetterling, Schmetterlinge | butterfly; here: moth
+abgeben | to hand in
+es lassen | to give it up, to stop doing it
+absichtlich | on purpose
+die Träne, Tränen | tear
+annehmen (Nehmen wir an, …) | to suppose
+verhaften | to arrest
+der Kreis, Kreise | circle
+trocken | dry
+der Beweis, Beweise | proof, evidence
+quälen | to torment
+besorgt | worried, anxious
+sich verraten | to give oneself away (see the first question)
+lügen | to lie
+es gut meinen mit | to mean well by
+einschließen (eingeschlossen) | to lock in
+auffliegen (flog auf) | to fly open
+sich hereindrängen (drängte sich herein) | to push one's way in
+schuldig | guilty
+höflich | polite(ly)
+erwarten | to expect
+jener, jene, jenes (an jenem Abend) | that (on that evening)
+sich verbeugen | to bow
+==questions==
+? Warum verhaftet Porfiri den Mörder in seinem Beispiel nicht?
+- Er hat Mitleid mit dem Mann und seiner Familie.
+* In Freiheit wird der Mann nervös und verrät sich.
+- Er will zuerst mit seinem Chef darüber sprechen.
+! Like the moth, the man "fliegt immer engere Kreise" and comes to Porfiri by himself.
+? Woher weiß Porfiri von Raskolnikows Besuch in der Wohnung?
+- Samjotow hat es ihm am selben Abend gesagt.
+- Der Maler Nikolai hat ihn dort gesehen.
+* Der Mann im langen Mantel hat es ihm erzählt.
+! "Er hatte an jenem Abend vor dem Haus gestanden … und Porfiri alles erzählt."
+? Wessen Plan wird durch Nikolai gestört?
+* Porfiris Plan mit der Überraschung.
+- Raskolnikows Plan, alles zu gestehen.
+- Der Plan, den Mann im Mantel zu verhaften.
+! "Es ist noch zu früh!", ruft Porfiri "wütend". He never gets to open the other door.
+? Was ist am Ende so ironisch?
+- Der fremde Mann will Geld für sein Schweigen haben.
+* Der Einzige, der recht hatte, bittet um Verzeihung.
+- Der Maler und der fremde Mann sind Brüder.
+! "Verzeihen Sie mir. Ich habe schlecht von Ihnen gedacht." But his bad thoughts were true.

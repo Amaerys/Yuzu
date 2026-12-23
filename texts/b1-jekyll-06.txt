@@ -1,0 +1,105 @@
+title: Das Gesicht am Fenster
+title_en: The face at the window
+level: B1
+kind: classic
+series: Dr. Jekyll und Mr. Hyde (leicht erzählt)
+part: 6
+author: Robert Louis Stevenson
+year: 1886
+adapted: frei und gekürzt nacherzählt
+intro: A healthy man is suddenly dying of something he saw, and he refuses to say what it was.
+grammar: Präteritum · obwohl · relative clauses · temporal clauses with bevor and bis
+---
+Hyde blieb verschwunden, obwohl die Polizei Tausende Pfund für ihn bot. || Hyde remained missing, although the police offered thousands of pounds for him.
+Für Dr. Jekyll begann in dieser Zeit ein neues Leben. || For Dr Jekyll a new life began at this time.
+Er traf seine Freunde wieder, er half den Armen, und sein Gesicht wurde offener und heller. || He saw his friends again, he helped the poor, and his face became more open and brighter.
+Mehr als zwei Monate lang hatte er Frieden. || For more than two months he had peace.
+
+Am 8. Januar aßen die drei alten Freunde noch fröhlich zusammen. || On the 8th of January the three old friends were still dining cheerfully together.
+Am 12. Januar blieb Jekylls Tür für Utterson geschlossen, am 14. Januar ebenso. || On the 12th of January Jekyll's door stayed closed to Utterson, and on the 14th likewise.
+„Der Herr ist in seinem Zimmer und empfängt niemanden“, sagte Poole. || "The master is in his room and is receiving no one," said Poole.
+
+Beunruhigt ging Utterson zu Dr. Lanyon und erschrak, als er ihn sah. || Worried, Utterson went to Dr Lanyon and was shocked when he saw him.
+Der Mann, der immer so rot und gesund gewesen war, war bleich, dünn und plötzlich alt. || The man who had always been so rosy and healthy was pale, thin and suddenly old.
+Aber noch schlimmer war die Angst in seinen Augen. || But even worse was the fear in his eyes.
+„Ich habe einen Schock erlebt, von dem ich mich nicht mehr erholen werde“, sagte Lanyon. || "I have had a shock from which I shall not recover," said Lanyon.
+„Es ist eine Frage von Wochen. Das Leben war schön. Ich habe es gemocht.“ || "It is a question of weeks. Life was good. I liked it."
+
+„Jekyll ist auch krank“, begann Utterson. || "Jekyll is ill too," began Utterson.
+Da hob Lanyon eine zitternde Hand. || Then Lanyon raised a trembling hand.
+„Sprich diesen Namen nicht aus! Für mich ist dieser Mensch tot.“ || "Do not say that name! To me that man is dead."
+
+„Was ist denn zwischen euch passiert?“ || "But what happened between you?"
+
+„Frag ihn selbst“, sagte Lanyon. „Nach meinem Tod wirst du es vielleicht erfahren. Ich kann es dir nicht sagen.“ || "Ask him yourself," said Lanyon. "After my death you will perhaps find out. I cannot tell you."
+
+Drei Wochen später war Dr. Lanyon tot. || Three weeks later Dr Lanyon was dead.
+Nach der Beerdigung schloss Utterson seine Bürotür ab und öffnete den Umschlag, den sein Freund ihm hinterlassen hatte. || After the funeral Utterson locked his office door and opened the envelope that his friend had left him.
+Darin lag ein zweiter, fest verschlossener Umschlag. || In it lay a second, firmly sealed envelope.
+„Nicht öffnen, bevor Dr. Henry Jekyll tot oder verschwunden ist“, stand darauf. || "Not to be opened before Dr Henry Jekyll is dead or has disappeared," it said on it.
+Verschwunden! Da war es wieder, dasselbe Wort wie in dem verrückten Testament. || Disappeared! There it was again, the same word as in the mad will.
+Utterson war furchtbar neugierig, aber er war auch ein ehrlicher Mann, und so legte er den Brief ungelesen in den Safe. || Utterson was terribly curious, but he was also an honest man, and so he put the letter in the safe unread.
+
+An einem Sonntag ging er wie früher mit Enfield durch die kleine Straße. || One Sunday he was walking with Enfield through the little street as in the old days.
+„Komm mit in den Hof“, sagte er. „Vielleicht tut es dem armen Jekyll gut, wenn er einen Freund sieht.“ || "Come into the yard with me," he said. "Perhaps it will do poor Jekyll good to see a friend."
+
+An einem halb offenen Fenster saß der Arzt, traurig wie ein Gefangener. || At a half-open window sat the doctor, sad as a prisoner.
+„Henry! Geht es dir besser?“, rief Utterson. „Du musst raus an die Luft! Hol deinen Hut und komm!“ || "Henry! Are you feeling better?" called Utterson. "You must get out into the air! Fetch your hat and come!"
+
+„Das würde ich sehr gern tun“, seufzte Jekyll. „Aber nein, es geht nicht.“ || "I would very much like to," sighed Jekyll. "But no, it is impossible."
+
+„Dann bleiben wir eben hier unten und reden mit dir“, sagte Utterson freundlich. || "Then we'll just stay down here and talk to you," said Utterson kindly.
+Jekyll lächelte. || Jekyll smiled.
+
+Doch das Lächeln verschwand sofort wieder, und auf seinem Gesicht erschien ein solches Entsetzen, dass den beiden Männern das Blut in den Adern gefror. || But the smile vanished again at once, and on his face appeared such horror that the two men's blood froze in their veins.
+Dann fiel das Fenster zu. || Then the window slammed shut.
+
+Schweigend liefen sie davon, bis sie wieder unter Menschen waren. || They hurried away in silence until they were among people again.
+„Gott steh uns bei“, sagte Utterson. || "God help us," said Utterson.
+Enfield nickte nur und ging sehr schnell weiter. || Enfield only nodded and walked on very quickly.
+==words==
+bieten (bot) | to offer
+der Frieden | peace
+empfangen (empfängt) | to receive (visitors)
+beunruhigt | worried
+bleich | pale
+erleben | to experience
+sich erholen | to recover
+zittern (zitternd) | to tremble (trembling)
+aussprechen (sprich aus) | to say aloud, pronounce
+die Beerdigung, Beerdigungen | funeral
+abschließen (schloss ab) | to lock
+der Umschlag, Umschläge | envelope
+hinterlassen | to leave behind (after death)
+verschlossen | sealed, closed
+furchtbar | terribly
+neugierig | curious
+ehrlich | honest
+der Gefangene, Gefangenen | prisoner
+jemandem guttun (tut gut) | to do someone good
+es geht nicht | it is not possible
+eben | just, simply
+erscheinen (erschien) | to appear
+das Entsetzen | horror
+gefrieren (gefror) | to freeze
+die Ader, Adern | vein
+zufallen (fiel zu) | to slam shut, fall shut
+davonlaufen (liefen davon) | to run off, hurry away
+Gott steh uns bei | God help us
+nicken | to nod
+==questions==
+? Was hat Dr. Lanyon krank gemacht?
+- Eine alte Krankheit, die er verschwiegen hat.
+- Die viele Arbeit in seiner Klinik.
+* Ein Erlebnis, über das er nicht sprechen will.
+! "Ich habe einen Schock erlebt, von dem ich mich nicht mehr erholen werde". It clearly has to do with Jekyll.
+? Warum liest Utterson den zweiten Brief nicht sofort?
+* Er hält sich an den Wunsch seines toten Freundes.
+- Er interessiert sich nicht für den Inhalt.
+- Er will ihn zuerst der Polizei zeigen.
+! "Utterson war furchtbar neugierig, aber er war auch ein ehrlicher Mann": the envelope says it must wait.
+? Warum schließt sich das Fenster so plötzlich?
+- Jekyll ist böse auf seine beiden Freunde.
+* Mit Jekyll passiert etwas, das niemand sehen darf.
+- Poole hat Jekyll vom Fenster weggerufen.
+! "auf seinem Gesicht erschien ein solches Entsetzen": the horror comes from inside him, not from the visitors.

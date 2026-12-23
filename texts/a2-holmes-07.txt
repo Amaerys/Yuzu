@@ -1,0 +1,93 @@
+title: Drei Uhr
+title_en: Three o'clock
+level: A2
+kind: classic
+series: Sherlock Holmes: Das gefleckte Band (leicht erzählt)
+part: 7
+author: Arthur Conan Doyle
+year: 1892
+adapted: frei und gekürzt nacherzählt
+intro: Two men sit in a dark room and wait. They are not allowed to sleep, and not allowed to make a sound.
+grammar: Präsens für Spannung · weil, dass, denn · Dativ · Modalverben
+---
+Diese Nacht erzähle ich im Präsens, denn für mich ist sie nie ganz vorbei. || I am telling this night in the present tense, because for me it is never quite over.
+
+Wir gehen leise durch den dunklen Park. || We walk quietly through the dark park.
+Da springt etwas aus den Büschen, klein und krumm wie ein altes Kind. || Then something leaps out of the bushes, small and crooked like an old child.
+„Mein Gott!“, flüstere ich. „Was war das?“ || "My God!" I whisper. "What was that?"
+Holmes lacht leise. „Nur der Pavian. Eine nette Familie.“ || Holmes laughs softly. "Only the baboon. A nice family."
+
+Wir ziehen die Schuhe aus und steigen durch das Fenster in Julias Zimmer. || We take off our shoes and climb through the window into Julia's room.
+„Wir müssen ohne Licht warten“, sagt Holmes in mein Ohr. || "We must wait without light," says Holmes in my ear.
+„Dr. Roylott kann es durch das Loch sehen. || "Dr Roylott can see it through the hole.
+Schlafen Sie nicht ein, sonst sind wir vielleicht tot.“ || Don't fall asleep, or we may be dead."
+Er setzt sich auf das Bett und legt einen dünnen Stock neben sich. || He sits down on the bed and puts a thin cane next to him.
+Ich sitze auf dem Stuhl, und mein Revolver liegt auf dem Tisch. || I sit on the chair, and my revolver is on the table.
+Dann macht Holmes das Licht aus. || Then Holmes puts out the light.
+
+Die Uhr im Dorf schlägt zwölf. Sie schlägt eins, dann zwei, dann drei. || The clock in the village strikes twelve. It strikes one, then two, then three.
+
+Plötzlich ist oben am Loch ein schwaches Licht. || Suddenly there is a faint light up at the hole.
+Es riecht nach Öl und heißem Metall. || There is a smell of oil and hot metal.
+Nebenan bewegt sich jemand, dann ist es wieder still. || Next door someone moves, then it is quiet again.
+Eine halbe Stunde lang passiert nichts. || For half an hour nothing happens.
+Dann höre ich ein leises Zischen, wie aus einem Teekessel. || Then I hear a soft hissing, as if from a kettle.
+
+Holmes springt auf. || Holmes leaps up.
+Er zündet ein Streichholz an und schlägt mit dem Stock wild auf die Schnur. || He lights a match and strikes wildly at the rope with the cane.
+„Sehen Sie es, Watson?“, schreit er. „Sehen Sie es?“ || "Do you see it, Watson?" he shouts. "Do you see it?"
+Ich sehe nichts, weil das Licht zu hell für meine Augen ist. || I see nothing, because the light is too bright for my eyes.
+Aber ich höre einen leisen Pfiff. || But I hear a soft whistle.
+Das Gesicht von Holmes ist weiß und voller Angst. || Holmes's face is white and full of fear.
+Er schlägt nicht mehr, er sieht nur noch zum Loch hinauf. || He is no longer striking, he is only looking up at the hole.
+
+Da kommt aus dem Nebenzimmer ein furchtbarer Schrei. || Then a terrible scream comes from the next room.
+Er wird immer lauter, und dann hört er auf. || It gets louder and louder, and then it stops.
+„Was bedeutet das?“, frage ich. || "What does it mean?" I ask.
+
+„Das bedeutet, dass alles vorbei ist“, sagt Holmes. || "It means that everything is over," says Holmes.
+„Nehmen Sie den Revolver. Wir besuchen jetzt Dr. Roylott.“ || "Take the revolver. We are going to visit Dr Roylott now."
+==words==
+vorbei | over, past
+der Busch, Büsche | bush
+krumm | crooked, bent
+flüstern (flüstere) | to whisper
+der Pavian, Paviane | baboon
+ausziehen (ziehen aus) | to take off
+steigen | to climb
+einschlafen (schlafen ein) | to fall asleep
+sonst | otherwise, or else
+dünn | thin
+der Stock, Stöcke | stick, cane
+ausmachen (macht aus) | to put out, switch off
+schlagen (schlägt) | to strike, hit
+schwach | weak, faint
+riechen (es riecht nach) | to smell (there is a smell of)
+nebenan | next door
+sich bewegen (bewegt sich) | to move
+das Zischen | hissing
+der Teekessel, Teekessel | kettle
+aufspringen (springt auf) | to leap up
+anzünden (zündet an) | to light
+das Streichholz, Streichhölzer | match (for fire)
+hell | bright
+furchtbar | terrible
+der Schrei, Schreie | scream
+aufhören (hört auf) | to stop
+bedeuten (bedeutet) | to mean
+==questions==
+? Warum warten Holmes und Watson ohne Licht?
+- Sie haben ihre Lampe vergessen.
+- Sie wollen Helen nicht wecken.
+* Dr. Roylott darf sie nicht bemerken.
+! "Dr. Roylott kann es durch das Loch sehen": light would give them away.
+? Warum kann Watson nicht sehen, was an der Schnur ist?
+* Das Streichholz ist nach der Dunkelheit zu hell.
+- Holmes steht genau vor ihm und der Schnur.
+- Holmes hat das Licht gleich wieder ausgemacht.
+! "Ich sehe nichts, weil das Licht zu hell für meine Augen ist."
+? Woher kommt am Ende der Schrei?
+- Von dem Pavian im dunklen Park.
+* Aus dem Zimmer von Dr. Roylott.
+- Aus dem alten Zimmer von Helen.
+! "Aus dem Nebenzimmer" comes the scream, and Holmes says: "Wir besuchen jetzt Dr. Roylott."

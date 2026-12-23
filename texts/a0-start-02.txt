@@ -1,0 +1,67 @@
+title: Kein Kaffee
+title_en: No coffee
+level: A1
+kind: funny
+series: Erste Texte
+part: 2
+intro: The drink is warm and brown. So what is it?
+grammar: haben Sie …? · kein, keine · nicht
+---
+Das Café ist klein. || The café is small.
+Es ist acht Uhr. Ich bin allein. || It is eight o'clock. I am alone.
+
+„Guten Morgen. Haben Sie Kaffee?“ || "Good morning. Do you have coffee?"
+
+„Nein, heute nicht.“ || "No, not today."
+
+„Haben Sie Tee?“ || "Do you have tea?"
+
+„Nein, wir haben auch keinen Tee.“ || "No, we don't have any tea either."
+
+Aber hier ist eine Tasse. || But here is a cup.
+Die Tasse ist warm. || The cup is warm.
+Sie ist voll, und das Getränk ist braun. || It is full, and the drink is brown.
+
+„Und das? Ist das kein Kaffee?“ || "And this? Isn't this coffee?"
+
+„Nein“, sagt der Mann. „Das ist Wasser. || "No," says the man. "That is water.
+Das Haus ist sehr alt.“ || The building is very old."
+==words==
+das Café, Cafés | café
+klein | small
+acht Uhr | eight o'clock
+allein | alone
+Guten Morgen | good morning
+der Kaffee | coffee
+heute | today
+nicht | not
+der Tee | tea
+kein, keine, keinen | no, not any
+auch | also; with a "no": either
+hier | here
+die Tasse, Tassen | cup
+warm | warm
+voll | full
+das Getränk, Getränke | drink
+braun | brown
+das Wasser | water
+das Haus, Häuser | house, building
+sehr | very
+==questions==
+? Hat das Café heute Kaffee?
+- Ja, der Kaffee ist gut.
+- Ja, aber er ist kalt.
+* Nein, heute nicht.
+! "Haben Sie Kaffee?" "Nein, heute nicht." Not today.
+? Was ist in der Tasse?
+* Wasser
+- Tee
+- Kaffee
+! "Das ist Wasser." The man says it himself.
+? Warum ist das Wasser braun?
+- Der Tee ist alt.
+* Das Haus ist alt.
+- Die Tasse ist klein.
+! "Das Haus ist sehr alt." Old building, old water pipes.
+==note==
+"Kein" means "no / not any". It changes like "ein": der Tee, but "Wir haben keinen Tee".

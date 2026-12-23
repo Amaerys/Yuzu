@@ -1,0 +1,90 @@
+title: Hier ist alles gut
+title_en: Everything is fine here
+level: A1
+kind: mystery
+series: Das Haus am Kanal
+part: 12
+intro: The nine o'clock train arrives at last, but the old photo has one more thing to show.
+grammar: war, warst · questions · all the A1 forms together
+---
+Das Licht fällt auf den Apfelbaum. || The light falls on the apple tree.
+
+„Im März ist das Eis weg“, sagt Ole. || "In March the ice is gone," says Ole.
+„Ich finde Klara. In der Nacht graben wir im Garten. || "I find Klara. In the night we dig in the garden.
+Und dann holt Gerda einen Baum.“ || And then Gerda gets a tree."
+
+Nora denkt an den Kuchen. || Nora thinks of the cake.
+An jedes Stück. || Of every piece.
+
+Da klopft es. || Then there is a knock.
+Vor der Tür steht eine alte Frau. || An old woman is standing at the door.
+Sie war im Zug um neun Uhr. || She was on the nine o'clock train.
+Hinter ihr stehen zwei Polizisten. || Behind her are two police officers.
+
+„Ich bin Marta“, sagt sie. „Wo ist meine Schwester?“ || "I am Marta," she says. "Where is my sister?"
+
+Ole nimmt ihre Hand und zeigt ihr den Baum. || Ole takes her hand and shows her the tree.
+Hauke sagt kein Wort. || Hauke does not say a word.
+Gerda sitzt im Polizeiauto und lächelt. || Gerda sits in the police car and smiles.
+
+In der Nacht ist Nora allein. || In the night Nora is alone.
+Sie sieht das Foto noch einmal an. || She looks at the photo once more.
+Oben am Fenster ist etwas Weißes. || Up at the window there is something white.
+Nora macht das Bild groß. || Nora makes the picture bigger.
+Es ist kein Vorhang. Es ist ein Gesicht. || It is not a curtain. It is a face.
+Und es sieht aus wie Nora. || And it looks like Nora.
+
+„Du hast die Augen von Helga.“ || "You have Helga's eyes."
+
+Nora ruft ihre Oma an. || Nora calls her grandma.
+„Oma, warst du im Februar 1979 in Grausiel?“ || "Grandma, were you in Grausiel in February 1979?"
+
+Oma sagt lange nichts. || Grandma says nothing for a long time.
+
+„Schlaf gut, Kind“, sagt sie dann. || "Sleep well, child," she says then.
+„Hier ist alles gut.“ || "Everything is fine here."
+==words==
+fallen auf (fällt auf) | to fall on
+das Eis | ice
+weg | gone
+finden | to find
+graben | to dig
+holen | to fetch, get
+denken an | to think of
+jedes Stück | every piece
+klopfen (es klopft) | to knock (there is a knock)
+hinter | behind
+der Polizist, Polizisten | police officer
+die Schwester, Schwestern | sister
+zeigen | to show
+das Wort, Wörter | word
+das Polizeiauto, Polizeiautos | police car
+allein | alone
+ansehen (sieht an) | to look at
+etwas Weißes | something white
+groß machen | to make bigger, zoom in
+der Vorhang, Vorhänge | curtain
+das Gesicht, Gesichter | face
+aussehen wie (sieht aus wie) | to look like
+das Auge, Augen | eye
+anrufen (ruft an) | to phone, call
+nichts | nothing
+schlafen (schlaf gut!) | to sleep (sleep well!)
+==questions==
+? Warum denkt Nora an den Kuchen?
+* Die Äpfel sind von dem Baum im Garten.
+- Marta möchte ein Stück Kuchen essen.
+- Gerda hat heute keinen Kuchen dabei.
+! "In der Nacht graben wir im Garten. Und dann holt Gerda einen Baum." Now Nora knows what the apple tree stands on.
+? Mit welchem Zug kommt Marta?
+- mit dem Zug um acht Uhr
+* mit dem Zug um neun Uhr
+- mit dem Zug um zehn Uhr
+! "Sie war im Zug um neun Uhr." In 1979 this train was a lie. Tonight it is real.
+? Wer war 1979 oben am Fenster?
+- Marta, Klaras Schwester
+- Ilse, Noras Großtante
+* Helga, Noras Oma
+! "Es sieht aus wie Nora" and "Du hast die Augen von Helga." But in part 2 Grandma says: "Ich kenne Grausiel nicht."
+==note==
+Read parts 1 and 2 again. Gerda knows Helga's eyes, but Oma knows nobody in Grausiel. One of them is lying.

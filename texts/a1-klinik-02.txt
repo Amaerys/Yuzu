@@ -1,0 +1,96 @@
+title: Wo tut es weh?
+title_en: Where does it hurt?
+level: A1
+kind: hospital
+intro: Mr Brandt can hardly move, and the cause is six years old.
+grammar: body parts with der/die/das · Tut … weh? · kein
+---
+Herr Brandt sitzt ganz still. || Mr Brandt is sitting completely still.
+Er ist fünfzig Jahre alt und bewegt nur die Augen. || He is fifty years old and moves only his eyes.
+
+„Guten Tag, Herr Brandt. Wo tut es weh?“ || "Hello, Mr Brandt. Where does it hurt?"
+
+„Überall“, sagt er. || "Everywhere," he says.
+
+„Tut der Kopf weh?“ || "Does your head hurt?"
+
+„Nein, der Kopf nicht.“ || "No, not my head."
+
+„Und der Hals? Die Arme?“ || "And your neck? Your arms?"
+
+„Ja. Ja.“ || "Yes. Yes."
+
+„Der Rücken? Der Bauch? Die Beine?“ || "Your back? Your belly? Your legs?"
+
+„Ja. Ja. Oh ja.“ || "Yes. Yes. Oh yes."
+
+Ich drücke sein Bein. „Tut das hier weh?“ || I press his leg. "Does this hurt here?"
+
+„Au! Ja, danke.“ || "Ow! Yes, thank you."
+
+„Können Sie den Fuß bewegen?“ || "Can you move your foot?"
+
+„Ja. Aber ich möchte nicht.“ || "Yes. But I would rather not."
+
+„Hatten Sie einen Unfall?“ || "Did you have an accident?"
+
+„Nein“, sagt er. „Meine Tochter hat ein neues Trampolin.“ || "No," he says. "My daughter has a new trampoline."
+
+Jetzt verstehe ich. Das ist Muskelkater. || Now I understand. It's just sore muscles.
+
+Die Tür geht auf, und die Tochter kommt herein. || The door opens and the daughter comes in.
+Sie ist sechs. || She is six.
+
+„Kann Papa morgen wieder springen?“, fragt sie. || "Can Daddy jump again tomorrow?" she asks.
+
+Herr Brandt sieht mich an. Er sagt kein Wort. || Mr Brandt looks at me. He doesn't say a word.
+
+„Nein“, sage ich. „Eine Woche nicht.“ || "No," I say. "Not for a week."
+
+Herr Brandt lächelt. Das tut auch weh. || Mr Brandt smiles. That hurts too.
+==words==
+wehtun (tut weh) | to hurt
+ganz still | completely still
+bewegen | to move
+das Auge, Augen | eye
+überall | everywhere
+der Kopf, Köpfe | head
+der Hals, Hälse | neck, throat
+der Arm, Arme | arm
+der Rücken, Rücken | back
+der Bauch, Bäuche | belly
+das Bein, Beine | leg
+drücken | to press
+der Fuß, Füße | foot
+der Unfall, Unfälle | accident
+die Tochter, Töchter | daughter
+das Trampolin, Trampoline | trampoline
+verstehen | to understand
+der Muskelkater | sore muscles (after exercise)
+aufgehen (geht auf) | to open (by itself)
+hereinkommen (kommt herein) | to come in
+Papa | Dad, Daddy
+morgen | tomorrow
+springen | to jump
+ansehen (sieht … an) | to look at
+das Wort, Wörter | word
+die Woche, Wochen | week
+lächeln | to smile
+==questions==
+? Was tut Herrn Brandt nicht weh?
+* Der Kopf.
+- Der Bauch.
+- Der Rücken.
+! "Nein, der Kopf nicht." Every other part gets a yes.
+? Warum hat Herr Brandt Schmerzen?
+- Er hatte einen Unfall mit dem Auto.
+- Er arbeitet zu viel und schläft nicht.
+* Er springt mit seiner Tochter Trampolin.
+! "Meine Tochter hat ein neues Trampolin." And she asks: "Kann Papa morgen wieder springen?"
+? Warum lächelt Herr Brandt am Ende?
+- Er hat jetzt keine Schmerzen mehr.
+* Er muss eine Woche nicht springen.
+- Seine Tochter hat ein Geschenk für ihn.
+! The doctor says: "Eine Woche nicht." He is saved.
+==note==
+German asks "Tut der Kopf weh?" with the article, not "your head". Muskelkater literally means "muscle tomcat"; a Kater is also a hangover.

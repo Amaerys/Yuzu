@@ -1,0 +1,95 @@
+title: Das Geheimnis von Berlin
+title_en: The secret of Berlin
+level: B2
+kind: knowledge
+intro: He had found the killer of millions. Then he announced a cure, and refused to say what was in it.
+grammar: Präteritum · Konjunktiv I in reports · participles as adjectives
+---
+Am Abend des 24. März 1882 hielt ein kurzsichtiger, wenig redegewandter Arzt in Berlin einen Vortrag. || On the evening of 24 March 1882 a short-sighted doctor, not much of a speaker, gave a lecture in Berlin.
+Robert Koch hatte sein halbes Labor mitgebracht: Mikroskope, Reagenzgläser, Gewebeproben. || Robert Koch had brought half his laboratory with him: microscopes, test tubes, tissue samples.
+Damals starb, wie er vorrechnete, etwa jeder siebte Mensch an Tuberkulose, und viele Ärzte hielten sie für erblich. || At that time, as he calculated for them, about one person in seven died of tuberculosis, and many doctors thought it was hereditary.
+Koch zeigte seinen Zuhörern den wahren Täter: ein schlankes, langsam wachsendes Bakterium. || Koch showed his listeners the real culprit: a slender, slowly growing bacterium.
+Als er fertig war, klatschte niemand, und es wurde auch nichts gefragt. || When he had finished, nobody clapped, and nothing was asked either.
+Nach und nach standen die Leute auf, um selbst durch die Mikroskope zu sehen. || One after another people got up to look through the microscopes themselves.
+
+Nun war der Feind bekannt, aber ein Heilmittel gab es nicht. || Now the enemy was known, but there was no cure.
+Acht Jahre später, im August 1890, deutete Koch auf einem internationalen Kongress an, er habe eine Substanz gefunden, die das Wachstum der Bakterien aufhalte. || Eight years later, in August 1890, Koch hinted at an international congress that he had found a substance that stopped the growth of the bacteria.
+Im November berichtete er über erste Versuche an Menschen und behauptete, eine beginnende Lungentuberkulose lasse sich damit sicher heilen. || In November he reported on the first trials in humans and claimed that early tuberculosis of the lungs could be cured with it for certain.
+Woraus das Mittel bestand, verriet er nicht. || What the remedy consisted of he did not reveal.
+
+Berlin geriet in einen Rausch. || Berlin fell into a frenzy.
+Tausende reisten an, Ärzte und Neugierige, vor allem aber Kranke, denen sonst niemand mehr helfen konnte. || Thousands travelled there, doctors and curious people, but above all sick people whom nobody else could help any more.
+Auch ein junger britischer Arzt namens Arthur Conan Doyle, der Erfinder von Sherlock Holmes, wollte das Wunder sehen. || A young British doctor named Arthur Conan Doyle, the inventor of Sherlock Holmes, also wanted to see the miracle.
+Zu den Vorführungen wurde er nicht zugelassen, also las er die Notizen eines Kollegen und sah sich Patienten an. || He was not admitted to the demonstrations, so he read a colleague's notes and looked at patients.
+Sein Urteil fiel nüchtern aus: Das Ganze sei noch ein Experiment und der Jubel verfrüht. || His verdict was sober: the whole thing, he said, was still an experiment, and the cheering was premature.
+
+Er behielt recht. || He turned out to be right.
+Viele Patienten bekamen nach der Spritze hohes Fieber, einigen ging es vorübergehend besser, dauerhaft geheilt wurden nur wenige, und manche starben. || After the injection many patients developed a high fever, some felt better for a time, only a few were permanently cured, and some died.
+Im Januar 1891 berichtete der berühmte Pathologe Rudolf Virchow über einundzwanzig Patienten, die nach der Behandlung gestorben waren. || In January 1891 the famous pathologist Rudolf Virchow reported on twenty-one patients who had died after the treatment.
+Bei der Obduktion habe er in ihren inneren Organen heftige Entzündungen gefunden. || At the post-mortem, he said, he had found violent inflammation in their internal organs.
+Etwa zur selben Zeit lüftete Koch endlich das Geheimnis. || At about the same time Koch finally revealed the secret.
+Das Wundermittel, später Tuberkulin genannt, war ein Glycerinauszug aus Kulturen der Bakterien selbst. || The miracle remedy, later called tuberculin, was a glycerine extract from cultures of the bacteria themselves.
+
+Warum hatte er so früh gesprochen? || Why had he spoken so early?
+Darüber streiten Historiker bis heute. || Historians still argue about that today.
+Die einen verweisen auf den Druck der Regierung, die sich einen nationalen Triumph wünschte, die anderen auf Kochs finanzielle Hoffnungen oder darauf, dass er selbst fest daran glaubte. || Some point to pressure from the government, which wanted a national triumph, others to Koch's financial hopes, or to the fact that he firmly believed in it himself.
+Immerhin hatte er sich das Mittel zuvor selbst gespritzt und war davon heftig erkrankt. || After all, he had injected himself with the remedy beforehand and had become violently ill from it.
+
+Seinem Ruhm schadete das Debakel nur vorübergehend. || The debacle damaged his fame only temporarily.
+Noch 1891 bekam er in Berlin ein eigenes Institut, das heute seinen Namen trägt, und 1905 den Nobelpreis. || In 1891 he still got his own institute in Berlin, which bears his name today, and in 1905 the Nobel Prize.
+Wirksame Medikamente gab es erst ab den Vierzigerjahren des 20. Jahrhunderts. || Effective drugs did not exist until the 1940s.
+Und das Tuberkulin? || And the tuberculin?
+Die heftige Reaktion des Körpers, die als Heilung missverstanden worden war, erwies sich als nützlicher Test, der verrät, ob jemand schon Kontakt mit dem Erreger hatte. || The body's violent reaction, which had been mistaken for healing, proved to be a useful test that reveals whether someone has already had contact with the pathogen.
+Das Mittel konnte die Krankheit also nicht heilen, aber finden, genau wie sein Entdecker. || So the remedy could not cure the disease, but it could find it, just like the man who discovered it.
+==words==
+kurzsichtig | short-sighted
+redegewandt | eloquent, good at speaking
+das Reagenzglas, Reagenzgläser | test tube
+die Gewebeprobe, Gewebeproben | tissue sample
+erblich | hereditary
+der Täter, Täter | culprit
+das Heilmittel, Heilmittel | cure, remedy
+andeuten (deutete an) | to hint
+aufhalten | to stop, hold up
+verraten (verriet) | to reveal
+der Rausch, Räusche | frenzy, intoxication
+in etwas geraten (geriet) | to get into, fall into
+die Vorführung, Vorführungen | demonstration
+zulassen (zugelassen) | to admit
+das Urteil, Urteile | verdict, judgement
+nüchtern | here: sober, matter-of-fact
+verfrüht | premature
+recht behalten (behielt recht) | to turn out to be right
+vorübergehend | temporary, for a time
+die Obduktion, Obduktionen | post-mortem examination
+die Entzündung, Entzündungen | inflammation
+ein Geheimnis lüften | to reveal a secret
+der Auszug, Auszüge | here: extract
+verweisen auf | to point to
+heftig | violent, strong
+der Ruhm | fame
+schaden (schadete) | to damage, harm
+missverstehen (missverstanden) | to misunderstand
+sich erweisen als (erwies sich) | to prove to be
+der Erreger, Erreger | pathogen
+==questions==
+? Was dachten 1882 viele Ärzte über die Tuberkulose?
+- Dass sie durch schmutziges Wasser entstehe.
+* Dass sie in der Familie vererbt werde.
+- Dass sie nur in Großstädten vorkomme.
+! "... und viele Ärzte hielten sie für erblich."
+? Was machte Kochs Auftritt im November 1890 problematisch?
+* Er versprach viel, hielt aber die Zusammensetzung geheim.
+- Er hatte das Mittel noch nie an Menschen erprobt.
+- Er wollte das Mittel nur an reiche Patienten verkaufen.
+! "Woraus das Mittel bestand, verriet er nicht", although he claimed a certain cure.
+? Wie reagierte Conan Doyle auf die Nachrichten aus Berlin?
+- Er war begeistert und schrieb einen Roman darüber.
+- Er ließ sich selbst mit dem Mittel behandeln.
+* Er prüfte, was er konnte, und blieb skeptisch.
+! "... also las er die Notizen eines Kollegen und sah sich Patienten an" and "Das Ganze sei noch ein Experiment und der Jubel verfrüht."
+? Wozu taugte das Tuberkulin am Ende tatsächlich?
+- Um die Krankheit im frühen Stadium zu heilen.
+* Um eine Infektion mit dem Erreger zu erkennen.
+- Um die Bakterien im Labor sichtbar zu machen.
+! "... ein nützlicher Test, der verrät, ob jemand schon Kontakt mit dem Erreger hatte."

@@ -1,0 +1,97 @@
+title: Nicht schön genug
+title_en: Not pretty enough
+level: A2
+kind: classic
+series: Stolz und Vorurteil (leicht erzählt)
+part: 2
+author: Jane Austen
+year: 1813
+adapted: frei und gekürzt nacherzählt
+intro: At the ball everyone falls in love with a rich stranger, for about ten minutes.
+grammar: Perfekt · comparatives · dative after mit, zu
+---
+Eine Woche später ist in der kleinen Stadt Meryton ein Ball. || A week later there is a ball in the small town of Meryton.
+Herr Bingley kommt mit seinen Schwestern und einem Freund. || Mr Bingley comes with his sisters and a friend.
+Bingley lacht viel, spricht mit allen und tanzt jeden Tanz. || Bingley laughs a lot, talks to everyone and dances every dance.
+
+Sein Freund heißt Darcy. || His friend's name is Darcy.
+Er ist größer als Bingley, schöner und noch viel reicher. || He is taller than Bingley, more handsome and much richer still.
+Zehn Minuten lang lieben ihn alle. || For ten minutes everyone loves him.
+Dann merken die Leute: Er spricht mit niemandem und lacht nie. || Then people notice: he talks to nobody and never laughs.
+Jetzt finden sie ihn auch nicht mehr so schön. || Now they don't find him so handsome any more either.
+
+Bingley tanzt schon zum zweiten Mal mit Jane, der ältesten Tochter. || Bingley is already dancing for the second time with Jane, the eldest daughter.
+Elizabeth sitzt auf einem Stuhl, denn es gibt zu wenige Männer. || Elizabeth is sitting on a chair, because there are too few men.
+Darcy steht nicht weit von ihr. || Darcy is standing not far from her.
+
+„Komm, Darcy, du musst auch tanzen!“, ruft Bingley. || "Come on, Darcy, you must dance too!" calls Bingley.
+
+„Mit wem? Du tanzt schon mit der einzigen schönen Frau hier.“ || "With whom? You're already dancing with the only beautiful woman here."
+
+„Aber hinter dir sitzt ihre Schwester. Sie ist auch sehr hübsch.“ || "But her sister is sitting behind you. She is very pretty too."
+
+Darcy dreht sich um und sieht Elizabeth kurz an. || Darcy turns round and looks at Elizabeth for a moment.
+„Es geht so“, sagt er kalt. „Für mich ist sie nicht schön genug.“ || "So-so," he says coldly. "She isn't pretty enough for me."
+
+Elizabeth hat jedes Wort gehört. || Elizabeth has heard every word.
+Ist sie traurig? Nein, sie geht sofort zu ihrer Freundin Charlotte. || Is she sad? No, she goes straight to her friend Charlotte.
+Sie erzählt ihr alles, mit der kalten Stimme von Herrn Darcy. || She tells her everything, in Mr Darcy's cold voice.
+Die zwei Frauen lachen, bis sie nicht mehr können. || The two women laugh until they can't laugh any more.
+
+Zu Hause ist Herr Bennet noch wach. || At home Mr Bennet is still awake.
+Er hatte ein Buch, und das Haus war leer. || He had a book, and the house was empty.
+Es war ein wunderbarer Abend. || It was a wonderful evening.
+
+„Bingley hat zweimal mit Jane getanzt!“, ruft Frau Bennet. || "Bingley danced with Jane twice!" cries Mrs Bennet.
+„Und davor mit Charlotte, und danach mit Maria, und dann …“ || "And before that with Charlotte, and after that with Maria, and then …"
+
+„Hat er sich denn nicht den Fuß verletzt?“, fragt ihr Mann müde. || "Didn't he hurt his foot, then?" her husband asks wearily.
+„Schade. Dann ist diese Geschichte noch lang.“ || "Pity. Then this story still has a long way to go."
+
+„Aber dieser Darcy ist schrecklich! Mit dem darfst du nie tanzen, Lizzy!“ || "But that Darcy is awful! You must never dance with him, Lizzy!"
+
+„Das kann ich dir leicht versprechen, Mama“, sagt Elizabeth. || "I can easily promise you that, Mama," says Elizabeth.
+==words==
+der Ball, Bälle | ball (dance)
+der Tanz, Tänze | dance
+lang (zehn Minuten lang) | for (ten minutes)
+merken | to notice
+niemand (mit niemandem) | nobody
+nicht mehr | no longer, not any more
+finden (finden ihn schön) | to find, to think he is
+zum zweiten Mal | for the second time
+die älteste Tochter | the eldest daughter
+zu wenige | too few
+einzig (die einzige) | only
+hübsch | pretty
+sich umdrehen (dreht sich um) | to turn round
+ansehen (sieht an) | to look at
+es geht so | so-so, not bad
+genug | enough
+die Stimme, Stimmen | voice
+wach | awake
+leer | empty
+wunderbar | wonderful
+davor | before that
+danach | after that
+sich verletzen (verletzt) | to hurt oneself
+müde | tired, weary
+schrecklich | awful, terrible
+leicht | easily
+versprechen | to promise
+==questions==
+? Warum mögen die Leute Herrn Darcy nach zehn Minuten nicht mehr?
+* Er ist unfreundlich und redet mit keinem.
+- Er tanzt sehr schlecht und lacht darüber.
+- Er hat viel weniger Geld als sein Freund.
+! "Er spricht mit niemandem und lacht nie."
+? Was macht Elizabeth nach Darcys unhöflichen Worten?
+- Sie geht traurig zu ihrem Vater nach Hause.
+- Sie sagt Herrn Darcy laut ihre Meinung.
+* Sie macht mit ihrer Freundin Witze über ihn.
+! "Die zwei Frauen lachen, bis sie nicht mehr können." She even imitates his voice.
+? Warum war der Abend für Herrn Bennet so schön?
+- Er hat gern mit seiner Frau getanzt.
+* Er war allein und konnte lesen.
+- Er hat Herrn Bingley kennengelernt.
+! "Er hatte ein Buch, und das Haus war leer."

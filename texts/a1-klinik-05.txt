@@ -1,0 +1,85 @@
+title: Der Automat
+title_en: The vending machine
+level: A1
+kind: funny
+intro: Three in the morning, the last two euros, and a bar of chocolate that refuses to fall.
+grammar: present tense · der/ein in the accusative · müssen
+---
+Es ist drei Uhr nachts. || It is three o'clock at night.
+Ich bin Arzt und habe Dienst und großen Hunger. || I am a doctor, I am on duty and I am very hungry.
+Die Kantine ist zu. || The canteen is closed.
+Aber im Keller steht ein Automat. || But there is a vending machine in the basement.
+
+Ich habe noch zwei Euro. || I have two euros left.
+Die Schokolade kostet zwei Euro. || The chocolate costs two euros.
+Das ist ein gutes Zeichen. || That is a good sign.
+
+Ich nehme die Nummer 34. || I choose number 34.
+Der Automat brummt. || The machine hums.
+Die Schokolade kommt ein bisschen nach vorn. || The chocolate comes forward a little.
+Dann bleibt sie hängen. || Then it gets stuck.
+
+Ich drücke noch einmal. Nichts. || I press again. Nothing.
+Ich sage ein böses Wort. || I say a bad word.
+
+„Nicht so“, sagt eine Stimme. || "Not like that," says a voice.
+
+Da steht ein alter Mann im Bademantel. || An old man in a dressing gown is standing there.
+
+„Sie müssen nett sein“, sagt er. || "You have to be nice," he says.
+
+Er klopft leise an das Glas. || He taps gently on the glass.
+Zwei Tafeln Schokolade fallen herunter. || Two bars of chocolate fall down.
+
+„Eine für Sie, eine für mich“, sagt er. || "One for you, one for me," he says.
+
+„Vielen Dank! Und wo ist Ihr Zimmer?“ || "Thank you very much! And where is your room?"
+
+Er antwortet nicht. Er isst sehr schnell. || He doesn't answer. He eats very fast.
+
+„Station zwei“, sagt er dann. „Diabetes.“ || "Ward two," he says then. "Diabetes."
+==words==
+nachts | at night
+Dienst haben | to be on duty
+großen Hunger haben | to be very hungry
+die Kantine, Kantinen | staff canteen
+zu sein (ist zu) | to be closed
+der Keller, Keller | basement
+der Automat, Automaten | vending machine
+noch | still; left
+die Schokolade | chocolate
+kosten | to cost
+das Zeichen, Zeichen | sign
+brummen | to hum
+nach vorn | forward
+hängen bleiben (bleibt hängen) | to get stuck
+drücken | to press
+noch einmal | once more
+nichts | nothing
+böse | bad, nasty
+die Stimme, Stimmen | voice
+der Bademantel, Bademäntel | dressing gown
+nett | nice, kind
+klopfen | to knock, tap
+das Glas | glass
+die Tafel, Tafeln | bar (of chocolate)
+herunterfallen (fallen herunter) | to fall down
+antworten | to answer
+schnell | fast
+die Station, Stationen | ward
+==questions==
+? Warum geht der Arzt in den Keller?
+- Er sucht einen Patienten.
+- Er hat dort sein Zimmer.
+* Die Kantine ist nachts zu.
+! "Die Kantine ist zu. Aber im Keller steht ein Automat."
+? Was macht der alte Mann?
+* Er klopft, und die Schokolade fällt.
+- Er gibt dem Automaten zwei Euro.
+- Er sagt auch ein böses Wort.
+! "Er klopft leise an das Glas. Zwei Tafeln Schokolade fallen herunter."
+? Warum isst der Mann so schnell?
+- Die Schokolade ist sehr klein.
+* Er soll keine Schokolade essen.
+- Er muss schnell nach Hause fahren.
+! He names his ward only after eating fast: "Station zwei. Diabetes."

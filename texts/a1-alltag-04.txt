@@ -1,0 +1,84 @@
+title: Zu laut
+title_en: Too loud
+level: A1
+kind: funny
+intro: The neighbour below hears everything. Then one day she hears nothing.
+grammar: von … bis · zu laut · am Dienstag · Ihr, Ihre
+---
+An meiner Tür hängt ein Zettel. || There is a note on my door.
+„Es ist 22.10 Uhr, und Sie duschen. Bitte! || "It is 10.10 p.m., and you are taking a shower. Please!
+Krause, 1. Stock.“ || Krause, first floor."
+
+Ich bin neu im Haus. || I am new in the building.
+Also lese ich die Hausordnung. || So I read the house rules.
+Von 22 bis 6 Uhr ist Ruhezeit. || From 10 p.m. to 6 a.m. is quiet time.
+Von 13 bis 15 Uhr ist auch Ruhezeit. || From 1 to 3 p.m. is quiet time too.
+Am Sonntag ist immer Ruhezeit. || On Sunday it is always quiet time.
+Gut, ich dusche jetzt am Morgen. || Fine, I now shower in the morning.
+
+Am Dienstag kommt der zweite Zettel. || On Tuesday the second note comes.
+„Ihre Schuhe sind zu laut!“ || "Your shoes are too loud!"
+Ich trage jetzt keine Schuhe mehr, nur Socken. || I don't wear shoes any more now, only socks.
+
+Am Donnerstag kommt der dritte Zettel. || On Thursday the third note comes.
+„Ihr Stuhl!!“ || "Your chair!!"
+Ich sitze jetzt auf dem Bett. || Now I sit on the bed.
+Ich sehe ohne Ton fern und koche sehr leise. || I watch TV without sound and cook very quietly.
+Ich esse nur weiches Brot. || I only eat soft bread.
+
+Am Sonntag klingelt es. || On Sunday the doorbell rings.
+Da steht Frau Krause mit einem Topf Suppe. || There stands Mrs Krause with a pot of soup.
+Ihr Gesicht ist ganz weiß. || Her face is completely white.
+
+„Gott sei Dank!“, ruft sie. || "Thank God!" she cries.
+„Ich höre seit zwei Tagen nichts. Leben Sie noch?“ || "I haven't heard anything for two days. Are you still alive?"
+
+„Pst!“, sage ich. „Heute ist Sonntag.“ || "Shh!" I say. "Today is Sunday."
+==words==
+zu laut | too loud
+hängen (hängt) | to hang
+der Zettel, Zettel | note, slip of paper
+duschen (Sie duschen) | to take a shower
+der Stock (1. Stock) | floor, storey (first floor, one above the ground floor)
+also | so
+lesen (ich lese) | to read
+die Hausordnung, Hausordnungen | house rules
+die Ruhezeit, Ruhezeiten | quiet time, rest hours
+immer | always
+am Morgen | in the morning
+zweite, dritte | second, third
+der Schuh, Schuhe | shoe
+tragen (ich trage) | to wear
+die Socke, Socken | sock
+der Stuhl, Stühle | chair
+fernsehen (ich sehe fern) | to watch TV
+ohne Ton | without sound
+kochen (ich koche) | to cook
+leise | quiet, quietly
+weich (weiches Brot) | soft (soft bread)
+es klingelt | the doorbell rings
+der Topf, Töpfe | pot
+die Suppe, Suppen | soup
+ganz | completely
+Gott sei Dank! | thank God!
+hören (ich höre) | to hear
+seit zwei Tagen | for two days
+leben (leben Sie noch?) | to live (are you still alive?)
+==questions==
+? Was ist das erste Problem?
+- Er kocht am Sonntag.
+* Er duscht am späten Abend.
+- Er trägt laute Schuhe.
+! "Es ist 22.10 Uhr, und Sie duschen." Quiet time starts at 22 Uhr.
+? Warum bringt Frau Krause am Sonntag Suppe?
+- Sie findet ihn zu laut.
+- Sie hat heute Geburtstag.
+* Sie hat Angst um ihn.
+! "Ich höre seit zwei Tagen nichts. Leben Sie noch?" The silence worries her.
+? Warum sagt er am Ende „Pst!“?
+* Jetzt ist sie zu laut.
+- Er isst gerade Suppe.
+- Er hört gern Musik.
+! "Heute ist Sonntag", and on Sunday "ist immer Ruhezeit". Now she is the one breaking the rule.
+==note==
+In Germany the night from 22 to 6 Uhr is quiet time by law or local rule almost everywhere, and so is Sunday. The midday rest depends on the house rules. A normal shower at night is usually allowed, whatever Frau Krause says.

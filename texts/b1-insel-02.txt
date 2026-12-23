@@ -1,0 +1,101 @@
+title: Elf
+title_en: Eleven
+level: B1
+kind: mystery
+series: Die Insel ohne Uhren
+part: 2
+intro: A retired teacher recites a dream, and it is not the last time the doctor hears it that morning.
+grammar: Präteritum · während, bevor, obwohl · als + Konjunktiv II
+---
+Am Dienstag war das Wartezimmer voll, obwohl niemand hustete. || On Tuesday the waiting room was full, although nobody was coughing.
+Die erste Patientin hieß Theda Folkerts, war vierundachtzig und hatte vierzig Jahre lang die Kinder der Insel unterrichtet. || The first patient was called Theda Folkerts, was eighty-four and had taught the children of the island for forty years.
+
+„Ich vergesse Wörter“, sagte sie. || "I forget words," she said.
+„Das wäre in meinem Alter normal, aber ich vergesse sie erst seit Weihnachten.“ || "That would be normal at my age, but I have only been forgetting them since Christmas."
+
+Während ich ihre Lunge abhörte, suchte sie lange nach dem Wort Stethoskop. || While I listened to her lungs, she searched a long time for the word stethoscope.
+„Das kalte Ding“, sagte sie schließlich und schämte sich. || "The cold thing," she said at last, and was ashamed.
+Danach wollte sie ihren Mantel zuknöpfen, aber ihre Finger fanden die Löcher nicht. || Then she wanted to button up her coat, but her fingers did not find the holes.
+
+„Schlafen Sie gut?“, fragte ich. || "Do you sleep well?" I asked.
+
+Sie sah zur Tür, bevor sie antwortete. || She looked at the door before she answered.
+„Ich träume, und zwar jede Nacht dasselbe.“ || "I dream, and it is the same thing every night."
+Dann faltete sie die Hände und sprach, als würde sie ein Gedicht aufsagen. || Then she folded her hands and spoke as if she were reciting a poem.
+„Ein Mann ohne Schuhe zieht mich durch den Schnee.“ || "A man without shoes is pulling me through the snow."
+„Er sagt: Elf.“ || "He says: Eleven."
+„Dann sagt er: Nicht schlafen, es ist gleich Morgen.“ || "Then he says: Don't sleep, it's nearly morning."
+
+„Wegen dem Traum müssen Sie sich keine Sorgen machen“, sagte ich. || "You needn't worry because of the dream," I said.
+
+„Wegen des Traums“, sagte sie. „Genitiv, Herr Brandt.“ || "Because of the dream," she said. "Genitive, Mr Brandt."
+
+„Kennen Sie den Mann, der Sie da zieht?“ || "Do you know the man who is pulling you there?"
+
+„Ich sehe nur seine Füße“, sagte sie. || "I only see his feet," she said.
+„Er trägt graue Socken, und sie sind ganz nass.“ || "He is wearing grey socks, and they are wet through."
+
+Nach ihr kam Onno Poppinga, der Wirt des Kurhauses, der zuerst zwei Witze erzählte und dann um Schlaftabletten bat. || After her came Onno Poppinga, the landlord of the spa hall, who first told two jokes and then asked for sleeping pills.
+„Etwas Starkes“, sagte er. „Für Pferde, wenn Sie haben.“ || "Something strong," he said. "For horses, if you've got it."
+
+„Warum können Sie denn nicht schlafen?“ || "Why can't you sleep, then?"
+
+Sein Lachen hörte auf, als hätte es jemand ausgeschaltet. || His laugh stopped as if somebody had switched it off.
+„Da ist so ein Traum“, sagte er leise. || "There's this dream," he said quietly.
+„Ein Mann ohne Schuhe zieht mich durch den Schnee.“ || "A man without shoes is pulling me through the snow."
+„Er sagt: Vierzehn.“ || "He says: Fourteen."
+„Dann sagt er: Nicht schlafen, es ist gleich Morgen.“ || "Then he says: Don't sleep, it's nearly morning."
+
+Ich legte meinen Stift auf den Tisch. || I put my pen down on the table.
+„Hat Frau Folkerts Ihnen von ihrem Traum erzählt?“ || "Did Mrs Folkerts tell you about her dream?"
+
+„Theda träumt auch?“, fragte er, und sein rundes Gesicht wurde grau. || "Theda dreams too?" he asked, and his round face went grey.
+Er vergaß die Tabletten, die er so dringend gebraucht hatte, und ging. || He forgot the pills he had needed so urgently, and left.
+
+Bis zum Mittag hörte ich den Traum noch dreimal, von der Postbotin, vom Bäcker und von einem Fischer. || By noon I heard the dream three more times, from the postwoman, from the baker and from a fisherman.
+Alle erzählten ihn leise, und jeder glaubte, dass er der Einzige wäre. || They all told it quietly, and each believed that he was the only one.
+Ich schrieb die Zahlen in mein Notizbuch: elf, vierzehn, sieben, sechzehn, fünf. || I wrote the numbers in my notebook: eleven, fourteen, seven, sixteen, five.
+Es waren immer dieselben Wörter in derselben Reihenfolge. || It was always the same words in the same order.
+Nur die Zahl war jedes Mal eine andere. || Only the number was a different one each time.
+==words==
+husten (hustete) | to cough
+unterrichten | to teach
+abhören (hörte ab) | to listen to (lungs, heart) with a stethoscope
+sich schämen (schämte sich) | to be ashamed
+zuknöpfen | to button up
+das Loch, Löcher | hole; here: buttonhole
+und zwar | and in fact, namely
+falten | to fold
+aufsagen | to recite
+das Gedicht, Gedichte | poem
+ziehen (zieht, zog) | to pull, drag
+gleich Morgen | nearly morning
+sich Sorgen machen | to worry
+der Wirt, Wirte | landlord, innkeeper
+bitten um (bat um) | to ask for
+die Schlaftablette, Schlaftabletten | sleeping pill
+ausschalten (ausgeschaltet) | to switch off
+der Stift, Stifte | pen
+dringend | urgent, urgently
+die Postbotin, Postbotinnen | postwoman
+der Bäcker, Bäcker | baker
+derselbe, dieselbe, dasselbe | the same
+die Reihenfolge, Reihenfolgen | order, sequence
+==questions==
+? Warum macht sich Frau Folkerts Sorgen?
+- Sie vergisst seit vielen Jahren die Namen der Kinder.
+- Sie hustet seit Weihnachten und bekommt schlecht Luft.
+* Ihre Probleme mit den Wörtern haben ganz plötzlich begonnen.
+! "... aber ich vergesse sie erst seit Weihnachten." Slow forgetting would be normal at her age; a sudden start is not.
+? Wie reagiert Onno, als er von Thedas Traum hört?
+* Er bekommt Angst und geht ohne seine Tabletten.
+- Er macht einen Witz über die alte Lehrerin.
+- Er glaubt, dass der Arzt ihn belügt.
+! "... sein rundes Gesicht wurde grau. Er vergaß die Tabletten ..."
+? Was ist an den Träumen verschieden?
+- Der Ort, an den der Mann die Leute bringt.
+* Die Zahl, die der Mann ohne Schuhe sagt.
+- Der letzte Satz, den der Mann sagt.
+! "Nur die Zahl war jedes Mal eine andere." Everything else is word for word the same.
+==note==
+"Wegen" takes the genitive in careful German (wegen des Traums). In everyday speech you will hear the dative (wegen dem Traum) all the time. Mrs Folkerts does not approve.

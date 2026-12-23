@@ -1,0 +1,98 @@
+title: Wer kann einspringen?
+title_en: Who can step in?
+level: A2
+kind: funny
+intro: A group chat at dawn: one doctor is ill, eight have read the message, and nobody answers.
+grammar: Perfekt · weil, dass, wenn · du-imperative
+---
+5:40 Uhr, Jonas: Guten Morgen zusammen. || 5:40, Jonas: Good morning, everyone.
+Leider kann ich heute nicht kommen, weil ich seit gestern Abend Fieber habe. || Unfortunately I can't come in today, because I have had a fever since last night.
+Es tut mir wirklich leid. || I am really sorry.
+
+5:42 Uhr, Katrin: Danke, dass du dich so früh meldest. || 5:42, Katrin: Thank you for letting us know so early.
+Bleib bitte im Bett, und geh zum Arzt, wenn es nicht besser wird. || Please stay in bed, and see a doctor if it doesn't get better.
+
+5:43 Uhr, Jonas: Ich bin Arzt. || 5:43, Jonas: I am a doctor.
+
+5:43 Uhr, Katrin: Dann geh zu einem anderen. Gute Besserung! || 5:43, Katrin: Then see a different one. Get well soon!
+
+5:45 Uhr, Katrin: Wer kann heute für Jonas einspringen? || 5:45, Katrin: Who can step in for Jonas today?
+Der Dienst beginnt um sieben. || The shift starts at seven.
+
+6:05 Uhr, Katrin: Ich sehe, dass acht Leute die Nachricht gelesen haben. || 6:05, Katrin: I can see that eight people have read the message.
+
+6:07 Uhr, Tobias: Ich kann leider nicht, weil ich noch hier bin. || 6:07, Tobias: I'm afraid I can't, because I am still here.
+Ich habe die ganze Nacht gearbeitet. || I have worked all night.
+
+6:09 Uhr, Svenja: Ich habe Urlaub und bin in Spanien. || 6:09, Svenja: I am on holiday, in Spain.
+Hier regnet es auch, wenn euch das hilft. || It is raining here too, if that helps.
+
+6:10 Uhr, Ben: Mein Handy ist kaputt. || 6:10, Ben: My phone is broken.
+
+6:11 Uhr, Katrin: Interessant, Ben. || 6:11, Katrin: Interesting, Ben.
+
+6:15 Uhr, Ben: Also gut, ich komme. || 6:15, Ben: All right then, I'll come.
+Aber dann möchte ich am Samstag freihaben. || But then I would like to have Saturday off.
+
+6:16 Uhr, Katrin: Versprochen. Du hast uns gerettet! || 6:16, Katrin: Promised. You have saved us!
+
+6:20 Uhr, Jonas: Danke, Ben! || 6:20, Jonas: Thank you, Ben!
+Wenn ich wieder gesund bin, backe ich euch einen Kuchen. || When I am well again, I'll bake you a cake.
+
+6:21 Uhr, Tobias: Bitte nicht. || 6:21, Tobias: Please don't.
+
+6:21 Uhr, Svenja: Bitte nicht. || 6:21, Svenja: Please don't.
+
+6:22 Uhr, Katrin: Das ist lieb, Jonas, aber kauf lieber einen. || 6:22, Katrin: That is sweet, Jonas, but buy one instead.
+Nach deinem letzten Kuchen waren vier Leute krank. || After your last cake four people were ill.
+==words==
+zusammen | together; here: everyone
+leider | unfortunately
+das Fieber | fever
+Es tut mir leid. | I am sorry.
+wirklich | really
+sich melden (meldest dich) | to get in touch, let someone know
+besser werden (wird besser) | to get better
+Gute Besserung! | Get well soon!
+einspringen | to step in, cover a shift
+der Dienst, Dienste | shift, duty
+beginnen | to start
+die Nachricht, Nachrichten | message
+die ganze Nacht | all night
+der Urlaub, Urlaube | holiday
+regnen | to rain
+das Handy, Handys | mobile phone
+kaputt | broken
+Also gut. | All right then.
+freihaben | to have time off
+versprechen (versprochen) | to promise
+retten (gerettet) | to save, rescue
+gesund | healthy, well
+backen (backe) | to bake
+der Kuchen, Kuchen | cake
+lieb | kind, sweet
+lieber | rather, instead
+letzte (nach deinem letzten Kuchen) | last
+==questions==
+? Warum schreibt Katrin um 6:05 Uhr noch einmal?
+- Sie möchte wissen, wie es Jonas geht.
+- Sie hat ihre erste Nachricht gelöscht.
+* Niemand hat auf ihre Frage geantwortet.
+! "Ich sehe, dass acht Leute die Nachricht gelesen haben." It is a polite reproach.
+? Warum ist Bens erste Nachricht komisch?
+* Mit einem kaputten Handy kann man nicht schreiben.
+- Ben hat schon die ganze Nacht im Dienst gearbeitet.
+- Ben ist gerade im Urlaub und möchte nicht kommen.
+! "Mein Handy ist kaputt," he writes, on his phone. Katrin's answer: "Interessant, Ben."
+? Was bekommt Ben für seine Hilfe?
+- Einen Kuchen von Katrin.
+* Einen freien Samstag.
+- Eine Woche Urlaub.
+! "Aber dann möchte ich am Samstag freihaben." Katrin answers: "Versprochen."
+? Warum soll Jonas nicht selbst backen?
+- Er hat nach dem Fieber keine Zeit.
+- Die anderen essen keinen Kuchen.
+* Sein letzter Kuchen war nicht gut.
+! "Nach deinem letzten Kuchen waren vier Leute krank."
+==note==
+To call in sick you need only two sentences: "Leider kann ich heute nicht kommen, weil ich … habe. Es tut mir leid."

@@ -1,0 +1,94 @@
+title: Der Apfel
+title_en: The apple
+level: A2
+kind: classic
+series: Die Verwandlung (leicht erzählt)
+part: 5
+author: Franz Kafka
+year: 1915
+adapted: frei und gekürzt nacherzählt
+intro: Two women want to do Gregor a favour, and it ends with fruit.
+grammar: Präsens als Erzählzeit · Wechselpräpositionen (an die Wand / an der Wand) · dass · Komparativ
+---
+Gregor hat Langeweile. || Gregor is bored.
+Deshalb kriecht er über die Wände, und am liebsten hängt er an der Decke. || So he crawls over the walls, and what he likes best is hanging from the ceiling.
+Dort oben kann er besser atmen, und er ist fast glücklich. || Up there he can breathe better, and he is almost happy.
+
+Grete sieht seine Spuren an den Wänden und möchte ihm helfen. || Grete sees his tracks on the walls and wants to help him.
+Ohne Möbel hat er mehr Platz, also müssen die Möbel weg. || Without furniture he has more room, so the furniture must go.
+Allein kann sie den Schrank nicht tragen, darum hilft ihr die Mutter. || She cannot carry the wardrobe alone, so her mother helps her.
+„Ist das wirklich richtig?“, fragt die Mutter leise. || "Is this really right?" asks the mother quietly.
+„Dann denkt Gregor vielleicht, dass wir nicht mehr auf ihn warten.“ || "Then Gregor may think that we are no longer waiting for him."
+
+Unter dem Kanapee bekommt Gregor einen Schreck. || Under the settee Gregor gets a shock.
+Ein leeres Zimmer ist praktisch für ein Tier. Aber ist er ein Tier? || An empty room is practical for an animal. But is he an animal?
+Die Frauen tragen schon seinen Schreibtisch hinaus. || The women are already carrying out his desk.
+Er kommt aus seinem Versteck und weiß nicht, was er zuerst retten soll. || He comes out of his hiding place and does not know what to save first.
+Da sieht er das Bild mit der Dame im Pelz. || Then he sees the picture of the lady in fur.
+Er kriecht die Wand hoch und setzt sich auf das Glas. || He crawls up the wall and sits down on the glass.
+Dieses Bild bekommt niemand. || Nobody is getting this picture.
+
+Die Mutter kommt zurück und sieht einen großen braunen Fleck an der Wand. || The mother comes back and sees a big brown patch on the wall.
+„O Gott!“, ruft sie und wird ohnmächtig. || "Oh God!" she cries, and faints.
+
+„Du, Gregor!“, ruft Grete und zeigt ihm die Faust. || "You, Gregor!" cries Grete and shakes her fist at him.
+Das sind ihre ersten Worte an ihn seit der Verwandlung. || Those are her first words to him since the transformation.
+Sie läuft ins Wohnzimmer und holt Medizin, und Gregor kriecht ihr nach. || She runs into the living room to get medicine, and Gregor crawls after her.
+
+In diesem Moment kommt der Vater nach Hause. || At that moment the father comes home.
+Er arbeitet jetzt für eine Bank und trägt eine blaue Uniform. || He now works for a bank and wears a blue uniform.
+Früher war er alt und müde, aber heute steht er sehr gerade. || He used to be old and tired, but today he stands very straight.
+Er geht auf Gregor zu, und Gregor läuft weg, immer um den Tisch herum. || He walks towards Gregor, and Gregor runs away, round and round the table.
+Da nimmt der Vater Äpfel aus einer Schale und wirft sie nach Gregor. || Then the father takes apples from a bowl and throws them at Gregor.
+Kleine rote Äpfel rollen über den Boden. || Small red apples roll across the floor.
+Einer trifft Gregor in den Rücken und bleibt dort stecken. || One hits Gregor in the back and gets stuck there.
+
+Die Mutter ist wieder wach, läuft zum Vater und hält ihn fest. || The mother is awake again, runs to the father and holds on to him.
+„Bitte“, ruft sie, „lass ihn leben!“ || "Please," she cries, "let him live!"
+Der Vater hört auf. || The father stops.
+Den Apfel holt niemand heraus. || Nobody takes the apple out.
+==words==
+die Langeweile (hat Langeweile) | boredom (is bored)
+kriechen (kriecht) | to crawl
+am liebsten | (likes) best of all
+die Decke, Decken | ceiling (here; it can also mean blanket)
+die Spur, Spuren | track, trace
+die Möbel (Plural) | furniture
+der Schrank, Schränke | wardrobe, cupboard
+tragen (trägt) | to carry; to wear
+der Schreck (bekommt einen Schreck) | fright, shock (gets a shock)
+leer | empty
+der Schreibtisch, Schreibtische | desk
+hinaus | out (of the room)
+das Versteck, Verstecke | hiding place
+retten | to save, rescue
+der Pelz, Pelze | fur
+der Fleck, Flecken | patch, stain
+ohnmächtig werden (wird ohnmächtig) | to faint
+die Faust, Fäuste | fist
+nachkriechen + Dativ (kriecht nach) | to crawl after
+gerade | straight
+zugehen auf (geht auf ihn zu) | to walk towards
+die Schale, Schalen | bowl, dish
+werfen (wirft) | to throw
+rollen | to roll
+treffen (trifft) | to hit (here)
+festhalten (hält fest) | to hold on to
+aufhören (hört auf) | to stop
+herausholen (holt heraus) | to take out
+==questions==
+? Warum will Grete die Möbel wegbringen?
+- Sie braucht den Schrank für ihr Zimmer.
+* Sie will Gregor mehr Platz geben.
+- Sie wartet nicht mehr auf ihren Bruder.
+! "Ohne Möbel hat er mehr Platz, also müssen die Möbel weg."
+? Warum setzt sich Gregor auf das Bild?
+- Er will seine Mutter erschrecken.
+- Er will sich dort vor Grete verstecken.
+* Er will wenigstens eine Sache behalten.
+! He does not know "was er zuerst retten soll", and then: "Dieses Bild bekommt niemand."
+? Wie hat sich der Vater verändert?
+* Er arbeitet wieder und ist stärker.
+- Er ist noch müder als früher.
+- Er hat mehr Geduld mit Gregor.
+! "Früher war er alt und müde, aber heute steht er sehr gerade."

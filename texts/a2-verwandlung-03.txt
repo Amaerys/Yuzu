@@ -1,0 +1,92 @@
+title: Die Tür geht auf
+title_en: The door opens
+level: A2
+kind: classic
+series: Die Verwandlung (leicht erzählt)
+part: 3
+author: Franz Kafka
+year: 1915
+adapted: frei und gekürzt nacherzählt
+intro: Gregor opens the door himself, politely, and the morning does not improve.
+grammar: Präsens als Erzählzeit · trennbare Verben · Wechselpräpositionen · Dativ
+---
+Gregor wartet nicht auf den Schlosser. || Gregor does not wait for the locksmith.
+Er stellt sich an die Tür und nimmt den Schlüssel in den Mund. || He stands up against the door and takes the key in his mouth.
+Zähne hat er leider nicht, aber sein Kiefer ist sehr stark. || Unfortunately he has no teeth, but his jaw is very strong.
+Eine braune Flüssigkeit läuft auf den Boden, aber das ist ihm egal. || A brown liquid runs onto the floor, but he does not care.
+„Hören Sie!“, sagt der Prokurist. „Er dreht den Schlüssel um.“ || "Listen!" says the chief clerk. "He is turning the key."
+Das freut Gregor sehr. || That pleases Gregor very much.
+
+Dann geht die Tür auf. || Then the door opens.
+„Oh!“, sagt der Prokurist laut und geht langsam rückwärts. || "Oh!" says the chief clerk loudly and slowly walks backwards.
+Die Mutter macht zwei Schritte und fällt auf den Boden. || The mother takes two steps and falls to the floor.
+Der Vater macht eine Faust. Dann weint er. || The father makes a fist. Then he cries.
+Auf dem Tisch steht noch das Frühstück. || Breakfast is still on the table.
+
+Nur Gregor bleibt ruhig. || Only Gregor stays calm.
+„Gut“, sagt er, „ich ziehe mich an, packe die Stoffe ein und fahre los. || "Good," he says, "I'll get dressed, pack up the fabrics and set off.
+Sie sehen, Herr Prokurist, ich arbeite gern.“ || You see, sir, I like to work."
+Aber der Prokurist ist schon fast an der Treppe. || But the chief clerk is already almost at the stairs.
+„So darf er nicht gehen“, denkt Gregor. „Sonst verliere ich meine Stelle.“ || "He mustn't leave like this," thinks Gregor. "Otherwise I'll lose my job."
+Er will ihm nachlaufen und fällt dabei auf seine vielen Beine. || He tries to run after him and in doing so falls onto his many legs.
+Zum ersten Mal an diesem Morgen fühlt er sich wohl. || For the first time this morning he feels comfortable.
+Die Beine machen genau, was er will. || The legs do exactly what he wants.
+
+„Hilfe!“, schreit die Mutter und stößt gegen den Tisch. || "Help!" screams the mother and bumps into the table.
+Der Kaffee läuft auf den Teppich. || The coffee runs onto the carpet.
+Der Prokurist springt die Treppe hinunter und ist weg. || The chief clerk leaps down the stairs and is gone.
+Seinen Hut und seinen Stock hat er vergessen. || He has forgotten his hat and his stick.
+
+Diesen Stock nimmt jetzt der Vater, und dazu eine große Zeitung. || The father now takes this stick, and a large newspaper as well.
+„Ksch! Ksch!“, macht er und treibt Gregor zurück. || "Shoo! Shoo!" he goes, and drives Gregor back.
+Gregor muss rückwärts laufen, und das hat er noch nie geübt. || Gregor has to walk backwards, and he has never practised that.
+In der Tür bleibt er stecken, denn er ist zu breit. || He gets stuck in the doorway, because he is too wide.
+Da gibt ihm der Vater von hinten einen starken Stoß. || Then his father gives him a hard shove from behind.
+Gregor fliegt ins Zimmer und blutet. || Gregor flies into the room, bleeding.
+Hinter ihm fällt die Tür zu, und endlich ist es still. || Behind him the door slams shut, and at last it is quiet.
+==words==
+sich stellen (stellt sich) | to go and stand
+der Schlüssel, Schlüssel | key
+der Zahn, Zähne | tooth
+leider | unfortunately
+der Kiefer, Kiefer | jaw
+die Flüssigkeit, Flüssigkeiten | liquid
+der Boden, Böden | floor
+das ist ihm egal | he does not care
+umdrehen (dreht um) | to turn (a key), turn round
+rückwärts | backwards
+der Schritt, Schritte | step
+die Faust, Fäuste | fist
+sich anziehen (ziehe mich an) | to get dressed
+einpacken (packe ein) | to pack
+losfahren (fahre los) | to set off
+sonst | otherwise
+nachlaufen | to run after
+dabei | in doing so, while doing it
+sich wohlfühlen (fühlt sich wohl) | to feel comfortable, feel well
+stoßen (stößt gegen) | to bump (into)
+der Teppich, Teppiche | carpet
+der Stock, Stöcke | stick, cane
+treiben (treibt zurück) | to drive (back)
+üben (hat geübt) | to practise
+stecken bleiben (bleibt stecken) | to get stuck
+breit | wide
+der Stoß, Stöße | push, shove
+bluten (blutet) | to bleed
+zufallen (fällt zu) | to fall shut, slam
+==questions==
+? Warum läuft Gregor dem Prokuristen nach?
+* Er hat Angst um seine Arbeit.
+- Er will ihm Hut und Stock geben.
+- Er möchte ihn aus der Wohnung treiben.
+! "So darf er nicht gehen ... Sonst verliere ich meine Stelle."
+? Wann geht es Gregor zum ersten Mal besser?
+- Als der Prokurist endlich weg ist.
+- Als die Tür wieder zu ist.
+* Als er auf seinen Beinen steht.
+! He falls "auf seine vielen Beine", and "zum ersten Mal an diesem Morgen fühlt er sich wohl."
+? Wie bringt der Vater Gregor in sein Zimmer zurück?
+- Er redet ruhig mit ihm und macht ihm Platz.
+* Er macht ihm Angst und stößt ihn am Ende hinein.
+- Er wartet auf den Schlosser und trägt ihn dann.
+! He takes the chief clerk's stick ("Diesen Stock nimmt jetzt der Vater") and finally gives Gregor "einen starken Stoß".

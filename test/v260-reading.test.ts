@@ -7,7 +7,7 @@ import fs from "node:fs"; import os from "node:os"; import path from "node:path"
 const mem: Record<string, string> = {};
 (globalThis as any).localStorage ??= { getItem: (k: string) => mem[k] ?? null, setItem: (k: string, v: string) => { mem[k] = v; }, removeItem: (k: string) => { delete mem[k]; } };
 import { store } from "../src/lib/store.ts";
-import { sentences, pairUp, intoParas, placeOf, spotOf, flat, countOf, type RText } from "../src/reader/rtext.ts";
+import { sentences, pairUp, intoParas, placeOf, spotOf, flat, countOf, wordsIn, type RText } from "../src/reader/rtext.ts";
 import { listDeckTexts, deckText, inRoom, cleanTitle, cardWords, lineEnglish } from "../src/reader/deckdoc.ts";
 import { listStories } from "../src/reader/story.ts";
 import { formsOf, inList, meanings, takeApart } from "../src/reader/meaning.ts";
@@ -15,6 +15,7 @@ import { setDictionary, dictionaryEntry } from "../src/reader/dictionary.ts";
 import { loadLocal, saveLocal } from "../src/reader/books.ts";
 import { pullPlaces } from "../src/reader/placesync.ts";
 import { lastRead, readingStats } from "../src/lib/story.ts";
+import { normWord } from "../src/lib/lexicon.ts";
 import { mergeSettings } from "../src/lib/settingsync.ts";
 import { parseText, buildLibrary } from "../scripts/library.mjs";
 
@@ -105,4 +106,10 @@ test("every text in the library has its English, a level and a source where it n
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".txt"))) { const x = parseText(fs.readFileSync(path.join(dir, f), "utf8"), f); const m: any = x.meta;
     assert.match(m.level, /^(A1|A2|B1|B2|C1)$/, f); assert.match(m.kind, /^(everyday|hospital|mystery|classic|knowledge|letter|funny)$/, f); assert.ok(m.title && x.paras.length, f); assert.ok(!seen.has(f)); seen.add(f);
     if (m.kind === "classic") assert.ok(m.author && m.year, f + ": a classic names its author and year"); if (!m.source) for (const p of x.paras) for (const s of p) assert.ok(s[1], `${f}: no English: ${s[0]}`); }
+});
+test("every word in the library's texts has its help: in the chapter's list or in words.tsv", () => {
+  const dir = path.join(path.dirname(new URL(import.meta.url).pathname), "../texts"); const help = new Map(fs.readFileSync(path.join(dir, "words.tsv"), "utf8").split("\n").filter(Boolean).map((l) => l.split("\t") as [string, string])); const missing: string[] = [];
+  for (const [k, v] of help) { assert.equal(k, normWord(k), k); assert.equal(v.split("|").length, 2, k); assert.ok(v.split("|")[1].trim(), k); }
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".txt"))) { const x = parseText(fs.readFileSync(path.join(dir, f), "utf8"), f); if ((x.meta as any).source) continue; for (const p of x.paras) for (const [de] of p) for (const w of wordsIn(de)) { const k = normWord(w); if (k && !/^\d/.test(k) && !help.has(k) && !inList(x.words as any, w, de).length) missing.push(`${f}: ${w}`); } }
+  assert.deepEqual(missing.slice(0, 20), []);
 });

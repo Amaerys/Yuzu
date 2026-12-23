@@ -1,0 +1,90 @@
+title: Moritz oder Kaiser?
+title_en: Moritz or Kaiser?
+level: A2
+kind: letter
+intro: Two women write to each other about one fat cat, and the cat carries the post.
+grammar: dative pronouns · weil · Perfekt · letters and notes
+---
+Der Kater Moritz isst zu Hause fast nichts und wird trotzdem immer dicker. || Moritz the tomcat eats almost nothing at home and still gets fatter and fatter.
+Eines Abends hängt ein Zettel an seinem Halsband. || One evening there is a note hanging on his collar.
+
+Guten Tag, gehört dieser Kater Ihnen? || Hello, does this tomcat belong to you?
+Er kommt jeden Mittag zu mir und isst Huhn. || He comes to me every lunchtime and eats chicken.
+Bei mir heißt er Kaiser. || At my place he is called Kaiser.
+Viele Grüße, Elke Brandt, Gartenstraße 9 || Best wishes, Elke Brandt, Gartenstraße 9
+
+Sabine liest den Zettel zweimal. Dann schreibt sie zurück. || Sabine reads the note twice. Then she writes back.
+
+Sehr geehrte Frau Brandt, || Dear Ms Brandt,
+der Kater heißt Moritz und wohnt seit einem Jahr bei mir. || the tomcat is called Moritz and has lived with me for a year.
+Er darf kein Huhn essen, weil er zu dick ist. || He is not allowed to eat chicken because he is too fat.
+Bitte geben Sie ihm nichts mehr! || Please don't give him anything more!
+Freundliche Grüße, Sabine Roth || Kind regards, Sabine Roth
+
+Am nächsten Abend bringt der Kater die Antwort. || The next evening the tomcat brings the answer.
+
+Liebe Frau Roth, || Dear Ms Roth,
+heute habe ich ihm kein Huhn gegeben. || today I didn't give him any chicken.
+Er hat mich eine Stunde lang traurig angesehen. || He looked at me sadly for an hour.
+Dann habe ich ihm Fisch gegeben. || Then I gave him fish.
+Ihre Elke Brandt || Yours, Elke Brandt
+
+Danach ist der Kater drei Tage weg. || After that the tomcat is gone for three days.
+Die zwei Frauen suchen ihn zusammen in der ganzen Straße. || The two women look for him together in the whole street.
+Am Sonntag sitzt er wieder vor der Tür, viel dünner. || On Sunday he is sitting outside the door again, much thinner.
+An seinem Halsband hängt ein neuer Zettel. || On his collar there is a new note.
+
+Liebe Nachbarinnen, || Dear neighbours,
+ich habe Ihre Briefe am Halsband gelesen. || I have read your letters on the collar.
+Moritz ist kein guter Name, und Kaiser auch nicht. || Moritz is not a good name, and neither is Kaiser.
+Bei mir heißt die Katze Luise und schläft in der Garage. || At my place the cat is called Luise and sleeps in the garage.
+Seit Freitag hat sie dort vier Babys. || Since Friday she has had four babies there.
+Kommen Sie bitte schnell, und bringen Sie Huhn mit! || Please come quickly, and bring chicken!
+==words==
+der Kater, Kater | tomcat, male cat
+fast nichts | almost nothing
+trotzdem | still, all the same
+immer dicker | fatter and fatter
+eines Abends | one evening
+hängen (hängt) | to hang
+der Zettel, Zettel | note
+das Halsband, Halsbänder | collar
+gehören (gehört) | to belong to
+das Huhn, Hühner | chicken
+der Kaiser, Kaiser | emperor (here a cat's name)
+Viele Grüße | Best wishes
+zurückschreiben (schreibt zurück) | to write back
+dick | fat
+die Antwort, Antworten | answer
+traurig | sad(ly)
+ansehen (hat angesehen) | to look at
+danach | after that
+weg | gone
+suchen | to look for
+dünn (dünner) | thin
+die Nachbarin, Nachbarinnen | (female) neighbour
+die Garage, Garagen | garage
+mitbringen (bringen … mit) | to bring along
+==questions==
+? Warum isst Moritz zu Hause so wenig?
+- Er ist krank.
+* Er isst schon bei Frau Brandt.
+- Er mag Sabine nicht.
+! „Er kommt jeden Mittag zu mir und isst Huhn.“
+? Was macht Frau Brandt, als sie kein Huhn mehr geben darf?
+- Sie gibt ihm gar nichts mehr.
+- Sie bringt ihn zu Sabine zurück.
+* Sie gibt ihm etwas anderes.
+! „Dann habe ich ihm Fisch gegeben.“
+? Warum sind Moritz und Kaiser keine guten Namen?
+* Die Katze ist gar kein Kater.
+- Die Katze hört nicht auf sie.
+- Die Namen sind zu altmodisch.
+! „Seit Freitag hat sie dort vier Babys.“ Moritz and Kaiser are names for a male.
+? Warum war die Katze so dick?
+- Sie hat in der Garage zu viel geschlafen.
+* Sie hat gut gegessen und Babys erwartet.
+- Sie hat drei Tage nur Fisch gegessen.
+! She came back „viel dünner“, after her four babies were born.
+==note==
+geben takes a person in the dative and a thing in the accusative: Ich habe ihm (dative) kein Huhn (accusative) gegeben.

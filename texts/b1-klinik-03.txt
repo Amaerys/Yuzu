@@ -1,0 +1,95 @@
+title: Nüchtern
+title_en: Sober, or something else
+level: B1
+kind: hospital
+intro: A nineteen-year-old nods at everything his surgeon says, and one small word nearly goes wrong.
+grammar: Konjunktiv II (könnte, müsste) · indirect questions · wenn/als · passive
+---
+Lukas Brenner war neunzehn und nickte zu allem. || Lukas Brenner was nineteen and nodded at everything.
+Er nickte, als die Chirurgin ihren Namen sagte, und er nickte, als sie die Tür schloss. || He nodded when the surgeon said her name, and he nodded when she closed the door.
+Seit dem Morgen hatte er starke Schmerzen rechts unten im Bauch. || Since the morning he had had bad pain low down on the right side of his belly.
+
+„Sie haben eine Blinddarmentzündung“, erklärte Frau Aydin. || "You have appendicitis," explained Ms Aydin.
+„Genauer gesagt ist nur der Wurmfortsatz entzündet, ein kleines Stück am Blinddarm.“ || "To be more precise, only the appendix is inflamed, a small piece attached to the caecum."
+„Wir möchten ihn heute noch entfernen, mit drei kleinen Schnitten und einer Kamera.“ || "We would like to remove it today, with three small cuts and a camera."
+Lukas nickte und griff nach dem Kugelschreiber. || Lukas nodded and reached for the pen.
+
+„Moment“, sagte sie und legte die Hand auf das Formular. „Zuerst die Risiken.“ || "One moment," she said and put her hand on the form. "The risks first."
+Sie sprach von Blutungen und Infektionen und davon, dass andere Organe verletzt werden könnten. || She spoke of bleeding and infections, and of the fact that other organs could be injured.
+In seltenen Fällen müsste man den Bauch mit einem größeren Schnitt öffnen. || In rare cases one would have to open the belly with a larger cut.
+Man könnte es auch nur mit Antibiotika versuchen, aber dann käme die Entzündung bei vielen Patienten später wieder. || One could also try it with antibiotics alone, but then in many patients the inflammation would come back later.
+„Haben Sie alles verstanden?“, fragte sie. || "Have you understood everything?" she asked.
+Lukas nickte zum siebten Mal. || Lukas nodded for the seventh time.
+
+Frau Aydin kannte dieses Nicken. || Ms Aydin knew that nod.
+Sie nickte genauso, wenn der Mann in der Autowerkstatt mit ihr sprach. || She nodded in just the same way when the man at the garage talked to her.
+„Dann erklären Sie es mir bitte mit Ihren eigenen Worten“, sagte sie. || "Then please explain it to me in your own words," she said.
+
+Er wurde rot, aber er machte es ziemlich gut. || He went red, but he did it fairly well.
+„Drei Löcher, eine Kamera, und das Ding kommt raus“, sagte er. || "Three holes, a camera, and the thing comes out," he said.
+„Es kann bluten, und wenn es schwierig wird, bekomme ich eine große Narbe.“ || "It can bleed, and if it gets difficult I'll have a big scar."
+
+„Sehr gut. Und nüchtern sind Sie ja, das steht hier.“ || "Very good. And you're nüchtern, it says so here."
+„Klar“, sagte Lukas stolz. „Ich trinke nie Alkohol.“ || "Of course," said Lukas proudly. "I never drink alcohol."
+
+Sie legte den Stift langsam wieder hin. || She slowly put the pen down again.
+„Bei uns bedeutet nüchtern, dass Sie seit Stunden nichts gegessen haben.“ || "With us, nüchtern means that you haven't eaten anything for hours."
+„Ach so“, sagte Lukas. „Doch, zwei Brötchen mit Ei. Vor einer Stunde.“ || "Oh, I see," said Lukas. "I have, actually, two rolls with egg. An hour ago."
+„Meine Oma meint, dass man nie hungrig ins Krankenhaus gehen soll.“ || "My gran says you should never go to hospital hungry."
+
+Frau Aydin rief sofort die Narkoseärztin an, denn mit vollem Magen ist eine Narkose gefährlicher. || Ms Aydin called the anaesthetist at once, because an anaesthetic is more dangerous on a full stomach.
+Die Operation wurde auf den späten Abend verschoben, und alles ging gut. || The operation was postponed until late evening, and everything went well.
+
+Am nächsten Morgen fragte sie ihn, ob ihm noch etwas unklar war. || The next morning she asked him whether anything was still unclear to him.
+Lukas nickte. Dann merkte er, dass das diesmal die richtige Antwort war. || Lukas nodded. Then he noticed that this time it was the right answer.
+„Hier steht, dass ich auf den Stuhlgang achten soll“, sagte er. || "It says here that I should keep an eye on the Stuhlgang," he said.
+„Aber auf dem ganzen Gang steht kein einziger Stuhl.“ || "But there isn't a single chair in the whole corridor."
+==words==
+nüchtern | sober; (in hospital) with an empty stomach
+nicken (nickte) | to nod
+die Chirurgin, Chirurginnen | surgeon (female)
+die Blinddarmentzündung, Blinddarmentzündungen | appendicitis
+der Wurmfortsatz, Wurmfortsätze | appendix
+entzündet | inflamed
+entfernen | to remove
+der Schnitt, Schnitte | cut, incision
+greifen nach (griff) | to reach for
+das Formular, Formulare | form
+die Blutung, Blutungen | bleeding
+verletzen (verletzt) | to injure
+selten | rare
+der Fall, Fälle | case
+versuchen | to try
+die Autowerkstatt, Autowerkstätten | car repair garage
+das Loch, Löcher | hole
+die Narbe, Narben | scar
+stolz | proud
+das Brötchen, Brötchen | bread roll
+die Narkose, Narkosen | general anaesthetic
+der Magen, Mägen | stomach
+verschieben (verschoben) | to postpone
+merken (merkte) | to notice
+achten auf + Akk. | to pay attention to
+der Stuhlgang | bowel movement (Stuhl = chair, stool; Gang = corridor)
+kein einziger | not a single
+==questions==
+? Warum soll Lukas alles mit eigenen Worten erklären?
+- Frau Aydin hat ihn sehr schlecht gehört.
+- Er muss den Text später selbst schreiben.
+* Sie glaubt nicht, dass er wirklich alles verstanden hat.
+! "Frau Aydin kannte dieses Nicken." She nods the same way at the garage: without understanding.
+? Wie versteht Lukas das Wort „nüchtern“ zuerst?
+* Dass man keinen Alkohol getrunken hat.
+- Dass man vor der Operation keine Angst hat.
+- Dass man seit Stunden nichts gegessen hat.
+! "Ich trinke nie Alkohol." In everyday German nüchtern = sober.
+? Warum wird die Operation verschoben?
+- Weil Lukas noch nicht unterschreiben will.
+* Weil Lukas kurz vorher etwas gegessen hat.
+- Weil die Schmerzen am Abend schwächer werden.
+! "... denn mit vollem Magen ist eine Narkose gefährlicher."
+? Was versteht Lukas am Ende falsch?
+- Er sucht einen anderen Flur im Krankenhaus.
+- Er möchte, dass man ihm einen Stuhl bringt.
+* Er denkt bei einem Wort an Stühle und Flure.
+! "Aber auf dem ganzen Gang steht kein einziger Stuhl." Stuhlgang has nothing to do with chairs in a corridor.

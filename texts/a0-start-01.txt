@@ -1,0 +1,63 @@
+title: Zimmer sieben
+title_en: Room seven
+level: A1
+kind: mystery
+series: Erste Texte
+part: 1
+intro: A tired guest, an old hotel, and a room that should be empty.
+grammar: ich bin · Sie haben · ein, das
+---
+Das ist ein Hotel. || This is a hotel.
+Das Hotel ist alt. || The hotel is old.
+Ich bin müde. || I am tired.
+
+„Guten Abend. Ich heiße Omar.“ || "Good evening. My name is Omar."
+
+„Guten Abend, Omar. Sie haben Zimmer sieben.“ || "Good evening, Omar. You have room seven."
+
+„Danke. Ist das Zimmer gut?“ || "Thank you. Is the room good?"
+
+„Ja. Das Zimmer ist warm.“ || "Yes. The room is warm."
+
+Die Tür ist offen. || The door is open.
+Das Licht ist an. || The light is on.
+Da ist ein Mann. || There is a man there.
+
+„Guten Abend“, sagt er. „Ich heiße Omar.“ || "Good evening," he says. "My name is Omar."
+==words==
+das Hotel, Hotels | hotel
+alt | old
+müde | tired
+Guten Abend | good evening
+heißen (ich heiße) | to be called
+haben (Sie haben) | to have
+das Zimmer, Zimmer | room
+sieben | seven
+danke | thank you
+gut | good
+warm | warm
+die Tür, Türen | door
+offen | open
+das Licht, Lichter | light
+an sein (ist an) | to be on (light, machine)
+da | there
+der Mann, Männer | man
+sagen (sagt) | to say
+==questions==
+? Wie ist das Hotel?
+- Es ist neu.
+* Es ist alt.
+- Es ist kalt.
+! "Das Hotel ist alt." Alt = old.
+? Was ist in Zimmer sieben?
+- Da ist eine Frau.
+- Da ist ein Hund.
+* Da ist ein Mann.
+! "Da ist ein Mann." The room is not empty.
+? Wie heißt der Mann in Zimmer sieben?
+* Er heißt auch Omar.
+- Er heißt Herr Sieben.
+- Er heißt nicht Omar.
+! The guest says "Ich heiße Omar", and the man in the room says the same: "Ich heiße Omar."
+==note==
+"Ich heiße Omar" and "Ich bin Omar" both work when you say your name. "Sie" with a capital S is the polite "you".

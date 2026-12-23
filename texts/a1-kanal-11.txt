@@ -1,0 +1,91 @@
+title: Neun Uhr
+title_en: Nine o'clock
+level: A1
+kind: mystery
+series: Das Haus am Kanal
+part: 11
+intro: Three old friends sit at Nora's table, and one of them cannot stay silent any longer.
+grammar: modal verbs · hatte, war · telling a story in the present tense
+---
+Drei alte Leute sitzen in Noras Küche. || Three old people are sitting in Nora's kitchen.
+Niemand isst Kuchen. || Nobody is eating cake.
+Nora legt das Handy mit dem Bild auf den Tisch. || Nora puts the phone with the picture on the table.
+
+„Klara macht das Foto“, sagt sie. || "Klara is taking the photo," she says.
+„Sie steht auf dem Eis. || "She is standing on the ice.
+Und an dem Tag fährt kein Zug.“ || And on that day no train is running."
+
+Hauke steht auf. „Das ist nur ein Foto.“ || Hauke stands up. "That is only a photo."
+
+„Setz dich, Hauke“, sagt Ole. || "Sit down, Hauke," says Ole.
+„Ich kann nicht mehr. || "I can't go on.
+Klara war neu hier. Es war ein Spiel. || Klara was new here. It was a game.
+Gerda ruft: ‚Geh weiter! Das Eis ist gut!‘ || Gerda calls: 'Keep going! The ice is fine!'
+Klara lacht und macht ein Foto von uns. || Klara laughs and takes a photo of us.
+Dann bricht das Eis.“ || Then the ice breaks."
+
+„Und Sie?“, fragt Nora. „Keine Hilfe?“ || "And you?" asks Nora. "No help?"
+
+„Wir hatten Angst“, sagt Gerda. || "We were afraid," says Gerda.
+„Die Kamera liegt noch auf dem Eis. || "The camera is still lying on the ice.
+Ilse nimmt sie mit. || Ilse takes it with her.
+Dann laufen wir weg. || Then we run away.
+Klara ruft noch lange.“ || Klara goes on calling for a long time."
+
+„Ich schreibe: Sie nimmt den Zug um neun“, sagt Hauke. || "I write: She takes the train at nine," says Hauke.
+
+„Und Ilse macht jeden Abend das Licht an!“, ruft Gerda. || "And Ilse turns on the light every evening!" shouts Gerda.
+„47 Jahre lang! Wir müssen es alle sehen!“ || "For 47 years! We all have to see it!"
+
+Die Kirchenuhr schlägt neun. || The church clock strikes nine.
+Oben macht es klick. || Upstairs something goes click.
+
+„Und wo ist Klara jetzt?“, fragt Nora. || "And where is Klara now?" asks Nora.
+
+Niemand antwortet. || Nobody answers.
+Aber alle drei sehen in den Garten. || But all three look into the garden.
+==words==
+die Leute | people
+niemand | nobody
+das Eis | ice
+aufstehen (steht auf) | to stand up
+sich setzen (setz dich!) | to sit down (sit down!)
+Ich kann nicht mehr. | I can't go on. I've had enough.
+neu | new
+das Spiel, Spiele | game
+rufen | to call, shout
+weitergehen (geh weiter!) | to go on, keep going
+lachen | to laugh
+brechen (bricht) | to break
+die Hilfe | help
+die Kamera, Kameras | camera
+mitnehmen (nimmt mit) | to take with you
+die Angst, Ängste | fear
+Angst haben (hatten Angst) | to be afraid
+weglaufen (laufen weg) | to run away
+noch lange | for a long time still
+schreiben | to write
+47 Jahre lang | for 47 years
+jeden Abend | every evening
+die Kirchenuhr, Kirchenuhren | church clock
+schlagen (schlägt) | to strike
+es macht klick | there is a click
+alle drei | all three
+==questions==
+? Warum steht Klara auf dem Eis?
+- Sie will zum Bahnhof gehen.
+- Sie will allein ein Foto machen.
+* Gerda ruft: Das Eis ist gut.
+! "Geh weiter! Das Eis ist gut!" It was a game, and Gerda sent her on.
+? Was machen die vier Freunde dann?
+* Sie laufen weg.
+- Sie helfen Klara.
+- Sie holen Hilfe.
+! "Wir hatten Angst." and "Dann laufen wir weg." Nobody helped, and nobody told.
+? Warum macht Ilse das Licht jeden Abend an?
+- Klara hatte Angst im Dunkeln.
+* Die Freunde sollen es nie vergessen.
+- Sie wartet auf den Zug.
+! "47 Jahre lang! Wir müssen es alle sehen!" At nine, the time of the lie, the light says: I know.
+==note==
+Ole tells the past in the present tense: "Dann bricht das Eis." Germans often do this when a memory feels close.

@@ -1,0 +1,103 @@
+title: Der neue Nachbar
+title_en: The new neighbour
+level: A2
+kind: classic
+series: Stolz und Vorurteil (leicht erzählt)
+part: 1
+author: Jane Austen
+year: 1813
+adapted: frei und gekürzt nacherzählt
+intro: A rich single man moves in next door, and one mother already hears wedding bells.
+grammar: present tense · Perfekt · dative after mit, bei, nach
+---
+Ein reicher Mann ohne Frau sucht natürlich eine Frau. || A rich man without a wife is, of course, looking for a wife.
+Das weiß jede Mutter mit Töchtern. || Every mother with daughters knows that.
+Nur der reiche Mann weiß es manchmal noch nicht. || Only the rich man himself sometimes doesn't know it yet.
+
+„Hast du schon gehört?“, fragt Frau Bennet ihren Mann. || "Have you heard yet?" Mrs Bennet asks her husband.
+„In dem großen Haus Netherfield wohnt wieder jemand!“ || "Someone is living in the big house, Netherfield, again!"
+
+Herr Bennet liest weiter und sagt nichts. || Mr Bennet goes on reading and says nothing.
+
+„Willst du nicht wissen, wer es ist?“, ruft sie. || "Don't you want to know who it is?" she cries.
+
+„Nein“, sagt er. „Aber du willst es mir erzählen.“ || "No," he says. "But you want to tell me."
+
+„Er heißt Bingley. Er ist jung, sehr reich und nicht verheiratet! || "His name is Bingley. He is young, very rich and not married!
+Das ist so schön für unsere Mädchen!“ || That is so lovely for our girls!"
+
+„Warum? Sind sie krank, und er ist Arzt?“ || "Why? Are they ill, and is he a doctor?"
+
+„Ach, du verstehst mich immer falsch! Er soll eine von ihnen heiraten.“ || "Oh, you always misunderstand me! He is supposed to marry one of them."
+
+„Weiß er das schon?“, fragt Herr Bennet. || "Does he know that yet?" asks Mr Bennet.
+
+Die Bennets haben fünf Töchter und keinen Sohn. || The Bennets have five daughters and no son.
+Das ist ein Problem, denn nur ein Mann kann das Haus erben. || That is a problem, because only a man can inherit the house.
+Nach dem Tod von Herrn Bennet bekommt es ein Cousin. || After Mr Bennet's death a cousin will get it.
+
+„Du musst Herrn Bingley sofort besuchen“, sagt Frau Bennet. || "You must visit Mr Bingley at once," says Mrs Bennet.
+
+„Nein“, sagt er. „Ich habe keine Lust.“ || "No," he says. "I don't feel like it."
+
+„Denk doch an meine armen Nerven!“ || "Do think of my poor nerves!"
+
+„Das tue ich, meine Liebe. Sie wohnen seit zwanzig Jahren bei uns.“ || "I do, my dear. They have been living with us for twenty years."
+
+Ein paar Tage später sitzt die Familie am Abend zusammen. || A few days later the family is sitting together in the evening.
+Elizabeth, die zweite Tochter, näht an einem Hut. || Elizabeth, the second daughter, is sewing a hat.
+„Hoffentlich gefällt der Hut Herrn Bingley, Lizzy“, sagt der Vater. || "I hope Mr Bingley likes the hat, Lizzy," says her father.
+
+„Wir kennen Herrn Bingley nicht!“, ruft die Mutter böse. || "We don't know Mr Bingley!" her mother cries angrily.
+„Ich will diesen Namen nie mehr hören!“ || "I never want to hear that name again!"
+
+„Das ist schade“, sagt Herr Bennet. „Ich war nämlich heute Morgen bei ihm.“ || "That's a pity," says Mr Bennet. "You see, I was at his house this morning."
+Alle schreien vor Freude, und Frau Bennet umarmt ihren Mann. || They all scream with joy, and Mrs Bennet hugs her husband.
+Er nimmt sein Buch und geht schnell aus dem Zimmer. || He takes his book and quickly leaves the room.
+Er liebt Überraschungen, aber keinen Lärm. || He loves surprises, but not noise.
+==words==
+der Nachbar, Nachbarn | neighbour
+jemand | someone
+weiterlesen (liest weiter) | to go on reading
+verheiratet | married
+falsch verstehen (verstehst falsch) | to misunderstand
+sollen (soll) | to be supposed to
+heiraten | to marry
+erben | to inherit
+der Tod | death
+bekommen (bekommt) | to get, receive
+der Cousin, Cousins | cousin (male)
+sofort | at once, immediately
+keine Lust haben | to not feel like it
+die Nerven (Plural) | nerves
+ein paar | a few
+nähen (näht) | to sew
+der Hut, Hüte | hat
+hoffentlich | hopefully, I hope
+gefallen (gefällt) | to please; es gefällt mir = I like it
+böse | angry
+schade | a pity
+nämlich | you see, because
+schreien | to scream, shout
+vor Freude | with joy
+umarmen (umarmt) | to hug
+die Überraschung, Überraschungen | surprise
+der Lärm | noise
+==questions==
+? Warum freut sich Frau Bennet über den neuen Nachbarn?
+- Er ist Arzt und kann den Töchtern helfen.
+- Er möchte das Haus der Familie kaufen.
+* Er ist reich und hat noch keine Frau.
+! "Er ist jung, sehr reich und nicht verheiratet!" She wants him to marry one of her daughters.
+? Was passiert mit dem Haus, wenn Herr Bennet stirbt?
+* Ein Mann aus der Familie bekommt es.
+- Die fünf Töchter bekommen es zusammen.
+- Frau Bennet verkauft es an Herrn Bingley.
+! "Nach dem Tod von Herrn Bennet bekommt es ein Cousin."
+? Was hat Herr Bennet seiner Familie zuerst nicht gesagt?
+- Er kennt Herrn Bingley schon seit vielen Jahren.
+* Er hat Herrn Bingley schon besucht.
+- Er hat Herrn Bingley einen Hut geschenkt.
+! "Ich war nämlich heute Morgen bei ihm." He lets his wife complain first, then tells her.
+==note==
+This is a free, much shortened retelling of Jane Austen's novel in 15 parts; many scenes and people are left out. The story is told in the present tense. Things that happened earlier are in the Perfekt: "Hast du schon gehört?"

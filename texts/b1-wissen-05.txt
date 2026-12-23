@@ -1,0 +1,93 @@
+title: Der Mann, der nicht vergessen konnte
+title_en: The man who could not forget
+level: B1
+kind: knowledge
+intro: He could repeat endless lists after many years, and he even tried fire to get rid of them.
+grammar: um … zu · indem · Präteritum and Präsens · relative clauses
+---
+In den zwanziger Jahren fiel in Moskau ein Reporter auf, der in Besprechungen nie etwas aufschrieb. || In the 1920s a reporter in Moscow attracted attention because he never wrote anything down in meetings.
+Sein Chef hielt ihn für unaufmerksam und wollte ihn prüfen. || His boss thought he was not paying attention and wanted to test him.
+Der Mann wiederholte jeden Satz, den der Chef gesagt hatte, Wort für Wort. || The man repeated every sentence the boss had said, word for word.
+Er selbst wunderte sich nur, dass die anderen das nicht konnten. || He himself was only surprised that the others couldn't do it.
+
+So kam Solomon Schereschewski zu dem Psychologen Alexander Lurija. || That is how Solomon Shereshevsky came to the psychologist Alexander Luria.
+Lurija las ihm lange Reihen von Zahlen und Wörtern vor, und er konnte sie vorwärts und rückwärts wiederholen. || Luria read him long rows of numbers and words, and he could repeat them forwards and backwards.
+Manche Reihen wusste er noch viele Jahre später. || Some of the rows he still knew many years later.
+
+Das klingt wie ein Geschenk, aber es war oft eine Last. || That sounds like a gift, but it was often a burden.
+Jedes Wort weckte in ihm so viele Bilder, dass er beim Lesen den Sinn einer Geschichte verlor. || Every word woke so many images in him that when he read he lost the meaning of a story.
+Gesichter erkannte er schlecht, weil sie sich für ihn ständig veränderten. || He was bad at recognising faces, because to him they were constantly changing.
+Um alte Listen loszuwerden, schrieb er sie auf Papier und verbrannte das Papier. || To get rid of old lists, he wrote them on paper and burned the paper.
+Es half nicht, denn er sah die Zahlen noch in der Asche. || It didn't help, because he still saw the numbers in the ashes.
+
+Heute vermutet man, dass sein Gedächtnis nicht ganz so perfekt war, wie Lurija es beschrieb. || Today people suspect that his memory was not quite as perfect as Luria described it.
+Trotzdem zeigt seine Geschichte, wozu das Vergessen gut ist. || Even so, his story shows what forgetting is good for.
+Ein gesundes Gehirn wirft Einzelheiten weg und behält das Muster. || A healthy brain throws away details and keeps the pattern.
+Wo Ihr Auto letzten Dienstag stand, müssen Sie nicht mehr wissen, denn heute steht es woanders. || You no longer need to know where your car was last Tuesday, because today it is somewhere else.
+
+Allerdings vergessen wir auch Dinge, die wir behalten möchten, und zwar schnell. || However, we also forget things that we would like to keep, and we do so fast.
+Um 1880 lernte der Forscher Hermann Ebbinghaus lange Reihen von sinnlosen Silben auswendig und prüfte sich dann selbst. || Around 1880 the researcher Hermann Ebbinghaus learned long rows of meaningless syllables by heart and then tested himself.
+Schon nach einer Stunde war mehr als die Hälfte verschwunden, danach ging es langsamer. || After just one hour more than half had disappeared; after that it went more slowly.
+
+Zum Glück kennt man ein Mittel dagegen, und es ist etwas unbequem. || Fortunately there is a known remedy, and it is a little uncomfortable.
+In Versuchen las eine Gruppe von Studenten einen Text mehrmals, eine andere las ihn und schrieb dann auf, was sie noch wusste. || In experiments one group of students read a text several times; another read it and then wrote down what they still knew.
+Direkt danach waren die fleißigen Leser besser, aber eine Woche später hatten sie viel mehr vergessen. || Straight afterwards the diligent readers were better, but a week later they had forgotten much more.
+Eine Erinnerung wird also stärker, indem man nach ihr sucht. || So a memory gets stronger by being searched for.
+
+Wenn Ihnen morgen ein Wort aus diesem Text fehlt, dann sehen Sie nicht sofort nach. || If a word from this text escapes you tomorrow, don't look it up at once.
+Suchen Sie einen Moment und ärgern Sie sich ruhig ein bisschen. || Search for a moment, and feel free to be a little annoyed.
+Schereschewski hätte Sie um dieses Gefühl beneidet. || Shereshevsky would have envied you that feeling.
+==words==
+auffallen (fiel auf) | to attract attention
+die Besprechung, Besprechungen | meeting
+halten für + Akk. (hielt) | to consider (to be)
+unaufmerksam | not paying attention
+prüfen | to test
+sich wundern (wunderte) | to be surprised
+rückwärts | backwards
+die Last, Lasten | burden
+wecken (weckte) | to wake
+der Sinn | meaning, sense
+loswerden | to get rid of
+verbrennen (verbrannte) | to burn
+die Asche | ashes
+vermuten (vermutet) | to suspect, assume
+das Gedächtnis | memory (the ability)
+das Gehirn, Gehirne | brain
+die Einzelheit, Einzelheiten | detail
+behalten (behält) | to keep
+das Muster, Muster | pattern
+die Silbe, Silben | syllable
+sinnlos | meaningless
+auswendig lernen | to learn by heart
+verschwinden (verschwunden) | to disappear
+unbequem | uncomfortable
+der Versuch, Versuche | experiment
+fleißig | hard-working
+die Erinnerung, Erinnerungen | a memory
+nachsehen (sehen nach) | to look (something) up
+sich ärgern | to be annoyed
+beneiden um + Akk. (beneidet) | to envy (someone something)
+==questions==
+? Warum prüfte der Chef den Reporter?
+- Er hatte von seinem guten Gedächtnis gehört.
+* Er glaubte, dass der Mann nicht richtig zuhörte.
+- Er suchte jemanden für ein Experiment.
+! "Sein Chef hielt ihn für unaufmerksam und wollte ihn prüfen."
+? Warum war sein Gedächtnis oft eine Last?
+* Zu viele Bilder und Einzelheiten störten beim Verstehen.
+- Er konnte nachts vor lauter Zahlen nicht schlafen.
+- Seine Kollegen waren neidisch und mieden ihn.
+! "Jedes Wort weckte in ihm so viele Bilder, dass er beim Lesen den Sinn einer Geschichte verlor."
+? Welche Studenten wussten nach einer Woche mehr?
+- Die Studenten, die den Text mehrmals gelesen hatten.
+- Beide Gruppen wussten ungefähr gleich viel.
+* Die Studenten, die sich aktiv erinnern mussten.
+! "Direkt danach waren die fleißigen Leser besser, aber eine Woche später hatten sie viel mehr vergessen."
+? Was soll man tun, wenn einem ein Wort fehlt?
+- Man soll es sofort im Wörterbuch nachsehen.
+* Man soll zuerst selbst eine Weile danach suchen.
+- Man soll den ganzen Text noch einmal lesen.
+! "Eine Erinnerung wird also stärker, indem man nach ihr sucht."
+==note==
+das Gedächtnis is the ability to remember; die Erinnerung is one single memory. "indem" = by doing: "indem man sucht" = by searching.

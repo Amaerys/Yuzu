@@ -1,0 +1,93 @@
+title: Die fehlende Seite
+title_en: The missing page
+level: B1
+kind: hospital
+intro: Chest pain at one in the morning, a normal ECG, a normal blood test, and a man who refuses to lean back.
+grammar: Präteritum · Plusquamperfekt · relative clauses · als wäre
+---
+Um zwanzig nach eins brachte der Rettungsdienst einen Mann, der sich die linke Brust hielt. || At twenty past one the ambulance service brought in a man who was holding the left side of his chest.
+Herr Falk war achtundfünfzig, rauchte, und sein Vater war an einem Herzinfarkt gestorben. || Mr Falk was fifty-eight, he smoked, and his father had died of a heart attack.
+Die junge Ärztin, Lena Vogt, musste nicht lange überlegen. || The young doctor, Lena Vogt, didn't have to think for long.
+Ein paar Minuten später lag das EKG vor ihr. || A few minutes later the ECG was in front of her.
+
+Es war normal. || It was normal.
+Auch im Blut fand man nichts, weder beim ersten Mal noch bei der Kontrolle drei Stunden später. || Nothing was found in the blood either, neither the first time nor at the check three hours later.
+Lena ließ die Lunge röntgen, aber das Bild sah gut aus. || Lena had the lungs X-rayed, but the picture looked good.
+„Das Herz ist es wahrscheinlich nicht“, sagte sie. || "It's probably not the heart," she said.
+„Es brennt aber“, sagte Herr Falk. „Wie ein Bügeleisen, das jemand vergessen hat.“ || "But it burns," said Mr Falk. "Like an iron that somebody forgot."
+
+Gegen fünf Uhr wurde es in der Notaufnahme sehr still. || Around five it became very quiet in the emergency department.
+Lena saß vor dem Bildschirm und las alles noch einmal, als wäre es ein Krimi, in dem eine Seite fehlt. || Lena sat at the screen and read everything again, as if it were a detective story with a page missing.
+Schmerzen links, seit gestern. Kein Fieber, kein Husten, kein Unfall. || Pain on the left, since yesterday. No fever, no cough, no accident.
+Dann entdeckte sie einen kleinen Satz, den der Pfleger nebenbei notiert hatte. || Then she discovered a small sentence that the nurse had noted in passing.
+„Patient möchte sich nicht anlehnen.“ || "Patient does not want to lean back."
+
+Sie ging zurück zu ihm. || She went back to him.
+„Warum lehnen Sie sich nicht an?“, fragte sie. || "Why don't you lean back?" she asked.
+„Weil das Hemd am Rücken wehtut“, sagte er. „Aber deshalb bin ich ja nicht hier.“ || "Because the shirt hurts on my back," he said. "But that's not why I'm here."
+„Darf ich Ihren Rücken trotzdem einmal sehen?“ || "May I have a look at your back all the same?"
+
+Links unter dem Schulterblatt war ein roter Streifen mit winzigen Bläschen. || On the left, below the shoulder blade, there was a red stripe with tiny blisters.
+Vielleicht waren sie bei seiner Ankunft noch nicht da gewesen. || Perhaps they hadn't been there yet when he arrived.
+Vielleicht aber doch, denn alle hatten sich nur für seine Brust interessiert. || But perhaps they had, because everybody had been interested only in his chest.
+
+„Sie haben eine Gürtelrose“, sagte Lena. || "You have shingles," said Lena.
+„Das Virus kennen Sie von den Windpocken. Es bleibt danach im Körper und kann Jahrzehnte später aufwachen.“ || "You know the virus from chickenpox. Afterwards it stays in the body and can wake up decades later."
+„Windpocken hatte ich mit sechs“, sagte Herr Falk. || "I had chickenpox when I was six," said Mr Falk.
+Er rechnete kurz. „Es hat also zweiundfünfzig Jahre gewartet?“ || He did a quick sum. "So it waited for fifty-two years?"
+„Es hatte es nicht eilig“, sagte Lena. || "It was in no hurry," said Lena.
+
+Er bekam Tabletten gegen das Virus und ein Mittel gegen die Schmerzen, und um sieben durfte er nach Hause. || He was given tablets against the virus and something for the pain, and at seven he was allowed to go home.
+Draußen wurde es hell, und die Kollegen von der Frühschicht fragten, was in der Nacht los gewesen war. || Outside it was getting light, and the colleagues from the early shift asked what had been going on during the night.
+„Nicht viel“, sagte Lena. || "Not much," said Lena.
+In ihr kleines Notizbuch schrieb sie ein einziges Wort: umdrehen. || In her little notebook she wrote one single word: turn over.
+==words==
+der Rettungsdienst, Rettungsdienste | ambulance service
+der Herzinfarkt, Herzinfarkte | heart attack
+überlegen | to think, consider
+weder … noch | neither … nor
+die Kontrolle, Kontrollen | check
+röntgen | to X-ray
+brennen (brennt) | to burn
+das Bügeleisen, Bügeleisen | iron (for clothes)
+die Notaufnahme, Notaufnahmen | emergency department
+der Bildschirm, Bildschirme | screen
+der Krimi, Krimis | detective story
+entdecken (entdeckte) | to discover
+nebenbei | in passing
+notieren (notiert) | to note down
+sich anlehnen | to lean back, lean against
+trotzdem | all the same
+das Schulterblatt, Schulterblätter | shoulder blade
+der Streifen, Streifen | stripe
+winzig | tiny
+das Bläschen, Bläschen | small blister
+die Gürtelrose | shingles
+die Windpocken (Pl.) | chickenpox
+das Jahrzehnt, Jahrzehnte | decade
+rechnen (rechnete) | to calculate
+es eilig haben | to be in a hurry
+das Mittel, Mittel | remedy, medicine
+die Frühschicht, Frühschichten | early shift
+umdrehen | to turn over, turn round
+==questions==
+? Warum denkt Lena zuerst an das Herz?
+- Herr Falk hatte schon einmal einen Herzinfarkt.
+* Er raucht, und sein Vater starb an einem Infarkt.
+- Das EKG zeigte eine kleine Veränderung.
+! "Herr Falk war achtundfünfzig, rauchte, und sein Vater war an einem Herzinfarkt gestorben."
+? Was bringt Lena auf die richtige Idee?
+- Ein neues Bild von der Lunge.
+- Ein Gespräch mit der Frühschicht.
+* Eine kurze Notiz des Pflegers.
+! "Patient möchte sich nicht anlehnen." This was the missing page.
+? Warum hat vorher niemand die Bläschen gesehen?
+* Niemand hatte sich den Rücken angesehen.
+- Herr Falk wollte sein Hemd nicht ausziehen.
+- Sie lagen unter den Kabeln des EKGs.
+! "... denn alle hatten sich nur für seine Brust interessiert."
+? Was meint Lena mit dem Wort in ihrem Notizbuch?
+- Sie will nach Hause gehen und schlafen.
+* Sie will Patienten auch von hinten ansehen.
+- Sie will Akten von hinten nach vorne lesen.
+! "In ihr kleines Notizbuch schrieb sie ein einziges Wort: umdrehen." The answer was on his back.

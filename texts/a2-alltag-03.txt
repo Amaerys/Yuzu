@@ -1,0 +1,79 @@
+title: Der zehnte Karton
+title_en: The tenth box
+level: A2
+kind: mystery
+intro: She packed nine boxes, but there are ten in her new kitchen.
+grammar: Perfekt and present · auf, neben, hinter + dative · ordinal numbers
+---
+Ich habe neun Kartons gepackt. || I packed nine boxes.
+Das weiß ich genau, weil ich auf jeden Karton eine Nummer geschrieben habe. || I know that for certain because I wrote a number on every box.
+Jetzt sitze ich in meiner neuen Küche und zähle. || Now I am sitting in my new kitchen, counting.
+Es sind zehn. || There are ten.
+
+Der zehnte Karton ist alt und braun. || The tenth box is old and brown.
+Er hat keine Nummer und ist sehr leicht. || It has no number and is very light.
+Ich rufe die Umzugsfirma an. || I call the moving company.
+„Wir haben neun Kartons gebracht“, sagt der Mann. || "We brought nine boxes," the man says.
+„Und wer hat den zehnten gebracht?“ || "And who brought the tenth?"
+„Wir nicht“, sagt er und legt auf. || "Not us," he says and hangs up.
+
+Ich hole ein Messer und öffne den Karton. || I get a knife and open the box.
+Darin liegt eine schwarze Tasche für eine Kamera. || Inside is a black camera bag.
+Die Tasche ist leer. || The bag is empty.
+Unter der Tasche liegt ein Foto. || Under the bag there is a photo.
+
+Auf dem Foto sehe ich eine Küche. || In the photo I see a kitchen.
+Das Fenster kenne ich, und auch die alte Lampe. || I know the window, and the old lamp too.
+Es ist meine neue Küche. || It is my new kitchen.
+Vielleicht hat der letzte Mieter das Foto gemacht, denke ich. || Perhaps the last tenant took the photo, I think.
+
+Dann sehe ich die Kartons auf dem Foto. || Then I see the boxes in the photo.
+Auf jedem Karton steht eine Nummer. || There is a number on every box.
+Neben ihnen hängt meine blaue Jacke über einem Stuhl. || Next to them my blue jacket is hanging over a chair.
+Ich habe sie erst vor einer Stunde dort hingehängt. || I only hung it there an hour ago.
+
+Ich lege das Foto langsam auf den Tisch. || I put the photo down on the table slowly.
+In der Wohnung ist es ganz still. || It is completely quiet in the flat.
+Wenn die Tasche hier ist, wo ist dann die Kamera? || If the bag is here, then where is the camera?
+Hinter mir, im dunklen Flur, macht es leise „klick“. || Behind me, in the dark hallway, something goes "click" quietly.
+==words==
+der Karton, Kartons | cardboard box
+packen (hat gepackt) | to pack
+genau | exactly, for certain
+zählen (zähle) | to count
+zehnte | tenth
+leicht | light (not heavy)
+die Umzugsfirma, Umzugsfirmen | moving company
+bringen (hat gebracht) | to bring
+auflegen (legt auf) | to hang up
+holen (hole) | to fetch, get
+das Messer, Messer | knife
+darin | inside it
+die Tasche, Taschen | bag
+leer | empty
+der Mieter, Mieter | tenant
+neben | next to
+hängen (hängt) | to hang
+die Jacke, Jacken | jacket
+hinhängen (hat hingehängt) | to hang (something) there
+erst vor einer Stunde | only an hour ago
+still | quiet, silent
+dunkel (im dunklen Flur) | dark
+der Flur, Flure | hallway
+leise | quiet(ly)
+==questions==
+? Warum weiß die Frau, dass ein Karton nicht ihr gehört?
+- Er ist zu schwer für sie.
+* Er hat keine Nummer.
+- Er steht im falschen Zimmer.
+! „weil ich auf jeden Karton eine Nummer geschrieben habe“, but the tenth „hat keine Nummer“.
+? Wann hat jemand das Foto gemacht?
+- Vor vielen Jahren
+- Vor dem Umzug
+* In der letzten Stunde
+! Her jacket is in the photo, and „Ich habe sie erst vor einer Stunde dort hingehängt.“
+? Was bedeutet das „Klick“ am Ende?
+* Jemand ist mit der Kamera in der Wohnung.
+- Die Umzugsfirma bringt noch einen Karton.
+- Die alte Lampe ist kaputt.
+! „Wenn die Tasche hier ist, wo ist dann die Kamera?“ Then something clicks in the hallway.

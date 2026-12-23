@@ -1,0 +1,95 @@
+title: Ein kritischer Wert
+title_en: A critical value
+level: A2
+kind: hospital
+intro: The lab calls at two in the morning with a number that can stop a heart.
+grammar: Perfekt · wenn, weil · phone phrases
+---
+Um zwei Uhr nachts hat mein Telefon geklingelt. || At two in the morning my phone rang.
+
+„Labor, Ott, guten Morgen. Ich habe einen kritischen Wert für Sie. || "Lab, Ott speaking, good morning. I have a critical value for you.
+Herr Baumann, Station drei, Kalium 7,4.“ || Mr Baumann, ward three, potassium 7.4."
+
+Ich war sofort wach. || I was wide awake at once.
+
+„Können Sie das bitte wiederholen?“ || "Could you repeat that, please?"
+
+„Herr Baumann, Kalium 7,4.“ || "Mr Baumann, potassium 7.4."
+
+„Ich wiederhole: Herr Baumann, Kalium 7,4. Danke für den Anruf.“ || "I repeat: Mr Baumann, potassium 7.4. Thank you for calling."
+
+Wenn das Kalium zu hoch ist, kann das Herz stehen bleiben. || When potassium is too high, the heart can stop.
+Ich bin die Treppe hinaufgerannt. || I ran up the stairs.
+
+Herr Baumann hat im Bett ein Käsebrot gegessen. || Mr Baumann was eating a cheese sandwich in bed.
+
+„Wie fühlen Sie sich?“, habe ich gefragt. || "How do you feel?" I asked.
+
+„Gut. Nur das Brot ist ein bisschen trocken.“ || "Fine. Only the bread is a bit dry."
+
+Ich habe sofort ein EKG gemacht. Es war normal. || I did an ECG at once. It was normal.
+Dann habe ich noch einmal Blut abgenommen, ganz langsam. || Then I took blood again, very slowly.
+Ich habe es selbst ins Labor gebracht und dort gewartet. || I took it to the lab myself and waited there.
+
+„4,2“, hat Frau Ott endlich gesagt. „Ganz normal. || "4.2," Ms Ott said at last. "Completely normal.
+Im ersten Röhrchen waren viele Blutzellen kaputt. || In the first tube many blood cells were broken.
+Das kann passieren, wenn man das Blut zu schnell abnimmt.“ || That can happen when you take the blood too fast."
+
+Herr Baumann hat danach geschlafen. Ich nicht. || Mr Baumann slept after that. I didn't.
+
+Um drei Uhr habe ich noch einmal im Labor angerufen. || At three o'clock I called the lab once more.
+
+„Was ist passiert?“, hat Frau Ott sofort gefragt. || "What has happened?" Ms Ott asked at once.
+
+„Nichts“, habe ich gesagt. „Ich wollte nur Danke sagen.“ || "Nothing," I said. "I just wanted to say thank you."
+
+Es war lange still am Telefon. || There was a long silence on the phone.
+
+„Ist das ein Test?“, hat sie gefragt. || "Is this a test?" she asked.
+==words==
+nachts | at night
+klingeln (geklingelt) | to ring
+das Labor, Labore | lab
+kritisch | critical
+der Wert, Werte | value
+das Kalium | potassium
+wach | awake
+wiederholen | to repeat
+der Anruf, Anrufe | (phone) call
+das Herz, Herzen | heart
+stehen bleiben | to stop
+hinaufrennen (ist hinaufgerannt) | to run up
+das Käsebrot, Käsebrote | cheese sandwich (open)
+sich fühlen (fühlen Sie sich) | to feel
+trocken | dry
+das EKG, EKGs | ECG
+Blut abnehmen (abgenommen) | to take blood
+langsam | slow, slowly
+selbst | myself
+bringen (gebracht) | to bring, take
+warten (gewartet) | to wait
+endlich | at last
+das Röhrchen, Röhrchen | little tube
+die Blutzelle, Blutzellen | blood cell
+kaputt | broken
+passieren (ist passiert) | to happen
+danach | after that
+still | quiet, silent
+==questions==
+? Warum hat der Arzt den Wert wiederholt?
+- Er wollte mehr Zeit zum Aufwachen haben.
+* Er wollte sicher sein, dass er richtig gehört hat.
+- Er hat Frau Ott nicht geglaubt und war böse.
+! "Ich wiederhole: Herr Baumann, Kalium 7,4." Reading back a critical value prevents mistakes.
+? Warum war der erste Wert so hoch?
+- Herr Baumann hat zu viel Käse gegessen.
+- Frau Ott hat den falschen Namen gesagt.
+* Beim Blutabnehmen war etwas nicht gut.
+! "Das kann passieren, wenn man das Blut zu schnell abnimmt." The patient himself was fine.
+? Was sagt die letzte Frage über Frau Otts Arbeit?
+* Fast niemand ruft an und sagt Danke.
+- Sie muss nachts viele Tests machen.
+- Die Ärzte prüfen sie jede Nacht.
+! A simple "Ich wollte nur Danke sagen" is so unusual that she asks: "Ist das ein Test?"
+==note==
+Decimal numbers have a comma in German: 7,4 is read "sieben Komma vier".

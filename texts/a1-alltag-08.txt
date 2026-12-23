@@ -1,0 +1,81 @@
+title: Vierzig Leute
+title_en: Forty people
+level: A1
+kind: everyday
+intro: One small flat, forty people who want it, and one clever plan.
+grammar: Adjektive nach sein · keine Chance · möchten Sie …?
+---
+Ich suche eine Wohnung. || I am looking for a flat.
+Vierzig andere Leute suchen auch eine. || Forty other people are looking for one too.
+Wir stehen alle auf der Treppe und warten. || We are all standing on the stairs, waiting.
+Die Wohnung ist klein und kostet 700 Euro. || The flat is small and costs 700 euros.
+
+Alle haben eine Mappe mit Papieren. || Everyone has a folder with documents.
+Eine Frau hat sogar einen Kuchen. || One woman even has a cake.
+Nur der Mann neben mir hat nichts. || Only the man next to me has nothing.
+Er trägt einen alten Pullover. || He is wearing an old jumper.
+Er hat keine Chance, denke ich. || He has no chance, I think.
+
+Dann sind wir in der Wohnung. || Then we are in the flat.
+„Und?“, fragt der Mann. „Ist sie schön?“ || "Well?" asks the man. "Is it nice?"
+
+Ich habe einen Plan: Er soll gehen. || I have a plan: he should leave.
+„Nein“, sage ich. „Das Bad ist hässlich. || "No," I say. "The bathroom is ugly.
+Die Fenster sind alt, und die Miete ist zu hoch. || The windows are old, and the rent is too high.
+Gehen Sie lieber nach Hause!“ || You'd better go home!"
+
+Der Mann sieht mich lange an. || The man looks at me for a long time.
+„Alle sagen: Das Bad ist wunderbar“, sagt er. || "Everyone says: the bathroom is wonderful," he says.
+„Nur Sie sind ehrlich.“ || "Only you are honest."
+
+Er gibt mir die Hand. || He shakes my hand.
+„Vogt. Das ist mein Haus. Möchten Sie die Wohnung?“ || "Vogt. This is my building. Would you like the flat?"
+
+Jetzt wohne ich hier. || Now I live here.
+Herr Vogt ist nett, aber die Miete ist zu hoch. || Mr Vogt is nice, but the rent is too high.
+Und das Bad ist wirklich hässlich. || And the bathroom really is ugly.
+==words==
+suchen (ich suche) | to look for
+die Wohnung, Wohnungen | flat, apartment
+andere | other
+die Treppe, Treppen | stairs
+kosten (kostet) | to cost
+die Mappe, Mappen | folder
+das Papier, Papiere | paper, document
+sogar | even
+neben mir | next to me
+tragen (trägt) | to wear; to carry
+der Pullover, Pullover | jumper, sweater
+die Chance, Chancen | chance
+der Plan, Pläne | plan
+er soll gehen | he should go
+das Bad, Bäder | bathroom
+hässlich | ugly
+die Miete, Mieten | rent
+zu hoch | too high
+lieber (gehen Sie lieber) | rather (you'd better go)
+nach Hause | home (going there)
+ansehen (sieht mich an) | to look at (looks at me)
+wunderbar | wonderful
+ehrlich | honest
+die Hand geben (gibt mir die Hand) | to shake hands (shakes my hand)
+möchten Sie …? | would you like …?
+wirklich | really
+==questions==
+? Warum sagt er: „Das Bad ist hässlich“?
+- Er möchte die Wohnung nicht.
+- Er möchte weniger bezahlen.
+* Der Mann soll nach Hause gehen.
+! "Ich habe einen Plan: Er soll gehen." He wants one rival less.
+? Wer ist der Mann im Pullover?
+* Er vermietet die Wohnung.
+- Er sucht eine Wohnung.
+- Er wohnt in der Wohnung.
+! "Vogt. Das ist mein Haus." Vermieten = to rent out (from die Miete).
+? Warum bekommt er die Wohnung?
+- Er hat die beste Mappe.
+* Herr Vogt findet ihn ehrlich.
+- Er hat einen Kuchen.
+! "Alle sagen: Das Bad ist wunderbar. Nur Sie sind ehrlich."
+==note==
+"Zu" before an adjective means "too": zu hoch, zu klein, zu laut. German ads give the "Kaltmiete" (rent only) and the "Warmmiete" (with heating and other running costs).

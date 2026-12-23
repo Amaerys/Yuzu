@@ -1,0 +1,106 @@
+title: Sie haben getötet
+title_en: You did it
+level: B1
+kind: classic
+series: Schuld und Sühne (leicht erzählt)
+part: 17
+author: Fjodor Dostojewski
+year: 1866
+adapted: frei und gekürzt nacherzählt
+intro: A widow makes her children sing in the street, and Porfiri comes to visit without his jokes.
+grammar: Präteritum · Relativsätze · indirekte Fragen · Futur
+---
+Katerina Iwanowna fand die Gerechtigkeit nicht, also ging sie mit den Kindern auf die Straße. || Katerina Iwanowna did not find justice, so she went out into the street with the children.
+Sie schlug mit einem Löffel auf eine Bratpfanne und ließ die Kleinen dazu singen und tanzen. || She beat on a frying pan with a spoon and made the little ones sing and dance to it.
+„Auf Französisch!“, rief sie. „Dann sieht man gleich, dass ihr aus gutem Hause seid!“ || "In French!" she cried. "Then people will see at once that you come from a good family!"
+Die Leute lachten, und die Kinder weinten vor Angst und liefen davon. || People laughed, and the children cried with fear and ran away.
+Sie rannte ihnen nach, stürzte und spuckte Blut. || She ran after them, fell and spat blood.
+
+Man trug sie in Sonjas Zimmer, das in der Nähe lag. || They carried her to Sonja's room, which was nearby.
+„Einen Priester brauche ich nicht“, sagte sie. „Gott muss mir auch so verzeihen, er weiß ja, was ich gelitten habe. || "I don't need a priest," she said. "God will have to forgive me without one; he knows what I have suffered.
+Und wenn nicht, dann eben nicht!“ || And if he won't, then he won't!"
+Kurz darauf war sie tot. || Shortly afterwards she was dead.
+
+Swidrigailow trat aus der Menge und zog Raskolnikow zur Seite. || Swidrigailow stepped out of the crowd and drew Raskolnikow aside.
+„Ich bezahle die Beerdigung und sorge für die Kinder“, sagte er lächelnd. „Sie war doch keine nutzlose, böse Laus, nicht wahr?“ || "I'll pay for the funeral and provide for the children," he said, smiling. "After all, she wasn't a useless, wicked louse, was she?"
+Raskolnikow erstarrte, denn es waren seine eigenen Worte. || Raskolnikow froze, for those were his own words.
+
+Zwei Tage später saß Porfiri plötzlich in Raskolnikows Zimmer und rauchte. || Two days later Porfiri was suddenly sitting in Raskolnikow's room, smoking.
+Diesmal kicherte er nicht. || This time he was not giggling.
+„Ich habe Sie gequält, und das tut mir leid“, sagte er. „Ich halte Sie für einen anständigen Menschen.“ || "I tormented you, and I am sorry," he said. "I consider you a decent man."
+
+„Und der Maler?“ || "And the painter?"
+
+„Nikolai? Der ist fromm und träumt davon, für andere zu leiden. || "Nikolai? He is devout and dreams of suffering for others.
+Aber er weiß nicht einmal, was in der Truhe lag. || But he doesn't even know what was in the trunk.
+Nein, mein Lieber, das war kein Nikolai. || No, my dear fellow, this was no Nikolai.
+Das war einer mit einem Kopf voller Theorien, der zwei Menschen tötet und vergisst, die Tür zu schließen. || This was someone with his head full of theories, who kills two people and forgets to close the door.
+Er versteckt das Geld unter einem Stein und kommt später zurück, um noch einmal die Klingel zu hören.“ || He hides the money under a stone and comes back later to hear the bell once more."
+
+Raskolnikow bekam kaum noch Luft. „Aber wer … wer hat sie denn dann getötet?“ || Raskolnikow could hardly breathe. "But who … who killed them, then?"
+
+Porfiri lehnte sich zurück, als könnte er die Frage nicht glauben. || Porfiri leaned back as if he could not believe the question.
+„Wer?“, flüsterte er. „Sie, Rodion Romanowitsch. Sie haben getötet.“ || "Who?" he whispered. "You, Rodion Romanowitsch. You did it."
+
+Lange war nichts zu hören. || For a long time nothing could be heard.
+„Ich war es nicht“, sagte Raskolnikow endlich, wie ein kleines Kind, das man erwischt hat. || "It wasn't me," Raskolnikow said at last, like a little child who has been caught.
+
+„Doch, Sie waren es. Aber ich habe nur Psychologie, und Psychologie ist ein Stock mit zwei Enden. || "Yes, it was you. But all I have is psychology, and psychology is a stick with two ends.
+Darum bin ich hier: Kommen Sie selbst, dann wird Ihre Strafe viel kürzer. || That is why I'm here: come of your own accord, and your sentence will be much shorter.
+Ich gebe Ihnen noch zwei Tage.“ || I'll give you two more days."
+
+„Und wenn ich weglaufe?“ || "And if I run away?"
+
+„Wohin denn? Ein Bauer läuft weg, aber Sie glauben ja nicht einmal mehr an Ihre Theorie. || "Where to? A peasant runs away, but you don't even believe in your own theory any more.
+Sie würden von allein zurückkommen.“ || You would come back by yourself."
+Er stand auf und suchte seinen Hut. || He stood up and looked for his hat.
+„Vielleicht hat Gott Sie nur deshalb nicht losgelassen, weil er noch etwas mit Ihnen vorhat. || "Perhaps God only hasn't let go of you because he still has plans for you.
+Werden Sie eine Sonne, dann werden alle Sie sehen.“ || Become a sun, and everyone will see you."
+
+„Ich habe heute nichts gestanden“, sagte Raskolnikow. || "I have confessed nothing today," said Raskolnikow.
+
+„Ich weiß, ich weiß“, sagte Porfiri. „Bleiben Sie ruhig dabei, mein Lieber.“ || "I know, I know," said Porfiri. "Go right on saying so, my dear fellow."
+==words==
+die Bratpfanne, Bratpfannen | frying pan
+aus gutem Hause | from a good family
+davonlaufen (liefen davon) | to run away
+stürzen | here: to fall
+spucken | to spit
+der Priester, - | priest
+kurz darauf | shortly afterwards
+sorgen für | to provide for, to take care of
+erstarren | to freeze (with shock)
+fromm | devout
+träumen von | to dream of
+kaum noch Luft bekommen | to be hardly able to breathe
+sich zurücklehnen (lehnte sich zurück) | to lean back
+erwischen | to catch (someone doing something)
+Doch! | Yes! (contradicting a "no")
+der Stock, Stöcke | stick
+die Strafe, Strafen | punishment, sentence
+der Bauer, Bauern | peasant, farmer
+loslassen (losgelassen) | to let go
+etwas vorhaben mit (hat … vor) | to have plans for
+gestehen (gestanden) | to confess
+bei etwas bleiben (Bleiben Sie dabei!) | to stick to something
+==questions==
+? Woran merkt Raskolnikow, dass Swidrigailow alles weiß?
+- Swidrigailow erzählt ihm vom Stein im Hof.
+* Swidrigailow benutzt Raskolnikows eigene Worte.
+- Swidrigailow hat mit Porfiri gesprochen.
+! "eine nutzlose, böse Laus": exactly what Raskolnikow said to Sonja behind the thin door.
+? Warum glaubt Porfiri dem Maler nicht?
+* Der Maler kennt wichtige Einzelheiten der Tat nicht.
+- Der Maler war am Tag des Mordes gar nicht im Haus.
+- Der Maler hat Geld für sein Geständnis bekommen.
+! "Aber er weiß nicht einmal, was in der Truhe lag."
+? Was meint Porfiri mit dem „Stock mit zwei Enden“?
+- Er hat zwei verschiedene Täter gefunden.
+- Er könnte Raskolnikow auch schlagen lassen.
+* Man kann alles so oder anders erklären.
+! "Ich habe nur Psychologie": that is no hard proof, because it can be turned round.
+? Warum hat Porfiri keine Angst, dass Raskolnikow flieht?
+- Weil die Polizei schon vor der Tür steht.
+* Weil Raskolnikow nicht vor sich selbst fliehen kann.
+- Weil Raskolnikow kein Geld für die Reise hat.
+! "Sie glauben ja nicht einmal mehr an Ihre Theorie. Sie würden von allein zurückkommen."

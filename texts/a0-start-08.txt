@@ -1,0 +1,73 @@
+title: Zwanzig Termine
+title_en: Twenty appointments
+level: A1
+kind: hospital
+series: Erste Texte
+part: 8
+intro: The waiting room is full, and the man beside you has twenty appointments today.
+grammar: um acht Uhr · einen Termin haben · wo?, warum?
+---
+Es ist acht Uhr. || It is eight o'clock.
+Das Wartezimmer ist voll. || The waiting room is full.
+Ich habe einen Termin um acht. || I have an appointment at eight.
+
+Es ist neun Uhr. || It is nine o'clock.
+Aber der Arzt kommt nicht. || But the doctor doesn't come.
+Hier sitzt auch ein Mann mit Kaffee. || A man with a coffee is sitting here too.
+
+„Haben Sie einen Termin?“, frage ich. || "Do you have an appointment?" I ask.
+
+„Ja“, sagt er. „Ich habe heute zwanzig Termine.“ || "Yes," he says. "I have twenty appointments today."
+
+„Zwanzig? Sind Sie so krank?“ || "Twenty? Are you that ill?"
+
+„Nein. Ich bin der Arzt.“ || "No. I am the doctor."
+
+„Und warum sitzen Sie hier?“ || "Then why are you sitting here?"
+
+„Mein Zimmer ist zu. || "My room is locked.
+Frau Klein hat den Schlüssel.“ || Mrs Klein has the key."
+
+„Und wo ist Frau Klein?“ || "And where is Mrs Klein?"
+
+Der Arzt trinkt Kaffee. || The doctor drinks his coffee.
+„Frau Klein ist beim Arzt.“ || "Mrs Klein is at the doctor's."
+==words==
+der Termin, Termine | appointment
+zwanzig | twenty
+das Wartezimmer, Wartezimmer | waiting room
+voll | full
+um acht (Uhr) | at eight (o'clock)
+neun | nine
+kommen (kommt) | to come
+der Arzt, Ärzte | doctor
+sitzen (sitzt) | to sit
+der Kaffee | coffee
+fragen (ich frage) | to ask
+heute | today
+so | so, that much
+krank | ill, sick
+warum? | why?
+zu | closed, locked
+der Schlüssel, Schlüssel | key
+wo? | where?
+trinken (trinkt) | to drink
+beim Arzt | at the doctor's
+==questions==
+? Wie lange wartet er schon?
+- Zwanzig Minuten
+- Acht Stunden
+* Eine Stunde
+! His appointment is "um acht", and now "Es ist neun Uhr."
+? Wer ist der Mann mit dem Kaffee?
+* Der Arzt
+- Ein Patient
+- Herr Klein
+! "Nein. Ich bin der Arzt."
+? Warum arbeitet der Arzt nicht?
+- Er ist krank.
+* Er hat keinen Schlüssel.
+- Er hat keine Termine.
+! "Mein Zimmer ist zu. Frau Klein hat den Schlüssel."
+==note==
+"Zu" is the everyday word for "closed": Die Tür ist zu. The opposite is "offen" or "auf". "Um" gives the clock time: um acht.

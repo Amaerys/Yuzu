@@ -1,0 +1,96 @@
+title: Der Feuerhaken
+title_en: The poker
+level: A2
+kind: classic
+series: Sherlock Holmes: Das gefleckte Band (leicht erzählt)
+part: 4
+author: Arthur Conan Doyle
+year: 1892
+adapted: frei und gekürzt nacherzählt
+intro: Dr Roylott pays a visit to Baker Street, and Holmes talks about the weather.
+grammar: Perfekt (haben/sein) · Imperativ (Sie) · wenn · trennbare Verben
+---
+„Wir kommen heute Nachmittag nach Stoke Moran“, hat Holmes gesagt. || "We will come to Stoke Moran this afternoon," said Holmes.
+
+„Ist Ihr Stiefvater dann zu Hause?“ || "Will your stepfather be at home then?"
+
+„Nein, er ist heute den ganzen Tag in London.“ || "No, he is in London all day today."
+An ihrem Arm hat Holmes fünf blaue Flecken gesehen, wie von einer Hand. || On her arm Holmes saw five bruises, as if from a hand.
+„Er ist ein harter Mann“, hat sie leise gesagt. Dann ist sie gegangen. || "He is a hard man," she said quietly. Then she left.
+
+Kurz danach ist unsere Tür aufgeflogen. || Shortly afterwards our door flew open.
+Ein riesiger Mann mit einem bösen Gesicht ist hereingekommen. || A huge man with an evil face came in.
+„Wer von Ihnen ist Holmes?“ || "Which of you is Holmes?"
+
+„Ich. Und wer sind Sie?“ || "I am. And who are you?"
+
+„Dr. Roylott. Meine Stieftochter war hier! Was hat sie gesagt?“ || "Dr Roylott. My stepdaughter was here! What did she say?"
+
+„Für April ist es ein bisschen kalt“, hat Holmes geantwortet. || "It is a little cold for April," answered Holmes.
+
+„Was hat sie gesagt?“, hat der Mann geschrien. || "What did she say?" the man shouted.
+
+„Aber die Blumen kommen dieses Jahr gut, habe ich gehört.“ || "But the flowers are doing well this year, I hear."
+
+Dr. Roylott ist ganz rot geworden. || Dr Roylott went quite red.
+„Ich warne Sie, Holmes! Ich bin gefährlich!“ || "I'm warning you, Holmes! I am dangerous!"
+Er hat den Feuerhaken genommen und ihn mit den Händen krumm gebogen. || He took the poker and bent it crooked with his hands.
+Dann hat er ihn auf den Boden geworfen und ist gegangen. || Then he threw it on the floor and left.
+„Ein netter Mensch“, hat Holmes gesagt. || "A nice person," said Holmes.
+Er hat den Feuerhaken genommen und ihn wieder gerade gebogen. || He took the poker and bent it straight again.
+
+Danach ist er in die Stadt gegangen. || After that he went into town.
+Um ein Uhr war er mit einem Blatt Papier zurück. || At one o'clock he was back with a sheet of paper.
+„Das ist aus dem Testament der Mutter. Rechnen Sie bitte, Watson. || "This is from the mother's will. Please do the sum, Watson.
+Dr. Roylott bekommt im Jahr noch 750 Pfund. || Dr Roylott still gets 750 pounds a year.
+Jede Tochter bekommt 250 davon, wenn sie heiratet.“ || Each daughter gets 250 of that when she marries."
+
+„Nach zwei Hochzeiten hat er also nur noch 250“, habe ich gesagt. || "So after two weddings he has only 250 left," I said.
+
+„Richtig. Er hat einen sehr guten Grund, gegen Hochzeiten zu sein.“ || "Correct. He has a very good reason to be against weddings."
+
+Holmes hat seinen Mantel angezogen. || Holmes put on his coat.
+„Nehmen Sie Ihren Revolver mit, Watson. || "Bring your revolver, Watson.
+Dieser Mann biegt Eisen, wenn er schlechte Laune hat. || This man bends iron when he is in a bad mood.
+Und eine Zahnbürste. Mehr brauchen wir nicht.“ || And a toothbrush. We need nothing more."
+==words==
+der Feuerhaken, Feuerhaken | poker (for the fire)
+der blaue Fleck, blaue Flecken | bruise
+hart | hard
+auffliegen (ist aufgeflogen) | to fly open
+riesig | huge
+böse | evil, angry
+hereinkommen (ist hereingekommen) | to come in
+die Stieftochter, Stieftöchter | stepdaughter
+schreien (hat geschrien) | to shout, scream
+warnen (warne) | to warn
+gefährlich | dangerous
+krumm | crooked, bent
+biegen (hat gebogen) | to bend
+gerade | straight
+das Blatt Papier | sheet of paper
+das Testament, Testamente | will (document)
+rechnen | to calculate, do sums
+davon | of it, of that
+die Hochzeit, Hochzeiten | wedding
+der Grund, Gründe | reason
+der Mantel, Mäntel | coat
+das Eisen | iron
+schlechte Laune haben | to be in a bad mood
+die Zahnbürste, Zahnbürsten | toothbrush
+==questions==
+? Warum spricht Holmes über Wetter und Blumen?
+- Er kennt sich gut mit Blumen aus.
+* Er will Dr. Roylott nichts verraten.
+- Er hat die Frage nicht richtig gehört.
+! Roylott asks twice "Was hat sie gesagt?" and gets the weather and the flowers as an answer.
+? Was zeigt Holmes mit dem Feuerhaken?
+- Er ist sehr wütend auf Dr. Roylott.
+- Er findet den alten Feuerhaken schöner.
+* Er ist genauso stark wie Dr. Roylott.
+! "Er hat den Feuerhaken genommen und ihn wieder gerade gebogen."
+? Was hat Holmes aus dem Testament erfahren?
+* Dr. Roylott verliert durch Hochzeiten viel Geld.
+- Dr. Roylott hat gar kein Geld mehr.
+- Helen bekommt mehr Geld als Julia.
+! After two weddings he would have only 250 of 750 pounds: "Er hat einen sehr guten Grund, gegen Hochzeiten zu sein."

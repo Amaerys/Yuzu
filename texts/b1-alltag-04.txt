@@ -1,0 +1,89 @@
+title: Samstag um drei
+title_en: Saturday at three
+level: B1
+kind: everyday
+intro: A letter arrives forty years late, and the man who wrote it is sitting in the next room.
+grammar: Plusquamperfekt · wenn + Präsens · dass-clauses · Konjunktiv II past
+---
+Der Brief kam an einem Dienstag, zusammen mit der Stromrechnung und Werbung für Matratzen. || The letter came on a Tuesday, together with the electricity bill and an advert for mattresses.
+Er war gelb an den Rändern, und auf der Marke stand noch „Deutsche Bundespost“. || It was yellow at the edges, and the stamp still said "Deutsche Bundespost".
+Der Stempel war vom 12. Juni 1986. || The postmark was from 12 June 1986.
+Helgas neue Adresse hatte jemand mit der Hand danebengeschrieben. || Somebody had written Helga's new address next to it by hand.
+Dazu hatte die Post eine Karte gelegt, auf der sie sich höflich entschuldigte. || The post office had added a card on which it politely apologised.
+Beim Umbau eines alten Gebäudes hatte man hinter einem Schrank einen Sack gefunden. || During the conversion of an old building, a sack had been found behind a cupboard.
+
+Helga setzte sich an den Küchentisch, denn sie hatte die Schrift sofort erkannt. || Helga sat down at the kitchen table, because she had recognised the handwriting at once.
+Es war die Schrift, in der seit fast vierzig Jahren ihre Einkaufszettel geschrieben wurden. || It was the handwriting in which her shopping lists had been written for almost forty years.
+Nebenan sah Werner fern, und zwar viel zu laut. || In the next room Werner was watching television, and far too loudly.
+
+„Liebe Helga“, las sie, „ich kann so etwas nicht sagen, deshalb schreibe ich es.“ || "Dear Helga," she read, "I can't say things like this, so I'm writing it."
+„Am Samstag um drei stehe ich am Bahnhof unter der Uhr.“ || "On Saturday at three I'll be standing under the clock at the station."
+„Wenn du kommst, weiß ich, dass du mich auch magst.“ || "If you come, I'll know that you like me too."
+„Wenn du nicht kommst, frage ich dich nie wieder. Dein Werner.“ || "If you don't come, I'll never ask you again. Yours, Werner."
+
+Helga erinnerte sich genau an diesen Samstag. || Helga remembered that Saturday exactly.
+Sie wollte damals zu ihrer Schwester fahren und verpasste den Zug um eine Minute. || She wanted to go to her sister's that day and missed the train by one minute.
+Wütend lief sie durch die Halle, und da stand unter der Uhr Werner aus dem Büro. || Furious, she walked through the hall, and there under the clock stood Werner from the office.
+Er trug ein weißes Hemd und sah aus, als hätte er gerade eine Operation überlebt. || He was wearing a white shirt and looked as if he had just survived an operation.
+„Du bist gekommen“, sagte er. || "You came," he said.
+Sie fand das ein bisschen seltsam, aber sie hatte Zeit, und er lud sie zu einem Eis ein. || She found that a little strange, but she had time, and he bought her an ice cream.
+
+Ein Jahr später heirateten sie. || A year later they got married.
+Auf jeder Feier erzählte Werner seitdem dieselbe Geschichte. || At every party since then Werner had told the same story.
+„Sie hat nie ein Wort über den Brief gesagt“, sagte er dann stolz. „Sie ist einfach gekommen.“ || "She never said a word about the letter," he would say proudly. "She simply came."
+Helga hatte immer gedacht, dass er ein bisschen durcheinander war und irgendeinen anderen Brief meinte. || Helga had always thought that he was a little muddled and meant some other letter.
+
+Sie las die Zeilen noch einmal. || She read the lines once more.
+Vierzig Jahre, zwei Kinder und ein Haus mit undichtem Dach, und alles wegen eines verpassten Zuges. || Forty years, two children and a house with a leaking roof, and all because of a missed train.
+Wäre sie eine Minute schneller gewesen, hätte er sie nie wieder gefragt. || If she had been one minute faster, he would never have asked her again.
+
+Der Fernseher wurde leiser. „War etwas in der Post?“, rief Werner. || The television went quieter. "Was there anything in the post?" called Werner.
+Helga faltete den Brief zusammen und steckte ihn tief in das Kochbuch, das er nie öffnete. || Helga folded up the letter and pushed it deep into the cookbook that he never opened.
+„Nur Werbung“, rief sie zurück. || "Just adverts," she called back.
+Dann ging sie hinüber und setzte sich zu ihm, obwohl Fußball lief. || Then she went over and sat down with him, although football was on.
+==words==
+die Stromrechnung, Stromrechnungen | electricity bill
+die Werbung | advertising
+die Matratze, Matratzen | mattress
+der Rand, Ränder | edge
+die Marke, Marken (= Briefmarke) | stamp
+der Stempel, Stempel | postmark
+danebenschreiben (danebengeschrieben) | to write next to it
+der Umbau, Umbauten | conversion, rebuilding
+der Sack, Säcke | sack
+die Schrift, Schriften | handwriting
+der Einkaufszettel, Einkaufszettel | shopping list
+nebenan | (here) in the next room
+verpassen (verpasste) | to miss (a train)
+wütend | furious
+die Halle, Hallen | hall
+überleben (überlebt) | to survive
+seltsam | strange
+einladen zu (lud ein) | to treat to, invite
+heiraten (heirateten) | to get married
+die Feier, Feiern | party, celebration
+stolz | proud(ly)
+durcheinander | muddled, confused
+die Zeile, Zeilen | line (of text)
+undicht | leaking
+das Dach, Dächer | roof
+zusammenfalten (faltete zusammen) | to fold up
+stecken (steckte) | to put, push (into)
+==questions==
+? Warum war Helga an dem Samstag 1986 am Bahnhof?
+- Sie hatte den Brief gelesen und wollte Werner sehen.
+- Sie wollte ihre Schwester vom Zug abholen.
+* Sie wollte wegfahren und kam zu spät.
+! "Sie wollte damals zu ihrer Schwester fahren und verpasste den Zug um eine Minute."
+? Was glaubt Werner seit vierzig Jahren?
+* Dass Helga seinen Brief bekommen hatte.
+- Dass Helga ihren Zug verpasst hatte.
+- Dass Helga den Brief weggeworfen hatte.
+! "Sie hat nie ein Wort über den Brief gesagt. Sie ist einfach gekommen."
+? Warum sagt Helga am Ende „Nur Werbung“?
+- Sie ist böse, weil er so laut fernsieht.
+* Sie will ihm seine schöne Geschichte lassen.
+- Sie hat den Brief nicht richtig verstanden.
+! "Nur Werbung", then she hides the letter and sits down beside him. The truth would take his story away.
+==note==
+"Wäre sie schneller gewesen, hätte er …" = "Wenn sie schneller gewesen wäre, hätte er …". Without "wenn", the verb moves to the front.

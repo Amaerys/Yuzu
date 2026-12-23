@@ -1,0 +1,116 @@
+title: Mit an Sicherheit grenzender Wahrscheinlichkeit
+title_en: With a probability bordering on certainty
+level: C1
+kind: hospital
+intro: An expert witness has weighed every word of his report. Then a widow asks for it in German.
+grammar: modal and epistemic expressions · nominalised verbs · als + Konjunktiv II
+---
+In einem Gutachten steht nie etwas Falsches. || There is never anything false in an expert opinion.
+Das liegt weniger an den Gutachtern als an der Sprache, die sie sich dafür gebaut haben. || That is due less to the experts than to the language they have built themselves for the purpose.
+Ich spreche sie seit zweiundzwanzig Jahren, und ich habe sie von einem alten Kardiologen gelernt, der behauptete, das wichtigste Instrument des Sachverständigen sei nicht das Stethoskop, sondern das Adverb. || I have been speaking it for twenty-two years, and I learned it from an old cardiologist who maintained that the expert's most important instrument was not the stethoscope but the adverb.
+
+„Merken Sie sich die Treppe“, sagte er. || "Remember the staircase," he said.
+Ganz unten stehe „nicht auszuschließen“, das heiße: Ich glaube es nicht, aber beweisen Sie mir einmal das Gegenteil. || At the very bottom was "cannot be ruled out", which meant: I don't believe it, but just try proving me wrong.
+Darüber komme „möglich“, das sage gar nichts und klinge trotzdem höflich. || Above that came "possible", which said nothing whatsoever and sounded polite all the same.
+„Vereinbar mit“ bedeute, dass der Befund nicht stört. || "Compatible with" meant that the finding did not get in the way.
+Bei „überwiegend wahrscheinlich“ spreche mehr dafür als dagegen, und wer das schreibe, müsse danach noch schlafen können. || With "more likely than not" there was more to be said for it than against, and whoever wrote that had to be able to sleep afterwards.
+Und oben, wo die Luft dünn werde, stehe „mit an Sicherheit grenzender Wahrscheinlichkeit“. || And at the top, where the air grew thin, stood "with a probability bordering on certainty".
+„Grenzend“, wiederholte er. || "Bordering," he repeated.
+„Man steht am Zaun, mein Lieber, man klettert nicht hinüber.“ || "You stand at the fence, my dear fellow, you don't climb over it."
+
+Der Fall, von dem ich erzählen will, umfasste zweihundert Seiten Akten und einen einzigen fehlenden Papierstreifen. || The case I want to tell you about comprised two hundred pages of files and one single missing strip of paper.
+Ein Dachdecker, 51 Jahre alt, war mit Schmerzen zwischen den Schulterblättern in eine Notaufnahme gekommen. || A roofer, aged 51, had come to an emergency department with pain between his shoulder blades.
+Man tastete den Rücken ab, fand eine verspannte Muskulatur, was bei einem Dachdecker keine Kunst ist, und schickte ihn mit einem Schmerzmittel nach Hause. || They palpated his back, found tense muscles, which is no great feat in a roofer, and sent him home with a painkiller.
+Ein EKG wurde nicht geschrieben. || No ECG was recorded.
+In der Nacht darauf starb er; die Obduktion ergab einen Herzinfarkt. || The following night he died; the post-mortem showed a heart attack.
+
+Vor dem Landgericht klagte seine Witwe, und ich sollte zwei Fragen beantworten. || His widow brought an action before the regional court, and I was to answer two questions.
+Die erste war leicht. || The first was easy.
+Dass bei solchen Beschwerden ein EKG zwingend geboten gewesen wäre, schrieb ich ohne ein einziges Adverb. || That an ECG would have been imperative with such symptoms I wrote without a single adverb.
+Die zweite lautete, ob der Mann bei rechtzeitiger Diagnose überlebt hätte. || The second was whether the man would have survived with a timely diagnosis.
+Daran schrieb ich drei Wochenenden. || I spent three weekends writing that one.
+
+Mein Satz lautete am Ende: || In the end my sentence read:
+„Aus hiesiger Sicht ist davon auszugehen, dass ein rechtzeitig erhobener Befund mit überwiegender Wahrscheinlichkeit reaktionspflichtige Veränderungen gezeigt hätte und der tödliche Verlauf durch eine umgehende Behandlung mit überwiegender Wahrscheinlichkeit, wenngleich nicht mit Sicherheit, hätte abgewendet werden können.“ || "From our point of view it is to be assumed that findings obtained in good time would more likely than not have shown changes requiring action, and that the fatal course could more likely than not, though not with certainty, have been averted by prompt treatment."
+Ich war stolz auf ihn. || I was proud of it.
+Er hatte vier Schlösser und keinen Spalt. || It had four locks and not a chink.
+
+In der Verhandlung las ihn der Vorsitzende laut vor und bedankte sich für die klare Formulierung. || At the hearing the presiding judge read it out and thanked me for the clear wording.
+Die Anwälte machten sich Notizen, jeder an einer anderen Stelle, denn aus einem solchen Satz kann jede Seite nach Hause tragen, was sie braucht. || The lawyers took notes, each at a different place, for from a sentence like that each side can carry home whatever it needs.
+Dann hob die Witwe die Hand, als säße sie in der Schule. || Then the widow raised her hand as though she were at school.
+Ob sie auch etwas fragen dürfe. || Might she ask something too?
+„Bitte“, sagte der Vorsitzende. || "Please," said the presiding judge.
+
+Sie sah mich an, nicht feindselig, eher so, wie man jemanden ansieht, der im Nebel den Weg kennen könnte. || She looked at me, not with hostility, more the way you look at someone who might know the way in the fog.
+„Und auf Deutsch?“ || "And in German?"
+
+Der Anwalt der Klinik wollte etwas einwenden, aber der Vorsitzende schüttelte den Kopf. || The hospital's lawyer was about to object, but the presiding judge shook his head.
+Ich blickte auf mein Gutachten hinunter, in dem alles stand und nichts, was man dieser Frau hätte sagen können. || I looked down at my opinion, in which there was everything, and nothing that one could have said to this woman.
+Mir fiel auf, dass ich in achtunddreißig Seiten kein einziges Mal „ich“ geschrieben hatte. || It struck me that in thirty-eight pages I had not once written "I".
+
+„Ich glaube“, sagte ich, „dass Ihr Mann noch leben könnte. || "I believe," I said, "that your husband could still be alive.
+Von hundert Männern in seiner Lage wären die meisten durchgekommen. || Of a hundred men in his position, most would have pulled through.
+Ob er zu diesen gehört hätte, weiß ich nicht. || Whether he would have been one of them I do not know.
+Das weiß niemand, und wer Ihnen etwas anderes erzählt, der will Sie trösten oder täuschen.“ || Nobody does, and anyone who tells you otherwise wants either to comfort you or to deceive you."
+
+Sie dachte darüber nach. || She thought about it.
+„Er hat gesagt, es ist der Rücken“, sagte sie. || "He said it was his back," she said.
+„Ich hab gesagt: Dann leg dich hin. || "I said: Then go and lie down.
+Seit drei Jahren überlege ich, ob ich es hätte merken müssen.“ || For three years I've been wondering whether I should have noticed."
+Danach hatte mich das Gericht nicht gefragt, und es gab dafür keine Seite in der Akte. || The court had not asked me about that, and there was no page for it in the file.
+
+Ich habe in meinem Berufsleben selten auf den obersten Stufen der Treppe gestanden. || In my professional life I have rarely stood on the top steps of the staircase.
+An diesem Vormittag bin ich über den Zaun geklettert. || That morning I climbed over the fence.
+„Nein“, sagte ich. || "No," I said.
+„Das hätten Sie nicht merken können. Sicher nicht.“ || "You could not have noticed. Certainly not."
+Der Protokollführer fragte, ob das ins Protokoll solle, und der Vorsitzende sagte: „Wörtlich.“ || The clerk asked whether that should go into the record, and the presiding judge said: "Verbatim."
+==words==
+das Gutachten, Gutachten | expert opinion, expert report
+der Sachverständige, Sachverständigen | expert (witness)
+das Gegenteil | the opposite
+überwiegend wahrscheinlich | more likely than not
+grenzen an (grenzend) | to border on
+umfassen (umfasste) | to comprise
+abtasten (tastete ab) | to palpate, feel
+verspannt | tense (muscles)
+das ist keine Kunst | that is no great feat
+die Obduktion, Obduktionen | post-mortem examination
+klagen (klagte) | here: to sue, bring an action
+zwingend geboten | absolutely required, imperative
+aus hiesiger Sicht | from our point of view (report style)
+von etwas ausgehen (auszugehen) | to assume something
+reaktionspflichtig | requiring action (legal/medical)
+umgehend | prompt, immediate
+wenngleich | although
+abwenden (abgewendet) | here: to avert
+der Spalt, Spalte | gap, chink
+der Vorsitzende, Vorsitzenden | presiding judge
+die Verhandlung, Verhandlungen | (court) hearing
+feindselig | hostile
+einwenden | to object
+durchkommen (durchgekommen) | here: to pull through
+täuschen | to deceive
+wörtlich | verbatim, word for word
+==questions==
+? Was meint der alte Kardiologe mit „nicht auszuschließen“?
+- Der Gutachter hält die Sache für sehr wahrscheinlich.
+* Der Gutachter glaubt eigentlich nicht daran.
+- Der Gutachter hat die Akten nicht vollständig gelesen.
+! "Ich glaube es nicht, aber beweisen Sie mir einmal das Gegenteil." It is the lowest step of the staircase.
+? Warum schreibt der Erzähler die erste Antwort „ohne ein einziges Adverb“?
+- Weil das Gericht ihm wenig Zeit gelassen hat.
+- Weil er die Frage für unwichtig hält.
+* Weil der Fehler für ihn völlig eindeutig ist.
+! An ECG was "zwingend geboten": where he is certain, he needs no softening words.
+? Was erkennt er, als die Witwe „Und auf Deutsch?“ fragt?
+* Sein Text ist korrekt, aber er spricht zu keinem Menschen.
+- Sein Text enthält einen schweren medizinischen Irrtum.
+- Die Witwe hat das Gutachten vorher nicht erhalten.
+! "...in dem alles stand und nichts, was man dieser Frau hätte sagen können", and no "ich" in 38 pages.
+? Was bedeutet es, dass er „über den Zaun geklettert“ ist?
+- Er hat das Gericht verlassen, ohne sich zu verabschieden.
+* Er hat sich ohne jede Einschränkung festgelegt.
+- Er hat eine Frage der Klinik absichtlich überhört.
+! The top phrase only "borders" on certainty ("Man steht am Zaun"). He goes beyond it: "Sicher nicht."
+==note==
+In German medical liability cases, a test that should have been done and was not (Befunderhebungsfehler) can shift the burden of proof about the cause of the harm to the hospital. That is why "überwiegend wahrscheinlich" matters so much here.

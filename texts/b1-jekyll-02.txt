@@ -1,0 +1,100 @@
+title: Das Testament
+title_en: The will
+level: B1
+kind: classic
+series: Dr. Jekyll und Mr. Hyde (leicht erzählt)
+part: 2
+author: Robert Louis Stevenson
+year: 1886
+adapted: frei und gekürzt nacherzählt
+intro: Utterson waits night after night beside the door, until somebody finally puts a key in the lock.
+grammar: Präteritum · dass-clauses · Plusquamperfekt · genitive
+---
+An diesem Abend aß Utterson ohne Appetit. || That evening Utterson ate without appetite.
+Danach öffnete er seinen Safe und holte ein Testament heraus, das ihm schon lange Sorgen machte. || Afterwards he opened his safe and took out a will that had been worrying him for a long time.
+Es war das Testament seines alten Freundes Dr. Henry Jekyll. || It was the will of his old friend Dr Henry Jekyll.
+Darin stand, dass nach Jekylls Tod alles seinem „Freund Edward Hyde“ gehören sollte. || It said that after Jekyll's death everything was to belong to his "friend Edward Hyde".
+Noch seltsamer war der nächste Satz. || The next sentence was even stranger.
+Auch wenn Dr. Jekyll länger als drei Monate verschwunden war, sollte Hyde sofort alles bekommen. || If Dr Jekyll disappeared for more than three months, Hyde was also to get everything at once.
+
+„Bis heute hielt ich das für Wahnsinn“, dachte Utterson. „Jetzt fürchte ich, dass es Erpressung ist.“ || "Until today I took this for madness," thought Utterson. "Now I fear that it is blackmail."
+
+Noch in derselben Nacht besuchte er Dr. Lanyon, einen fröhlichen Arzt mit rotem Gesicht. || That same night he visited Dr Lanyon, a cheerful doctor with a red face.
+Jekyll, Lanyon und Utterson kannten sich seit dem Studium. || Jekyll, Lanyon and Utterson had known each other since their student days.
+„Jekyll?“, rief Lanyon. „Den sehe ich kaum noch. || "Jekyll?" cried Lanyon. "I hardly ever see him any more.
+Vor zehn Jahren hat er mit Ideen angefangen, die nichts mehr mit Wissenschaft zu tun haben.“ || Ten years ago he started on ideas that no longer have anything to do with science."
+Von einem Mr. Hyde hatte er noch nie gehört. || He had never heard of a Mr Hyde.
+
+Von da an wartete Utterson fast jede Nacht in der kleinen Straße neben der Tür. || From then on Utterson waited in the little street beside the door almost every night.
+In einer kalten, klaren Nacht hörte er endlich leise, schnelle Schritte. || On a cold, clear night he finally heard soft, quick footsteps.
+Ein kleiner, einfach gekleideter Mann kam um die Ecke und zog einen Schlüssel aus der Tasche. || A small, plainly dressed man came round the corner and took a key out of his pocket.
+
+Utterson trat vor und berührte ihn an der Schulter. „Mr. Hyde, nehme ich an?“ || Utterson stepped forward and touched him on the shoulder. "Mr Hyde, I presume?"
+Der Mann zog scharf die Luft ein, aber er sah dem Anwalt nicht ins Gesicht. || The man drew in his breath sharply, but he did not look the lawyer in the face.
+„So heiße ich. Was wollen Sie?“ || "That is my name. What do you want?"
+
+„Ich bin ein alter Freund von Dr. Jekyll. Würden Sie mir Ihr Gesicht zeigen?“ || "I am an old friend of Dr Jekyll. Would you show me your face?"
+
+Hyde zögerte, dann hob er plötzlich den Kopf, und die beiden starrten sich ein paar Sekunden lang an. || Hyde hesitated, then suddenly raised his head, and the two stared at each other for a few seconds.
+„Woher kennen Sie mich eigentlich?“, fragte er heiser. || "How do you know me, anyway?" he asked hoarsely.
+
+„Dr. Jekyll hat mir von Ihnen erzählt“, sagte Utterson. || "Dr Jekyll told me about you," said Utterson.
+
+„Das hat er nie getan!“, schrie Hyde. „Sie lügen!“ || "He never did!" shouted Hyde. "You are lying!"
+Er lachte wild, und im nächsten Moment war er im Haus verschwunden. || He laughed wildly, and the next moment he had vanished into the house.
+
+Utterson stand noch lange da und versuchte, seinen Ekel zu verstehen. || Utterson stood there for a long time and tried to understand his disgust.
+Dann ging er um die Ecke zu einem großen, schönen Haus und klingelte. || Then he went round the corner to a large, handsome house and rang the bell.
+Der alte Diener Poole machte ihm auf. Dr. Jekyll war nicht zu Hause. || The old servant Poole opened the door. Dr Jekyll was not at home.
+
+„Ich habe gerade gesehen, wie Mr. Hyde hinten in das Labor ging“, sagte Utterson. „Ist das in Ordnung?“ || "I have just seen Mr Hyde go into the laboratory at the back," said Utterson. "Is that all right?"
+
+„Völlig in Ordnung“, antwortete Poole. „Mr. Hyde hat einen eigenen Schlüssel, und wir müssen ihm alle gehorchen.“ || "Perfectly all right," answered Poole. "Mr Hyde has a key of his own, and we all have to obey him."
+==words==
+das Testament, Testamente | will (last will)
+der Safe, Safes | safe
+herausholen (holte heraus) | to take out
+verschwinden (war verschwunden) | to disappear
+der Wahnsinn | madness
+fürchten | to fear
+die Erpressung, Erpressungen | blackmail
+kaum noch | hardly any more
+die Wissenschaft, Wissenschaften | science
+der Schritt, Schritte | step, footstep
+gekleidet | dressed
+vortreten (trat vor) | to step forward
+annehmen (nehme an) | to assume, presume
+die Luft einziehen (zog ein) | to draw in one's breath
+zögern | to hesitate
+heben (hob) | to raise, lift
+anstarren (starrten an) | to stare at
+heiser | hoarse
+lügen | to lie, tell lies
+der Ekel | disgust
+der Diener, Diener | servant
+hinten | at the back
+das Labor, Labore | laboratory
+völlig | completely
+eigen | own
+gehorchen | to obey
+==questions==
+? Was findet Utterson an dem Testament besonders seltsam?
+- Es ist nicht richtig unterschrieben worden.
+- Dr. Jekyll will sein Geld der Klinik geben.
+* Hyde bekommt alles, auch wenn Jekyll nur verschwindet.
+! "Auch wenn Dr. Jekyll länger als drei Monate verschwunden war, sollte Hyde sofort alles bekommen." No death needed.
+? Warum sieht Dr. Lanyon seinen Freund Jekyll nur noch selten?
+* Er hält nichts von Jekylls neuen Ideen.
+- Er wohnt nicht mehr in London.
+- Er hat Angst vor Mr. Hyde.
+! "Vor zehn Jahren hat er mit Ideen angefangen, die nichts mehr mit Wissenschaft zu tun haben." Lanyon has never even heard of Hyde.
+? Woran merkt Hyde, dass Utterson lügt?
+- Utterson wird rot und sieht ihn nicht an.
+* Er weiß, dass Jekyll nie von ihm erzählt hat.
+- Poole hat ihm von Utterson erzählt.
+! "Das hat er nie getan!" How can he be so sure? Keep that question in mind.
+? Wohin führt die schmutzige Tür?
+- In die Wohnung von Dr. Lanyon.
+- In das Büro von Mr. Utterson.
+* In das Labor von Dr. Jekyll.
+! "Ich habe gerade gesehen, wie Mr. Hyde hinten in das Labor ging": the door is the back entrance to Jekyll's house.

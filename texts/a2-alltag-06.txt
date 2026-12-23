@@ -1,0 +1,76 @@
+title: Der grüne Schirm
+title_en: The green umbrella
+level: A2
+kind: everyday
+intro: Every Monday at ten, an old man comes to ask for the same green umbrella.
+grammar: Perfekt · wenn · dass · von + dative
+---
+Ich arbeite im Fundbüro am Hauptbahnhof. || I work in the lost-property office at the main station.
+Die Menschen verlieren einfach alles: Handys, Koffer, Zähne. || People lose simply everything: phones, suitcases, teeth.
+Einmal hat jemand ein Hochzeitskleid im Zug vergessen. || Once somebody left a wedding dress on the train.
+Niemand hat es abgeholt. || Nobody came to collect it.
+
+Jeden Montag um zehn Uhr kommt Herr Albers. || Every Monday at ten o'clock Mr Albers comes.
+Er ist fast achtzig und trägt immer einen Hut. || He is almost eighty and always wears a hat.
+„Guten Morgen“, sagt er. „Haben Sie meinen grünen Schirm gefunden?“ || "Good morning," he says. "Have you found my green umbrella?"
+„Leider nein“, sage ich. „Wo haben Sie ihn denn verloren?“ || "Unfortunately not," I say. "Where did you lose it?"
+
+Dann erzählt er mir alles noch einmal. || Then he tells me everything once more.
+Er erzählt vom Zug, vom Regen und von seiner Frau. || He tells me about the train, the rain and his wife.
+Sie hat ihm den Schirm geschenkt. || She gave him the umbrella.
+Jetzt lebt er allein, und seine Wohnung ist zu groß. || Now he lives alone, and his flat is too big.
+Ich koche Kaffee, und wir reden eine halbe Stunde. || I make coffee, and we talk for half an hour.
+
+Ich muss Ihnen etwas sagen: Der Schirm ist hier. || I have to tell you something: the umbrella is here.
+Ein Schaffner hat ihn vor zwei Jahren gebracht. || A train guard brought it in two years ago.
+Er steht hinter den Koffern im Regal. || It stands behind the suitcases on the shelf.
+Ich weiß, dass das nicht richtig ist. || I know that it isn't right.
+Aber wenn Herr Albers seinen Schirm hat, kommt er nicht mehr. || But if Mr Albers has his umbrella, he won't come any more.
+
+Heute ist wieder Montag. || Today is Monday again.
+Herr Albers trinkt seinen Kaffee aus und nimmt seinen Hut. || Mr Albers finishes his coffee and takes his hat.
+An der Tür dreht er sich noch einmal um. || At the door he turns round once more.
+„Bis nächsten Montag“, sagt er. || "Until next Monday," he says.
+„Und stellen Sie den Schirm bitte weiter nach hinten. Man sieht ihn von hier.“ || "And please put the umbrella further back. You can see it from here."
+==words==
+das Fundbüro, Fundbüros | lost-property office
+der Hauptbahnhof, Hauptbahnhöfe | main station
+verlieren (hat verloren) | to lose
+einfach | simply
+der Koffer, Koffer | suitcase
+der Zahn, Zähne | tooth
+das Hochzeitskleid, Hochzeitskleider | wedding dress
+vergessen (hat vergessen) | to forget, leave behind
+abholen (hat abgeholt) | to collect, pick up
+fast | almost
+tragen (trägt) | to wear
+der Hut, Hüte | hat
+der Schirm, Schirme | umbrella
+finden (hat gefunden) | to find
+erzählen von | to tell about
+schenken (hat geschenkt) | to give (as a present)
+der Schaffner, Schaffner | train guard, conductor
+das Regal, Regale | shelf, shelves
+richtig | right
+reden | to talk
+nicht mehr | no longer, not any more
+austrinken (trinkt … aus) | to drink up
+sich umdrehen (dreht sich um) | to turn round
+stellen | to put (upright)
+weiter nach hinten | further back
+==questions==
+? Warum gibt der Erzähler Herrn Albers den Schirm nicht?
+- Er möchte den Schirm selbst behalten.
+* Er möchte, dass Herr Albers weiter kommt.
+- Er kann den Schirm nicht finden.
+! „Aber wenn Herr Albers seinen Schirm hat, kommt er nicht mehr.“
+? Was erfahren wir am Ende über Herrn Albers?
+- Er hat einen neuen Schirm gekauft.
+- Er kommt am nächsten Montag nicht.
+* Er weiß, dass der Schirm im Fundbüro ist.
+! „Man sieht ihn von hier.“ He has seen it.
+? Warum kommt Herr Albers wirklich jeden Montag?
+* Er möchte Kaffee trinken und mit jemandem reden.
+- Er wartet am Bahnhof auf seine Frau.
+- Er sucht einen Koffer und einen Hut.
+! „Jetzt lebt er allein“, and he says „Bis nächsten Montag“ although he knows where the umbrella is.

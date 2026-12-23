@@ -1,0 +1,109 @@
+title: Datensätze zusammenführen
+title_en: Merge records
+level: B2
+kind: mystery
+series: Die Akte Lindner
+part: 9
+intro: The computer is still waiting for an answer, a gravestone has a back, and it is Sunday again.
+grammar: all of B2 · participle attributes · Konjunktiv I and II · passive with "sein"
+---
+Der Friedhof der Heilstätte liegt hinter dem Heizhaus, und seit der Schließung kümmern sich nur noch die Brombeeren um ihn. || The sanatorium's cemetery lies behind the boiler house, and since the closure only the brambles have been looking after it.
+Milan hatte Handschuhe mitgebracht und Marlies Zschocke eine Gartenschere, und nach einer Stunde fanden wir in der dritten Reihe den Stein. || Milan had brought gloves and Marlies Zschocke garden shears, and after an hour we found the stone in the third row.
+
+Johannes Lindner, 1897 bis 1945. || Johannes Lindner, 1897 to 1945.
+
+„Sie hätte über vierzig Jahre Zeit gehabt, das zu ändern“, sagte Milan. || "She had more than forty years to change that," said Milan.
+„Man hätte nur seinen richtigen Namen darauf schreiben müssen.“ || "All it needed was his real name on it."
+Marlies antwortete nicht, denn sie kniete bereits hinter dem Stein und kratzte Moos ab. || Marlies did not answer, for she was already kneeling behind the stone, scraping off moss.
+Ganz unten, wo man es nur sieht, wenn man auf der Erde kniet, waren zwei Buchstaben und eine Zahl eingeritzt: E. F. 1904. || Right at the bottom, where you only see it if you kneel on the ground, two letters and a number had been scratched: E. F. 1904.
+
+Ich habe lange überlegt, warum sie es dabei belassen hat, und ich glaube, der Drucker hat es uns erklärt, ohne es zu wissen. || I have thought for a long time about why she left it at that, and I believe the printer explained it to us without knowing.
+Lindner sei ein Bett, das immer frei sein müsse. || Lindner, she had said, was a bed that must always be free.
+Hätte sie 1945 die Wahrheit gesagt, wäre aus Lindner ein aufgeklärter Fall geworden, und neun Jahre später hätte es für Werner Pohl kein Zimmer 12 gegeben. || Had she told the truth in 1945, Lindner would have become a solved case, and nine years later there would have been no room 12 for Werner Pohl.
+Sie hat also dem Toten seinen Namen vorenthalten, damit ein Lebender einen anderen benutzen konnte. || So she withheld his name from the dead man in order that a living one could use another.
+Ob er damit einverstanden gewesen wäre, steht nirgends, aber sie kannte ihn besser als ich. || Whether he would have agreed is not written anywhere, but she knew him better than I do.
+Das ist keine Tatsache, sondern eine Vermutung, und als solche habe ich sie gekennzeichnet. || That is not a fact but a supposition, and I have marked it as such.
+
+Tatsachen gab es trotzdem genug. || There were facts enough all the same.
+Das Gedenkbuch hat seine dritte Zeile inzwischen berichtigt: „Von Hanna Reuter in Birkenried versteckt, dort am 3. April 1945 an Tuberkulose gestorben.“ || The memorial book has since corrected its third line: "Hidden at Birkenried by Hanna Reuter, died there of tuberculosis on 3 April 1945."
+Eine Großnichte aus Haifa schrieb mir, in der Familie habe es immer geheißen, Erich sei der Vorsichtige gewesen. || A great-niece in Haifa wrote to me that in the family it had always been said that Erich was the careful one.
+Und Marlies erinnerte sich an einen älteren Herrn, der 1990 in der Tür von Zimmer 12 so überzeugend gehustet hatte, dass sie ihm einen Röntgentermin anbot. || And Marlies remembered an elderly gentleman who in 1990 had coughed so convincingly in the doorway of room 12 that she offered him an X-ray appointment.
+
+Am Montag saß ich wieder vor dem Bildschirm. || On Monday I was sitting in front of the screen again.
+„Drei Treffer. Möglicherweise dieselbe Person. Datensätze zusammenführen?“ || "Three hits. Possibly the same person. Merge records?"
+Die Projektleiterin, Frau Seidel, stand hinter mir und hatte es eilig, weil das Fördergeld am Monatsende auslief. || The project manager, Ms Seidel, was standing behind me and was in a hurry, because the funding ran out at the end of the month.
+Der dritte Datensatz müsse gelöscht werden, sagte sie, denn ohne Patient gebe es keine Patientenakte. || The third record had to be deleted, she said, for without a patient there was no patient file.
+„Es gab eine Patientin“, sagte ich. || "There was a patient, a woman," I said.
+„Man hat nur den falschen Namen auf die Mappe geschrieben.“ || "It's just that the wrong name was written on the folder."
+Frau Seidel sah auf die Uhr und dann auf mich, und dann beschloss sie, dass es ihr egal war. || Ms Seidel looked at the clock and then at me, and then she decided that she did not care.
+
+Ich klickte also auf „Nein“ und füllte die Felder aus. || So I clicked "No" and filled in the fields.
+Aufnahme 1942: Dr. Erich Feldheim, Lungenarzt, siebenunddreißig Jahre, bei der Ankunft gesund. || Admission 1942: Dr Erich Feldheim, lung specialist, thirty-seven years old, healthy on arrival.
+Aufnahme 1954: Werner Pohl, Schriftsetzer, neunundzwanzig Jahre, gesund. || Admission 1954: Werner Pohl, typesetter, twenty-nine years old, healthy.
+Aufnahme 1987: Hanna Reuter, Oberschwester im Ruhestand, fünfundsiebzig Jahre, Diagnose: Demenz. || Admission 1987: Hanna Reuter, retired matron, seventy-five years old, diagnosis: dementia.
+Vierunddreißig war keiner von ihnen gewesen, denn dieses Alter gehörte einem Vertreter, der keine Rechnungen vertrug. || None of them had been thirty-four, for that age belonged to a salesman with whom bills did not agree.
+
+Beim letzten Feld, der Art der Entlassung, zögerte ich. || At the last field, type of discharge, I hesitated.
+Dort steht noch immer: „geheilt entlassen“. || It still says there: "discharged cured".
+Die Angabe ist medizinisch falsch, sie wurde von einer Unbefugten eingetragen, und ich habe sie überprüft und stehen lassen. || The information is medically false, it was entered by an unauthorised person, and I have checked it and let it stand.
+Die Dose mit dem Stempel hat jetzt eine eigene Nummer und liegt in Karton 217. || The tin with the stamp now has a number of its own and lies in box 217.
+„Funktioniert er noch?“, hatte Milan gefragt, und ich hatte geantwortet, das brauche er nicht zu wissen. || "Does it still work?" Milan had asked, and I had answered that he did not need to know that.
+
+Am Sonntag war ich bei meiner Mutter, und es regnete seit dem Morgen. || On Sunday I was at my mother's, and it had been raining since morning.
+Sie saß auf dem Sofa, die Hände im Schoß, und fragte, wann Vater komme. || She was sitting on the sofa, her hands in her lap, and asked when Father was coming.
+Ich bin für korrekte Angaben, und ich hatte den Satz schon auf der Zunge. || I am in favour of accurate information, and I already had the sentence on the tip of my tongue.
+„Er ist unterwegs“, sagte ich. || "He's on his way," I said.
+„Bei dem Wetter?“ || "In this weather?"
+„Er hat den warmen Mantel an.“ || "He's got his warm coat on."
+Sie nickte zufrieden und rückte ein Stück zur Seite, damit er Platz hatte. || She nodded, content, and moved over a little so that he would have room.
+==words==
+das Heizhaus, Heizhäuser | boiler house
+die Brombeere, Brombeeren | blackberry, bramble
+die Gartenschere, Gartenscheren | garden shears, secateurs
+knien (kniete) | to kneel
+abkratzen (kratzte ab) | to scrape off
+das Moos, Moose | moss
+einritzen (eingeritzt) | to scratch in, carve
+es bei etwas belassen (hat es dabei belassen) | to leave it at that
+aufklären (aufgeklärt) | here: to solve (a case)
+jemandem etwas vorenthalten | to withhold something from somebody
+einverstanden sein mit | to agree with, consent to
+die Vermutung, Vermutungen | supposition, guess
+kennzeichnen (gekennzeichnet) | to mark, label
+berichtigen (berichtigt) | to correct
+die Großnichte, Großnichten | great-niece
+es heißt (habe es geheißen) | it is said
+es eilig haben | to be in a hurry
+auslaufen (auslief) | here: to run out, expire
+löschen (gelöscht) | to delete
+im Ruhestand | retired
+zögern (zögerte) | to hesitate
+der/die Unbefugte, Unbefugten | unauthorised person
+stehen lassen | to leave as it is, let stand
+der Schoß, Schöße | lap
+etwas auf der Zunge haben | to have something on the tip of one's tongue
+unterwegs | on the way
+zur Seite rücken (rückte zur Seite) | to move over
+==questions==
+? Warum ließ Hanna nach Ansicht der Erzählerin den falschen Namen auf dem Grab?
+- Sie wollte Feldheim seiner Familie verheimlichen.
+- Sie kannte seinen richtigen Namen selbst nicht.
+* Der Name Lindner sollte noch jemanden retten können.
+! „Hätte sie 1945 die Wahrheit gesagt, … hätte es für Werner Pohl kein Zimmer 12 gegeben.“
+? Wer ist für die Erzählerin die „Patientin“ von 1987?
+* Hanna Reuter selbst.
+- Marlies Zschocke.
+- Niemand, denn die Akte war leer.
+! „Aufnahme 1987: Hanna Reuter, … Diagnose: Demenz.“
+? Woher kam das Alter „vierunddreißig“ in allen drei Akten?
+- Es war ein geheimes Zeichen für das Personal.
+* Es stammte vom echten Lindner und wurde immer mit abgeschrieben.
+- Es war Feldheims Alter, als er sich versteckte.
+! „… dieses Alter gehörte einem Vertreter, der keine Rechnungen vertrug.“ That is the man of the postcard from Buenos Aires.
+? Was ändert sich am Ende bei der Erzählerin?
+- Sie löscht den Eintrag „geheilt entlassen“ als falsch.
+- Sie erklärt ihrer Mutter noch einmal die Wahrheit.
+* Sie sagt etwas Falsches, weil es ihrer Mutter hilft.
+! „Er ist unterwegs“ instead of the usual correct answer. It is what Marlies did for Hanna in 1987, down to the warm coat.
+==note==
+"Er ist unterwegs" is the everyday phrase for "on his way": der Arzt ist unterwegs, das Essen ist unterwegs. "bei dem Wetter" with a stressed "dem" means "in weather like this".

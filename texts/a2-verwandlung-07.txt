@@ -1,0 +1,100 @@
+title: Ein Ausflug
+title_en: A trip out
+level: A2
+kind: classic
+series: Die Verwandlung (leicht erzählt)
+part: 7
+author: Franz Kafka
+year: 1915
+adapted: frei und gekürzt nacherzählt
+intro: Grete says one small word, and after that everything goes very quickly.
+grammar: er / es · Präsens und Perfekt · weil, wenn, als, dass · Komparativ
+---
+Grete schlägt mit der Hand auf den Tisch. || Grete hits the table with her hand.
+„Liebe Eltern, so geht es nicht weiter“, sagt sie. „Wir müssen es loswerden.“ || "Dear parents, we can't go on like this," she says. "We must get rid of it."
+Sie sagt „es“. Sie sagt nicht „er“, und sie sagt nicht „Gregor“. || She says "it". She does not say "he", and she does not say "Gregor".
+
+„Vielleicht versteht er uns doch“, sagt der Vater. || "Perhaps he does understand us after all," says the father.
+
+„Wenn das Gregor ist, warum geht er dann nicht von allein?“, fragt Grete. || "If that is Gregor, then why doesn't he leave of his own accord?" asks Grete.
+
+Gregor dreht sich um und kriecht langsam in sein Zimmer zurück. || Gregor turns round and slowly crawls back into his room.
+Hinter ihm schließt Grete sofort die Tür ab. „Endlich!“, ruft sie. || Behind him Grete locks the door at once. "At last!" she cries.
+Der Rücken tut ihm fast nicht mehr weh. || His back hardly hurts any more.
+Er denkt mit Liebe an seine Familie, und er findet auch, dass er wegmuss. || He thinks of his family with love, and he too thinks that he has to go.
+Die Uhr am Turm schlägt drei. || The clock on the tower strikes three.
+Als es draußen hell wird, ist Gregor tot. || When it gets light outside, Gregor is dead.
+
+Am Morgen findet ihn die Bedienerin und stößt ihn mit dem Besen an. || In the morning the cleaning woman finds him and pokes him with her broom.
+„Kommen Sie mal!“, ruft sie laut. „Es ist tot!“ || "Come and look!" she calls loudly. "It's dead!"
+
+„Na“, sagt der Vater, „jetzt können wir Gott danken.“ || "Well," says the father, "now we can thank God."
+
+Die drei Zimmerherren kommen und fragen nach ihrem Frühstück. || The three lodgers come and ask about their breakfast.
+„Verlassen Sie sofort meine Wohnung!“, sagt der Vater. || "Leave my flat at once!" says the father.
+Sie nehmen ihre Hüte und gehen. || They take their hats and go.
+
+Dann schreiben die Eltern und Grete drei Briefe. || Then the parents and Grete write three letters.
+Sie entschuldigen sich bei ihren Chefs, weil sie heute nicht arbeiten. || They apologise to their bosses because they are not working today.
+„Das Ding im Nebenzimmer ist schon weg“, sagt die Bedienerin. || "The thing in the next room is already gone," says the cleaning woman.
+Niemand möchte Genaueres wissen. || Nobody wants to know any details.
+
+Danach fahren alle drei mit der Straßenbahn aus der Stadt hinaus. || After that all three take the tram out of the city.
+Sie sprechen über die Zukunft, und die sieht gar nicht schlecht aus. || They talk about the future, and it does not look bad at all.
+Alle drei haben Arbeit, und eine kleinere Wohnung ist auch billiger. || All three have work, and a smaller flat is cheaper, too.
+
+Die Eltern sehen Grete an. || The parents look at Grete.
+Sie ist in dieser schweren Zeit eine schöne junge Frau geworden. || In this difficult time she has become a beautiful young woman.
+„Bald braucht sie einen guten Mann“, denken beide und sagen es nicht. || "Soon she'll need a good husband," they both think, and do not say it.
+An der letzten Haltestelle steht Grete als Erste auf und streckt sich. || At the last stop Grete is the first to stand up, and she stretches.
+Es ist wirklich ein schöner Tag. || It really is a beautiful day.
+==words==
+der Ausflug, Ausflüge | trip, outing
+schlagen (schlägt) | to hit; to strike (clock)
+so geht es nicht weiter | we can't go on like this
+loswerden | to get rid of
+doch | after all (here)
+von allein | of one's own accord, by oneself
+sich umdrehen (dreht sich um) | to turn round
+abschließen (schließt ab) | to lock
+wehtun (tut weh) | to hurt
+wegmüssen (wegmuss) | to have to go
+der Turm, Türme | tower
+hell werden (wird hell) | to get light
+die Bedienerin, Bedienerinnen | cleaning woman, charwoman (Austrian, old)
+anstoßen (stößt an) | to poke, nudge
+der Besen, Besen | broom
+danken | to thank
+verlassen | to leave (a place)
+sich entschuldigen bei | to apologise to
+das Ding, Dinge | thing
+Genaueres | more details, anything more exact
+die Straßenbahn, Straßenbahnen | tram
+die Zukunft | future
+aussehen (sieht aus) | to look, appear
+die Haltestelle, Haltestellen | stop (tram, bus)
+als Erste | (as) the first
+sich strecken (streckt sich) | to stretch
+==questions==
+? Warum ist das Wort „es“ so wichtig?
+- Grete hat den Namen von Gregor vergessen.
+- Grete spricht über das Problem mit dem Geld.
+* Gregor ist für Grete kein Bruder mehr.
+! "Sie sagt nicht 'er', und sie sagt nicht 'Gregor'": for her it is only a thing now.
+? Wie reagiert Gregor auf Gretes Worte?
+- Er versteht nicht, was sie von ihm will.
+* Er findet, dass sie recht hat.
+- Er ist wütend und will bleiben.
+! "Er findet auch, dass er wegmuss."
+? Warum schreiben die drei Samsas Briefe?
+* Sie wollen heute frei haben.
+- Sie wollen ihre Arbeit kündigen.
+- Sie wollen eine neue Wohnung mieten.
+! "Sie entschuldigen sich bei ihren Chefs, weil sie heute nicht arbeiten."
+? Wie ist die Stimmung am Ende?
+- Alle sind traurig und denken an Gregor.
+- Die Eltern streiten über Gretes Zukunft.
+* Die Familie freut sich auf ein neues Leben.
+! They talk about the future, and it "sieht gar nicht schlecht aus". Nobody mentions Gregor.
+==note==
+In the original, Kafka keeps this calm tone to the last line too. Watch the pronouns when you read it: the change from "er" to "es" is the real turning point.

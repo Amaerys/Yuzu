@@ -27,3 +27,5 @@ One text (or one part of a series) a file. `npm run build` checks every file and
 
 Rules: only our own texts, or works whose authors and translators died more than 70 years ago (name the source and the year). A second
 person reads every text for German, level and facts before it goes in. The part before the first `-` in a file name is its pack.
+
+`words.tsv` is the word help behind a tapped word: `form<TAB>base form|meaning`, the form in small letters without umlaut dots.

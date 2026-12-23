@@ -1,0 +1,106 @@
+title: Auf dem Turm
+title_en: On the tower
+level: B1
+kind: classic
+series: Der Sandmann (leicht erzählt)
+part: 7
+author: E. T. A. Hoffmann
+year: 1816
+adapted: frei und gekürzt nacherzählt
+intro: Everything is fine again, until Clara wants to look at the view and Nathanael reaches into his pocket.
+grammar: Präteritum · Plusquamperfekt · als ob · indirect questions with ob
+---
+Als Nathanael die Augen öffnete, lag er in seinem alten Zimmer zu Hause. || When Nathanael opened his eyes, he was lying in his old room at home.
+Ihm war, als ob er aus einem langen, schweren Traum erwachte. || He felt as if he were waking from a long, heavy dream.
+Clara beugte sich über ihn. „Endlich“, sagte sie. „Jetzt bist du wieder bei uns.“ || Clara bent over him. "At last," she said. "Now you are with us again."
+
+Er wurde gesund, und er war sanfter als je zuvor. || He recovered, and he was gentler than ever before.
+Niemand erinnerte ihn an das, was geschehen war. || No one reminded him of what had happened.
+Ein alter Onkel hatte der Familie ein kleines Haus auf dem Land hinterlassen. || An old uncle had left the family a small house in the country.
+Dort wollten sie alle zusammen leben, und Nathanael und Clara wollten heiraten. || They all wanted to live there together, and Nathanael and Clara wanted to marry.
+
+An ihrem letzten Tag in der Stadt machten sie noch ein paar Einkäufe. || On their last day in town they did some shopping.
+Es war Mittag, und der hohe Turm des Rathauses warf seinen Schatten über den Markt. || It was noon, and the tall tower of the town hall cast its shadow over the market.
+„Lass uns noch einmal hinaufsteigen“, sagte Clara, „und zu den Bergen schauen.“ || "Let's climb up there once more," said Clara, "and look towards the mountains."
+Lothar blieb unten, denn er hatte keine Lust auf die vielen Stufen. || Lothar stayed below, for he did not feel like climbing all those steps.
+
+Oben standen die beiden Arm in Arm und sahen über die Wälder. || At the top the two stood arm in arm and looked out over the forests.
+„Sieh mal, der komische kleine graue Busch“, sagte Clara. „Er scheint auf uns zuzukommen.“ || "Look at that funny little grey bush," said Clara. "It seems to be coming towards us."
+
+Nathanael griff in seine Tasche und fand das Fernrohr. || Nathanael reached into his pocket and found the spyglass.
+Er hob es ans Auge, aber Clara stand vor dem Glas. || He raised it to his eye, but Clara was standing in front of the lens.
+
+Einen Moment lang war es still. || For a moment there was silence.
+Dann wurde er totenbleich, und seine Augen begannen zu rollen. || Then he turned deathly pale, and his eyes began to roll.
+„Holzpüppchen, dreh dich!“, schrie er, und mit schrecklicher Kraft packte er Clara. || "Spin, little wooden doll!" he screamed, and with terrible strength he seized Clara.
+Lothar hörte ihre Schreie und rannte die Treppen hinauf. || Lothar heard her screams and ran up the stairs.
+Die Tür war verschlossen, doch er brach sie auf, schlug Nathanael ins Gesicht und riss seine Schwester an sich. || The door was locked, but he broke it open, struck Nathanael in the face and snatched his sister away from him.
+Im letzten Augenblick war sie gerettet. || At the last moment she was saved.
+
+Oben lief Nathanael im Kreis und rief: „Feuerkreis, dreh dich!“ || At the top Nathanael ran in circles and shouted: "Spin, circle of fire!"
+Auf dem Markt blieben die Leute stehen. || In the market people stopped.
+Mitten unter ihnen stand ein sehr großer Mann, der gerade erst in die Stadt gekommen war. || In their midst stood a very tall man who had only just arrived in the town.
+Es war der Rechtsanwalt Coppelius. || It was the lawyer Coppelius.
+Einige wollten auf den Turm steigen, aber er lachte nur. || Some wanted to climb the tower, but he only laughed.
+„Wartet doch“, sagte er. „Er kommt schon von selbst herunter.“ || "Just wait," he said. "He'll come down of his own accord."
+
+Da blieb Nathanael plötzlich stehen, sah hinunter und erkannte ihn. || Then Nathanael suddenly stopped, looked down and recognised him.
+„Ha! Sköne Oke!“, rief er. || "Ha! Byootiful eyes!" he cried.
+Als Lothar seine Schwester sicher nach unten gebracht hatte, war Nathanael tot. || By the time Lothar had brought his sister safely down, Nathanael was dead.
+Coppelius war in der Menge verschwunden. || Coppelius had vanished into the crowd.
+
+Niemand konnte später sagen, ob der Mann ihn gerufen oder nur zugesehen hatte. || Later no one could say whether the man had summoned him or merely watched.
+Clara sprach nie darüber, was sie auf dem Turm in seinen Augen gesehen hatte. || Clara never spoke about what she had seen in his eyes on the tower.
+Viele Jahre danach soll man sie vor einem hübschen Landhaus gesehen haben, neben einem freundlichen Mann und zwei fröhlichen Jungen. || Many years later she is said to have been seen outside a pretty country house, beside a friendly man and two cheerful boys.
+Das Fernrohr hat man nie gefunden. || The spyglass was never found.
+==words==
+erwachen | to wake up
+sich beugen über | to bend over
+sanft (sanfter) | gentle (gentler)
+erinnern an | to remind of
+geschehen (war geschehen) | to happen
+hinterlassen | to leave behind (after death)
+das Rathaus, Rathäuser | town hall
+der Turm, Türme | tower
+der Schatten, Schatten | shadow
+hinaufsteigen | to climb up
+keine Lust haben auf | not to feel like
+der Busch, Büsche | bush
+zukommen auf (zuzukommen) | to come towards
+greifen (griff) | to reach
+totenbleich | deathly pale
+schrecklich | terrible
+verschlossen | locked
+aufbrechen (brach auf) | to break open
+an sich reißen (riss an sich) | to snatch to oneself
+der Augenblick, Augenblicke | moment
+im Kreis laufen | to run in circles
+mitten unter ihnen | in their midst
+von selbst | of one's own accord
+die Menge, Mengen | crowd
+zusehen (zugesehen) | to watch
+er soll … (gesehen haben) | he is said to … (have seen)
+das Landhaus, Landhäuser | country house
+==questions==
+? Was sieht Nathanael durch das Fernrohr, kurz bevor er schreit?
+- Den grauen Busch vor der Stadt
+- Den alten Coppelius auf dem Markt
+* Clara, die direkt vor ihm steht
+! "Er hob es ans Auge, aber Clara stand vor dem Glas." The glass that made a doll alive now does the opposite.
+? Warum will Coppelius niemanden auf den Turm lassen?
+* Er sagt, dass Nathanael allein herunterkommt.
+- Er sagt, dass der Turm zu gefährlich ist.
+- Er sagt, dass Lothar schon oben ist.
+! "Er kommt schon von selbst herunter." He refuses all help and simply waits.
+? Was könnte dafür sprechen, dass Nathanael nicht nur verrückt war?
+- Clara hatte dieselben Träume wie er.
+* Coppelius steht wirklich auf dem Markt.
+- Lothar kannte das Fernrohr schon lange.
+! "Es war der Rechtsanwalt Coppelius": this time the narrator says it, not Nathanael.
+? Was bedeutet: „soll man sie gesehen haben“?
+- Man hätte sie sehen müssen.
+- Man wollte sie gern sehen.
+* Man erzählt, dass sie gesehen wurde.
+! "Viele Jahre danach soll man sie vor einem hübschen Landhaus gesehen haben": sollen + Infinitiv Perfekt reports what people say, without a guarantee.
+==note==
+Hoffmann never decides whether Nathanael is ill or right, and this version leaves the question open too. The last line about the spyglass is an addition of this retelling.

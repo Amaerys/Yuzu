@@ -1,0 +1,66 @@
+title: Drei Namen
+title_en: Three names
+level: A1
+kind: funny
+series: Erste Texte
+part: 6
+intro: Three neighbours, three cats, or so they think.
+grammar: er heißt, sie heißt · mein, meine · er, sie
+---
+Meine Katze heißt Mimi. || My cat is called Mimi.
+Sie ist klein und schwarz. || She is small and black.
+Sie ist oft nicht da. || She is often not there.
+
+Oben wohnt Herr Wolf. || Mr Wolf lives upstairs.
+„Ich habe auch eine Katze“, sagt er. || "I have a cat too," he says.
+„Sie heißt Bismarck. Sie ist klein und schwarz.“ || "She is called Bismarck. She is small and black."
+
+Unten wohnt Frau Sommer. || Mrs Sommer lives downstairs.
+„Meine Katze heißt Prinzessin“, sagt sie. || "My cat is called Princess," she says.
+„Sie ist klein, schwarz und immer müde.“ || "She is small, black and always tired."
+
+Es ist sechs Uhr. || It is six o'clock.
+„Mimi!“, rufe ich. || "Mimi!" I call.
+„Bismarck!“, ruft Herr Wolf. || "Bismarck!" calls Mr Wolf.
+„Prinzessin!“, ruft Frau Sommer. || "Princess!" calls Mrs Sommer.
+
+Da sitzt eine Katze. Sie kommt nicht. || There sits one cat. She does not come.
+Sie hat keinen Hunger. || She is not hungry.
+==words==
+der Name, Namen | name
+die Katze, Katzen | cat
+heißen (heißt) | to be called
+klein | small
+schwarz | black
+oft | often
+oben | upstairs, above
+unten | downstairs, below
+wohnen (wohnt) | to live (somewhere)
+Herr Wolf | Mr Wolf
+Frau Sommer | Mrs Sommer, Ms Sommer
+auch | also, too
+die Prinzessin, Prinzessinnen | princess
+immer | always
+müde | tired
+sechs Uhr | six o'clock
+rufen (ich rufe, er ruft) | to call, shout
+sitzen (sitzt) | to sit
+Hunger haben | to be hungry
+==questions==
+? Wie viele Katzen sind im Haus?
+* Eine Katze
+- Zwei Katzen
+- Drei Katzen
+! "Da sitzt eine Katze." One small black cat with three names.
+? Wo wohnt Frau Sommer?
+- Sie wohnt oben.
+- Sie wohnt nicht im Haus.
+* Sie wohnt unten.
+! "Unten wohnt Frau Sommer."
+? Warum hat die Katze keinen Hunger?
+- Sie ist sehr klein.
+* Sie isst in drei Wohnungen.
+- Sie ist krank.
+! "Sie hat keinen Hunger." All three neighbours think she is theirs, so she eats three times.
+==note==
+"Die Katze" is a die word, so she is "sie", even when her name is Bismarck.

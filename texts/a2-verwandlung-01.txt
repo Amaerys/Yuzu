@@ -1,0 +1,94 @@
+title: Ein schlechter Morgen
+title_en: A bad morning
+level: A2
+kind: classic
+series: Die Verwandlung (leicht erzählt)
+part: 1
+author: Franz Kafka
+year: 1915
+adapted: frei und gekürzt nacherzählt
+intro: Gregor Samsa has a new body this morning, and a much bigger problem: he has missed his train.
+grammar: Präsens als Erzählzeit · Perfekt für früher · Modalverben · dass, denn
+---
+Eines Morgens wacht Gregor Samsa auf und ist ein Ungeziefer. || One morning Gregor Samsa wakes up and is a vermin.
+Er hat schlecht geträumt, aber das hier ist kein Traum. || He has had bad dreams, but this here is not a dream.
+Er liegt auf dem Rücken, und der Rücken ist hart wie Metall. || He is lying on his back, and the back is as hard as metal.
+Sein Bauch ist braun und rund, und die Decke rutscht langsam herunter. || His belly is brown and round, and the blanket is slowly sliding off.
+Er hat jetzt viele dünne Beine. || He now has many thin legs.
+Sie bewegen sich die ganze Zeit, aber sie fragen ihn nicht. || They move all the time, but they do not ask him.
+
+Sein Zimmer ist ganz normal. || His room is perfectly normal.
+Auf dem Tisch liegen Stoffe, denn Gregor ist Reisender von Beruf. || There are fabrics on the table, because Gregor is a travelling salesman by profession.
+An der Wand hängt ein Bild: eine Dame mit einem Hut aus Pelz. || A picture hangs on the wall: a lady with a hat made of fur.
+Draußen regnet es. || Outside it is raining.
+
+„Ich schlafe noch ein bisschen“, denkt Gregor. || "I'll sleep a little longer," thinks Gregor.
+Aber er kann nur auf der rechten Seite schlafen. || But he can only sleep on his right side.
+Und er kann sich nicht umdrehen. || And he cannot turn over.
+Er versucht es hundertmal, und dann denkt er an seine Arbeit. || He tries it a hundred times, and then he thinks about his work.
+Früh aufstehen, schlecht essen, jeden Tag andere Menschen: Er mag diesen Beruf nicht. || Getting up early, eating badly, different people every day: he does not like this job.
+Er möchte kündigen, aber seine Eltern haben Schulden bei seinem Chef. || He would like to quit, but his parents owe his boss money.
+Noch fünf oder sechs Jahre, dann ist alles bezahlt. || Another five or six years, then everything will be paid off.
+
+Er sieht auf den Wecker. Es ist halb sieben. || He looks at the alarm clock. It is half past six.
+Sein Zug ist um fünf Uhr gefahren, und zwar ohne ihn. || His train left at five o'clock, and it left without him.
+Das ist für Gregor das eigentliche Problem an diesem Morgen. || For Gregor, that is the real problem this morning.
+
+Es klopft. „Gregor“, ruft die Mutter, „musst du nicht zum Zug?“ || There is a knock. "Gregor," calls his mother, "don't you have to catch the train?"
+
+„Ja, danke, Mutter, ich stehe schon auf.“ || "Yes, thank you, Mother, I'm just getting up."
+Gregor erschrickt, denn in seiner Stimme ist ein hohes Piepsen. || Gregor gets a fright, because there is a high squeaking in his voice.
+
+Jetzt klopft der Vater an die eine Tür und die Schwester an die andere. || Now his father is knocking at one door and his sister at the other.
+„Bist du krank?“, fragt Grete leise. „Brauchst du etwas?“ || "Are you ill?" asks Grete quietly. "Do you need anything?"
+
+„Ich bin gleich fertig“, sagt Gregor langsam und deutlich. || "I'll be ready in a moment," says Gregor slowly and clearly.
+Das ist nicht ganz richtig, denn er kommt nicht einmal aus dem Bett. || That is not quite correct, because he cannot even get out of bed.
+Er ist nur froh, dass er gestern alle Türen abgeschlossen hat. || He is just glad that he locked all the doors yesterday.
+==words==
+das Ungeziefer | vermin, a disgusting insect or pest
+die Verwandlung, Verwandlungen | transformation, metamorphosis
+aufwachen (wacht auf) | to wake up
+träumen (hat geträumt) | to dream
+der Rücken, Rücken | back (of the body)
+der Bauch, Bäuche | belly, stomach
+die Decke, Decken | blanket (here)
+herunterrutschen (rutscht herunter) | to slide off, slide down
+dünn | thin
+sich bewegen | to move
+der Stoff, Stoffe | fabric, cloth
+der Reisende, Reisenden (Reisender) | travelling salesman (old use); traveller
+der Pelz, Pelze | fur
+sich umdrehen | to turn over, turn round
+versuchen (versucht) | to try
+kündigen | to quit, hand in one's notice
+die Schulden (Plural) | debts
+der Wecker, Wecker | alarm clock
+und zwar | and in fact, to be exact
+eigentlich | real, actual
+klopfen (es klopft) | to knock (there is a knock)
+erschrecken (erschrickt) | to get a fright
+die Stimme, Stimmen | voice
+das Piepsen | squeaking
+deutlich | clear, clearly
+nicht einmal | not even
+froh | glad
+abschließen (hat abgeschlossen) | to lock
+==questions==
+? Was ist für Gregor an diesem Morgen am schlimmsten?
+- Er hat plötzlich viele Beine.
+* Er hat seinen Zug verpasst.
+- Er hat schlecht geträumt.
+! "Sein Zug ist um fünf Uhr gefahren" and "Das ist für Gregor das eigentliche Problem": the train, not the new body.
+? Warum kündigt Gregor nicht?
+* Seine Eltern müssen dem Chef noch Geld zurückzahlen.
+- Er findet seine Arbeit interessant und reist gern.
+- Er muss zuerst noch alle seine Stoffe verkaufen.
+! "Er möchte kündigen, aber seine Eltern haben Schulden bei seinem Chef."
+? Was merkt Gregor, als er seiner Mutter antwortet?
+- Er kann nicht mehr laut sprechen.
+- Seine Mutter hört ihm nicht zu.
+* Seine Stimme klingt anders als früher.
+! "In seiner Stimme ist ein hohes Piepsen": there is a high squeaking in his voice.
+==note==
+This is a shortened, free retelling of Kafka's story in simple German; the original is much longer and has far longer sentences. "Ungeziefer" is Kafka's own word: he never says exactly what kind of creature Gregor has become. The story is told in the present tense here; the original uses the Präteritum.

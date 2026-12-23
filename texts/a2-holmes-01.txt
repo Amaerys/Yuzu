@@ -1,0 +1,96 @@
+title: Die Dame in Schwarz
+title_en: The lady in black
+level: A2
+kind: classic
+series: Sherlock Holmes: Das gefleckte Band (leicht erzählt)
+part: 1
+author: Arthur Conan Doyle
+year: 1892
+adapted: frei und gekürzt nacherzählt
+intro: Someone wakes Dr Watson far too early, and a woman in black is shaking by the fire.
+grammar: Perfekt (haben/sein) · war, hatte, durfte · dass, wenn · Dativ
+---
+Viele Jahre durfte ich nicht über diesen Fall sprechen. || For many years I was not allowed to talk about this case.
+Das habe ich einer Dame versprochen. || I had promised that to a lady.
+Jetzt ist sie tot, und ich kann alles erzählen. || Now she is dead, and I can tell everything.
+
+Es war im April 1883. || It was in April 1883.
+Ich habe damals mit Sherlock Holmes in der Baker Street gewohnt. || At that time I shared rooms with Sherlock Holmes in Baker Street.
+Eines Morgens bin ich aufgewacht, und Holmes hat neben meinem Bett gestanden. || One morning I woke up, and Holmes was standing next to my bed.
+Es war erst Viertel nach sieben. || It was only a quarter past seven.
+
+„Was ist los? Brennt es?“, habe ich gefragt. || "What's the matter? Is there a fire?" I asked.
+
+„Nein, wir haben eine Klientin“, hat er geantwortet. || "No, we have a client," he answered.
+„Wenn eine Dame so früh kommt, dann ist es wichtig.“ || "If a lady comes this early, then it is important."
+
+Im Wohnzimmer hat eine Frau in Schwarz gewartet. || A woman in black was waiting in the living room.
+Sie war vielleicht dreißig, aber ihre Haare waren schon grau. || She was perhaps thirty, but her hair was already grey.
+„Sie zittern ja“, hat Holmes gesagt. „Ist Ihnen kalt?“ || "But you are shaking," said Holmes. "Are you cold?"
+
+„Nein“, hat sie leise geantwortet. „Ich habe Angst.“ || "No," she answered quietly. "I'm afraid."
+
+Holmes hat sie genau angesehen. || Holmes looked at her closely.
+„Sie sind heute mit dem Zug gekommen. || "You came by train today.
+Vorher sind Sie lange in einem offenen Wagen gefahren.“ || Before that you had a long drive in an open cart."
+Die Dame ist erschrocken. „Woher wissen Sie das?“ || The lady was startled. "How do you know that?"
+
+„In Ihrem Handschuh steckt eine Fahrkarte“, hat Holmes erklärt. || "There is a ticket in your glove," Holmes explained.
+„Und an Ihrem linken Ärmel ist frischer Schmutz. || "And there is fresh dirt on your left sleeve.
+Das passiert nur, wenn man links neben dem Fahrer sitzt.“ || That only happens when you sit to the left of the driver."
+
+„Das ist alles richtig“, hat sie gesagt. || "That is all correct," she said.
+
+Dann hat sie ihre Hände fest zusammengedrückt. || Then she pressed her hands tightly together.
+„Mr Holmes, niemand glaubt mir. || "Mr Holmes, nobody believes me.
+Alle sagen, dass ich nur schlechte Nerven habe. || Everyone says that I just have bad nerves.
+Aber ich denke, dass mich jemand töten will.“ || But I think that someone wants to kill me."
+
+Holmes hat sich gesetzt und die Augen zugemacht. || Holmes sat down and closed his eyes.
+Das macht er immer, wenn ihn etwas wirklich interessiert. || He always does that when something really interests him.
+„Erzählen Sie“, hat er gesagt. || "Tell me," he said.
+==words==
+dürfen (durfte) | to be allowed to
+der Fall, Fälle | case
+versprechen (hat versprochen) | to promise
+damals | at that time, back then
+aufwachen (bin aufgewacht) | to wake up
+Brennt es? (brennen) | Is there a fire? (to burn)
+die Klientin, Klientinnen | client (female)
+die Dame, Damen | lady
+leise | quiet, quietly
+zittern | to shake, tremble
+Ist Ihnen kalt? | Are you cold?
+genau | closely, exactly
+vorher | before that
+der Wagen, Wagen | cart, carriage (here); car
+erschrecken (ist erschrocken) | to be startled
+der Handschuh, Handschuhe | glove
+stecken (steckt) | to be (stuck) in
+die Fahrkarte, Fahrkarten | ticket
+erklären (hat erklärt) | to explain
+der Ärmel, Ärmel | sleeve
+der Schmutz | dirt
+der Fahrer, Fahrer | driver
+zusammendrücken (hat zusammengedrückt) | to press together
+die Nerven (Plural) | nerves
+töten | to kill
+zumachen (hat zugemacht) | to close
+==questions==
+? Warum erzählt Watson den Fall erst jetzt?
+- Er hat ihn lange vergessen.
+* Die Dame lebt nicht mehr.
+- Holmes hat es ihm erlaubt.
+! He promised the lady silence. "Jetzt ist sie tot, und ich kann alles erzählen."
+? Warum zittert die Frau?
+- Sie ist lange in der Kälte gefahren.
+- Sie ist krank und braucht einen Arzt.
+* Sie glaubt, dass sie in Gefahr ist.
+! It is not the cold: "Ich habe Angst", and "ich denke, dass mich jemand töten will".
+? Woher weiß Holmes von der Fahrt im offenen Wagen?
+* Er hat ihre Kleidung genau angesehen.
+- Er hat sie am Bahnhof gesehen.
+- Er hat vorher einen Brief bekommen.
+! "An Ihrem linken Ärmel ist frischer Schmutz."
+==note==
+This is a shortened, free retelling of Doyle's story "The Adventure of the Speckled Band" in simple German. Watson tells it in the Perfekt, the way people tell a story aloud: "ich habe gefragt", "ich bin aufgewacht".

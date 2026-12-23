@@ -9,6 +9,12 @@ export function whatsNewDue(hasCards: boolean): boolean {
 export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, __VERSION__); } catch { /* fine */ } };
 
 const NOTES: Record<string, [string, string][]> = {
+  "2.10": [
+    ["Over 100 new things to read", "The Read tab has new German texts from the first day of A1 to C1: Start here, five mysteries in parts, hospital texts, true stories and everyday scenes. The buttons A1 to C1 on top show only your level."],
+    ["Classics, told more simply", "Sherlock Holmes, Pride and Prejudice, Kafka's Metamorphosis and The Trial, Jekyll and Hyde, The Sandman, and Crime and Punishment in 20 parts, from A2 to B2."],
+    ["Every word explained", "Tap any word in these texts for its base form and meaning. Each sentence has its English, and each part ends with questions."],
+    ["All of it offline", "Open Read once with a connection and wait a moment: everything is then kept on the device."],
+  ],
   "2.9": [
     ["Your own Today", "At the bottom of Today, Arrange this page lets you put its parts in your order and hide the ones you don't use. Kept on this device."],
     ["Your own answer buttons", "Settings, Look and sound: bigger answer buttons, and the buttons the other way round, with Easy on the left."],

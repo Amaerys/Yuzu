@@ -1,0 +1,104 @@
+title: Wie heimlich Sie wohnen
+title_en: How secretly you live
+level: C1
+kind: knowledge
+intro: A dinner guest pays a compliment with the wrong adjective, and a word with a trapdoor in it opens.
+grammar: word formation with un- · Konjunktiv I for quoted theory · weder … noch, zwar … aber
+---
+„Wie heimlich Sie wohnen!“, sagte unser neuer Kollege, als er an einem Novemberabend zum ersten Mal in meinem Wohnzimmer stand. || "How secretly you live!" said our new colleague as he stood in my living room for the first time one November evening.
+Er meinte das Licht, das Sofa und den Geruch nach Braten. || He meant the light, the sofa and the smell of a roast.
+Er meinte also „heimelig“ oder schlicht „gemütlich“, und was er stattdessen gesagt hatte, klang, als hätte er im Keller etwas entdeckt. || So he meant "heimelig" or simply "gemütlich", and what he had said instead sounded as if he had discovered something in the cellar.
+Meine Frau lachte. || My wife laughed.
+Ich erklärte ihm den Unterschied und merkte beim Erklären, dass der Fehler klüger war als meine Korrektur. || I explained the difference to him and noticed as I did so that the mistake was cleverer than my correction.
+
+Denn vor zweihundert Jahren hätte er recht gehabt. || For two hundred years ago he would have been right.
+„Heimlich“ kommt von „Heim“ und bedeutete zunächst: zum Haus gehörig, vertraut, zahm, behaglich. || "Heimlich" comes from "Heim", home, and at first meant: belonging to the house, familiar, tame, cosy.
+Was aber zum Haus gehört, das geht die Leute draußen nichts an. || But what belongs to the house is no business of the people outside.
+So rückte das Wort Schritt für Schritt von der Stube in die Kammer und von der Kammer hinter die verschlossene Tür, bis es hieß, was es heute heißt: verborgen, im Geheimen, ohne dass es jemand merkt. || And so the word moved step by step from the parlour into the back room, and from the back room behind the locked door, until it meant what it means today: hidden, in secret, without anyone noticing.
+Man kann heimlich rauchen, heimlich weinen und heimlich heiraten, aber gemütlich ist nichts davon. || You can smoke heimlich, cry heimlich and marry heimlich, but none of that is cosy.
+
+Und „unheimlich“? || And "unheimlich"?
+Der Vorsilbe nach müsste es das Gegenteil sein, und das ist es auch, nur weiß man nicht recht, von welcher der beiden Bedeutungen. || Going by the prefix it ought to be the opposite, and so it is, only one does not quite know of which of the two meanings.
+Unheimlich ist, was nicht vertraut ist. || Unheimlich is what is not familiar.
+Unheimlich ist aber auch, was nicht verborgen geblieben ist, obwohl es das hätte bleiben sollen; so ungefähr hat es der Philosoph Schelling gefasst. || But unheimlich is also what has not stayed hidden although it should have; that is roughly how the philosopher Schelling put it.
+
+An dieser Stelle betritt, mit Zigarre, Sigmund Freud das Wohnzimmer. || At this point Sigmund Freud enters the living room, with a cigar.
+1919 veröffentlichte er einen Aufsatz mit dem Titel „Das Unheimliche“, in dem er zunächst einmal seitenlang aus Wörterbüchern zitiert. || In 1919 he published an essay entitled "The Uncanny", in which he first of all quotes from dictionaries for pages on end.
+Was dabei herauskommt, ist allerdings bemerkenswert. || What comes of it, however, is remarkable.
+„Heimlich“, stellt er fest, entwickle seine Bedeutung so lange auf eine Zweideutigkeit hin, bis es am Ende mit seinem Gegenteil zusammenfalle. || "Heimlich", he observes, goes on developing its meaning towards an ambiguity until in the end it coincides with its opposite.
+Das Unheimliche sei demnach nichts Fremdes, sondern etwas Altbekanntes, das man verdrängt habe und das nun zurückkehre. || Accordingly the uncanny is nothing foreign but something long familiar that has been repressed and is now returning.
+Das „un“ sei die Marke der Verdrängung, sozusagen der Stempel auf dem Koffer. || The "un" is the mark of repression, the stamp on the suitcase, so to speak.
+
+Sein Hauptzeuge ist E. T. A. Hoffmanns Erzählung „Der Sandmann“, in der sich ein Student in eine Puppe verliebt, ohne es zu merken. || His star witness is E. T. A. Hoffmann's tale "The Sandman", in which a student falls in love with a doll without noticing it.
+Der Psychiater Ernst Jentsch hatte 1906 gemeint, das Grauen entstehe eben aus dieser Ungewissheit, ob etwas lebe oder nicht. || The psychiatrist Ernst Jentsch had argued in 1906 that the horror arises from precisely this uncertainty as to whether something is alive or not.
+Freud widersprach: Nicht die Puppe sei das Schlimme, sondern die Angst um die Augen, die der Sandmann den Kindern nehme. || Freud disagreed: it was not the doll that was the terrible thing but the fear for one's eyes, which the Sandman takes from children.
+Dahinter vermutete er, man ahnt es, noch eine andere Angst, und dorthin sind ihm nicht mehr alle Leser gefolgt. || Behind this, as you will guess, he suspected yet another fear, and not all readers have followed him there.
+Beweisen lässt sich das ohnehin nicht, und wer Freud heute liest, tut es weniger als Patient denn als Liebhaber guter Kriminalromane. || None of this can be proved anyway, and those who read Freud today do so less as patients than as lovers of good crime novels.
+
+Mir gefällt am besten eine Fußnote. || What I like best is a footnote.
+Freud erzählt darin, wie er allein im Schlafwagen saß, als ein Ruck des Zuges die Tür zur Toilette aufstieß und ein älterer Herr in Schlafrock und Reisemütze bei ihm eintrat. || In it Freud relates how he was sitting alone in a sleeping car when a jolt of the train pushed open the door to the lavatory and an elderly gentleman in dressing gown and travelling cap came in.
+Er sprang auf, um den Mann höflich auf seinen Irrtum hinzuweisen, und begriff erst dann, dass es sein eigenes Bild im Spiegel der Tür war. || He jumped up to point out politely to the man that he had made a mistake, and only then realised that it was his own image in the mirror on the door.
+Die Erscheinung, gesteht er, habe ihm gründlich missfallen. || The apparition, he confesses, had thoroughly displeased him.
+Mehr Theorie braucht es eigentlich nicht. || No more theory than that is really needed.
+
+Dass Jentsch deshalb unrecht hatte, ist damit nicht gesagt. || That does not mean that Jentsch was wrong.
+1970 vermutete der japanische Robotiker Masahiro Mori, Maschinen würden uns umso sympathischer, je ähnlicher sie uns sähen, bis sie uns fast gleichen; dann kippe die Zuneigung in Schauder um. || In 1970 the Japanese roboticist Masahiro Mori conjectured that we like machines better the more they resemble us, until they are almost like us; then affection tips over into a shudder.
+Auf Deutsch heißt diese Senke „das unheimliche Tal“, und dass wir dafür kein neues Wort suchen mussten, spricht für das alte. || In German this dip is called "das unheimliche Tal", the uncanny valley, and the fact that we did not have to look for a new word speaks in favour of the old one.
+
+Inzwischen hat sich „unheimlich“ übrigens ein drittes Mal verkleidet. || Meanwhile, incidentally, "unheimlich" has put on a third disguise.
+Im Alltag bedeutet es oft nur noch „sehr“: Der Kuchen ist unheimlich gut, die Nachbarin unheimlich nett. || In everyday speech it often just means "very": the cake is unheimlich good, the neighbour unheimlich nice.
+Wer sich dabei gruselt, hat entweder zu viel Freud gelesen oder kennt die Nachbarin. || Anyone who shudders at that has either read too much Freud or knows the neighbour.
+
+Das alles habe ich dem Kollegen natürlich nicht erzählt, denn der Braten wurde kalt. || Naturally I did not tell our colleague all this, for the roast was getting cold.
+Er bedankte sich zum Abschied für den Abend, zog den Mantel an und überlegte sichtbar, um diesmal das richtige Wort zu treffen. || On leaving he thanked us for the evening, put on his coat and visibly considered, so as to hit on the right word this time.
+„Es war unheimlich“, sagte er, „schön.“ || "It was unheimlich," he said, "nice."
+Die Pause dazwischen beschäftigt mich bis heute. || The pause in between has been on my mind ever since.
+==words==
+heimelig | cosy, homely
+schlicht | simply, plain
+zahm | tame
+behaglich | cosy, comfortable
+jemanden nichts angehen (geht an) | to be none of somebody's business
+die Stube, Stuben | parlour, living room
+verborgen | hidden
+die Vorsilbe, Vorsilben | prefix
+etwas in Worte fassen (gefasst) | to put, formulate
+bemerkenswert | remarkable
+die Zweideutigkeit, Zweideutigkeiten | ambiguity
+zusammenfallen (zusammenfalle) | to coincide
+demnach | accordingly
+verdrängen (verdrängt) | to repress
+das Grauen | horror
+die Ungewissheit | uncertainty
+ahnen (ahnt) | to guess, suspect
+der Ruck, Rucke | jolt
+der Schlafrock, Schlafröcke | dressing gown (dated)
+missfallen | to displease
+umkippen (kippe um) | to tip over
+der Schauder, Schauder | shudder
+die Senke, Senken | dip, hollow
+sich verkleiden (verkleidet) | to disguise oneself
+sich gruseln (gruselt) | to be spooked, get the creeps
+==questions==
+? Warum nennt der Erzähler den Fehler des Kollegen „klüger“ als seine Korrektur?
+- Weil der Kollege die Wohnung wirklich zu dunkel fand.
+* Weil „heimlich“ früher tatsächlich „vertraut, behaglich“ bedeutete.
+- Weil „heimelig“ ein ganz neues Modewort ist.
+! "Denn vor zweihundert Jahren hätte er recht gehabt": the word first meant zum Haus gehörig, vertraut.
+? Was ist nach Freud das Unheimliche?
+* Etwas früher Vertrautes, das verdrängt wurde und wiederkehrt.
+- Etwas völlig Fremdes, das wir noch nie erlebt haben.
+- Etwas, das nur in Wörterbüchern Angst macht.
+! "...nichts Fremdes, sondern etwas Altbekanntes, das man verdrängt habe und das nun zurückkehre."
+? Was geschah Freud im Schlafwagen?
+- Ein Mitreisender kam aus Versehen in sein Abteil.
+- Er begegnete dem Psychiater Jentsch im Schlafrock.
+* Er hielt sein eigenes Spiegelbild für einen Fremden.
+! "...und begriff erst dann, dass es sein eigenes Bild im Spiegel der Tür war."
+? Warum beschäftigt den Erzähler die Pause im letzten Satz des Kollegen?
+- Sie zeigt, dass dem Gast das Essen nicht geschmeckt hat.
+* Einen Moment lang konnte „unheimlich“ wörtlich gemeint sein.
+- Sie zeigt, dass der Gast das Wort noch nie gehört hatte.
+! "Es war unheimlich", sagte er, "schön." Without "schön" the word means uncanny; with it, just "very".
+==note==
+unheimlich before an adjective is an intensifier (unheimlich nett = really nice). Standing alone it is still uncanny, eerie: "Der Keller ist mir unheimlich."

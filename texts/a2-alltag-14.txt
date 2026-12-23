@@ -1,0 +1,84 @@
+title: Guten Morgen, gute Nacht
+title_en: Good morning, good night
+level: A2
+kind: knowledge
+intro: You were dead tired at seven. Why are you wide awake at eight, and what really helps?
+grammar: imperative with Sie · wenn · deshalb · comparatives
+---
+Es ist sieben Uhr morgens. || It is seven in the morning.
+Ihre Nachtschicht ist zu Ende, und Sie sind todmüde. || Your night shift is over, and you are dead tired.
+Um acht Uhr liegen Sie im Bett und sind plötzlich wach. || At eight you are lying in bed, and suddenly you are awake.
+Warum? || Why?
+
+In Ihrem Gehirn gibt es eine Uhr, und für sie ist Licht sehr wichtig. || There is a clock in your brain, and light is very important to it.
+Auf dem Weg nach Hause sehen Ihre Augen die Morgensonne. || On the way home your eyes see the morning sun.
+Die Uhr denkt: „Guten Morgen! Der Tag beginnt!“ || The clock thinks: "Good morning! The day is starting!"
+Deshalb schläft man am Tag kürzer und schlechter als in der Nacht. || That is why people sleep less and worse by day than at night.
+
+Ein paar Dinge helfen wirklich. || A few things really help.
+Machen Sie das Schlafzimmer dunkel, kühl und leise. || Make the bedroom dark, cool and quiet.
+Schalten Sie Ihr Handy aus. || Switch off your phone.
+Trinken Sie nach zwei Uhr nachts keinen Kaffee mehr. || Don't drink any more coffee after two in the morning.
+Nach fünf Stunden ist noch ungefähr die Hälfte vom Koffein im Körper. || After five hours about half of the caffeine is still in the body.
+Und fahren Sie nicht mit dem Auto, wenn Sie sehr müde sind. || And don't drive if you are very tired.
+Der Bus ist langsamer, aber sicherer. || The bus is slower, but safer.
+
+Nach der letzten Nachtschicht gibt es einen Trick. || After the last night shift there is a trick.
+Schlafen Sie am Vormittag nur ein paar Stunden. || Sleep only a few hours in the morning.
+Gehen Sie dann nach draußen ins Licht. || Then go outside into the light.
+Am Abend sind Sie müde und schlafen wieder zur normalen Zeit. || In the evening you are tired and sleep at the normal time again.
+
+Das alles hat die Wissenschaft gut untersucht. || Science has studied all this well.
+Nur für ein Problem gibt es noch keine Lösung. || There is only one problem without a solution so far.
+Es ist halb zehn, das Zimmer ist dunkel, und Sie schlafen endlich ein. || It is half past nine, the room is dark, and at last you fall asleep.
+Da beginnt Ihr Nachbar mit der Bohrmaschine. || That is when your neighbour starts with the drill.
+==words==
+die Nachtschicht, Nachtschichten | night shift
+zu Ende sein | to be over
+todmüde | dead tired
+plötzlich | suddenly
+wach | awake
+das Gehirn, Gehirne | brain
+das Licht | light
+wichtig | important
+der Weg, Wege | way
+deshalb | that is why
+kurz (kürzer) | short (shorter)
+das Ding, Dinge | thing
+dunkel | dark
+kühl | cool
+leise | quiet
+ausschalten (schalten … aus) | to switch off
+die Hälfte, Hälften | half
+das Koffein | caffeine
+der Körper, Körper | body
+sicher (sicherer) | safe (safer)
+der Vormittag, Vormittage | (late) morning
+nach draußen | outside (going out)
+die Wissenschaft, Wissenschaften | science
+untersuchen (hat untersucht) | to study, examine
+die Lösung, Lösungen | solution
+einschlafen (schlafen … ein) | to fall asleep
+der Nachbar, Nachbarn | neighbour
+die Bohrmaschine, Bohrmaschinen | drill
+==questions==
+? Warum ist man nach der Nachtschicht im Bett plötzlich wach?
+- Der Körper ist nicht müde genug.
+* Das Licht am Morgen macht die innere Uhr wach.
+- Das Bett ist am Tag zu warm.
+! „Auf dem Weg nach Hause sehen Ihre Augen die Morgensonne. Die Uhr denkt: Guten Morgen!“
+? Warum soll man spät in der Nacht keinen Kaffee trinken?
+- Kaffee macht am Morgen Hunger.
+- Kaffee hilft in der Nacht nicht.
+* Das Koffein bleibt noch lange im Körper.
+! „Nach fünf Stunden ist noch ungefähr die Hälfte vom Koffein im Körper.“
+? Was soll man nach der letzten Nachtschicht tun?
+* Kurz schlafen und dann ans Licht gehen
+- Bis zum Abend im Bett bleiben
+- Bis zum nächsten Tag gar nicht schlafen
+! „Schlafen Sie am Vormittag nur ein paar Stunden. Gehen Sie dann nach draußen ins Licht.“
+? Welches Problem kann die Wissenschaft nicht lösen?
+- Das helle Zimmer
+* Den lauten Nachbarn
+- Den langsamen Bus
+! „Da beginnt Ihr Nachbar mit der Bohrmaschine.“

@@ -1,0 +1,99 @@
+title: Die Treppe
+title_en: The stairs
+level: A2
+kind: hospital
+intro: The husband explains how she fell down the stairs; she only looks at the floor.
+grammar: Perfekt with haben and sein · dass · wenn
+---
+Frau Seidel ist am Abend mit ihrem Mann gekommen. || Mrs Seidel came in the evening with her husband.
+Ihr Handgelenk war dick und blau. || Her wrist was swollen and blue.
+
+„Sie ist die Treppe hinuntergefallen“, hat der Mann gesagt. || "She fell down the stairs," said the husband.
+
+Frau Seidel hat auf den Boden gesehen. || Mrs Seidel looked at the floor.
+
+„Ich untersuche alle Patienten allein“, habe ich gesagt. || "I examine all patients alone," I said.
+„Bitte warten Sie draußen.“ || "Please wait outside."
+
+Er wollte nicht, aber er ist gegangen. || He did not want to, but he went.
+Ich habe die Tür zugemacht und mich zu ihr gesetzt. || I closed the door and sat down with her.
+
+„Ich frage das viele Patientinnen: Sind Sie zu Hause sicher?“ || "I ask many patients this: are you safe at home?"
+
+Es war lange still. || It was quiet for a long time.
+
+„Wir wohnen im Erdgeschoss“, hat sie dann leise gesagt. || "We live on the ground floor," she then said quietly.
+„Wir haben keine Treppe.“ || "We have no stairs."
+
+„Danke, dass Sie mir das sagen“, habe ich geantwortet. || "Thank you for telling me that," I replied.
+„Sie sind nicht schuld. Sie müssen heute nichts entscheiden. || "It is not your fault. You don't have to decide anything today.
+Aber wenn Sie möchten, können Sie heute Nacht hierbleiben.“ || But if you like, you can stay here tonight."
+
+„Heute noch nicht“, hat sie gesagt. || "Not today," she said.
+
+Das Handgelenk war zum Glück nicht gebrochen. || Luckily the wrist was not broken.
+Ich habe alles genau aufgeschrieben. || I wrote everything down exactly.
+Dann habe ich ihr eine kleine Karte mit einer Nummer gegeben: 116 016. || Then I gave her a small card with a number: 116 016.
+
+„Das ist das Hilfetelefon für Frauen. || "That is the helpline for women.
+Sie können dort Tag und Nacht anrufen, und es kostet nichts.“ || You can call there day and night, and it costs nothing."
+
+Sie hat die Karte in ihren Schuh gelegt. || She put the card in her shoe.
+
+Drei Monate später hat im Nachtdienst mein Telefon geklingelt. || Three months later my phone rang on the night shift.
+Ich habe die Stimme sofort erkannt. || I recognised the voice at once.
+
+„Ich bin umgezogen“, hat sie gesagt. „Allein.“ || "I have moved," she said. "On my own."
+
+„Das freut mich sehr. Wie ist die Wohnung?“ || "I am very glad to hear that. What is the flat like?"
+
+„Schön“, hat Frau Seidel gesagt. „Dritter Stock. Mit Treppe.“ || "Lovely," said Mrs Seidel. "Third floor. With stairs."
+==words==
+das Handgelenk, Handgelenke | wrist
+dick | here: swollen
+die Treppe, Treppen | stairs
+hinunterfallen (ist hinuntergefallen) | to fall down
+der Boden, Böden | floor
+untersuchen | to examine
+allein | alone
+draußen | outside
+zumachen (zugemacht) | to close
+sich setzen (hat sich gesetzt) | to sit down
+sicher | safe
+still | quiet, silent
+das Erdgeschoss, Erdgeschosse | ground floor
+leise | quietly
+schuld sein (ist schuld) | to be to blame
+entscheiden | to decide
+hierbleiben | to stay here
+zum Glück | luckily
+gebrochen | broken
+genau | exactly
+aufschreiben (aufgeschrieben) | to write down
+das Hilfetelefon | helpline
+legen (gelegt) | to put, lay
+der Nachtdienst, Nachtdienste | night shift
+klingeln (geklingelt) | to ring
+die Stimme, Stimmen | voice
+erkennen (erkannt) | to recognise
+umziehen (ist umgezogen) | to move (house)
+Das freut mich. | I am glad to hear that.
+der Stock (im dritten Stock) | floor, storey
+==questions==
+? Warum muss der Mann draußen warten?
+- Das Zimmer ist für drei Personen zu klein.
+- Er hat im Zimmer zu laut gesprochen.
+* Frau Seidel soll ohne ihn sprechen können.
+! "Ich untersuche alle Patienten allein." Only then comes the question: "Sind Sie zu Hause sicher?"
+? Was sagt Frau Seidel mit dem Satz „Wir haben keine Treppe“?
+* Die Geschichte von ihrem Mann stimmt nicht.
+- Sie ist bei der Arbeit hinuntergefallen.
+- Sie möchte gern in ein Haus mit Treppe ziehen.
+! The husband said "Sie ist die Treppe hinuntergefallen", but they live "im Erdgeschoss".
+? Was ist drei Monate später anders?
+- Frau Seidel arbeitet jetzt beim Hilfetelefon.
+* Frau Seidel wohnt nicht mehr bei ihrem Mann.
+- Frau Seidel lebt mit ihrem Mann im dritten Stock.
+! "Ich bin umgezogen. Allein."
+==note==
+116 016 is the real German helpline for women affected by violence: free, anonymous, day and night, in many languages.

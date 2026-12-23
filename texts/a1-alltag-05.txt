@@ -1,0 +1,82 @@
+title: Der grüne Knopf
+title_en: The green button
+level: A1
+kind: funny
+intro: Thirty empty bottles, one hungry machine, two buttons.
+grammar: Akkusativ: den grünen Knopf · er, sie, es · Zahlen und Preise
+---
+In meiner Küche stehen dreißig leere Flaschen. || There are thirty empty bottles in my kitchen.
+Jede Flasche bringt 25 Cent. || Each bottle brings 25 cents.
+Zusammen sind das 7,50 Euro. || Together that is 7.50 euros.
+Heute bin ich reich. || Today I am rich.
+
+Der Automat steht hinten im Supermarkt. || The machine is at the back of the supermarket.
+Er hat ein Loch. Das ist sein Mund. || It has a hole. That is its mouth.
+Ich gebe ihm eine Flasche, und er frisst sie. || I give it a bottle and it eats it up.
+Er ist laut, und er hat großen Hunger. || It is loud and it is very hungry.
+
+Nur die letzte Flasche will er nicht. || The last bottle is the only one it doesn't want.
+Er gibt sie zurück. || It gives it back.
+Ich drehe sie um. Er gibt sie zurück. || I turn it round. It gives it back.
+Ich sage „bitte“. Jetzt nimmt er sie. || I say "please". Now it takes it.
+
+Fertig! Auf dem Bildschirm steht: 7,50 Euro. || Done! The screen says: 7.50 euros.
+Unten sind zwei Knöpfe, ein grüner und ein blauer. || Below there are two buttons, a green one and a blue one.
+Der Text ist lang und schwer. || The text is long and difficult.
+Hinter mir wartet schon eine Familie. || A family is already waiting behind me.
+Grün ist immer gut, denke ich. || Green is always good, I think.
+Ich drücke den grünen Knopf. || I press the green button.
+
+Der Automat ist kurz still. || The machine is silent for a moment.
+Dann lese ich: „Danke für Ihre Spende!“ || Then I read: "Thank you for your donation!"
+
+„Seht ihr, Kinder?“, sagt die Mutter hinter mir. || "You see, children?" says the mother behind me.
+„Das ist ein guter Mensch.“ || "That is a good person."
+==words==
+der Knopf, Knöpfe | button
+die Küche, Küchen | kitchen
+leer | empty
+die Flasche, Flaschen | bottle
+bringen (bringt) | to bring; here: be worth
+zusammen | together
+reich | rich
+der Automat, Automaten | machine
+hinten | at the back
+das Loch, Löcher | hole
+der Mund, Münder | mouth
+geben (ich gebe) | to give
+fressen (frisst) | to eat (said of animals)
+letzte | last
+wollen (er will) | to want
+zurückgeben (gibt zurück) | to give back
+umdrehen (ich drehe um) | to turn round
+fertig | done, finished
+der Bildschirm, Bildschirme | screen
+unten | below, at the bottom
+grün (ein grüner) | green
+blau (ein blauer) | blue
+schwer | difficult; heavy
+schon | already
+drücken (ich drücke) | to press
+kurz | for a moment; short
+die Spende, Spenden | donation
+seht ihr? | you see? (to several people you know)
+der Mensch, Menschen | person, human being
+==questions==
+? Wie viel Geld sind dreißig Flaschen?
+- 2,50 Euro
+- 25 Euro
+* 7,50 Euro
+! "Jede Flasche bringt 25 Cent. Zusammen sind das 7,50 Euro."
+? Warum drückt er den grünen Knopf?
+- Er möchte Geld spenden.
+* Er denkt: Grün ist richtig.
+- Die Mutter sagt es.
+! "Grün ist immer gut, denke ich." He doesn't understand the long text.
+? Wie viel Geld bekommt er am Ende?
+* Nichts
+- 7,50 Euro
+- 25 Cent
+! "Danke für Ihre Spende!" All of it went to charity.
+==note==
+The deposit is called "das Pfand". Most single-use bottles and cans carry 25 cents. Normally you press for a receipt, "der Bon", and get the money at the till. Many machines really do have a donation button.

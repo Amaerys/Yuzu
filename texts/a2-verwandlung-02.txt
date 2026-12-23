@@ -1,0 +1,98 @@
+title: Besuch aus der Firma
+title_en: A visit from the firm
+level: A2
+kind: classic
+series: Die Verwandlung (leicht erzählt)
+part: 2
+author: Franz Kafka
+year: 1915
+adapted: frei und gekürzt nacherzählt
+intro: Gregor is two hours late for work, and the firm has already sent someone.
+grammar: Präsens als Erzählzeit · Imperativ (Sie, du) · Dativ nach mit, bei, aus, von
+---
+Gregor will aufstehen, aber sein Körper macht nicht mit. || Gregor wants to get up, but his body will not cooperate.
+Der hintere Teil ist zu schwer, und um den Kopf hat er Angst. || The back part is too heavy, and he is afraid for his head.
+Um zehn nach sieben klingelt es an der Wohnungstür. || At ten past seven the doorbell of the flat rings.
+„Das ist jemand aus der Firma“, denkt Gregor. || "That's someone from the firm," thinks Gregor.
+Das Dienstmädchen öffnet, und Gregor erkennt sofort die Stimme. || The maid opens, and Gregor recognises the voice at once.
+Es ist der Prokurist persönlich. || It is the chief clerk in person.
+Man kommt einmal zu spät, und schon schickt die Firma den Prokuristen! || You are late once, and right away the firm sends the chief clerk!
+Vor Ärger fällt Gregor endlich aus dem Bett. || Out of sheer annoyance Gregor finally falls out of bed.
+
+„Da drin ist etwas gefallen“, sagt der Prokurist im Nebenzimmer. || "Something fell in there," says the chief clerk in the next room.
+
+„Er ist krank, glauben Sie mir“, sagt die Mutter. || "He is ill, believe me," says his mother.
+„Der Junge denkt doch immer nur an die Arbeit. || "The boy never thinks about anything but work.
+Am Abend sitzt er bei uns am Tisch und liest Fahrpläne.“ || In the evening he sits at the table with us and reads timetables."
+
+„Gregor, mach bitte die Tür auf“, sagt der Vater. || "Gregor, please open the door," says his father.
+
+„Nein“, sagt Gregor. Im anderen Zimmer weint die Schwester. || "No," says Gregor. In the other room his sister is crying.
+
+Jetzt wird der Prokurist laut. || Now the chief clerk raises his voice.
+„Herr Samsa, was ist los mit Ihnen? || "Mr Samsa, what is the matter with you?
+Sie machen Ihren Eltern große Sorgen. || You are causing your parents great worry.
+Auch Ihre Arbeit war in letzter Zeit nicht gut. || Your work has not been good lately, either.
+Ihre Stelle ist nicht so sicher, wie Sie denken!“ || Your position is not as secure as you think!"
+
+Da vergisst Gregor alles und redet sehr schnell. || At that, Gregor forgets everything and talks very fast.
+„Herr Prokurist, ich mache sofort auf! || "Sir, I'll open the door at once!
+Mir war nur ein bisschen schlecht, aber jetzt geht es mir wieder gut. || I just felt a little sick, but now I'm fine again.
+Ich nehme den Zug um acht. Bitte sagen Sie das dem Chef!“ || I'll take the train at eight. Please tell the boss that!"
+
+Draußen ist es kurz still. || Outside it is quiet for a moment.
+„Haben Sie ein Wort verstanden?“, fragt der Prokurist die Eltern. || "Did you understand a single word?" the chief clerk asks the parents.
+„Das war die Stimme von einem Tier.“ || "That was the voice of an animal."
+
+„Grete!“, ruft die Mutter. „Hol den Arzt!“ || "Grete!" calls the mother. "Get the doctor!"
+
+„Anna!“, ruft der Vater. „Hol einen Schlosser!“ || "Anna!" calls the father. "Get a locksmith!"
+
+Gregor ist jetzt viel ruhiger. || Gregor is much calmer now.
+Man versteht ihn nicht mehr, aber man will ihm helfen. || They no longer understand him, but they want to help him.
+Vom Arzt und vom Schlosser erwartet er sehr viel. || He expects a great deal of the doctor and the locksmith.
+Einen großen Unterschied sieht er zwischen den beiden nicht. || He does not see much of a difference between the two.
+==words==
+mitmachen (macht nicht mit) | to cooperate, join in
+der hintere Teil | the back part
+Angst haben um | to be afraid for
+klingeln (es klingelt) | to ring (the bell rings)
+das Dienstmädchen, Dienstmädchen | maid
+erkennen (erkennt) | to recognise
+der Prokurist, Prokuristen | chief clerk, senior manager who may sign for the firm
+persönlich | in person
+schicken (schickt) | to send
+der Ärger (vor Ärger) | annoyance (out of annoyance)
+das Nebenzimmer, Nebenzimmer | the next room
+der Fahrplan, Fahrpläne | timetable
+aufmachen (mach auf) | to open
+weinen (weint) | to cry
+Was ist los mit Ihnen? | What is the matter with you?
+die Sorge, Sorgen | worry
+in letzter Zeit | lately
+die Stelle, Stellen | job, position
+sicher | safe, secure
+reden (redet) | to talk
+mir ist schlecht (mir war schlecht) | I feel sick
+still | quiet
+holen (hol) | to fetch, get
+der Schlosser, Schlosser | locksmith
+ruhig (ruhiger) | calm (calmer)
+erwarten (erwartet) | to expect
+der Unterschied, Unterschiede | difference
+==questions==
+? Warum ärgert sich Gregor über den Besuch?
+- Der Prokurist kommt viel zu früh am Morgen.
+- Der Prokurist hat ihn aus dem Bett geholt.
+* Die Firma reagiert so stark auf eine kleine Verspätung.
+! "Man kommt einmal zu spät, und schon schickt die Firma den Prokuristen!"
+? Was passiert, als Gregor durch die Tür spricht?
+* Die anderen hören nur ein Tier.
+- Der Prokurist glaubt ihm sofort.
+- Die Eltern verstehen ihn, der Prokurist nicht.
+! The chief clerk says: "Das war die Stimme von einem Tier."
+? Was denkt Gregor über den Arzt und den Schlosser?
+- Er hat Angst, dass sie die Tür aufmachen.
+* Er hofft auf beide und findet sie fast gleich.
+- Er braucht nur den Arzt, nicht den Schlosser.
+! "Einen großen Unterschied sieht er zwischen den beiden nicht."

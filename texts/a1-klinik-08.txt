@@ -1,0 +1,90 @@
+title: Die kleine Dolmetscherin
+title_en: The little interpreter
+level: A1
+kind: hospital
+intro: The mother talks for a whole minute; her eight-year-old daughter translates it into two words.
+grammar: kein/keine · separable verbs · du and Sie
+---
+Frau Marin hat Schmerzen, aber sie spricht kein Deutsch. || Mrs Marin is in pain, but she doesn't speak German.
+Ihre Tochter Mila spricht Deutsch. || Her daughter Mila speaks German.
+Mila ist acht Jahre alt. || Mila is eight years old.
+
+„Wo tut es weh?“, frage ich. || "Where does it hurt?" I ask.
+
+Mila übersetzt. || Mila translates.
+Ihre Mutter antwortet lange, sehr lange. || Her mother answers for a long, long time.
+
+„Im Bauch“, sagt Mila. || "In the belly," says Mila.
+
+„Und was sagt sie noch?“ || "And what else does she say?"
+
+Mila sieht ihre Schuhe an. || Mila looks at her shoes.
+
+„Sie hat Angst“, sagt sie leise. || "She is afraid," she says quietly.
+„Aber ich darf das nicht sagen.“ || "But I'm not allowed to say that."
+
+Das ist keine Arbeit für ein Kind. || This is no job for a child.
+Ich hole das Telefon und rufe einen Dolmetscher an. || I get the phone and call an interpreter.
+
+„Mila, du machst das sehr gut“, sage ich. || "Mila, you are doing this very well," I say.
+„Aber jetzt hast du Pause.“ || "But now it's your break."
+
+Mila bekommt Saft, Papier und Stifte. || Mila gets juice, paper and pens.
+Sie malt ein Haus. || She draws a house.
+Ihre Mutter spricht, und der Dolmetscher übersetzt jeden Satz. || Her mother talks, and the interpreter translates every sentence.
+Endlich verstehe ich alles. || At last I understand everything.
+
+Dann hebt Mila den Kopf. || Then Mila raises her head.
+
+„Falsch“, sagt sie. || "Wrong," she says.
+
+Der Mann am Telefon ist kurz still. || The man on the phone is silent for a moment.
+
+„Das Kind hat recht“, sagt er. || "The child is right," he says.
+==words==
+der Schmerz, Schmerzen | pain
+sprechen (spricht) | to speak
+die Tochter, Töchter | daughter
+wehtun (tut weh) | to hurt
+übersetzen | to translate
+die Mutter, Mütter | mother
+antworten | to answer
+der Bauch, Bäuche | belly
+noch | here: else
+ansehen (sieht … an) | to look at
+die Angst, Ängste | fear
+leise | quietly
+dürfen (darf) | to be allowed to
+die Arbeit, Arbeiten | work
+holen | to fetch, get
+anrufen (rufe … an) | to phone
+der Dolmetscher, Dolmetscher | interpreter
+die Dolmetscherin, Dolmetscherinnen | (female) interpreter
+die Pause, Pausen | break
+der Saft, Säfte | juice
+der Stift, Stifte | pen, pencil
+malen | to draw, paint
+der Satz, Sätze | sentence
+endlich | at last
+heben (hebt) | to raise
+falsch | wrong
+kurz still | silent for a moment
+recht haben (hat recht) | to be right
+==questions==
+? Was sagt Mila am Anfang nicht?
+- Ihre Mutter spricht kein Deutsch.
+- Ihre Mutter hat Bauchschmerzen.
+* Ihre Mutter hat Angst.
+! Only when the doctor asks again does she say: "Sie hat Angst. Aber ich darf das nicht sagen."
+? Warum ruft der Arzt einen Dolmetscher an?
+- Mila spricht nicht gut Deutsch.
+* Ein Kind soll das nicht machen.
+- Mila möchte lieber nach Hause.
+! "Das ist keine Arbeit für ein Kind."
+? Was passiert am Ende?
+* Der Dolmetscher macht einen Fehler.
+- Mila macht einen großen Fehler.
+- Das Telefon geht plötzlich nicht mehr.
+! Mila says "Falsch", and the man admits: "Das Kind hat recht."
+==note==
+The doctor says "du" to the child and "Sie" to every adult.

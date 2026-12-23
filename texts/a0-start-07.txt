@@ -1,0 +1,65 @@
+title: Der Koffer
+title_en: The suitcase
+level: A1
+kind: funny
+series: Erste Texte
+part: 7
+intro: Ten black suitcases at the airport. Only one of them is yours.
+grammar: der → er · Ihr, Ihre · ich habe
+---
+Ich bin in Hamburg, am Flughafen. || I am in Hamburg, at the airport.
+Hier sind zehn Koffer. Alle sind schwarz. || Here are ten suitcases. All of them are black.
+Mein Koffer ist auch schwarz. || My suitcase is black too.
+Ich nehme einen. || I take one.
+
+Das Hotel ist klein, aber gut. || The hotel is small but good.
+Ich öffne den Koffer. || I open the suitcase.
+Da sind Schuhe. Sie sind rot. || There are shoes. They are red.
+Da ist ein Buch. Es ist auf Finnisch. || There is a book. It is in Finnish.
+Das ist nicht mein Koffer! || This is not my suitcase!
+
+Da klingelt mein Telefon. || Then my phone rings.
+
+„Guten Tag“, sagt eine Frau. „Ich habe Ihren Koffer.“ || "Hello," says a woman. "I have your suitcase."
+
+„Danke! Ist alles da?“ || "Thank you! Is everything there?"
+
+„Ja, alles“, sagt sie. || "Yes, everything," she says.
+„Aber haben Sie noch mehr Schokolade?“ || "But do you have any more chocolate?"
+==words==
+der Koffer, Koffer | suitcase
+der Flughafen, Flughäfen | airport
+zehn | ten
+alle | all (of them)
+schwarz | black
+nehmen (ich nehme) | to take
+klein | small
+aber | but
+öffnen (ich öffne) | to open
+der Schuh, Schuhe | shoe
+rot | red
+das Buch, Bücher | book
+auf Finnisch | in Finnish
+da | there; then
+klingeln (klingelt) | to ring
+das Telefon, Telefone | phone
+Ihr, Ihre, Ihren | your (polite)
+alles | everything
+noch mehr | even more, any more
+die Schokolade | chocolate
+==questions==
+? Warum nimmt er den falschen Koffer?
+- Der Koffer ist sehr klein.
+* Alle Koffer sind schwarz.
+- Sein Koffer ist rot.
+! "Hier sind zehn Koffer. Alle sind schwarz."
+? Was ist im falschen Koffer?
+- Schokolade und ein Telefon
+- Schwarze Schuhe
+* Rote Schuhe und ein Buch
+! "Da sind Schuhe. Sie sind rot. Da ist ein Buch."
+? Was ist mit der Schokolade?
+* Sie ist weg.
+- Sie ist kaputt.
+- Sie ist im Hotel.
+! "Haben Sie noch mehr Schokolade?" She would like more, so the first lot is gone (weg).

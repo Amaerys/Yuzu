@@ -1,0 +1,99 @@
+title: Drei Buchstaben
+title_en: Three letters
+level: B2
+kind: hospital
+intro: A plumber understands his heart at once, but he won't sign until he has read everything.
+grammar: passive with modal verbs · falls/sofern · Konjunktiv II
+---
+Herr Brandner war 61 und hatte vierzig Jahre lang Heizungen und Wasserrohre repariert. || Mr Brandner was 61 and had repaired heating systems and water pipes for forty years.
+Als ich mit dem Aufklärungsbogen ins Zimmer kam, setzte er seine Lesebrille auf wie jemand, der einen Kostenvoranschlag prüfen will. || When I came into the room with the consent form, he put on his reading glasses like someone about to check an estimate.
+
+„Sie haben seit Wochen Druck in der Brust, sobald Sie sich anstrengen, und das Belastungs-EKG war auffällig“, begann ich. || "For weeks you have had pressure in your chest whenever you exert yourself, and the exercise ECG was abnormal," I began.
+„Wir vermuten, dass mindestens ein Herzkranzgefäß verengt ist, und möchten das morgen mit einem Herzkatheter untersuchen.“ || "We suspect that at least one coronary artery is narrowed, and we would like to examine this tomorrow with a cardiac catheter."
+„Also ein verkalktes Rohr“, sagte er. || "So, a furred-up pipe," he said.
+„So ungefähr, nur dass man dieses Rohr nicht einfach austauschen kann.“ || "More or less, except that you can't simply replace this pipe."
+
+Ich erklärte ihm den Ablauf. || I explained the procedure to him.
+Nach einer örtlichen Betäubung werde ein dünner Schlauch über eine Arterie am Handgelenk, seltener in der Leiste, bis zum Herzen vorgeschoben. || After a local anaesthetic, I said, a thin tube is pushed forward to the heart through an artery in the wrist, less often in the groin.
+Dann werde Kontrastmittel gespritzt, damit man die Gefäße auf dem Röntgenbild erkennen könne. || Then contrast medium is injected so that the vessels can be seen on the X-ray.
+„Spüre ich das?“ || "Will I feel it?"
+„Vielleicht kurz ein Wärmegefühl; Sie sind die ganze Zeit wach und können jederzeit mit uns sprechen.“ || "Perhaps a brief feeling of warmth; you're awake the whole time and can talk to us at any moment."
+„Falls eine Engstelle gefunden wird, kann sie oft in derselben Sitzung mit einem Ballon geweitet und mit einem Stent offen gehalten werden.“ || "If a narrowing is found, it can often be widened with a balloon and held open with a stent in the same session."
+
+„Und was kann schiefgehen?“, fragte er. || "And what can go wrong?" he asked.
+Das ist der Moment, in dem man weder verharmlosen noch erschrecken darf. || That is the moment when you must neither play things down nor frighten people.
+„Am häufigsten ist ein Bluterguss an der Einstichstelle, und auch Herzrhythmusstörungen kommen vor“, sagte ich. || "The most common thing is a bruise where the needle goes in, and irregular heart rhythms also occur," I said.
+„Manche Menschen reagieren allergisch auf das Kontrastmittel, außerdem kann es die Nieren belasten, deshalb haben wir Ihre Werte geprüft.“ || "Some people have an allergic reaction to the contrast medium, and it can also strain the kidneys, which is why we've checked your values."
+„Sehr selten kommt es zu einem Herzinfarkt, einem Schlaganfall oder einer Verletzung, die sofort operiert werden muss, und in Einzelfällen verläuft so etwas tödlich.“ || "Very rarely there is a heart attack, a stroke or an injury that has to be operated on immediately, and in isolated cases something like that is fatal."
+
+Er nickte langsam. || He nodded slowly.
+„Und wenn ich Nein sage?“ || "And if I say no?"
+„Dann behandeln wir Sie mit Medikamenten weiter, und zur Beurteilung der Gefäße käme eventuell eine Computertomografie infrage.“ || "Then we carry on treating you with medication, and a CT scan might be an option for assessing the vessels."
+„Nur kann man dabei nichts reparieren, und bei Ihren Beschwerden halte ich den Katheter für sinnvoller.“ || "But nothing can be repaired that way, and with your symptoms I think the catheter makes more sense."
+„Sie müssen das nicht jetzt entscheiden, und Sie dürfen Ihre Einwilligung auch später noch zurückziehen.“ || "You don't have to decide now, and you may still withdraw your consent later."
+
+Herr Brandner nahm den Bogen und las. || Mr Brandner took the form and read.
+Er las jede Zeile, auch das Kleingedruckte, während mein Telefon zweimal klingelte. || He read every line, including the small print, while my phone rang twice.
+Ich hielt ihm den Kugelschreiber hin. || I held out the pen to him.
+„Das kann ich leider nicht unterschreiben“, sagte er. || "I'm afraid I can't sign this," he said.
+Innerlich begann ich schon, das ganze Gespräch noch einmal von vorn zu führen. || Inwardly I was already starting to have the whole conversation again from the beginning.
+„Haben Sie Angst?“, fragte ich vorsichtig. || "Are you afraid?" I asked carefully.
+„Natürlich, aber darum geht es nicht.“ || "Of course, but that's not the point."
+
+Er drehte den Bogen zu mir und legte den Finger ganz oben auf das Etikett. || He turned the form towards me and put his finger on the label at the very top.
+Dort stand: Brand, Heinz, geboren 1949. || It said: Brand, Heinz, born 1949.
+Herr Brand lag zwei Zimmer weiter und sollte am nächsten Morgen an der Hüfte operiert werden. || Mr Brand was two rooms further on and was due to have a hip operation the next morning.
+„Ich habe vierzig Jahre lang Rechnungen geschrieben“, sagte Herr Brandner freundlich. || "I wrote invoices for forty years," said Mr Brandner kindly.
+„Man liest immer zuerst, wer bezahlen soll.“ || "You always read first who is supposed to pay."
+==words==
+der Aufklärungsbogen, Aufklärungsbögen | consent information form
+der Kostenvoranschlag, Kostenvoranschläge | cost estimate
+sich anstrengen | to exert oneself
+das Belastungs-EKG, Belastungs-EKGs | exercise ECG
+das Herzkranzgefäß, Herzkranzgefäße | coronary artery
+verengt | narrowed
+der Herzkatheter, Herzkatheter | cardiac catheter
+verkalkt | calcified, furred up
+die örtliche Betäubung | local anaesthetic
+das Handgelenk, Handgelenke | wrist
+die Leiste, Leisten | groin
+vorschieben (vorgeschoben) | to push forward
+das Kontrastmittel, Kontrastmittel | contrast medium
+die Engstelle, Engstellen | narrow place, stenosis
+weiten | to widen
+schiefgehen | to go wrong
+verharmlosen | to play down
+der Bluterguss, Blutergüsse | bruise, haematoma
+die Einstichstelle, Einstichstellen | puncture site
+belasten | here: to put a strain on
+in Einzelfällen | in isolated cases
+tödlich verlaufen (verläuft) | to be fatal
+infrage kommen (käme infrage) | to be an option
+die Einwilligung, Einwilligungen | consent
+zurückziehen | to withdraw
+das Kleingedruckte | the small print
+hinhalten (hielt hin) | to hold out (to someone)
+das Etikett, Etiketten | label
+==questions==
+? Wie wird der Schlauch meistens ins Herz gebracht?
+- Durch eine Vene am Hals.
+* Durch eine Arterie am Handgelenk.
+- Durch eine Arterie in der Leiste.
+! "... über eine Arterie am Handgelenk, seltener in der Leiste". The groin is the less usual way.
+? Welcher Vorteil spricht laut der Erzählung für den Katheter?
+- Er ist völlig frei von Risiken.
+- Man braucht dabei kein Kontrastmittel.
+* Man kann eine Engstelle sofort behandeln.
+! "... kann sie oft in derselben Sitzung mit einem Ballon geweitet ... werden"; with the CT "kann man dabei nichts reparieren".
+? Warum unterschreibt Herr Brandner nicht?
+* Der Bogen gehört zu einem anderen Patienten.
+- Er hat zu große Angst vor dem Eingriff.
+- Er möchte lieber Medikamente nehmen.
+! "Dort stand: Brand, Heinz, geboren 1949."
+? Was vermutet der Erzähler zuerst, als Herr Brandner nicht unterschreibt?
+- Dass er den Fehler im Bogen entdeckt hat.
+* Dass er sich vor dem Eingriff fürchtet.
+- Dass er die kleine Schrift nicht lesen kann.
+! "'Haben Sie Angst?', fragte ich vorsichtig." The real reason comes only afterwards.
+==note==
+Doctors need "weder … noch" for good consent talks: weder verharmlosen noch erschrecken. In reported explanation the text uses Konjunktiv I: werde vorgeschoben, werde gespritzt.

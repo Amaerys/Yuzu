@@ -1,0 +1,104 @@
+title: Der Brief
+title_en: The letter
+level: A2
+kind: classic
+series: Stolz und Vorurteil (leicht erzählt)
+part: 11
+author: Jane Austen
+year: 1813
+adapted: frei und gekürzt nacherzählt
+intro: Darcy answers in writing, and Elizabeth reads the same pages again and again.
+grammar: Perfekt · modal verbs in the past · weil/dass clauses
+---
+Am nächsten Morgen wartet Darcy im Park auf Elizabeth. || The next morning Darcy is waiting for Elizabeth in the park.
+Er gibt ihr einen Brief. „Lesen Sie das, bitte.“ || He gives her a letter. "Please read this."
+Dann geht er sofort weg. Elizabeth liest: || Then he walks away at once. Elizabeth reads:
+
+„Haben Sie keine Angst, ich frage Sie nicht noch einmal. || "Don't be afraid, I am not going to ask you again.
+Aber Sie haben gestern zwei Dinge gesagt, und ich möchte antworten.“ || But yesterday you said two things, and I would like to answer."
+
+„Zuerst zu Ihrer Schwester Jane. || "First, about your sister Jane.
+Ich habe sie auf dem Ball lange beobachtet. || I watched her for a long time at the ball.
+Sie war freundlich und ruhig, wie zu allen Leuten. || She was friendly and calm, as she is with everyone.
+Ich habe gedacht, dass sie meinen Freund nicht liebt. || I thought that she did not love my friend.
+Vielleicht war das falsch. Dann tut es mir leid. || Perhaps that was wrong. If so, I am sorry.
+Auch Ihre Familie war ein Grund. || Your family was a reason too.
+Ihre Mutter war oft peinlich, Sie und Jane waren es nie.“ || Your mother was often embarrassing; you and Jane never were."
+
+„Nun zu Herrn Wickham. || "Now to Mr Wickham.
+Er wollte die Stelle als Pfarrer gar nicht haben. || He did not want the post as a clergyman at all.
+Er wollte lieber Geld, und ich habe ihm dreitausend Pfund gegeben. || He preferred to have money, and I gave him three thousand pounds.
+Nach drei Jahren war alles weg, und er wollte mehr. || After three years it was all gone, and he wanted more.
+Ich habe Nein gesagt.“ || I said no."
+
+„Danach hat er meine Schwester Georgiana getroffen. || "After that he met my sister Georgiana.
+Sie war erst fünfzehn, und sie hat viel Geld. || She was only fifteen, and she has a lot of money.
+Er wollte heimlich mit ihr weglaufen und sie heiraten. || He wanted to run away with her secretly and marry her.
+Zum Glück hat sie mir vorher alles erzählt.“ || Luckily she told me everything beforehand."
+
+„Das ist nicht wahr!“, ruft Elizabeth und steckt den Brief weg. || "That's not true!" cries Elizabeth and puts the letter away.
+Nach einer halben Minute nimmt sie ihn wieder aus der Tasche. || Half a minute later she takes it out of her pocket again.
+
+Sie denkt an den ersten Abend mit Wickham. || She thinks of the first evening with Wickham.
+Er hat einer fremden Frau sofort alles erzählt. Ist das normal? || He told a woman he didn't know everything at once. Is that normal?
+Er hatte „keine Angst“, aber zum Ball ist er nicht gekommen. || He was "not afraid", but he didn't come to the ball.
+Warum hat sie das nicht gemerkt? || Why didn't she notice that?
+
+Weil Wickham nett zu ihr war und weil Darcy unhöflich war. || Because Wickham was nice to her, and because Darcy was rude.
+Mehr Gründe hatte sie nicht. || She had no other reasons.
+„Der eine findet mich schön, also ist er gut“, denkt sie. || "One of them finds me pretty, so he is good," she thinks.
+„Der andere findet mich nicht schön genug, also ist er böse. || "The other finds me not pretty enough, so he is bad.
+Und ich habe immer über dumme Leute gelacht!“ || And I have always laughed at stupid people!"
+
+Zwei Stunden läuft Elizabeth durch den Park. || For two hours Elizabeth walks through the park.
+„Ich kenne die Menschen“, hat sie immer gesagt. || "I know people," she always used to say.
+Eine Person hat sie dabei vergessen: Elizabeth Bennet. || She forgot one person in all that: Elizabeth Bennet.
+==words==
+warten auf + Akkusativ (wartet) | to wait for
+weggehen (geht weg) | to walk away
+noch einmal | once more, again
+das Ding, Dinge | thing
+beobachten (beobachtet) | to watch, observe
+vielleicht | perhaps
+es tut mir leid | I'm sorry
+der Grund, Gründe | reason
+peinlich | embarrassing
+nun | now
+das Pfund, Pfund | pound (British money)
+weg sein (war weg) | to be gone
+erst fünfzehn | only fifteen
+treffen (getroffen) | to meet
+heimlich | secretly
+weglaufen | to run away
+zum Glück | luckily
+vorher | beforehand
+wahr | true
+wegstecken (steckt weg) | to put away
+die Tasche, Taschen | pocket, bag
+der eine … der andere | the one … the other
+böse | here: bad, evil
+lachen über + Akkusativ (gelacht) | to laugh at
+dabei | in doing so, in all that
+==questions==
+? Warum wollte Darcy nicht, dass Bingley Jane heiratet?
+- Jane war auf dem Ball unfreundlich zu ihm.
+- Bingley wollte lieber Georgiana heiraten.
+* Er hat geglaubt, dass Jane Bingley nicht liebt.
+! "Ich habe gedacht, dass sie meinen Freund nicht liebt." Her family was his second reason.
+? Was wollte Wickham wirklich von Georgiana?
+* Er wollte ihr Geld.
+- Er wollte eine Stelle.
+- Er wollte ihre Hilfe.
+! "Sie war erst fünfzehn, und sie hat viel Geld." Three thousand pounds were already gone.
+? Warum hat Elizabeth dem falschen Mann geglaubt?
+- Alle Leute in Meryton haben ihr das gesagt.
+* Er war nett zu ihr, und das hat ihr gereicht.
+- Sie hat Darcys Brief zu spät bekommen.
+! "Weil Wickham nett zu ihr war und weil Darcy unhöflich war. Mehr Gründe hatte sie nicht."
+? Was bedeutet der letzte Satz?
+- Elizabeth hat ihren eigenen Brief verloren.
+- Elizabeth hat ihre Schwester Jane vergessen.
+* Elizabeth hat sich selbst nicht gut gekannt.
+! "Eine Person hat sie dabei vergessen: Elizabeth Bennet."
+==note==
+"Der eine … der andere" is a handy way to compare two people. The letter in the novel is many pages long; here you get only its two main answers.

@@ -1,0 +1,85 @@
+title: Huhn mit Reis
+title_en: Chicken with rice
+level: A1
+kind: funny
+intro: Four guests are coming, dinner is in the oven, and the sofa is so soft.
+grammar: trennbare Verben (anrufen, aufmachen) · denn · war
+---
+Heute Abend kommen vier Gäste. || Four guests are coming this evening.
+Ich koche Huhn mit Reis, denn das ist einfach. || I am cooking chicken with rice, because that is easy.
+Meine Mutter macht das immer. || My mother always makes it.
+
+Das Huhn ist jetzt im Ofen. || The chicken is now in the oven.
+Es braucht eine Stunde. || It needs an hour.
+Ich hatte Nachtdienst und bin sehr müde. || I was on night duty and I am very tired.
+Nur fünf Minuten auf dem Sofa, denke ich. || Just five minutes on the sofa, I think.
+
+Piep! Piep! Piep! || Beep! Beep! Beep!
+Das ist der Rauchmelder. || That is the smoke alarm.
+Ich laufe in die Küche. Wo ist die Küche? || I run into the kitchen. Where is the kitchen?
+Ich sehe nur Rauch. || I can only see smoke.
+Schnell mache ich alle Fenster auf. || Quickly I open all the windows.
+Mein Nachbar sieht den Rauch und ruft die 112 an. || My neighbour sees the smoke and calls 112.
+
+Um sieben Uhr klingelt es. || At seven o'clock the doorbell rings.
+Da stehen meine vier Gäste. || There stand my four guests.
+Und da stehen vier Leute von der Feuerwehr. || And there stand four people from the fire brigade.
+
+Eine Frau mit Helm öffnet den Ofen. || A woman with a helmet opens the oven.
+Sie sieht etwas Kleines, Schwarzes. || She sees something small and black.
+„Was war das?“, fragt sie. || "What was that?" she asks.
+
+„Ein Huhn“, sage ich leise. || "A chicken," I say quietly.
+
+Wir bestellen Pizza für neun Personen. || We order pizza for nine people.
+Es ist ein schöner Abend. || It is a lovely evening.
+Nur die Chefin arbeitet noch. || Only the boss is still working.
+In ihrem Bericht steht: „Feuer: nein. Opfer: ein Huhn.“ || Her report says: "Fire: none. Victims: one chicken."
+==words==
+das Huhn, Hühner | chicken
+der Reis | rice
+der Gast, Gäste | guest
+kochen (ich koche) | to cook
+denn | because
+einfach | easy, simple
+der Ofen, Öfen | oven
+brauchen (braucht) | to need
+die Stunde, Stunden | hour
+der Nachtdienst, Nachtdienste | night duty
+müde | tired
+der Rauchmelder, Rauchmelder | smoke alarm
+die Küche, Küchen | kitchen
+der Rauch | smoke
+aufmachen (ich mache auf) | to open
+der Nachbar, Nachbarn | neighbour
+anrufen (ruft an) | to call, phone
+die 112 | emergency number for fire and ambulance
+es klingelt | the doorbell rings
+die Feuerwehr, Feuerwehren | fire brigade
+der Helm, Helme | helmet
+etwas Kleines, Schwarzes | something small and black
+leise | quiet, quietly
+bestellen (wir bestellen) | to order
+die Person, Personen | person
+die Chefin, Chefinnen | (female) boss
+der Bericht, Berichte | report
+das Feuer, Feuer | fire
+das Opfer, Opfer | victim
+==questions==
+? Warum ist das Huhn schwarz?
+- Der Ofen ist kaputt.
+- Es braucht nur fünf Minuten.
+* Der Koch schläft auf dem Sofa.
+! "Nur fünf Minuten auf dem Sofa, denke ich." It was much longer than that.
+? Wer ruft die Feuerwehr?
+- Die Gäste
+* Der Nachbar
+- Die Mutter
+! "Mein Nachbar sieht den Rauch und ruft die 112 an."
+? Wer isst am Ende Pizza?
+* Die Gäste und die Feuerwehr
+- Nur die vier Gäste
+- Nur die Feuerwehr
+! "Pizza für neun Personen": four guests, four firefighters and the cook.
+==note==
+"Anrufen" takes a direct object: Er ruft die 112 an, Er ruft mich an. Smoke alarms are required in homes everywhere in Germany.

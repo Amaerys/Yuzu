@@ -1,0 +1,73 @@
+title: Ein Schuh für die Hand
+title_en: A shoe for the hand
+level: A1
+kind: knowledge
+series: Erste Texte
+part: 10
+intro: German builds words like a child with blocks. Mostly it makes sense.
+grammar: lange Wörter · das letzte Wort gibt den Artikel · ist, sind
+---
+„Deutsch ist einfach“, sagt Tom. || "German is easy," says Tom.
+„Ein Haus für Kranke? Das ist ein Krankenhaus. || "A house for sick people? That is a hospital.
+Ein Schuh für die Hand? Das ist ein Handschuh. || A shoe for the hand? That is a glove.
+Ein kühler Schrank? Das ist ein Kühlschrank.“ || A cool cupboard? That is a fridge."
+
+„Und Zahnfleisch?“, frage ich. || "And tooth meat?" I ask.
+
+„Das ist im Mund“, sagt Tom. „Es ist rosa.“ || "That is in your mouth," says Tom. "It is pink."
+
+„Fleisch? Im Mund?“ || "Meat? In my mouth?"
+
+„Ja. Du hast auch Zahnfleisch.“ || "Yes. You have gums too."
+
+Ich lerne schnell. || I learn fast.
+Ich habe jetzt drei Seiten neue Wörter. || I now have three pages of new words.
+
+„Und das hier?“, frage ich. || "And this here?" I ask.
+„Das ist ein Handy. Das ist Englisch, oder?“ || "This is a mobile phone, a 'Handy'. That is English, right?"
+
+„Nein“, sagt Tom. „Das ist Deutsch. || "No," says Tom. "That is German.
+Nur die Deutschen sagen Handy.“ || Only the Germans say 'Handy'."
+==words==
+einfach | easy, simple
+für | for
+Kranke | sick people
+das Krankenhaus, Krankenhäuser | hospital
+der Schuh, Schuhe | shoe
+die Hand, Hände | hand
+der Handschuh, Handschuhe | glove
+der Schrank, Schränke | cupboard, wardrobe
+kühl (ein kühler Schrank) | cool
+der Kühlschrank, Kühlschränke | fridge
+der Zahn, Zähne | tooth
+das Fleisch | meat, flesh
+das Zahnfleisch | gums
+der Mund, Münder | mouth
+rosa | pink
+lernen (ich lerne) | to learn
+schnell | fast
+jetzt | now
+die Seite, Seiten | page; side
+das Wort, Wörter | word
+das Handy, Handys | mobile phone
+…, oder? | …, right?
+nur | only
+die Deutschen | the Germans
+==questions==
+? Was ist ein Handschuh?
+- Er ist für den Zahn.
+- Er ist für Kranke.
+* Er ist für die Hand.
+! "Ein Schuh für die Hand? Das ist ein Handschuh."
+? Wo ist das Zahnfleisch?
+- Im Kühlschrank
+* Im Mund
+- An der Hand
+! "Das ist im Mund." It is not food, it is your gums.
+? Was ist am Wort „Handy“ komisch?
+* Es ist Deutsch, nicht Englisch.
+- Es ist sehr lang.
+- Nur die Engländer sagen es so.
+! "Das ist Deutsch. Nur die Deutschen sagen Handy." In English it is a mobile or a cell phone.
+==note==
+In a long word the last part is the boss and gives the article: die Hand + der Schuh = der Handschuh. In fact other German speakers say "Handy" too, so Tom exaggerates a little.

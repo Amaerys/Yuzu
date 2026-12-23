@@ -1,0 +1,102 @@
+title: Sibirien
+title_en: Siberia
+level: B1
+kind: classic
+series: Schuld und Sühne (leicht erzählt)
+part: 20
+author: Fjodor Dostojewski
+year: 1866
+adapted: frei und gekürzt nacherzählt
+intro: He has confessed, but he is not sorry, and that is the last thing the prison has to cure.
+grammar: Präteritum · Passiv · Genitiv · obwohl, während, nachdem
+---
+Am Ufer eines breiten, einsamen Flusses in Sibirien stand eine Festung, und in der Festung war ein Gefängnis. || On the bank of a wide, lonely river in Siberia stood a fortress, and in the fortress was a prison.
+Dort lebte seit neun Monaten der Gefangene Rodion Raskolnikow. || For nine months the prisoner Rodion Raskolnikow had been living there.
+
+Vor Gericht hatte er nichts verschwiegen. || In court he had concealed nothing.
+Die Richter wunderten sich, dass er das gestohlene Geld nie gezählt hatte. || The judges were surprised that he had never counted the stolen money.
+Weil er sich selbst gestellt hatte, bekam er nur acht Jahre. || Because he had given himself up, he got only eight years.
+Porfiri hielt sein Wort und erzählte niemandem, wie viel er schon gewusst hatte. || Porfiri kept his word and told no one how much he had already known.
+
+Dunja heiratete Rasumichin. || Dunja married Rasumichin.
+Der Mutter sagte man, dass Rodja auf einer langen Reise war. || The mother was told that Rodja was on a long journey.
+Sie tat so, als würde sie es glauben, aber im Fieber sprach sie Worte, die das Gegenteil bewiesen. || She pretended to believe it, but in her fever she spoke words that proved the opposite.
+Zwei Wochen später war sie tot. || Two weeks later she was dead.
+
+Sonja war ihm nach Sibirien gefolgt und nähte für die Leute in der Stadt. || Sonja had followed him to Siberia and sewed for the people in the town.
+Jeden Tag stand sie am Tor, und er begrüßte sie kalt, fast ärgerlich. || Every day she stood at the gate, and he greeted her coldly, almost with annoyance.
+Er schämte sich vor ihr, aber nicht wegen der Tat. || He was ashamed in front of her, but not because of what he had done.
+„Warum war meine Idee dümmer als andere?“, fragte er sich. „Mein Verbrechen war nur, dass ich es nicht ertragen habe.“ || "Why was my idea more stupid than others?" he asked himself. "My only crime was that I couldn't bear it."
+
+Die anderen Gefangenen hassten ihn, obwohl er ihnen nichts getan hatte. || The other prisoners hated him although he had done nothing to them.
+„Du bist ein feiner Herr“, sagten sie. „Mit einer Axt herumzulaufen, das passt nicht zu dir.“ || "You're a fine gentleman," they said. "Running around with an axe doesn't suit you."
+Sonja aber liebten sie alle, und keiner konnte erklären, warum. || But Sonja they all loved, and nobody could explain why.
+„Mütterchen“, riefen die groben Männer und nahmen ihre Mützen ab, wenn sie vorbeiging. || "Little mother," the rough men called and took off their caps when she walked past.
+
+Im Frühling wurde er krank und träumte von einer Seuche, die durch die ganze Welt zog. || In spring he fell ill and dreamed of a plague that travelled through the whole world.
+Wer sie bekam, wurde verrückt und hielt sich für klüger als alle anderen. || Whoever caught it went mad and considered himself cleverer than everybody else.
+Jeder glaubte, dass nur er allein die Wahrheit kannte, und so töteten sie einander, bis fast niemand übrig war. || Everyone believed that he alone knew the truth, and so they killed one another until hardly anybody was left.
+
+Als er wieder gesund war, kam Sonja mehrere Tage nicht. || When he was well again, Sonja did not come for several days.
+„Ich bin nur erkältet“, schrieb sie ihm, „es ist nicht schlimm.“ || "I only have a cold," she wrote to him, "it's nothing serious."
+Beim Lesen schlug sein Herz so stark, dass es wehtat. || As he read, his heart beat so hard that it hurt.
+
+An einem warmen Morgen saß er am Fluss auf einem Balken und machte eine Pause von der Arbeit. || One warm morning he was sitting on a beam by the river, taking a break from work.
+Am anderen Ufer lagen die Zelte freier Menschen in der Sonne. || On the other bank the tents of free people lay in the sun.
+Da saß Sonja neben ihm, blass und mager, und gab ihm schüchtern die Hand. || Then Sonja was sitting beside him, pale and thin, and shyly gave him her hand.
+Sonst nahm er sie immer nur widerwillig, aber diesmal ließ er sie nicht los. || Usually he only ever took it reluctantly, but this time he did not let go.
+Er wusste selbst nicht, wie es geschah: Er lag vor ihr, umarmte ihre Knie und weinte. || He did not know himself how it happened: he was lying before her, embracing her knees and weeping.
+Zuerst erschrak sie, doch dann verstand sie, dass er sie liebte. || At first she was frightened, but then she understood that he loved her.
+
+Am Abend lag Sonjas Neues Testament, das Buch von Lisaweta, unter seinem Kissen. || That evening Sonja's New Testament, the book from Lisaweta, lay under his pillow.
+Er hatte es noch nie geöffnet, und er öffnete es auch jetzt nicht. || He had never opened it, and he did not open it now, either.
+Sieben Jahre blieben ihnen noch, nur sieben Jahre. || They still had seven years to go, only seven years.
+An diesem Abend war er glücklich, und zum ersten Mal fragte er nicht, ob er das Recht dazu hatte. || That evening he was happy, and for the first time he did not ask whether he had the right to be.
+==words==
+das Ufer, - | (river) bank
+einsam | lonely
+die Festung, Festungen | fortress
+der Gefangene, Gefangenen | prisoner
+das Gericht, Gerichte | court
+verschweigen (verschwiegen) | to conceal, to keep quiet about
+sich wundern | to be surprised
+sich stellen (hatte sich gestellt) | to give oneself up
+sein Wort halten (hielt) | to keep one's word
+so tun, als ob … (tat so, als …) | to pretend that …
+das Gegenteil, Gegenteile | opposite
+ertragen | to bear
+das passt nicht zu dir | that doesn't suit you
+Mütterchen | little mother (affectionate)
+grob | rough, coarse
+die Mütze, Mützen | cap
+die Seuche, Seuchen | plague, epidemic
+übrig sein | to be left (over)
+erkältet sein | to have a cold
+der Balken, - | beam (of wood)
+das Zelt, Zelte | tent
+schüchtern | shy(ly)
+widerwillig | reluctant(ly)
+geschehen (geschah) | to happen
+==questions==
+? Was hält Raskolnikow im Gefängnis zuerst für seinen Fehler?
+* Dass er zu schwach für seine Tat war.
+- Dass er zwei unschuldige Menschen getötet hat.
+- Dass er Porfiri zu früh vertraut hat.
+! "Mein Verbrechen war nur, dass ich es nicht ertragen habe." He still regrets only his weakness.
+? Was hat der Traum von der Seuche mit ihm zu tun?
+- Er hat Angst, dass Sonja im Fieber stirbt.
+- Er will den kranken Gefangenen helfen.
+* Er sieht seine eigene Theorie bei allen Menschen.
+! "Jeder glaubte, dass nur er allein die Wahrheit kannte, und so töteten sie einander."
+? Woran sieht man, dass sich am Fluss etwas verändert?
+- Er spricht endlich über seine tote Mutter.
+* Er lässt Sonjas Hand zum ersten Mal nicht los.
+- Er liest ihr aus dem Neuen Testament vor.
+! "Sonst nahm er sie immer nur widerwillig, aber diesmal ließ er sie nicht los."
+? Was ist am letzten Satz neu?
+* Er lebt, ohne vorher nach einem Recht zu fragen.
+- Er hofft, dass er früher nach Hause darf.
+- Er ist sicher, dass er Glück verdient hat.
+! The whole crime began with "ob ich das Recht habe". Now, for the first time, he does not ask.
+==note==
+Dostoevsky ends with a longer epilogue and says that Raskolnikow's new life would be another story. The last sentence here is this retelling's own.

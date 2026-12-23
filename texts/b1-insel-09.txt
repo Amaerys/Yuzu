@@ -1,0 +1,92 @@
+title: Der rechte Schuh
+title_en: The right shoe
+level: B1
+kind: mystery
+series: Die Insel ohne Uhren
+part: 9
+intro: At half past two in the morning it is far too quiet, and the doctor finally reads the sheet he should have read on Tuesday.
+grammar: als + Konjunktiv II · Plusquamperfekt · dürfen im Passiv · Genitiv
+---
+Um halb drei wachte ich auf, weil es zu still war. || At half past two I woke up because it was too quiet.
+Onno schnarchte nicht mehr, kein Kind hustete, und nur der Motor brummte gleichmäßig unter uns. || Onno was no longer snoring, no child was coughing, and only the engine hummed steadily beneath us.
+Mein Kopf tat weh, als hätte jemand einen Nagel hineingeschlagen. || My head hurt as if somebody had driven a nail into it.
+Ich gab dem Punsch die Schuld, so wie ich am Mittwoch dem Wetter die Schuld gegeben hatte. || I blamed the punch, just as I had blamed the weather on Wednesday.
+
+Ich stand auf, um eine Tablette zu holen, und musste mich dabei an der Wand festhalten. || I got up to fetch a tablet and had to hold on to the wall as I did so.
+Es roch nach Motor, aber das tat es immer, wenn der Generator lief. || It smelled of engine, but it always did when the generator was running.
+Im Regal vor der Praxis standen unsere Schuhe, siebenundzwanzig Paar und eins. || On the shelf outside the practice stood our shoes, twenty-seven pairs and one.
+Vielleicht war ich einfach zu müde, um noch höflich zu sein. || Perhaps I was simply too tired to go on being polite.
+Ich griff in den rechten Schuh. || I reached into the right shoe.
+
+Das weiße Blatt war ein Brief, den der Schornsteinfeger Ende November an die Gemeinde geschrieben hatte. || The white sheet was a letter that the chimney sweep had written to the local council at the end of November.
+Ich las ihn dreimal, weil die Wörter nicht stillstehen wollten. || I read it three times, because the words would not stand still.
+„Das Abgasrohr des Generators ist durchgerostet, und die Abgase können in das Gebäude gelangen.“ || "The exhaust pipe of the generator has rusted through, and the exhaust fumes can get into the building."
+„Es besteht Lebensgefahr durch Kohlenmonoxid.“ || "There is a danger to life from carbon monoxide."
+„Der Motor darf ab sofort nicht mehr benutzt werden.“ || "With immediate effect the engine must not be used any more."
+Darunter stand in schöner blauer Schrift: Nach den Feiertagen erledigen. A. C. || Below it, in beautiful blue handwriting, it said: Deal with after the holidays. A. C.
+
+Dr. Vries hatte den Brief wahrscheinlich nicht einmal gelesen. || Dr Vries had probably not even read the letter.
+Er hatte nasse Schuhe gehabt und das nächste trockene Papier genommen, das neben dem Ofen lag. || He had had wet shoes and had taken the nearest dry paper that lay beside the stove.
+
+Kohlenmonoxid sieht man nicht, man riecht es nicht, und es macht müde, bevor es tötet. || You cannot see carbon monoxide, you cannot smell it, and it makes you tired before it kills.
+Auf einmal passten alle Teile zusammen. || All at once every piece fitted together.
+Der Hund, der draußen gewesen war, hatte recht gehabt, und der Arzt nicht. || The dog, who had been outside, had been right, and the doctor had not.
+Auch Frau Folkerts war vergiftet worden. || Mrs Folkerts, too, had been poisoned.
+Manche Menschen, die dieses Gas überleben, fühlen sich wieder gesund und verlieren erst Wochen später ihr Gedächtnis. || Some people who survive this gas feel well again and only lose their memory weeks later.
+
+Und meine perfekten achtundneunzig Prozent waren wertlos gewesen. || And my perfect ninety-eight per cent had been worthless.
+Das Gas setzt sich im Blut auf den Platz, der für den Sauerstoff bestimmt ist. || In the blood the gas sits down in the place that is meant for oxygen.
+Das kleine Gerät am Finger kann die beiden nicht unterscheiden. || The little device on the finger cannot tell the two apart.
+Das lernt jeder Student. || Every student learns that.
+Ich hatte es gewusst, aber ich hatte nicht daran gedacht. || I had known it, but I had not thought of it.
+
+Ich wollte rennen, doch meine Beine waren so langsam wie in einem Traum. || I wanted to run, but my legs were as slow as in a dream.
+In diesem Moment begann in der Teeküche etwas zu piepen, viermal kurz, dann eine Pause, dann wieder viermal. || At that moment something began to beep in the little kitchen, four short beeps, then a pause, then four again.
+Auf dem Regal blinkte das weiße Gerät, das Dr. Vries bestellt hatte. || On the shelf the white device that Dr Vries had ordered was flashing.
+Er hatte also doch etwas geahnt. || So he had suspected something after all.
+Es war kein Rauchmelder. || It was not a smoke alarm.
+Es kam sechs Wochen zu spät und für uns gerade noch rechtzeitig. || It came six weeks too late, and for us only just in time.
+==words==
+schnarchen (schnarchte) | to snore
+gleichmäßig | steady, steadily
+der Nagel, Nägel | nail
+hineinschlagen (hineingeschlagen) | to drive in, hammer in
+der Schornsteinfeger, Schornsteinfeger | chimney sweep (in Germany also inspects heating and exhaust systems)
+die Gemeinde, Gemeinden | municipality, local council
+das Abgasrohr, Abgasrohre | exhaust pipe
+das Abgas, Abgase | exhaust gas, fumes
+durchrosten (durchgerostet) | to rust through
+gelangen in | to get into, reach
+das Kohlenmonoxid | carbon monoxide
+ab sofort | with immediate effect
+der Feiertag, Feiertage | public holiday
+erledigen | to deal with, get done
+zusammenpassen (passten zusammen) | to fit together
+vergiften (vergiftet) | to poison
+überleben | to survive
+das Gedächtnis | memory
+wertlos | worthless
+bestimmt für | meant for
+unterscheiden | to distinguish, tell apart
+piepen | to beep
+blinken (blinkte) | to flash
+ahnen (geahnt) | to suspect, sense
+gerade noch rechtzeitig | only just in time
+==questions==
+? Was beweist die blaue Schrift auf dem Brief?
+- Der Schornsteinfeger hat das Rohr schon repariert.
+* Antje Cornelius kannte die Gefahr schon vor dem Nikolausabend.
+- Dr. Vries wollte nach den Feiertagen verreisen.
+! "Nach den Feiertagen erledigen. A. C." The mayor had read the warning and put it off.
+? Warum waren die „98 Prozent“ bei Jelto wertlos?
+- Das Gerät war alt und hatte eine leere Batterie.
+- Bei Kindern zeigt das Gerät immer zu hohe Zahlen.
+* Das Gerät hält Kohlenmonoxid im Blut für Sauerstoff.
+! "Das kleine Gerät am Finger kann die beiden nicht unterscheiden."
+? Wie kam der Brief wohl in den Schuh?
+* Dr. Vries brauchte trockenes Papier und nahm das nächste Blatt.
+- Wiebke versteckte ihn dort für den neuen Arzt.
+- Die Bürgermeisterin wollte ihn dort verschwinden lassen.
+! "Er hatte nasse Schuhe gehabt und das nächste trockene Papier genommen ..."
+==note==
+This is real medicine: a standard pulse oximeter cannot tell carbon monoxide from oxygen and reads falsely normal, so the test you need is a blood gas analysis (Blutgasanalyse, BGA) that measures COHb. Some patients develop memory and movement problems 2 to 40 days after they seemed to have recovered (delayed neurological sequelae).

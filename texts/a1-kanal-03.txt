@@ -1,0 +1,95 @@
+title: Apfelkuchen
+title_en: Apple cake
+level: A1
+kind: mystery
+series: Das Haus am Kanal
+part: 3
+intro: The neighbour brings a warm cake, and a man on a boat has one short piece of advice.
+grammar: accusative (den Kuchen, einen Baum) · imperative (Iss!)
+---
+Am Morgen scheint die Sonne. || In the morning the sun is shining.
+Das Haus ist hell und freundlich. || The house is bright and friendly.
+Dann klopft es an der Tür. || Then there is a knock at the door.
+
+„Guten Morgen, Kind!“ Gerda lächelt. || "Good morning, child!" Gerda smiles.
+„Hier ist Apfelkuchen für dich. || "Here is some apple cake for you.
+Die Äpfel sind aus Ilses Garten.“ || The apples are from Ilse's garden."
+
+Der Kuchen ist warm und süß. || The cake is warm and sweet.
+Nora isst zwei Stücke. Gerda isst nichts. || Nora eats two pieces. Gerda eats nothing.
+
+„Iss, Kind, iss! || "Eat, child, eat!
+Ich backe jeden Tag einen Kuchen.“ || I bake a cake every day."
+
+Später geht Nora in den Garten. || Later Nora goes into the garden.
+Da steht nur ein Baum, ein alter Apfelbaum. || There is only one tree there, an old apple tree.
+Am Baum hängt ein kleines Schild. || A small sign is hanging on the tree.
+Nora liest: „März 1979“. || Nora reads: "March 1979".
+Da steht kein Name. || There is no name on it.
+
+Nora geht in die Stadt und kauft Brot. || Nora walks into town and buys bread.
+Nach fünf Minuten ist sie am Bahnhof. || After five minutes she is at the station.
+Nur fünf Minuten! || Only five minutes!
+Aber mit Gerda dauert der Weg eine halbe Stunde. || But with Gerda the walk takes half an hour.
+Warum? || Why?
+
+Am Kanal liegt ein altes Boot. || There is an old boat on the canal.
+Ein großer, dünner Mann sitzt dort und raucht. || A tall, thin man is sitting there, smoking.
+Er lächelt nicht. || He does not smile.
+
+„Du wohnst im Haus von Ilse“, sagt er. || "You are living in Ilse's house," he says.
+
+„Ja“, sagt Nora. „Ich bin Nora.“ || "Yes," says Nora. "I'm Nora."
+
+Der Mann sieht auf das Wasser. || The man looks at the water.
+
+„Iss den Kuchen nicht“, sagt er. || "Don't eat the cake," he says.
+==words==
+scheinen | to shine
+die Sonne, Sonnen | sun
+hell | bright
+freundlich | friendly
+klopfen (es klopft) | to knock (there is a knock)
+der Apfel, Äpfel | apple
+der Kuchen, Kuchen | cake
+der Garten, Gärten | garden
+süß | sweet
+das Stück, Stücke | piece
+nichts | nothing
+essen (isst, iss!) | to eat
+backen | to bake
+jeden Tag | every day
+später | later
+der Baum, Bäume | tree
+hängen | to hang
+das Schild, Schilder | sign, small plate with writing
+der März | March
+da steht | it says, there is written
+die Stadt, Städte | town, city
+kaufen | to buy
+dauern | to take (time)
+der Weg, Wege | way, path
+eine halbe Stunde | half an hour
+das Boot, Boote | boat
+dünn | thin
+rauchen | to smoke
+wohnen | to live (in a place)
+sehen auf (sieht auf) | to look at
+==questions==
+? Woher kommen die Äpfel?
+- aus der Stadt
+* aus Ilses Garten
+- aus Gerdas Garten
+! "Die Äpfel sind aus Ilses Garten." Gerda says it herself.
+? Was findet Nora in der Stadt komisch?
+- Der Bahnhof ist zu.
+- Das Brot ist sehr alt.
+* Der Weg ist sehr kurz.
+! "Nur fünf Minuten! Aber mit Gerda dauert der Weg eine halbe Stunde." So Gerda took her time that night.
+? Was sagt der Mann am Kanal?
+* Nora soll den Kuchen nicht essen.
+- Nora soll mehr Kuchen essen.
+- Nora soll einen Kuchen backen.
+! "Iss den Kuchen nicht." A negative command: nicht comes at the end.
+==note==
+"Da steht …" literally means "there stands", but with writing it means "it says".

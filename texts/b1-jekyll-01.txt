@@ -1,0 +1,102 @@
+title: Die Tür
+title_en: The door
+level: B1
+kind: classic
+series: Dr. Jekyll und Mr. Hyde (leicht erzählt)
+part: 1
+author: Robert Louis Stevenson
+year: 1886
+adapted: frei und gekürzt nacherzählt
+intro: A shabby door in a pretty London street, a trampled child, and a cheque signed by the wrong man.
+grammar: Präteritum · relative clauses · während · so … dass
+---
+Mr. Utterson war Anwalt in London, ein stiller Mann, der selten lachte. || Mr Utterson was a lawyer in London, a quiet man who rarely laughed.
+Trotzdem mochten ihn seine Freunde, denn er konnte zuhören und verurteilte niemanden. || His friends liked him all the same, because he could listen and condemned no one.
+Jeden Sonntag ging er mit seinem Verwandten Richard Enfield spazieren, und oft sagten beide kein Wort. || Every Sunday he went for a walk with his relative Richard Enfield, and often neither of them said a word.
+
+An einem dieser Sonntage kamen sie durch eine kleine Straße mit hübschen Geschäften. || On one of these Sundays they came through a little street with pretty shops.
+Nur ein Haus passte nicht dazu. || Only one house did not fit in.
+Es hatte kein einziges Fenster zur Straße, und seine schmutzige Tür hatte weder Klingel noch Namen. || It did not have a single window onto the street, and its dirty door had neither a bell nor a name.
+Enfield blieb stehen und zeigte mit seinem Stock darauf. || Enfield stopped and pointed at it with his stick.
+
+„Diese Tür gehört für mich zu einer sehr seltsamen Geschichte“, sagte er. || "For me, this door belongs to a very strange story," he said.
+
+„Erzähl“, sagte Utterson, und seine Stimme klang plötzlich anders. || "Tell me," said Utterson, and his voice suddenly sounded different.
+
+„Es war drei Uhr in einer schwarzen Winternacht, und ich war auf dem Weg nach Hause. || "It was three o'clock on a black winter night, and I was on my way home.
+Die Straßen waren so leer, dass ich mir fast einen Polizisten wünschte. || The streets were so empty that I almost wished for a policeman.
+Da sah ich einen kleinen Mann, der sehr schnell ging, und ein Mädchen, das um die Ecke rannte. || Then I saw a small man who was walking very fast, and a girl who was running round the corner.
+Die beiden stießen zusammen, und das Kind fiel hin. || The two collided, and the child fell down.
+Und dann trat der Mann einfach auf das Kind und ging weiter, während es schrie.“ || And then the man simply stepped on the child and walked on while she screamed."
+
+„Was hast du getan?“, fragte Utterson. || "What did you do?" asked Utterson.
+
+„Ich lief ihm nach, packte ihn am Kragen und brachte ihn zurück. || "I ran after him, grabbed him by the collar and brought him back.
+Er wehrte sich nicht, aber bei seinem Blick brach mir der Schweiß aus. || He did not resist, but the look he gave me made me break out in a sweat.
+Inzwischen waren die Eltern des Mädchens da, und auch ein Arzt. || By now the girl's parents were there, and a doctor too.
+Das Kind war nicht schwer verletzt, aber wir alle hassten diesen Mann sofort. || The child was not badly hurt, but we all hated this man at once.
+Sogar der ruhige Arzt sah aus, als ob er ihn am liebsten töten würde. || Even the calm doctor looked as if he would have liked nothing better than to kill him.
+
+Wir verlangten hundert Pfund für die Familie, sonst würde bald ganz London seinen Namen kennen. || We demanded a hundred pounds for the family, otherwise all of London would soon know his name.
+Da führte er uns zu genau dieser Tür, zog einen Schlüssel aus der Tasche und ging hinein. || Then he led us to this very door, took a key out of his pocket and went in.
+Kurz darauf kam er mit zehn Pfund in Gold und einem Scheck zurück. || Shortly afterwards he came back with ten pounds in gold and a cheque.
+Aber den Scheck hatte ein anderer unterschrieben, ein bekannter Mann mit dem besten Ruf. || But the cheque had been signed by someone else, a well-known man with the best of reputations.
+Ich hielt ihn für eine Fälschung, doch am Morgen zahlte die Bank ohne Probleme.“ || I took it for a forgery, but in the morning the bank paid without any trouble."
+
+„Weißt du, wie der kleine Mann heißt?“, fragte Utterson leise. || "Do you know what the little man is called?" asked Utterson quietly.
+
+„Er heißt Hyde. Mit seinem Aussehen stimmt etwas nicht, aber ich könnte dir nicht sagen, was.“ || "His name is Hyde. There is something wrong with his appearance, but I couldn't tell you what."
+
+Utterson ging eine Weile schweigend neben ihm her. || Utterson walked beside him in silence for a while.
+„Und du bist sicher, dass er einen Schlüssel hatte?“ || "And you are sure that he had a key?"
+
+„Er hat ihn immer noch“, antwortete Enfield. „Ich habe ihn erst letzte Woche damit gesehen.“ || "He still has it," answered Enfield. "I saw him with it only last week."
+
+„Ich frage dich nicht nach dem Namen auf dem Scheck“, sagte Utterson schließlich. || "I am not asking you for the name on the cheque," said Utterson at last.
+„Ich kenne ihn nämlich schon.“ || "You see, I already know it."
+==words==
+der Anwalt, Anwälte | lawyer
+verurteilen | to condemn, judge
+der Verwandte, Verwandten | relative
+dazupassen (passte dazu) | to fit in, match
+weder … noch | neither … nor
+der Stock, Stöcke | stick, cane
+seltsam | strange
+zusammenstoßen (stießen zusammen) | to collide
+hinfallen (fiel hin) | to fall down
+treten (trat) | to step, tread
+schreien (schrie) | to scream
+packen | to grab
+der Kragen, Kragen | collar
+sich wehren | to resist, defend oneself
+mir bricht der Schweiß aus (brach aus) | I break out in a sweat
+hassen | to hate
+am liebsten | best of all, most gladly
+verlangen | to demand
+der Scheck, Schecks | cheque
+unterschreiben (hatte unterschrieben) | to sign
+der Ruf | reputation
+halten für (hielt für) | to take for, consider to be
+die Fälschung, Fälschungen | forgery
+das Aussehen | appearance, looks
+etwas stimmt nicht | something is wrong
+schweigend | in silence
+nämlich | you see, namely (gives a reason)
+==questions==
+? Warum brachte Enfield den kleinen Mann zurück?
+- Weil er ihm Geld gestohlen hatte.
+* Weil er ein Kind verletzt hatte.
+- Weil er seinen Schlüssel verloren hatte.
+! "Und dann trat der Mann einfach auf das Kind und ging weiter": he trampled a child and simply walked on.
+? Was war an dem Scheck seltsam?
+- Die Bank wollte am Morgen nichts zahlen.
+- Er war über eine viel zu kleine Summe.
+* Er trug den Namen eines angesehenen Mannes.
+! "Aber den Scheck hatte ein anderer unterschrieben, ein bekannter Mann mit dem besten Ruf." The cheque was real, but the name did not fit a man like Hyde.
+? Warum fragt Utterson nicht nach dem Namen auf dem Scheck?
+* Er weiß längst, wer der Mann ist.
+- Er glaubt die ganze Geschichte nicht.
+- Er findet den Namen nicht wichtig.
+! "Ich kenne ihn nämlich schon." Nämlich gives the reason: you see, I know it already.
+==note==
+This is a shortened, freely told version of Stevenson's novella in nine chapters, not a translation. Old friends say "du" to each other here, everyone else says "Sie".

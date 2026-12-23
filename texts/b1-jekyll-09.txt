@@ -1,0 +1,108 @@
+title: Jekylls Geständnis
+title_en: Jekyll's confession
+level: B1
+kind: classic
+series: Dr. Jekyll und Mr. Hyde (leicht erzählt)
+part: 9
+author: Robert Louis Stevenson
+year: 1886
+adapted: frei und gekürzt nacherzählt
+intro: The last envelope explains everything, written by a man who no longer knows whose hand he will wake up with.
+grammar: ich-narrator · Plusquamperfekt · Konjunktiv II · je … desto
+---
+Ich hatte alles, was sich ein Mensch wünschen kann: Geld, Talent und einen guten Namen. || I had everything a person can wish for: money, talent and a good name.
+Aber ich hatte auch Wünsche, für die ich mich schämte, und so führte ich schon früh ein doppeltes Leben. || But I also had desires I was ashamed of, and so from early on I led a double life.
+Dabei begriff ich, dass der Mensch nicht einer ist, sondern zwei. || In doing so I grasped that man is not one but two.
+Was wäre, wenn man die beiden trennen könnte? || What if one could separate the two?
+Der Gute könnte ruhig seinen Weg gehen, und der Böse müsste sich nie mehr schämen. || The good one could go his way in peace, and the evil one would never have to feel ashamed again.
+
+Jahrelang suchte ich nach dem richtigen Mittel, und eines Nachts trank ich es. || For years I searched for the right potion, and one night I drank it.
+Die Schmerzen waren furchtbar. || The pain was terrible.
+Dann aber fühlte ich mich jünger, leichter und freier als je zuvor. || But then I felt younger, lighter and freer than ever before.
+Im Spiegel sah ich zum ersten Mal Edward Hyde. || In the mirror I saw Edward Hyde for the first time.
+Er war kleiner als ich, weil meine böse Seite bis dahin so wenig gelebt hatte. || He was smaller than I was, because my evil side had lived so little until then.
+Alle anderen erschraken vor ihm, aber ich hieß ihn willkommen. Auch das war ich. || Everyone else was frightened of him, but I made him welcome. That, too, was me.
+
+Von nun an musste ich nur ein Glas trinken, um zu tun, was ich wollte. || From now on I only had to drink a glass in order to do what I wanted.
+Hyde war schuld, nicht ich, und Jekyll wachte am Morgen mit reinen Händen auf. || Hyde was guilty, not I, and in the morning Jekyll woke up with clean hands.
+So belog ich mich, bis ich eines Morgens im Bett meine Hand ansah. || That is how I lied to myself, until one morning in bed I looked at my hand.
+Jekylls Hand war groß und weiß. || Jekyll's hand was large and white.
+Diese hier war mager, grau und voller dunkler Haare. || This one was thin, grey and covered with dark hair.
+Ich war als Jekyll eingeschlafen und als Hyde aufgewacht, ohne einen Tropfen zu trinken. || I had gone to sleep as Jekyll and woken up as Hyde without drinking a drop.
+
+Da wusste ich, dass ich wählen musste, und ich wählte den alten Arzt. || Then I knew that I had to choose, and I chose the old doctor.
+Zwei Monate lang hielt ich durch, dann trank ich wieder. || I held out for two months, then I drank again.
+Mein Teufel war lange eingesperrt gewesen, und er kam brüllend heraus. || My devil had been locked up for a long time, and he came out roaring.
+In dieser Nacht starb Sir Danvers Carew. || That night Sir Danvers Carew died.
+
+Danach war ich fast froh, denn jetzt durfte Hyde nie mehr kommen. || Afterwards I was almost glad, because now Hyde could never be allowed to come again.
+Ich half den Kranken und fand mich ziemlich gut. || I helped the sick and thought rather well of myself.
+Doch an einem klaren Januartag, als ich im Park auf einer Bank saß, wurde mir plötzlich übel. || But on a clear January day, as I sat on a bench in the park, I suddenly felt sick.
+Ich sah an mir hinunter und erkannte die graue, haarige Hand. || I looked down at myself and recognised the grey, hairy hand.
+Lanyon rettete mich in jener Nacht, und es hat ihn das Leben gekostet. || Lanyon saved me that night, and it cost him his life.
+
+Seitdem brauche ich das Mittel, um Jekyll zu sein, nicht Hyde. || Since then I have needed the potion in order to be Jekyll, not Hyde.
+Je schwächer ich werde, desto stärker wird er. || The weaker I become, the stronger he gets.
+Er hasst mich, er schmiert in meine Bücher und verbrennt meine Briefe. || He hates me, he scribbles in my books and burns my letters.
+Und nun geht mein Pulver zu Ende. || And now my powder is running out.
+Kein neues Pulver wirkt, obwohl Poole ganz London abgesucht hat. || No new powder works, although Poole has searched the whole of London.
+Heute glaube ich, dass gerade das erste nicht rein war und dass dieser unbekannte Fehler das Wunder möglich machte. || Today I believe that it was the first one that was not pure, and that this unknown flaw made the miracle possible.
+
+Ich habe den letzten Rest getrunken, um dies zu schreiben. || I have drunk the last of it in order to write this.
+In einer halben Stunde werde ich wieder er sein, und diesmal für immer. || In half an hour I shall be him again, and this time for ever.
+Was dann aus ihm wird, geht mich nichts mehr an. || What becomes of him then is no longer my concern.
+Wenn ich jetzt den Stift hinlege, Utterson, gibt es keinen Henry Jekyll mehr. || When I now put down my pen, Utterson, there will be no Henry Jekyll any more.
+==words==
+das Geständnis, Geständnisse | confession
+sich schämen für | to be ashamed of
+begreifen (begriff) | to grasp, understand
+trennen | to separate
+das Mittel, Mittel | remedy; here: potion
+je zuvor | ever before
+willkommen heißen (hieß willkommen) | to welcome
+schuld sein | to be to blame
+sich belügen (belog mich) | to lie to oneself
+mager | thin, skinny
+der Tropfen, Tropfen | drop
+wählen | to choose
+durchhalten (hielt durch) | to hold out
+der Teufel, Teufel | devil
+einsperren (eingesperrt) | to lock up
+brüllen (brüllend) | to roar (roaring)
+mir wird übel (wurde) | I feel sick
+haarig | hairy
+retten | to save
+das Leben kosten | to cost someone their life
+seitdem | since then
+je … desto | the … the (more … more)
+schmieren | to scribble, smear
+zu Ende gehen | to run out
+wirken | to work, have an effect
+absuchen (hat abgesucht) | to search (a place)
+das Wunder, Wunder | miracle
+der Rest, Reste | rest, remainder
+was wird aus ihm? | what will become of him?
+das geht mich nichts an | that is none of my concern
+==questions==
+? Warum hat Jekyll das Mittel gesucht?
+- Er wollte jünger und reicher werden.
+* Er wollte Gut und Böse in sich trennen.
+- Er wollte seinen kranken Patienten helfen.
+! "Was wäre, wenn man die beiden trennen könnte?" Behind the science stands a simple wish: to do as he likes without shame.
+? Was war an dem Morgen im Bett so schrecklich?
+* Er wurde ohne das Mittel zu Hyde.
+- Er sah Blut an seinen eigenen Händen.
+- Er konnte sich an nichts erinnern.
+! "Ich war als Jekyll eingeschlafen und als Hyde aufgewacht, ohne einen Tropfen zu trinken."
+? Warum wirkt das neue Pulver nicht?
+- Poole hat absichtlich das falsche gekauft.
+- Hyde hat das neue Pulver heimlich verbrannt.
+* Dem neuen Pulver fehlt ein zufälliger Fehler.
+! "dass gerade das erste nicht rein war und dass dieser unbekannte Fehler das Wunder möglich machte": his great discovery was an accident.
+? Was bedeutet der letzte Satz?
+- Jekyll verlässt London und ändert seinen Namen.
+* Jekyll wird zu Hyde und kommt nicht zurück.
+- Jekyll geht zur Polizei und gesteht den Mord.
+! "In einer halben Stunde werde ich wieder er sein, und diesmal für immer." Utterson had found only Hyde in the room.
+==note==
+"Je schwächer ich werde, desto stärker wird er": after "je" the verb goes to the end, after "desto" it follows the comparative at once.

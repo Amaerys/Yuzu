@@ -1,0 +1,94 @@
+title: Alte Leitungen
+title_en: Old wiring
+level: A2
+kind: mystery
+series: Zimmer 13
+part: 12
+intro: One clue in the notebook is still open. It is small, round and black.
+grammar: Perfekt · dass/weil/wenn · Dativ · derselbe, dieselbe
+---
+Martha kommt nachts nicht mehr. Sie schläft jetzt bis sieben. || Martha doesn't come at night any more. She sleeps until seven now.
+Am Nachmittag trinkt Dr. Reuter mit ihr Kaffee. || In the afternoon Dr Reuter has coffee with her.
+Manchmal weiß sie, wer er ist, und manchmal denkt sie, dass er Kekse verkauft. || Sometimes she knows who he is, and sometimes she thinks that he sells biscuits.
+
+Er hat die Wahrheit aufgeschrieben, und Uwe hat auch unterschrieben. || He has written down the truth, and Uwe has signed it too.
+Der Brief ist an die Klinik, an die Zeitung und an die Schwester von Tobias gegangen. || The letter has gone to the hospital, to the newspaper and to Tobias's sister.
+Was jetzt mit Dr. Reuter passiert, weiß noch niemand. || What will happen to Dr Reuter now, nobody knows yet.
+
+Der große Schrank ist weg, und Zimmer 13 steht wieder im Plan. || The big cupboard is gone, and room 13 is on the plan again.
+Dort können jetzt Familien schlafen, wenn jemand sehr krank ist. || Families can sleep there now when someone is very ill.
+
+Nur eine Spur in meinem Heft ist noch offen. || Only one clue in my notebook is still open.
+„In meiner ersten Nacht hattest du Angst, weil Martha krank war“, sage ich zu Uwe. || "On my first night you were afraid because Martha was ill," I say to Uwe.
+„Du hast gewusst, dass sie nicht kommt.“ || "You knew that she wasn't coming."
+
+Er nickt. „Und dann ist das Licht trotzdem angegangen.“ || He nods. "And then the light came on anyway."
+„In derselben Nacht wie 1994“, sage ich. || "On the same night as in 1994," I say.
+
+Um halb sieben kommt Dr. Reuter und hängt seinen Mantel an die Tür. || At half past six Dr Reuter comes and hangs his coat on the door.
+Ich lege den kleinen schwarzen Knopf auf den Tisch. || I put the small black button on the table.
+„Der war in Zimmer 13“, sage ich. „Gehört er Ihnen?“ || "This was in room 13," I say. "Is it yours?"
+
+Er sieht den Knopf lange an. || He looks at the button for a long time.
+„Nein“, sagt er. „In dieser Nacht war ich zu Hause.“ || "No," he says. "I was at home that night."
+
+Ich habe ihn nicht nach einer Nacht gefragt. || I didn't ask him about any night.
+
+Ich sehe zu seinem Mantel. || I look over at his coat.
+Alle Knöpfe sind da, aber einer hängt an einem blauen Faden. || All the buttons are there, but one is hanging on a blue thread.
+Solche Fäden kenne ich aus dem OP. || I know threads like that from the operating theatre.
+Ich stecke den Knopf wieder in meine Tasche. || I put the button back in my pocket.
+
+„Und?“, fragt Uwe später beim Tee. „Wer hat in der Nacht das Licht angemacht?“ || "Well?" Uwe asks later over tea. "Who turned the light on that night?"
+
+Ich mache mein Heft zu. || I close my notebook.
+
+„Alte Leitungen“, sage ich. || "Old wiring," I say.
+==words==
+nachts | at night
+manchmal | sometimes
+der Keks, Kekse | biscuit, cookie
+verkaufen | to sell
+die Wahrheit, Wahrheiten | truth
+aufschreiben (hat aufgeschrieben) | to write down
+unterschreiben (hat unterschrieben) | to sign
+der Brief, Briefe | letter
+die Klinik, Kliniken | hospital, clinic
+weg sein (ist weg) | to be gone
+offen | open; here: not solved
+nicken | to nod
+trotzdem | anyway, all the same
+derselbe, dieselbe (in derselben Nacht) | the same
+hängen | to hang (something up)
+gehören (+ Dativ) | to belong to
+zu Hause | at home
+fragen nach (+ Dativ) | to ask about
+der Faden, Fäden | thread
+solche | such, like that
+später | later
+beim Tee | over tea, while having tea
+anmachen (hat angemacht) | to turn on
+zumachen (mache zu) | to close
+==questions==
+? Warum hatte Uwe in der ersten Nacht solche Angst?
+* Martha war krank, aber das Licht ist trotzdem angegangen.
+- Dr. Reuter hat ihn um zehn nach drei angerufen.
+- Samira hat hinter dem Schrank die Tür gefunden.
+! "Du hast gewusst, dass sie nicht kommt." … "Und dann ist das Licht trotzdem angegangen."
+? Was ist an Dr. Reuters Antwort komisch?
+- Er sagt, dass er den Knopf im OP verloren hat.
+- Er fragt sofort, wo Samira den Knopf gefunden hat.
+* Er spricht von einer Nacht, aber Samira hat das nicht gesagt.
+! "Ich habe ihn nicht nach einer Nacht gefragt."
+? Was erzählt der blaue Faden?
+- Uwe hat den Mantel in Zimmer 13 gewaschen.
+* Dr. Reuter hat einen Knopf verloren und hat jetzt einen neuen.
+- Der Mantel gehört einem anderen Arzt aus dem OP.
+! "Einer hängt an einem blauen Faden. Solche Fäden kenne ich aus dem OP."
+? Warum sagt Samira am Ende „Alte Leitungen“?
+- Sie glaubt, dass der Strom im Haus kaputt ist.
+- Sie hat die letzte Spur nicht verstanden.
+* Sie will nicht über Dr. Reuters Geheimnis sprechen.
+! She has seen the button and the thread, but she uses Uwe's old excuse from part 3.
+==note==
+Look back at part 2: why does Dr Reuter hold his coat closed in a warm corridor? And who was crying behind the wall in part 3?

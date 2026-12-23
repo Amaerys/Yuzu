@@ -1,0 +1,122 @@
+title: Drei Treffer
+title_en: Three hits
+level: B2
+kind: mystery
+series: Die Akte Lindner
+part: 1
+intro: A hospital archivist scans old sanatorium files, and the computer finds a patient who refuses to grow older.
+grammar: Plusquamperfekt · relative clauses · passive with "werden" · register of medical forms
+---
+Ich bin Archivarin, und in meinem Beruf passiert nichts. || I am an archivist, and in my profession nothing happens.
+Das ist kein Nachteil, sondern der Grund, warum ich ihn gewählt habe. || That is not a drawback but the reason why I chose it.
+Wer zu mir in den Keller des Krankenhauses kommt, sucht meistens die Toilette. || Anyone who comes down to me in the hospital basement is usually looking for the toilet.
+
+Im März 2024 bekam ich zweihundertsechzehn Kartons und einen Studenten. || In March 2024 I was given two hundred and sixteen boxes and one student.
+Die Kartons stammten aus der Heilstätte Birkenried, einem Lungensanatorium in den Wäldern südöstlich von Leipzig, das 1994 geschlossen worden war. || The boxes came from Birkenried, a lung sanatorium in the woods south-east of Leipzig that had been closed in 1994.
+Der Student hieß Milan und war das Einzige an diesem Projekt, was nicht nach Schimmel roch. || The student was called Milan and was the only thing about this project that did not smell of mould.
+Wir sollten sämtliche Akten einscannen, bevor das Papier zerfiel oder das Fördergeld verfiel. || We were to scan all the files before the paper fell apart or the funding ran out.
+Die meisten Akten erzählten dieselbe Geschichte: Husten, Fieber, frische Luft, und am Ende stand „gebessert“ oder ein Kreuz. || Most of the files told the same story: cough, fever, fresh air, and at the end it said "improved", or there was a cross.
+Milan las jede zweite, obwohl er nur für das Scannen bezahlt wurde. || Milan read every second one, although he was only paid for the scanning.
+Ich tadelte ihn dafür und tat dasselbe. || I told him off for it and did the same.
+
+Am dritten Tag gab der Computer einen Ton von sich, den ich nicht kannte. || On the third day the computer made a sound I did not know.
+Auf dem Bildschirm stand: „Drei Treffer. Möglicherweise dieselbe Person. Datensätze zusammenführen?“ || On the screen it said: "Three hits. Possibly the same person. Merge records?"
+So etwas kommt vor, denn Patienten kehren zurück, besonders in Lungenheilstätten. || Such things happen, because patients come back, especially to lung sanatoriums.
+Ich wollte schon auf „Ja“ klicken, da sagte Milan: „Lesen Sie erst mal das Alter.“ || I was just about to click "Yes" when Milan said, "Read the age first."
+
+Also holte ich die drei Mappen und legte sie nebeneinander auf den Tisch. || So I fetched the three folders and laid them side by side on the table.
+In der ersten, einer braunen, stand auf dem Aufnahmebogen: || In the first one, a brown one, the admission sheet said:
+
+Aufnahme am 14. Oktober 1931. || Admitted on 14 October 1931.
+Lindner, Johannes, geboren am 12. März 1897 in Zwickau, Alter: 34 Jahre, ledig, Handelsvertreter. || Lindner, Johannes, born 12 March 1897 in Zwickau, age: 34, single, commercial traveller.
+Offene Tuberkulose der rechten Lunge, Gewicht 61,4 Kilogramm, alte Blinddarmnarbe. || Open tuberculosis of the right lung, weight 61.4 kilograms, old appendix scar.
+Isolierung in Zimmer 12. Gezeichnet: Dr. K. Harnisch. || Isolation in room 12. Signed: Dr K. Harnisch.
+
+In der zweiten, einer grauen, stand: || In the second one, a grey one, it said:
+
+Aufnahme am 14. Oktober 1954. || Admitted on 14 October 1954.
+Lindner, Johannes, geboren am 12. März 1920 in Zwickau, Alter: 34 Jahre, ledig, Handelsvertreter. || Lindner, Johannes, born 12 March 1920 in Zwickau, age: 34, single, commercial traveller.
+Offene Tuberkulose der rechten Lunge, Zimmer 12. Gezeichnet: Dr. K. Harnisch. || Open tuberculosis of the right lung, room 12. Signed: Dr K. Harnisch.
+
+Die dritte, eine blaue, hätte ich eigentlich nicht mehr zu öffnen brauchen. || I need not really have opened the third one, a blue one.
+Ich öffnete sie trotzdem, denn dafür werde ich bezahlt. || I opened it all the same, because that is what I am paid for.
+Aufnahme am 14. Oktober 1987, geboren am 12. März 1953, Alter: 34 Jahre, Zimmer 12, Dr. K. Harnisch. || Admitted on 14 October 1987, born 12 March 1953, age: 34, room 12, Dr K. Harnisch.
+
+Die Unterschrift war jedes Mal dieselbe: ein steiles, strenges H und dahinter ein Strich, der keine Lust auf weitere Buchstaben hatte. || The signature was the same every time: a steep, stern H, and after it a stroke that had no desire for further letters.
+Zwischen der ersten und der letzten Aufnahme lagen sechsundfünfzig Jahre, ein Weltkrieg und die Teilung des Landes. || Between the first admission and the last lay fifty-six years, a world war and the division of the country.
+In all der Zeit hatte dieser Mann offenbar kein einziges Mal Geburtstag gehabt. || In all that time this man had apparently not had a single birthday.
+
+„Ein Vampir“, sagte Milan. „Eindeutig.“ || "A vampire," said Milan. "Definitely."
+„Vampire gehen nicht ins Krankenhaus.“ || "Vampires don't go to hospital."
+„Einer mit Tuberkulose vielleicht schon.“ || "One with tuberculosis might."
+
+Ich notierte, was mir sonst noch auffiel, und es war nicht viel. || I noted down what else struck me, and it was not much.
+Die hintere Hälfte der ersten Akte war durch einen Wasserschaden zu einem festen Block verklebt und musste in die Restaurierungswerkstatt. || Water damage had glued the back half of the first file into a solid block, and it had to go to the restoration workshop.
+Die zweite Akte endete nach neunzehn Tagen mit dem Vermerk „auf eigenen Wunsch entlassen“. || The second file ended after nineteen days with the note "discharged at his own request".
+In der dritten war das erste Datum der Fieberkurve durchgestrichen und verbessert worden, und unter dem Strich las man noch „1942“. || In the third, the first date on the fever chart had been crossed out and corrected, and under the line you could still read "1942".
+Offenbar hatte sich jemand um fünfundvierzig Jahre verschrieben. || Apparently somebody had made a slip of the pen of forty-five years.
+Ganz am Ende stand in einer anderen, jüngeren Handschrift: „Geheilt entlassen.“ || At the very end, in a different, younger handwriting, it said: "Discharged cured."
+
+Dann suchte ich im Personalverzeichnis den Arzt. || Then I looked for the doctor in the staff register.
+Dr. Konrad Harnisch, geboren 1884, war seit 1926 Chefarzt der Heilstätte gewesen. || Dr Konrad Harnisch, born in 1884, had been head physician of the sanatorium since 1926.
+Milan rechnete schneller als ich. || Milan did the sums faster than I did.
+„Dann war er bei der dritten Aufnahme hundertdrei Jahre alt“, sagte er. || "Then he was a hundred and three at the third admission," he said.
+„Und hatte immer noch eine ruhige Hand“, sagte ich. || "And still had a steady hand," I said.
+
+Am Sonntag besuchte ich wie immer meine Mutter im Pflegeheim. || On Sunday, as always, I visited my mother in the nursing home.
+Sie fragte, wann Vater komme, und ich antwortete wie immer, dass er seit elf Jahren tot sei. || She asked when Father was coming, and I answered, as always, that he had been dead for eleven years.
+Ich bin für korrekte Angaben. || I am in favour of accurate information.
+Dann weinte sie ein wenig, ebenfalls wie immer, und ich sah aus dem Fenster und dachte an Zimmer 12. || Then she cried a little, also as always, and I looked out of the window and thought about room 12.
+==words==
+der Treffer, Treffer | hit, match (in a search)
+der Karton, Kartons | cardboard box
+stammen aus | to come from, originate from
+die Heilstätte, Heilstätten | sanatorium
+der Schimmel | mould
+sämtliche | all, every one of
+zerfallen (zerfiel) | to fall apart, crumble
+verfallen (verfiel) | to expire, lapse
+das Fördergeld, Fördergelder | funding, grant money
+einen Ton von sich geben (gab … von sich) | to make a sound
+der Datensatz, Datensätze | data record
+zusammenführen | to merge, bring together
+die Mappe, Mappen | folder
+der Aufnahmebogen, Aufnahmebögen | admission sheet
+ledig | single, unmarried
+der Handelsvertreter, Handelsvertreter | commercial traveller, sales rep
+die Blinddarmnarbe, Blinddarmnarben | appendix scar
+gezeichnet | signed (on documents)
+auffallen (auffiel) | to strike, be noticeable
+der Wasserschaden, Wasserschäden | water damage
+verkleben (verklebt) | to stick together
+der Vermerk, Vermerke | (written) note, entry
+auf eigenen Wunsch | at one's own request
+entlassen | to discharge
+durchstreichen (durchgestrichen) | to cross out
+sich verschreiben (hatte sich verschrieben) | to make a slip of the pen
+die Handschrift, Handschriften | handwriting
+das Personalverzeichnis, Personalverzeichnisse | staff register
+die Angabe, Angaben | statement, piece of information
+==questions==
+? Warum zögert Milan, die drei Datensätze zusammenzuführen?
+- Weil die Namen unterschiedlich geschrieben sind.
+* Weil der Patient bei jeder Aufnahme gleich alt ist.
+- Weil eine der drei Akten im Wasser gelegen hat.
+! „Lesen Sie erst mal das Alter.“ All three sheets give "34 Jahre".
+? Was ist an der Unterschrift von Dr. Harnisch merkwürdig?
+- Sie fehlt auf dem Bogen von 1987.
+- Sie gehört zu einem Arzt, der nie in Birkenried war.
+* Der Arzt wäre 1987 über hundert Jahre alt gewesen.
+! „Dann war er bei der dritten Aufnahme hundertdrei Jahre alt.“
+? Was erfahren wir über das Ende der dritten Akte?
+* Jemand anders hat den letzten Eintrag geschrieben.
+- Der Patient ist auf eigenen Wunsch gegangen.
+- Die letzten Seiten sind zu einem Block verklebt.
+! „Ganz am Ende stand in einer anderen, jüngeren Handschrift: ‚Geheilt entlassen.‘“ The glued block belongs to the first file, the "own request" to the second.
+? Wie geht die Erzählerin mit der Frage ihrer Mutter um?
+- Sie lenkt ab und erzählt von ihrer Arbeit.
+* Sie sagt ihr jedes Mal die Wahrheit.
+- Sie verspricht, dass der Vater bald kommt.
+! „… ich antwortete wie immer, dass er seit elf Jahren tot sei. Ich bin für korrekte Angaben.“
+==note==
+"zerfallen" and "verfallen" look like twins: paper falls to pieces (zerfällt), a right, a ticket or money lapses (verfällt).

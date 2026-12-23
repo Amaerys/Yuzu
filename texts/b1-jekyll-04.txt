@@ -1,0 +1,102 @@
+title: Mord im Mondlicht
+title_en: Murder in the moonlight
+level: B1
+kind: classic
+series: Dr. Jekyll und Mr. Hyde (leicht erzählt)
+part: 4
+author: Robert Louis Stevenson
+year: 1886
+adapted: frei und gekürzt nacherzählt
+intro: A maid looks out at the full moon and sees two men meet, and one of them is carrying a heavy stick.
+grammar: Präteritum · passive (wurde gefunden) · als-clauses · relative clauses
+---
+In einer Oktobernacht saß ein Dienstmädchen am Fenster und sah hinaus. || One October night a maid was sitting at the window and looking out.
+Der Mond war voll, die Straße lag hell und still da, und sie fühlte sich so friedlich wie selten. || The moon was full, the street lay bright and still, and she felt more at peace than she had for a long time.
+Da kam ein alter Herr mit weißem Haar die Straße herunter, und ein sehr kleiner Mann ging ihm entgegen. || Then an old gentleman with white hair came down the street, and a very small man walked towards him.
+Der Alte verbeugte sich höflich und fragte ihn wohl nach dem Weg. || The old man bowed politely and was probably asking him the way.
+
+Den Kleinen erkannte sie sofort. || She recognised the small man at once.
+Er hieß Hyde und hatte einmal ihren Herrn besucht, und schon damals hatte er ihr nicht gefallen. || His name was Hyde, and he had once visited her master, and even then she had not liked him.
+Er antwortete nicht, sondern spielte ungeduldig mit seinem schweren Stock. || He did not answer but played impatiently with his heavy stick.
+
+Dann, ohne jeden Grund, explodierte er vor Wut. || Then, without any reason, he exploded with rage.
+Er schlug den alten Mann zu Boden und hörte nicht auf, bis der Stock zerbrach. || He struck the old man to the ground and did not stop until the stick broke.
+Das Mädchen wurde ohnmächtig. || The girl fainted.
+Als sie wieder zu sich kam und die Polizei rief, war es zwei Uhr, und der Mörder war längst weg. || When she came round and called the police, it was two o'clock, and the murderer was long gone.
+
+Bei dem Toten wurden eine goldene Uhr und ein Brief gefunden, aber keine Papiere mit seinem Namen. || A gold watch and a letter were found on the dead man, but no papers with his name.
+Der Brief war an Mr. Utterson adressiert. || The letter was addressed to Mr Utterson.
+Deshalb stand am Morgen ein Inspektor neben dem Bett des Anwalts. || That is why an inspector was standing beside the lawyer's bed in the morning.
+
+Utterson fuhr sofort mit zur Polizei und sah den Toten an. || Utterson went straight to the police with him and looked at the dead man.
+„Ja, ich kenne ihn“, sagte er. „Das ist Sir Danvers Carew.“ || "Yes, I know him," he said. "It is Sir Danvers Carew."
+
+„Der Politiker?“, rief der Inspektor. „Das wird viel Lärm geben!“ || "The politician?" cried the inspector. "That will cause a great stir!"
+Dann zeigte er ihm die Hälfte des Stocks, die auf der Straße gelegen hatte. || Then he showed him the half of the stick that had been lying in the street.
+Utterson erschrak, denn diesen Stock kannte er auch. || Utterson was shocked, for he knew this stick too.
+Vor vielen Jahren hatte er ihn selbst gekauft, als Geschenk für Henry Jekyll. || Many years ago he had bought it himself, as a present for Henry Jekyll.
+
+„Wenn Sie mit mir kommen“, sagte er langsam, „kann ich Sie zu Hydes Wohnung bringen.“ || "If you come with me," he said slowly, "I can take you to Hyde's flat."
+
+Sie fuhren durch braunen Nebel nach Soho, wo die Straßen am Vormittag so dunkel waren wie am Abend. || They drove through brown fog to Soho, where the streets were as dark in the morning as in the evening.
+Hier also wohnte der Mann, der einmal Jekylls Vermögen erben sollte. || So this was where the man lived who was one day to inherit Jekyll's fortune.
+Eine alte Frau öffnete ihnen. || An old woman opened the door to them.
+Als sie hörte, dass die Polizei Hyde suchte, freute sie sich. „Ah! Was hat er getan?“ || When she heard that the police were looking for Hyde, she was delighted. "Ah! What has he done?"
+
+In den Zimmern standen teure Möbel, aber alle Schubladen waren offen, und Kleider lagen auf dem Boden. || There was expensive furniture in the rooms, but all the drawers were open, and clothes were lying on the floor.
+Im Kamin fanden sie ein halb verbranntes Scheckbuch, und hinter der Tür stand die andere Hälfte des Stocks. || In the fireplace they found a half-burnt cheque book, and behind the door stood the other half of the stick.
+
+„Jetzt haben wir ihn“, sagte der Inspektor zufrieden. || "Now we have him," said the inspector contentedly.
+Aber er irrte sich. Hyde hatte keine Familie, es gab kein Foto, und jeder beschrieb ihn anders. || But he was wrong. Hyde had no family, there was no photograph, and everyone described him differently.
+Nur in einem Punkt waren sich alle einig: Wer ihn sah, bekam Angst und wusste nicht, warum. || On one point only did everyone agree: whoever saw him became afraid and did not know why.
+==words==
+das Dienstmädchen, Dienstmädchen | maid
+der Herr, Herren | gentleman; also: master of a servant
+friedlich | peaceful
+entgegengehen (ging entgegen) | to walk towards
+sich verbeugen | to bow
+wohl | probably
+ungeduldig | impatient
+der Grund, Gründe | reason
+die Wut | rage
+schlagen (schlug) | to strike, hit
+zerbrechen (zerbrach) | to break (to pieces)
+ohnmächtig werden | to faint
+wieder zu sich kommen (kam zu sich) | to come round, regain consciousness
+der Mörder, Mörder | murderer
+längst | long since
+der Tote, Toten | dead man
+adressieren an | to address to
+erschrecken (erschrak) | to be startled, shocked
+der Lärm | noise; here: public stir
+die Hälfte, Hälften | half
+der Nebel | fog
+das Vermögen, Vermögen | fortune
+erben | to inherit
+die Schublade, Schubladen | drawer
+verbrannt | burnt
+zufrieden | satisfied, content
+sich irren | to be wrong
+beschreiben (beschrieb) | to describe
+sich einig sein | to agree
+==questions==
+? Warum kommt der Inspektor zu Utterson?
+- Weil das Dienstmädchen ihn erkannt hat.
+* Weil der Tote einen Brief an ihn bei sich hatte.
+- Weil der Stock vor seinem Haus lag.
+! "Der Brief war an Mr. Utterson adressiert." The dead man had no papers with his own name.
+? Warum erschrickt Utterson, als er den Stock sieht?
+- Er hat selbst einen Stock wie diesen.
+- Er hat ihn bei Dr. Lanyon gesehen.
+* Er hat ihn einmal Dr. Jekyll geschenkt.
+! "Vor vielen Jahren hatte er ihn selbst gekauft, als Geschenk für Henry Jekyll." The weapon leads straight to his friend.
+? Was denkt die alte Frau über Mr. Hyde?
+* Sie mag ihn nicht und hofft auf Ärger für ihn.
+- Sie hat Mitleid mit ihm und will ihm helfen.
+- Sie kennt ihn kaum und interessiert sich nicht für ihn.
+! "Als sie hörte, dass die Polizei Hyde suchte, freute sie sich."
+? Warum ist es so schwer, Hyde zu finden?
+- Er hat die alte Frau bezahlt, damit sie schweigt.
+* Niemand kann genau sagen, wie er aussieht.
+- Seine Familie versteckt ihn auf dem Land.
+! "Hyde hatte keine Familie, es gab kein Foto, und jeder beschrieb ihn anders."

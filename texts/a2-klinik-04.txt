@@ -1,0 +1,96 @@
+title: Drei Röhrchen
+title_en: Three little tubes
+level: A2
+kind: hospital
+intro: Mr Aydin is nearly two metres tall and afraid of only one thing, and I have it in my hand.
+grammar: Perfekt · vor + dative · polite instructions with Sie
+---
+Herr Aydin war fast zwei Meter groß und hatte vor nichts Angst. || Mr Aydin was almost two metres tall and was afraid of nothing.
+Nur vor Nadeln. || Except needles.
+
+„Ich möchte Ihnen Blut abnehmen“, habe ich gesagt. „Ist das in Ordnung?“ || "I would like to take some blood," I said. "Is that all right?"
+
+„Wie viel Blut?“ || "How much blood?"
+
+„Drei kleine Röhrchen. Das sind ungefähr zwei Teelöffel.“ || "Three little tubes. That is about two teaspoons."
+
+„Und was suchen Sie in meinem Blut?“ || "And what are you looking for in my blood?"
+
+„Das erste Röhrchen zeigt uns, wie Niere und Leber arbeiten“, habe ich erklärt. || "The first tube shows us how your kidneys and liver are working," I explained.
+„Mit dem zweiten prüfen wir die Gerinnung. || "With the second we check the clotting.
+Das dritte ist für die Blutzellen.“ || The third is for the blood cells."
+
+Herr Aydin hat genickt. Dann hat er leise gefragt: || Mr Aydin nodded. Then he asked quietly:
+„Kann mir jemand die Hand halten?“ || "Can someone hold my hand?"
+
+„Ich brauche leider beide Hände. Aber unser Student hat eine frei.“ || "I need both hands, I'm afraid. But our student has one free."
+
+Paul war neu auf der Station. Es war sein erster Tag. || Paul was new on the ward. It was his first day.
+Er hat sich neben Herrn Aydin gestellt und seine Hand genommen. || He stood next to Mr Aydin and took his hand.
+
+„Jetzt sticht es kurz. Atmen Sie ruhig weiter.“ || "Now there will be a sharp scratch. Keep breathing calmly."
+
+Herr Aydin hat die Augen zugemacht. || Mr Aydin closed his eyes.
+Das erste Röhrchen war voll, dann das zweite, dann das dritte. || The first tube was full, then the second, then the third.
+
+„Fertig“, habe ich gesagt. „Das haben Sie sehr gut gemacht.“ || "Finished," I said. "You did that very well."
+
+„Das war alles?“, hat Herr Aydin gefragt. || "That was all?" asked Mr Aydin.
+
+In diesem Moment ist jemand umgefallen. || At that moment someone fell over.
+Herr Aydin war es nicht. || It was not Mr Aydin.
+
+Paul war weiß wie die Wand, und wir haben seine Beine hochgelegt. || Paul was as white as the wall, and we put his legs up.
+Nach einer Minute hat er die Augen wieder aufgemacht. || After a minute he opened his eyes again.
+
+„Atmen Sie ruhig weiter“, hat Herr Aydin zu ihm gesagt. || "Keep breathing calmly," Mr Aydin said to him.
+
+Er hat Pauls Hand die ganze Zeit festgehalten. || He had held on to Paul's hand the whole time.
+==words==
+fast | almost
+die Angst, Ängste (Angst haben vor) | fear (to be afraid of)
+die Nadel, Nadeln | needle
+Blut abnehmen | to take blood
+in Ordnung | all right
+das Röhrchen, Röhrchen | little tube
+ungefähr | about, roughly
+der Teelöffel, Teelöffel | teaspoon
+die Blutzelle, Blutzellen | blood cell
+erklären (erklärt) | to explain
+die Niere, Nieren | kidney
+die Leber, Lebern | liver
+prüfen | to check
+die Gerinnung | (blood) clotting
+nicken (genickt) | to nod
+jemand | someone
+halten | to hold
+beide | both
+sich stellen (hat sich gestellt) | to go and stand
+stechen (sticht) | to prick, sting
+kurz | short; for a moment
+weiteratmen (atmen Sie … weiter) | to keep breathing
+ruhig | calm, calmly
+zumachen (zugemacht) | to close
+fertig | finished
+umfallen (ist umgefallen) | to fall over
+die Wand, Wände | wall
+hochlegen (hochgelegt) | to put up, raise
+festhalten (festgehalten) | to hold on to
+==questions==
+? Warum untersucht man das zweite Röhrchen?
+- Man möchte wissen, wie die Niere arbeitet.
+- Man möchte die roten Blutzellen zählen.
+* Man möchte wissen, wie gut das Blut gerinnt.
+! "Mit dem zweiten prüfen wir die Gerinnung."
+? Wer hatte am Ende das größte Problem?
+* Der Student.
+- Der Patient.
+- Der Arzt.
+! "In diesem Moment ist jemand umgefallen. Herr Aydin war es nicht." Then: "Paul war weiß wie die Wand."
+? Was ist am Ende anders als am Anfang?
+- Der Student nimmt Herrn Aydin noch einmal Blut ab.
+* Herr Aydin hilft jetzt dem Studenten.
+- Der Arzt hält Herrn Aydin die Hand.
+! Mr Aydin repeats the doctor's own words to Paul: "Atmen Sie ruhig weiter."
+==note==
+"Jetzt sticht es kurz" is what German staff say just before the needle goes in. The order of the tubes is real too: serum first, then clotting, then blood count.

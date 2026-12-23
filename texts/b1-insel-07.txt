@@ -1,0 +1,95 @@
+title: Der Friedhof der Namenlosen
+title_en: The cemetery of the nameless
+level: B1
+kind: mystery
+series: Die Insel ohne Uhren
+part: 7
+intro: The sea has not brought a dead man to Grevenoog since 1951, yet one of the crosses is new.
+grammar: Passiv im Präteritum · relative clauses · Konjunktiv II
+---
+Hinter den Dünen von Grevenoog liegt ein kleiner Friedhof, den man auf keiner Touristenkarte findet. || Behind the dunes of Grevenoog lies a small cemetery that you will not find on any tourist map.
+Früher wurden dort die Toten begraben, die das Meer an den Strand gebracht hatte. || In former times the dead whom the sea had brought to the beach were buried there.
+Weil niemand wusste, wie sie hießen, steht auf den Kreuzen nur der Tag, an dem sie gefunden wurden. || Because nobody knew what they were called, the crosses bear only the day on which they were found.
+
+Am Samstag ging ich hin, weil ich allein sein und nachdenken wollte. || On Saturday I went there because I wanted to be alone and think.
+Ich war aber nicht der Erste, denn vor mir führte schon eine schmale Spur durch den frischen Schnee. || But I was not the first, for a narrow track already led through the fresh snow ahead of me.
+Jemand kam offenbar jeden Morgen hierher. || Somebody evidently came here every morning.
+
+Ich zählte vierzehn Kreuze, die grau und schief im Wind standen. || I counted fourteen crosses standing grey and crooked in the wind.
+Auf dem jüngsten stand: 3. Februar 1951. || On the most recent one it said: 3 February 1951.
+Aber hinten an der Mauer gab es noch ein fünfzehntes, dessen Holz hell und sauber war. || But at the back by the wall there was a fifteenth, whose wood was pale and clean.
+Es roch sogar noch nach Wald. || It still even smelled of the forest.
+Darauf stand kein Jahr, nur ein Tag: 6. Dezember. || There was no year on it, only a day: 6 December.
+
+„Den hat das Meer gebracht“, sagte eine Stimme hinter mir. || "The sea brought him," said a voice behind me.
+Es war Enno, der eine Schaufel über der Schulter trug. || It was Enno, who was carrying a shovel over his shoulder.
+
+„Wer hat ihn untersucht?“, fragte ich. || "Who examined him?" I asked.
+„Jeder Tote braucht einen Totenschein, und den darf nur ein Arzt ausstellen.“ || "Every dead person needs a death certificate, and only a doctor may issue one."
+
+„Vries war da schon weg.“ || "Vries was already gone by then."
+
+„Und wer hat dann unterschrieben?“ || "Then who signed?"
+
+Enno stellte die Schaufel in den Schnee und hielt sich daran fest wie an einem Geländer. || Enno stood the shovel in the snow and held on to it as if to a railing.
+Dann sagte er mehr Sätze hintereinander, als ich in der ganzen Woche von ihm gehört hatte. || Then he said more sentences in a row than I had heard from him all week.
+„Herr Brandt, hier leben im Winter vierundneunzig Leute.“ || "Mr Brandt, ninety-four people live here in winter."
+„Es gibt eine Schule, eine Praxis und eine Fähre, und alles hängt zusammen.“ || "There is one school, one practice and one ferry, and it all hangs together."
+„Wenn man an einer Stelle zieht, fällt der Rest auch um.“ || "If you pull at one point, the rest falls over too."
+
+„Das ist keine Antwort.“ || "That's not an answer."
+
+„Nein“, sagte er. „Aber morgen geht die letzte Fähre vor dem Sturm.“ || "No," he said. "But tomorrow the last ferry before the storm leaves."
+„Um zehn. Diesmal sollten Sie nicht lachen.“ || "At ten. This time you shouldn't laugh."
+
+Er ging, ohne das Kreuz ein einziges Mal anzusehen. || He left without looking at the cross a single time.
+
+Ich blieb noch stehen, bis meine Füße kalt wurden. || I stayed there until my feet got cold.
+In meinem Kopf lagen lauter Teile, die zusammengehörten: neunzehn Zahlen, ein Paar Schuhe, ein Kreuz und ein Schalter, der seit Dezember glänzte. || In my head lay a lot of pieces that belonged together: nineteen numbers, a pair of shoes, a cross and a switch that had been shining since December.
+Ich beschloss, am nächsten Morgen mit Frau Folkerts auf das Festland zu fahren und dort mit der Polizei zu sprechen. || I decided to travel to the mainland with Mrs Folkerts the next morning and to talk to the police there.
+
+Erst als ich mich zum Gehen umdrehte, sah ich, was vor dem neuen Kreuz im Schnee lag. || Only when I turned to go did I see what was lying in the snow in front of the new cross.
+Es waren keine Blumen. || It was not flowers.
+Es war ein Paar graue Wollsocken, frisch gewaschen, trocken und ordentlich gefaltet. || It was a pair of grey woollen socks, freshly washed, dry and neatly folded.
+==words==
+die Düne, Dünen | dune
+der Friedhof, Friedhöfe | cemetery
+begraben | to bury
+das Kreuz, Kreuze | cross
+schmal | narrow
+die Spur, Spuren | track, trace
+offenbar | evidently
+schief | crooked, leaning
+die Schaufel, Schaufeln | shovel
+untersuchen (untersucht) | to examine
+der Totenschein, Totenscheine | death certificate
+ausstellen | to issue (a document)
+unterschreiben (unterschrieben) | to sign
+das Geländer, Geländer | railing, banister
+hintereinander | one after the other, in a row
+zusammenhängen (hängt zusammen) | to be connected, hang together
+umfallen (fällt um) | to fall over
+lauter | nothing but, lots of
+zusammengehören (gehörten zusammen) | to belong together
+beschließen (beschloss) | to decide
+das Festland | mainland
+die Wollsocke, Wollsocken | woollen sock
+ordentlich | neat, neatly
+==questions==
+? Was ist an dem fünfzehnten Kreuz anders?
+- Es trägt als einziges den Namen des Toten.
+- Es ist das älteste Kreuz auf dem Friedhof.
+* Es ist neu, obwohl seit 1951 niemand gefunden wurde.
+! "... ein fünfzehntes, dessen Holz hell und sauber war." The youngest of the old ones is from 1951.
+? Warum fragt Herr Brandt nach dem Totenschein?
+* Ohne Arzt konnte ihn auf der Insel niemand ausstellen.
+- Er soll ihn für Enno noch einmal unterschreiben.
+- Er hat ihn in der Praxis gefunden und nicht verstanden.
+! "... und den darf nur ein Arzt ausstellen." If Dr Vries had really left, nobody could have signed.
+? Was will Enno mit seiner langen Rede sagen?
+- Die Insel braucht dringend eine neue Fähre.
+* Wer die Wahrheit sagt, bringt die ganze Insel in Gefahr.
+- Im Winter gibt es für ihn zu viel Arbeit.
+! "Wenn man an einer Stelle zieht, fällt der Rest auch um."
+==note==
+Cemeteries for unknown drowned sailors ("Friedhof der Namenlosen") really exist on several North Sea islands. Grevenoog itself is invented.

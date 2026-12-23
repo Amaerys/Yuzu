@@ -1,0 +1,104 @@
+title: Pemberley
+title_en: Pemberley
+level: A2
+kind: classic
+series: Stolz und Vorurteil (leicht erzählt)
+part: 12
+author: Jane Austen
+year: 1813
+adapted: frei und gekürzt nacherzählt
+intro: Elizabeth visits Darcy's house as a tourist, because he is surely not at home.
+grammar: two-way prepositions · dass clauses · Perfekt
+---
+Im Sommer reist Elizabeth mit ihrem Onkel und ihrer Tante durch England. || In summer Elizabeth travels through England with her uncle and aunt.
+„Morgen besuchen wir Pemberley“, sagt die Tante. || "Tomorrow we're visiting Pemberley," says her aunt.
+„Das Haus ist berühmt, und man darf es besichtigen.“ || "The house is famous, and visitors are allowed to look round it."
+
+Elizabeth wird rot, denn Pemberley gehört Herrn Darcy. || Elizabeth blushes, because Pemberley belongs to Mr Darcy.
+„Ist der Herr zu Hause?“, fragt sie das Zimmermädchen im Hotel. || "Is the master at home?" she asks the maid at the hotel.
+
+„Nein, er kommt erst übermorgen.“ || "No, he isn't coming until the day after tomorrow."
+
+Dann kann ja nichts passieren. || Then nothing can happen, can it?
+
+Pemberley steht an einem Fluss zwischen Wald und Hügeln. || Pemberley stands on a river between woods and hills.
+Alles ist groß und schön, aber nichts ist laut. || Everything is large and beautiful, but nothing shouts.
+„Und zu all dem habe ich Nein gesagt“, denkt Elizabeth. || "And to all this I said no," thinks Elizabeth.
+„Schade, dass der Besitzer auch dazugehört.“ || "Pity that the owner comes with it."
+
+Eine alte Haushälterin zeigt ihnen die Zimmer. || An old housekeeper shows them the rooms.
+„Ich kenne Herrn Darcy, seit er vier Jahre alt ist“, erzählt sie. || "I have known Mr Darcy since he was four years old," she says.
+„Er war nie böse zu mir, kein einziges Mal. || "He has never been unkind to me, not a single time.
+Die Leute sagen, dass er stolz ist. Er redet nur weniger als andere.“ || People say that he is proud. He just talks less than others do."
+
+Elizabeth hört zu und versteht die Welt nicht mehr. || Elizabeth listens and no longer understands the world.
+An der Wand hängt ein großes Bild von Darcy. || A large picture of Darcy is hanging on the wall.
+Auf dem Bild lächelt er. || In the picture he is smiling.
+Sie steht lange davor, länger als vor den anderen Bildern. || She stands in front of it for a long time, longer than in front of the other pictures.
+
+Danach gehen sie in den Garten. || After that they go into the garden.
+Da kommt ein Mann um die Ecke. Es ist Darcy, einen Tag zu früh. || Then a man comes round the corner. It is Darcy, a day early.
+Beide werden rot. || They both blush.
+
+„Wie geht es Ihrer Familie?“, fragt er. || "How is your family?" he asks.
+
+„Gut, danke.“ || "Well, thank you."
+
+„Das ist schön. Und … wie geht es Ihrer Familie?“ || "That's good. And … how is your family?"
+Dann sagt er nichts mehr und geht schnell ins Haus. || Then he says no more and quickly goes into the house.
+
+„Was denkt er jetzt von mir?“, fragt sich Elizabeth. || "What does he think of me now?" Elizabeth wonders.
+„Er glaubt sicher, dass ich ihm nachlaufe!“ || "He surely believes that I'm running after him!"
+
+Aber nach zehn Minuten kommt Darcy zurück, ganz ruhig und sehr freundlich. || But ten minutes later Darcy comes back, quite calm and very friendly.
+Er möchte ihren Onkel und ihre Tante kennenlernen. || He would like to meet her uncle and aunt.
+Der Onkel ist nur ein Kaufmann aus London, aber Darcy läuft nicht weg. || Her uncle is only a merchant from London, but Darcy doesn't run away.
+Er lädt ihn sogar zum Angeln ein. || He even invites him to go fishing.
+
+„Das ist also dein schrecklicher Herr Darcy“, sagt die Tante im Wagen. || "So that is your dreadful Mr Darcy," says her aunt in the carriage.
+Elizabeth sieht aus dem Fenster und antwortet nicht. || Elizabeth looks out of the window and doesn't answer.
+Das passiert nicht oft. || That doesn't happen often.
+==words==
+reisen (reist) | to travel
+berühmt | famous
+besichtigen | to look round, visit (a sight)
+das Zimmermädchen, Zimmermädchen | maid (in a hotel)
+erst übermorgen | not until the day after tomorrow
+der Fluss, Flüsse | river
+der Wald, Wälder | wood, forest
+der Hügel, Hügel | hill
+all das (zu all dem) | all this (to all this)
+der Besitzer, Besitzer | owner
+dazugehören (gehört dazu) | to come with it, belong to it
+die Haushälterin, Haushälterinnen | housekeeper
+kein einziges Mal | not a single time
+die Welt nicht mehr verstehen | to be completely baffled
+hängen (hängt) | to hang
+davor | in front of it
+die Ecke, Ecken | corner
+zu früh | too early
+nachlaufen + Dativ (nachlaufe) | to run after
+der Kaufmann, Kaufleute | merchant
+sogar | even
+das Angeln | fishing
+==questions==
+? Warum fährt Elizabeth mit nach Pemberley?
+- Sie möchte sich bei Darcy entschuldigen.
+* Sie denkt, dass Darcy nicht dort ist.
+- Ihr Onkel ist ein alter Freund von Darcy.
+! "Nein, er kommt erst übermorgen." … "Dann kann ja nichts passieren."
+? Was sagt die Haushälterin über Darcy?
+- Er ist stolz und oft böse zu ihr.
+- Er ist als Kind sehr laut gewesen.
+* Er ist ein guter Mensch und redet wenig.
+! "Er war nie böse zu mir … Er redet nur weniger als andere."
+? Darcy fragt zweimal nach der Familie. Warum?
+* Er ist nervös und weiß nicht, was er sagen soll.
+- Er hat die erste Antwort nicht gehört.
+- Er macht sich große Sorgen um Jane.
+! "Beide werden rot." He is so surprised that he repeats the same question.
+? Was ist an Darcy jetzt anders als früher?
+- Er spricht mehr mit Elizabeth als mit anderen.
+* Er ist auch zu einfachen Leuten sehr freundlich.
+- Er will von ihrer Familie nichts mehr wissen.
+! "Der Onkel ist nur ein Kaufmann aus London, aber Darcy läuft nicht weg."

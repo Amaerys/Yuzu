@@ -1,0 +1,91 @@
+title: Zehn nach drei
+title_en: Ten past three
+level: A2
+kind: mystery
+series: Zimmer 13
+part: 1
+intro: A new doctor, an old hospital in the Harz mountains, and one red light too many.
+grammar: Perfekt · weil · Dativ (mit, auf, neben) · gehen + an
+---
+Mein erster Nachtdienst im Krankenhaus Grauental beginnt mit Schnee. || My first night shift at Grauental Hospital begins with snow.
+Der Bus ist im Wald stecken geblieben, und ich bin den letzten Kilometer zu Fuß gegangen. || The bus got stuck in the forest, and I walked the last kilometre.
+Jetzt sitze ich mit nassen Socken auf Station 2. || Now I am sitting on Ward 2 in wet socks.
+Im Dienstplan steht: 14. Januar, Nacht, Haddad. || The rota says: 14 January, night, Haddad.
+
+„Du bist also die Neue“, sagt der Pfleger. || "So you're the new one," says the nurse.
+„Ich bin Uwe. Nachts sagen wir hier du.“ || "I'm Uwe. At night we use first names here."
+
+„Samira, Chirurgie“, sage ich. „Ist es hier immer so ruhig?“ || "Samira, surgery," I say. "Is it always this quiet here?"
+
+„Sag das Wort nie wieder“, sagt Uwe. || "Never say that word again," says Uwe.
+„Sonst kommt heute Nacht der ganze Harz in die Notaufnahme.“ || "Or the whole Harz will turn up in the emergency department tonight."
+
+Uwe ist groß und grau und spricht nicht viel. || Uwe is tall and grey and doesn't talk much.
+Er kocht Tee und zeigt mir die Rufanlage an der Wand. || He makes tea and shows me the call system on the wall.
+Sie ist älter als ich. || It is older than I am.
+
+„Ein Patient drückt den Knopf, dann geht hier ein Licht an“, erklärt er. || "A patient presses the button, then a light comes on here," he explains.
+„Jedes Zimmer hat eine Lampe.“ || "Every room has a lamp."
+
+Um zwei Uhr schläft die ganze Station. || At two o'clock the whole ward is asleep.
+Ich trinke Tee, weil ich wach bleiben muss. || I drink tea because I have to stay awake.
+
+Um zehn nach drei geht ein rotes Licht an. || At ten past three a red light comes on.
+Ich stehe auf und lese die Nummer unter der Lampe. Es ist die 13. || I get up and read the number under the lamp. It is 13.
+
+„Ich gehe schon“, sage ich. „Wo ist Zimmer 13?“ || "I'll go," I say. "Where is room 13?"
+
+Uwe sitzt neben mir und antwortet nicht. || Uwe is sitting next to me and doesn't answer.
+Sein Gesicht ist weiß. || His face is white.
+Seine Tasse ist umgefallen, aber er merkt es nicht. || His cup has fallen over, but he doesn't notice.
+
+„Das kann nicht sein“, sagt er leise. „Nicht heute.“ || "That can't be," he says quietly. "Not today."
+
+„Was kann nicht sein? Da braucht jemand Hilfe!“ || "What can't be? Someone needs help there!"
+
+Er sieht mich lange an. || He looks at me for a long time.
+„Samira, wir haben kein Zimmer 13.“ || "Samira, we don't have a room 13."
+==words==
+der Nachtdienst, Nachtdienste | night shift
+stecken bleiben (ist stecken geblieben) | to get stuck
+zu Fuß gehen (bin zu Fuß gegangen) | to go on foot, walk
+nass | wet
+die Station, Stationen | ward
+der Dienstplan, Dienstpläne | duty rota
+der Pfleger, Pfleger | (male) nurse
+die Chirurgie | surgery (the department)
+ruhig | quiet, calm
+sonst | otherwise, or else
+die Notaufnahme, Notaufnahmen | emergency department
+der Harz | the Harz (a mountain region in central Germany)
+die Rufanlage, Rufanlagen | call system (patients call the nurse with it)
+die Wand, Wände | wall
+drücken | to press
+der Knopf, Knöpfe | button
+angehen (geht an) | to come on (a light)
+wach bleiben | to stay awake
+das Gesicht, Gesichter | face
+umfallen (ist umgefallen) | to fall over
+merken | to notice
+leise | quietly
+Das kann nicht sein. | That can't be true.
+jemand | someone
+ansehen (sieht an) | to look at
+==questions==
+? Warum hat Samira nasse Socken?
+- Sie hat Tee auf ihre Füße geschüttet.
+* Sie ist das letzte Stück durch den Schnee gelaufen.
+- Sie hat lange im Wald auf einen Bus gewartet.
+! The bus got stuck: "Ich bin den letzten Kilometer zu Fuß gegangen."
+? Warum soll Samira das Wort „ruhig“ nicht sagen?
+- Uwe findet das Wort unhöflich.
+- Die Patienten können sie hören.
+* Uwe glaubt, dass dann viel Arbeit kommt.
+! "Sonst kommt heute Nacht der ganze Harz in die Notaufnahme." An old hospital superstition.
+? Was ist an dem roten Licht komisch?
+* Es gehört zu einem Zimmer, und das gibt es nicht.
+- Es geht in allen Zimmern gleichzeitig an.
+- Es ist die einzige Lampe an der alten Rufanlage.
+! "Samira, wir haben kein Zimmer 13."
+==note==
+In German hospitals "ruhig" is the word you never say on a night shift. Colleagues often say "du" to each other, but always "Sie" to patients.

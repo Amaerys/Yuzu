@@ -1,0 +1,84 @@
+title: Die Schüssel neben der Tür
+title_en: The bowl beside the door
+level: B1
+kind: knowledge
+intro: Vienna, 1847: in one maternity ward women die, in the other far fewer do, and one doctor cannot stop asking why.
+grammar: Präteritum · Plusquamperfekt · passive (wurden ausgebildet) · relative clauses
+---
+In Wien wussten es um 1845 viele schwangere Frauen: Die erste Klinik war gefährlich. || In Vienna around 1845 many pregnant women knew it: the first clinic was dangerous.
+Das große Krankenhaus hatte zwei Abteilungen für Geburten, und der Tag der Aufnahme entschied, in welche man kam. || The big hospital had two maternity departments, and the day of admission decided which one you went to.
+In der zweiten, wo Hebammen ausgebildet wurden, starben weniger als vier von hundert Müttern am Fieber. || In the second, where midwives were trained, fewer than four in a hundred mothers died of the fever.
+In der ersten, wo Ärzte und Studenten arbeiteten, waren es ungefähr zehn. || In the first, where doctors and students worked, it was about ten.
+Manche Frauen baten auf den Knien darum, nicht dorthin zu müssen. || Some women begged on their knees not to have to go there.
+Andere bekamen ihr Kind lieber auf der Straße, und selbst das war sicherer. || Others preferred to have their child in the street, and even that was safer.
+
+Einen jungen Arzt aus Ungarn, Ignaz Semmelweis, ließ diese Frage nicht mehr los. || A young doctor from Hungary, Ignaz Semmelweis, could not let go of this question.
+Er verglich alles: das Essen, die Luft, sogar den Weg des Priesters, der mit einer Glocke durch die Säle ging. || He compared everything: the food, the air, even the route of the priest who walked through the wards with a bell.
+Nichts davon erklärte den Unterschied. || None of it explained the difference.
+
+Dann starb im März 1847 sein Freund Jakob Kolletschka. || Then, in March 1847, his friend Jakob Kolletschka died.
+Ein Student hatte ihn bei der Untersuchung einer Leiche aus Versehen mit dem Messer verletzt. || A student had accidentally injured him with the knife during the examination of a corpse.
+Als Semmelweis den Bericht las, erkannte er die Krankheit sofort: Es war dieselbe wie bei den Müttern. || When Semmelweis read the report, he recognised the disease at once: it was the same as with the mothers.
+Jetzt verstand er den Unterschied zwischen den beiden Kliniken. || Now he understood the difference between the two clinics.
+Die Ärzte und Studenten untersuchten zuerst die Toten und danach, mit denselben Händen, die Frauen. || The doctors and students examined the dead first and afterwards, with the same hands, the women.
+
+Im Mai ließ er eine Schüssel mit Chlorlösung aufstellen, in der sich jeder die Hände waschen musste. || In May he had a bowl of chlorine solution put up, in which everyone had to wash their hands.
+Im April waren noch achtzehn von hundert Müttern gestorben, im Juni waren es nur noch etwa zwei. || In April eighteen in a hundred mothers had still died; in June it was only about two.
+
+Man könnte glauben, dass Wien ihn dafür feierte. || You might think that Vienna celebrated him for it.
+Aber viele Kollegen waren beleidigt, denn sie sollten plötzlich selbst schuld am Tod ihrer Patientinnen sein. || But many colleagues were offended, because suddenly they themselves were supposed to be to blame for the death of their patients.
+Außerdem konnte er nicht erklären, was genau an den Händen klebte, denn Bakterien kannte man als Ursache noch nicht. || Besides, he couldn't explain what exactly was sticking to the hands, because bacteria were not yet known as a cause.
+Er verlor seine Stelle, ging zurück nach Ungarn und schrieb später Briefe, in denen er seine Gegner Mörder nannte. || He lost his post, went back to Hungary and later wrote letters in which he called his opponents murderers.
+
+1865 brachte man ihn in eine Anstalt bei Wien, und zwei Wochen später war er tot. || In 1865 he was taken to an asylum near Vienna, and two weeks later he was dead.
+Was dort genau passierte, ist bis heute umstritten. || What exactly happened there is disputed to this day.
+Er starb wahrscheinlich an einer Blutvergiftung, die an einer verletzten Hand begonnen hatte. || He probably died of blood poisoning that had started in an injured hand.
+Es war fast dieselbe Krankheit, vor der er die Mütter gerettet hatte. || It was almost the same disease from which he had saved the mothers.
+==words==
+die Schüssel, Schüsseln | bowl
+schwanger | pregnant
+die Geburt, Geburten | birth
+die Aufnahme, Aufnahmen | admission
+die Hebamme, Hebammen | midwife
+ausbilden (ausgebildet) | to train
+auf den Knien | on one's knees
+selbst das | even that
+loslassen (ließ nicht los) | to let go
+vergleichen (verglich) | to compare
+der Priester, Priester | priest
+die Glocke, Glocken | bell
+der Saal, Säle | hall, large ward
+der Unterschied, Unterschiede | difference
+die Leiche, Leichen | corpse
+aus Versehen | by accident
+erkennen (erkannte) | to recognise
+die Chlorlösung, Chlorlösungen | chlorine solution
+beleidigt | offended
+schuld sein an + Dat. | to be to blame for
+kleben (klebte) | to stick
+die Ursache, Ursachen | cause
+die Stelle, Stellen | job, post
+der Gegner, Gegner | opponent
+der Mörder, Mörder | murderer
+die Anstalt, Anstalten | (here) asylum
+umstritten | disputed
+die Blutvergiftung, Blutvergiftungen | blood poisoning
+retten vor + Dat. (gerettet) | to save from
+==questions==
+? Was war der entscheidende Unterschied zwischen den beiden Kliniken?
+- In der ersten Klinik war das Essen schlechter.
+* In der ersten arbeiteten Leute, die auch Tote untersuchten.
+- In der zweiten lagen nur Frauen, die schon gesund waren.
+! "Die Ärzte und Studenten untersuchten zuerst die Toten und danach, mit denselben Händen, die Frauen."
+? Was verstand Semmelweis durch den Tod seines Freundes?
+- Dass die Krankheit durch schlechte Luft entstand.
+- Dass das Essen in der ersten Klinik schuld war.
+* Dass die Krankheit etwas mit den Leichen zu tun hatte.
+! "Es war dieselbe wie bei den Müttern." His friend had been cut by a knife that was used on a corpse.
+? Warum glaubten ihm viele Ärzte nicht?
+* Seine Idee machte sie selbst zu Schuldigen.
+- Seine Methode war zu teuer für das Krankenhaus.
+- Seine Zahlen wurden im Juni wieder schlechter.
+! "... denn sie sollten plötzlich selbst schuld am Tod ihrer Patientinnen sein."
+==note==
+"etwas aufstellen lassen" = to have something put up (by others): "Er ließ eine Schüssel aufstellen." The disease was Kindbettfieber, childbed (puerperal) fever.

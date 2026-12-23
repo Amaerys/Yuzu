@@ -1,0 +1,98 @@
+title: Julias Zimmer
+title_en: Julia's room
+level: A2
+kind: classic
+series: Sherlock Holmes: Das gefleckte Band (leicht erzählt)
+part: 5
+author: Arthur Conan Doyle
+year: 1892
+adapted: frei und gekürzt nacherzählt
+intro: A bell that does not ring, a hole that lets in no fresh air: Holmes likes this room less and less.
+grammar: Wechselpräpositionen (wohin? / wo?) · Perfekt (haben/sein) · nicht … sondern
+---
+Wir sind mit dem Zug aus London gefahren und dann mit einem Wagen. || We took the train out of London and then a carriage.
+Die Sonne hat geschienen, und die Bäume waren schon ein bisschen grün. || The sun was shining, and the trees were already a little green.
+Helen Stoner hat vor dem Haus auf uns gewartet. || Helen Stoner was waiting for us in front of the house.
+„Ihr Stiefvater hat uns heute besucht“, hat Holmes gesagt. || "Your stepfather visited us today," said Holmes.
+Sie ist blass geworden. „Dann ist er mir gefolgt!“ || She turned pale. "Then he followed me!"
+
+Zuerst haben wir das Haus von außen angesehen. || First we looked at the house from the outside.
+Vor Helens Fenster haben Bretter und Steine gelegen, aber wir haben keine Arbeiter gesehen. || Boards and stones were lying in front of Helen's window, but we saw no workmen.
+„Ist die Wand denn wirklich kaputt?“, hat Holmes gefragt. || "Is the wall really damaged, then?" asked Holmes.
+
+„Nein“, hat sie gesagt. „Ich glaube, ich sollte nur das Zimmer wechseln.“ || "No," she said. "I think I was just supposed to change rooms."
+
+Dann sind wir in Julias Zimmer gegangen. || Then we went into Julia's room.
+Es war klein: ein Bett, ein Tisch, zwei Stühle, ein Teppich. || It was small: a bed, a table, two chairs, a carpet.
+Holmes hat das Fenster geprüft, aber von außen konnte niemand hereinkommen. || Holmes checked the window, but nobody could get in from outside.
+Er hat sich in eine Ecke gesetzt und lange nichts gesagt. || He sat down in a corner and said nothing for a long time.
+
+„Wohin geht diese Klingelschnur?“, hat er endlich gefragt. || "Where does this bell rope go?" he asked at last.
+Neben dem Bett hat eine dicke Schnur gehangen. || Next to the bed hung a thick rope.
+Ihr Ende hat auf dem Kissen gelegen. || Its end was lying on the pillow.
+
+„In die Küche. Sie ist erst zwei Jahre alt, aber Julia hat sie nie benutzt.“ || "To the kitchen. It is only two years old, but Julia never used it."
+
+Holmes hat kräftig daran gezogen. Nichts. || Holmes pulled hard. Nothing.
+„Sie klingelt ja gar nicht! Sie hängt nur an einem Haken. || "Why, it doesn't ring at all! It is just hanging from a hook.
+Und direkt darüber ist ein kleines Loch in der Wand.“ || And right above it there is a small hole in the wall."
+
+„Das ist für die frische Luft“, hat Helen gesagt. || "That is for fresh air," said Helen.
+
+„Aber es geht nicht nach draußen, sondern in das Zimmer von Dr. Roylott. || "But it does not lead outside, it leads into Dr Roylott's room.
+Ist das Loch auch zwei Jahre alt?“ || Is the hole two years old, too?"
+
+„Ja, aus der gleichen Woche.“ || "Yes, from the same week."
+
+Zum Schluss hat Holmes am Bett gezogen. Es hat sich nicht bewegt. || Finally Holmes pulled at the bed. It did not move.
+„Das Bett ist am Boden festgeschraubt“, hat er langsam gesagt. || "The bed is screwed to the floor," he said slowly.
+„Es muss also immer an dieser Stelle stehen, genau unter der Schnur.“ || "So it must always stand in this spot, exactly under the rope."
+==words==
+scheinen (hat geschienen) | to shine
+blass | pale
+folgen (ist gefolgt) | to follow
+von außen | from outside
+das Brett, Bretter | board, plank
+denn (in Fragen) | then (makes a question friendlier)
+wechseln | to change
+der Teppich, Teppiche | carpet
+prüfen (hat geprüft) | to check
+die Ecke, Ecken | corner
+die Klingelschnur, Klingelschnüre | bell rope (to call a servant)
+die Schnur, Schnüre | cord, rope
+dick | thick
+hängen (hat gehangen) | to hang
+das Kissen, Kissen | pillow
+benutzen (hat benutzt) | to use
+kräftig | hard, with strength
+ziehen (hat gezogen) | to pull
+der Haken, Haken | hook
+direkt darüber | right above it
+das Loch, Löcher | hole
+die Luft | air
+nicht ..., sondern ... | not ..., but ...
+gleich (die gleiche Woche) | same (the same week)
+sich bewegen (hat sich bewegt) | to move
+festgeschraubt | screwed down
+die Stelle, Stellen | spot, place
+==questions==
+? Warum schläft Helen nicht mehr in ihrem Zimmer?
+- Die Wand ist kaputt und gefährlich.
+* Dr. Roylott wollte sie in Julias Zimmer haben.
+- Sie wollte näher bei ihrem Stiefvater sein.
+! The wall is not really damaged: "Ich glaube, ich sollte nur das Zimmer wechseln."
+? Was ist an der Klingelschnur komisch?
+* Man kann damit niemanden rufen.
+- Sie hängt zu weit vom Bett weg.
+- Sie ist viel älter als das Haus.
+! "Sie klingelt ja gar nicht! Sie hängt nur an einem Haken."
+? Wohin führt das Loch in der Wand?
+- In den Garten hinter dem Haus.
+- In die Küche mit der Klingel.
+* In das Zimmer von Dr. Roylott.
+! "Es geht nicht nach draußen, sondern in das Zimmer von Dr. Roylott."
+? Warum ist es wichtig, dass das Bett festgeschraubt ist?
+- Niemand kann das Bett stehlen.
+* Niemand kann es von der Schnur wegschieben.
+- Man kann so besser darin schlafen.
+! "Es muss also immer an dieser Stelle stehen, genau unter der Schnur."

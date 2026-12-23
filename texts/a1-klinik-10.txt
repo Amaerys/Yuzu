@@ -1,0 +1,80 @@
+title: Zehn Sätze
+title_en: Ten sentences
+level: A1
+kind: hospital
+intro: After a long night Nora hands over the ward in exactly ten sentences, and the tenth one is odd.
+grammar: war/hatte · separable verbs · sein/ihr
+---
+Es ist sieben Uhr morgens. Die Nacht war lang. || It is seven in the morning. The night was long.
+Nora geht jetzt nach Hause, und ich fange an. || Nora is going home now, and I am starting.
+
+„Ich habe zehn Sätze“, sagt sie. „Dann schlafe ich.“ || "I have ten sentences," she says. "Then I sleep."
+
+„Eins: Frau Kern hatte Fieber, aber jetzt geht es ihr besser. || "One: Mrs Kern had a fever, but she is better now.
+Zwei: Herr Roth hatte um vier Uhr Schmerzen in der Brust. || Two: Mr Roth had chest pain at four o'clock.
+Drei: Sein EKG war normal, und sein Blut ist im Labor. || Three: his ECG was normal, and his blood is in the lab.
+Vier: Ruf bitte sofort das Labor an. || Four: please call the lab right away.
+Fünf: Frau Demir darf heute nach Hause.“ || Five: Mrs Demir can go home today."
+
+Nora trinkt den letzten Kaffee. || Nora drinks the last of the coffee.
+
+„Sechs: Ihr Mann weiß das noch nicht. || "Six: her husband doesn't know that yet.
+Sieben: Herr Lindner sucht seine Zähne. || Seven: Mr Lindner is looking for his teeth.
+Acht: Wir suchen sie auch. || Eight: we are looking for them too.
+Neun: Es gibt keinen Kaffee mehr. || Nine: there is no coffee left.
+Zehn: Zimmer zwölf ist leer, aber dort klingelt es jede Nacht.“ || Ten: room twelve is empty, but the bell rings there every night."
+
+Nora nimmt ihre Jacke. || Nora takes her jacket.
+
+„Moment!“, sage ich. „Und was macht ihr dann?“ || "Wait!" I say. "And what do you do then?"
+
+„Wir gehen hin“, sagt sie. „Wir sagen: Guten Abend.“ || "We go there," she says. "We say: Good evening."
+
+„Und dann?“ || "And then?"
+
+„Das waren schon zwölf Sätze“, sagt Nora und geht. || "That was twelve sentences already," says Nora, and leaves.
+==words==
+morgens | in the morning
+nach Hause | home
+anfangen (fange an) | to start
+der Satz, Sätze | sentence
+das Fieber | fever
+Es geht ihr besser. | She is better.
+der Schmerz, Schmerzen | pain
+die Brust | chest
+das EKG, EKGs | ECG
+das Blut | blood
+das Labor, Labore | lab
+anrufen (ruf … an) | to phone
+sofort | at once
+dürfen (darf) | to be allowed to
+wissen (weiß) | to know
+noch nicht | not yet
+letzte (den letzten) | last
+suchen | to look for
+der Zahn, Zähne | tooth
+Es gibt keinen Kaffee mehr. | There is no coffee left.
+leer | empty
+klingeln (es klingelt) | to ring
+die Jacke, Jacken | jacket
+Moment! | Wait a moment!
+hingehen (gehen hin) | to go there
+schon | already
+==questions==
+? Was muss der Arzt jetzt zuerst machen?
+- Die Zähne von Herrn Lindner suchen.
+* Im Labor nach dem Blut fragen.
+- Neuen Kaffee für die Station kaufen.
+! "Vier: Ruf bitte sofort das Labor an." Mr Roth's blood is there.
+? Was ist mit Frau Demir?
+* Sie kann heute gehen, aber ihr Mann weiß es nicht.
+- Sie hatte in der Nacht Fieber und bleibt noch hier.
+- Sie ist schon zu Hause, und ihr Mann sucht sie.
+! "Frau Demir darf heute nach Hause." and "Ihr Mann weiß das noch nicht."
+? Was ist in Zimmer zwölf komisch?
+- Dort schläft jede Nacht ein anderer Mann.
+- Dort ist das Telefon schon lange kaputt.
+* Dort ist niemand, aber es klingelt nachts.
+! "Zimmer zwölf ist leer, aber dort klingelt es jede Nacht."
+==note==
+Colleagues on a ward usually say "du" (Ruf bitte an), so the handover sounds different from talking to patients.

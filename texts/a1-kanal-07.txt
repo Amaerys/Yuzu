@@ -1,0 +1,96 @@
+title: Du fragst falsch
+title_en: You are asking the wrong question
+level: A1
+kind: mystery
+series: Das Haus am Kanal
+part: 7
+intro: Someone is in the locked room, and he says that Nora is asking the wrong question.
+grammar: modal verbs (müssen, dürfen, können) · weil · questions with wer
+---
+Nora läuft die Treppe hoch. || Nora runs up the stairs.
+Die Tür oben ist offen. || The door upstairs is open.
+Am Fenster steht der Mann vom Boot. || The man from the boat is standing at the window.
+Auch er hat einen Schlüssel. || He has a key too.
+
+„Was machen Sie hier?“, ruft Nora. || "What are you doing here?" shouts Nora.
+
+„Das Licht“, sagt er. || "The light," he says.
+„Ilse ist tot, aber das Licht muss brennen.“ || "Ilse is dead, but the light must burn."
+
+„Warum?“ || "Why?"
+
+„Weil es neun Uhr ist.“ || "Because it is nine o'clock."
+
+Der Mann heißt Ole. || The man's name is Ole.
+Er ist nicht böse, er ist nur müde. || He is not angry, he is just tired.
+
+„War das auch Ihr Kaffee in der Küche?“ || "Was that your coffee in the kitchen too?"
+
+„Nein, ich trinke Tee. Das war Hauke. || "No, I drink tea. That was Hauke.
+Er sucht das Foto.“ || He is looking for the photo."
+
+„Dann hat er es jetzt“, sagt Nora. || "Then he has it now," says Nora.
+„Wer ist die Frau ohne Gesicht?“ || "Who is the woman without a face?"
+
+Ole schüttelt den Kopf. || Ole shakes his head.
+„Du fragst falsch. || "You are asking the wrong question.
+Frag nicht: Wer hat kein Gesicht? || Don't ask: Who has no face?
+Frag: Wer fehlt?“ || Ask: Who is missing?"
+
+Wir sind fünf, denkt Nora. || There are five of us, thinks Nora.
+„Wer ist Nummer fünf? Sagen Sie es mir!“ || "Who is number five? Tell me!"
+
+„Ich darf nicht. Es ist unser Geheimnis.“ || "I'm not allowed to. It is our secret."
+
+Ole sieht lange aus dem Fenster. || Ole looks out of the window for a long time.
+Unten steht der Apfelbaum im Licht. || Below, the apple tree is standing in the light.
+
+„Klara“, sagt er leise. || "Klara," he says quietly.
+Das Licht geht aus. Klick. || The light goes out. Click.
+Im Dunkeln weint ein alter Mann. || In the dark an old man is crying.
+==words==
+die Treppe, Treppen | stairs
+offen | open
+das Boot, Boote | boat
+auch | also, too
+müssen (muss) | must, to have to
+brennen | to burn, be on (light)
+weil | because
+heißen | to be called
+böse | angry, bad
+müde | tired
+suchen | to look for
+ohne | without
+das Gesicht, Gesichter | face
+schütteln | to shake
+der Kopf, Köpfe | head
+falsch | wrong, wrongly
+fehlen | to be missing
+die Nummer, Nummern | number
+dürfen (darf) | to be allowed to
+das Geheimnis, Geheimnisse | secret
+lange | for a long time
+unten | below, downstairs
+der Apfelbaum, Apfelbäume | apple tree
+leise | quiet, quietly
+ausgehen (geht aus) | to go out (light)
+im Dunkeln | in the dark
+weinen | to cry
+==questions==
+? Warum ist Ole im Haus?
+- Er sucht das alte Foto.
+* Er macht das Licht an.
+- Er trinkt dort Kaffee.
+! "Das Licht muss brennen." The man who drinks coffee and looks for the photo is Hauke.
+? Was ist für Ole die richtige Frage?
+- Wer hat kein Gesicht?
+- Wer hat das Foto?
+* Wer fehlt auf dem Foto?
+! "Frag nicht: Wer hat kein Gesicht? Frag: Wer fehlt?"
+? Warum sagt Ole nicht mehr?
+* Es ist ein Geheimnis.
+- Er kennt Klara nicht.
+- Er hat keine Zeit.
+! "Ich darf nicht. Es ist unser Geheimnis." Unser = our, so he is not the only one who knows.
+==note==
+After "weil" the verb goes to the end: Es ist neun Uhr. Weil es neun Uhr ist.

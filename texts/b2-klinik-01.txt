@@ -1,0 +1,109 @@
+title: Arztbrief: Herr Kranich
+title_en: Discharge letter: Mr Kranich
+level: B2
+kind: hospital
+intro: A perfectly correct discharge letter, until the patient insists on one last sentence.
+grammar: nominal style · passive · Konjunktiv I for what the patient reports
+---
+Sehr geehrte Frau Kollegin, || Dear colleague,
+wir berichten über Herrn Walter Kranich, geboren am 14. März 1954, der sich vom 12. bis zum 19. November 2026 in unserer stationären Behandlung befand. || we are writing about Mr Walter Kranich, born on 14 March 1954, who was an inpatient on our ward from 12 to 19 November 2026.
+
+Diagnosen || Diagnoses
+Ambulant erworbene Pneumonie im rechten Unterlappen, Erreger: Pneumokokken. || Community-acquired pneumonia in the right lower lobe, pathogen: pneumococci.
+Nebendiagnosen: arterielle Hypertonie, Hypercholesterinämie, langjähriger Nikotinabusus. || Secondary diagnoses: arterial hypertension, hypercholesterolaemia, long-standing nicotine abuse.
+
+Anamnese || History
+Herr Kranich stellte sich in Begleitung seiner Tochter in unserer Notaufnahme vor. || Mr Kranich came to our emergency department accompanied by his daughter.
+Er berichtete, er habe seit vier Tagen Fieber, Schüttelfrost und Husten mit gelblichem Auswurf. || He reported that he had had fever, chills and a cough with yellowish sputum for four days.
+Beim Einatmen habe er außerdem stechende Schmerzen auf der rechten Seite. || He said he also had stabbing pain on the right side when breathing in.
+Zu Hause habe er sich mit Zwiebelsaft und Geduld behandelt. || At home, he said, he had treated himself with onion juice and patience.
+An Medikamenten nehme er Ramipril und Simvastatin ein, außerdem rauche er etwa zwanzig Zigaretten am Tag. || He said the medicines he takes are ramipril and simvastatin, and that he smokes about twenty cigarettes a day.
+Auslandsreisen und Allergien wurden verneint. || He denied any travel abroad and any allergies.
+Der Patient lebt allein und hält einen Wellensittich. || The patient lives alone and keeps a budgerigar.
+
+Aufnahmebefund || Findings on admission
+Wacher, vollständig orientierter Patient in reduziertem Allgemeinzustand, Temperatur 39,1 °C. || Patient awake, fully oriented, in reduced general condition, temperature 39.1 °C.
+Die Atemfrequenz lag bei 26 pro Minute, die Sauerstoffsättigung unter Raumluft bei 89 Prozent, der Blutdruck bei 135/80 mmHg. || The respiratory rate was 26 per minute, the oxygen saturation on room air 89 percent, the blood pressure 135/80 mmHg.
+Über dem rechten Unterfeld fanden sich feinblasige Rasselgeräusche und ein gedämpfter Klopfschall. || Over the right lower field there were fine crackles and a dull percussion note.
+Der CRB-65-Index betrug, allein aufgrund des Alters, einen Punkt. || The CRB-65 score was one point, solely because of his age.
+Wegen der niedrigen Sauerstoffsättigung war eine stationäre Aufnahme dennoch erforderlich. || Because of the low oxygen saturation, admission to hospital was necessary all the same.
+
+Befunde || Results
+Das Labor zeigte eine Leukozytose sowie ein deutlich erhöhtes CRP. || The blood tests showed leukocytosis and a markedly raised CRP.
+Im Röntgen-Thorax stellte sich eine flächige Verschattung im rechten Unterlappen dar, ein Erguss war nicht nachweisbar. || The chest X-ray showed a confluent opacity in the right lower lobe; no effusion was detectable.
+Der Antigentest im Urin war positiv auf Pneumokokken und negativ auf Legionellen. || The urine antigen test was positive for pneumococci and negative for legionella.
+Wegen der Vogelhaltung wurde zusätzlich auf Chlamydia psittaci untersucht, ebenfalls mit negativem Ergebnis. || Because he keeps a bird, he was also tested for Chlamydia psittaci, likewise with a negative result.
+
+Therapie und Verlauf || Treatment and course
+Nach Abnahme von Blutkulturen, die steril blieben, begannen wir eine intravenöse Therapie mit Ampicillin/Sulbactam und Clarithromycin. || After taking blood cultures, which remained sterile, we started intravenous treatment with ampicillin/sulbactam and clarithromycin.
+Das Simvastatin wurde wegen der bekannten Wechselwirkung vorübergehend pausiert. || Simvastatin was paused temporarily because of the known interaction.
+Nachdem Legionellen ausgeschlossen worden waren, konnte Clarithromycin am dritten Tag abgesetzt werden. || After legionella had been ruled out, clarithromycin could be stopped on the third day.
+Unter Sauerstoffgabe und Atemtherapie besserte sich der Zustand rasch, ab dem vierten Tag war der Patient fieberfrei. || With oxygen and breathing therapy his condition improved quickly; from the fourth day on the patient was free of fever.
+Die Antibiotikatherapie wurde auf Tabletten umgestellt und noch während des Aufenthalts abgeschlossen. || The antibiotic treatment was switched to tablets and completed during his stay.
+
+Procedere || Further management
+Ramipril bleibt unverändert, Simvastatin kann ab sofort wieder eingenommen werden. || Ramipril remains unchanged; simvastatin can be taken again from now on.
+Wir bitten um eine klinische Kontrolle in einer Woche. || We ask for a clinical check-up in one week.
+Angesichts des langjährigen Nikotinkonsums empfehlen wir außerdem eine Röntgenkontrolle in etwa sechs Wochen, um einen Tumor nicht zu übersehen. || In view of his many years of smoking we also recommend a follow-up X-ray in about six weeks, so that a tumour is not missed.
+Der Impfschutz gegen Pneumokokken und Influenza sollte überprüft werden. || His vaccination status for pneumococci and influenza should be checked.
+Zum Rauchstopp wurde Herr Kranich ausführlich beraten; er wolle, so wörtlich, „darüber schlafen“. || Mr Kranich was given detailed advice on giving up smoking; he wants, in his own words, to "sleep on it".
+
+Wir entließen den Patienten in gutem Allgemeinzustand und mit einer Sauerstoffsättigung von 95 Prozent unter Raumluft nach Hause. || We discharged the patient home in good general condition and with an oxygen saturation of 95 percent on room air.
+Auf seinen ausdrücklichen Wunsch halten wir fest, dass der Wellensittich nachweislich unschuldig ist. || At his express request we record that the budgerigar is demonstrably innocent.
+
+Mit freundlichen kollegialen Grüßen || With kind regards from colleague to colleague
+Jana Petersen, Assistenzärztin || Jana Petersen, resident physician
+==words==
+sich in stationärer Behandlung befinden (befand) | to be an inpatient
+ambulant erworben | community-acquired
+der Unterlappen, Unterlappen | lower lobe (of the lung)
+der Erreger, Erreger | pathogen
+die Nebendiagnose, Nebendiagnosen | secondary diagnosis
+langjährig | of many years, long-standing
+sich vorstellen (stellte sich vor) | here: to present, come to be seen
+der Schüttelfrost | chills, rigors
+der Auswurf | sputum
+verneinen | to deny, say no to
+der Wellensittich, Wellensittiche | budgerigar, budgie
+der Allgemeinzustand | general condition
+die Raumluft | room air
+das Rasselgeräusch, Rasselgeräusche | crackle, rale
+feinblasig | fine (of crackles)
+der Klopfschall | percussion note
+gedämpft | dull, muffled
+betragen (betrug) | to amount to, be (of a number)
+die Verschattung, Verschattungen | opacity (on an X-ray)
+der Erguss, Ergüsse | effusion
+nachweisbar | detectable
+die Wechselwirkung, Wechselwirkungen | interaction
+absetzen (abgesetzt) | to stop (a drug)
+umstellen auf (umgestellt) | to switch to
+ausschließen (ausgeschlossen) | to rule out
+das Procedere | further management, plan
+angesichts (+ Genitiv) | in view of
+ausdrücklich | express, explicit
+festhalten (halten fest) | here: to record, put on record
+nachweislich | demonstrably, as has been proven
+==questions==
+? Warum bekommt Herr Kranich im CRB-65-Index einen Punkt?
+- Weil er sehr schnell atmet.
+* Weil er über 65 Jahre alt ist.
+- Weil sein Blutdruck zu niedrig ist.
+! "Der CRB-65-Index betrug, allein aufgrund des Alters, einen Punkt." A rate of 26 is below the limit of 30.
+? Weshalb wurde das Clarithromycin nach kurzer Zeit beendet?
+- Der Patient hat es nicht vertragen.
+- Es hatte keine Wirkung auf das Fieber.
+* Man brauchte es nicht mehr, weil Legionellen nicht beteiligt waren.
+! "Nachdem Legionellen ausgeschlossen worden waren, konnte Clarithromycin am dritten Tag abgesetzt werden."
+? Was soll die Empfängerin des Briefes in etwa sechs Wochen veranlassen?
+* Eine neue Aufnahme der Lunge.
+- Eine zweite Runde Antibiotika.
+- Einen neuen Test im Urin.
+! "... empfehlen wir außerdem eine Röntgenkontrolle in etwa sechs Wochen, um einen Tumor nicht zu übersehen."
+? Was erfährt man über das Rauchen?
+- Herr Kranich hat im Krankenhaus aufgehört.
+* Herr Kranich hat sich noch nicht entschieden.
+- Herr Kranich hat jede Beratung abgelehnt.
+! "... er wolle, so wörtlich, 'darüber schlafen'."
+==note==
+In an Arztbrief, what the patient says stands in Konjunktiv I (er habe, er wolle). It means: this is his report, not our finding. Your own findings stay in the indicative.

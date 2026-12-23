@@ -1,0 +1,109 @@
+title: Die Stimme hinter der Tür
+title_en: The voice behind the door
+level: B1
+kind: classic
+series: Dr. Jekyll und Mr. Hyde (leicht erzählt)
+part: 7
+author: Robert Louis Stevenson
+year: 1886
+adapted: frei und gekürzt nacherzählt
+intro: For eight days a voice behind a locked door has been begging for medicine, and the old servant swears it is not his master's.
+grammar: Präteritum · indirect speech with dass · relative clauses · reflexive verbs
+---
+An einem stürmischen Abend im März stand plötzlich Poole vor Uttersons Tür. || One stormy evening in March, Poole was suddenly standing at Utterson's door.
+„Mr. Utterson, ich halte es nicht mehr aus“, sagte er. „Ich glaube, es ist ein Verbrechen geschehen.“ || "Mr Utterson, I can't bear it any longer," he said. "I believe a crime has been committed."
+Der Anwalt nahm Hut und Mantel und ging sofort mit. || The lawyer took his hat and coat and went with him at once.
+
+In Jekylls Haus standen alle Diener dicht zusammen in der Halle, wie Schafe bei einem Gewitter. || In Jekyll's house all the servants were standing close together in the hall, like sheep in a thunderstorm.
+Poole führte den Anwalt durch den Hof bis vor die rote Tür. || Poole led the lawyer through the yard to the red door.
+„Hören Sie gut zu“, flüsterte er. Dann klopfte er. „Mr. Utterson möchte Sie sehen, Sir!“ || "Listen carefully," he whispered. Then he knocked. "Mr Utterson would like to see you, sir!"
+
+„Sag ihm, dass ich niemanden sehen kann“, klagte eine Stimme von innen. || "Tell him that I can't see anyone," a voice complained from inside.
+
+In der Küche sah Poole dem Anwalt in die Augen. „War das die Stimme meines Herrn?“ || In the kitchen Poole looked the lawyer in the eye. "Was that my master's voice?"
+
+„Sie hat sich sehr verändert“, sagte Utterson, der selbst bleich geworden war. || "It has changed a great deal," said Utterson, who had turned pale himself.
+
+„Verändert? Ich habe zwanzig Jahre für ihn gearbeitet. Das war nicht seine Stimme!“ || "Changed? I have worked for him for twenty years. That was not his voice!"
+
+Dann erzählte er, dass der Mensch in diesem Zimmer seit acht Tagen nach einem Medikament schrie. || Then he told him that the person in that room had been screaming for a medicine for eight days.
+Jeden Tag lief Poole mit einem Zettel zu allen Apotheken der Stadt, aber jedes Mal war das Pulver angeblich nicht rein genug. || Every day Poole ran to every pharmacy in the city with a note, but every time the powder was supposedly not pure enough.
+
+„Einmal habe ich ihn kurz gesehen“, sagte Poole. || "Once I saw him for a moment," said Poole.
+„Er suchte etwas im Labor. Als er mich bemerkte, schrie er wie eine Ratte und rannte die Treppe hinauf. || "He was looking for something in the laboratory. When he noticed me, he squealed like a rat and ran up the stairs.
+Mein Herr ist groß, und das war fast ein Zwerg. || My master is tall, and this was almost a dwarf.
+Ich glaube, es war Mr. Hyde, und ich glaube, dass er Dr. Jekyll ermordet hat.“ || I believe it was Mr Hyde, and I believe that he has murdered Dr Jekyll."
+
+„Dann ist es meine Pflicht, diese Tür aufzubrechen“, sagte Utterson. || "Then it is my duty to break down that door," said Utterson.
+Sie holten eine Axt und warteten im Dunkeln. || They fetched an axe and waited in the dark.
+Hinter der roten Tür ging jemand mit leichten Schritten auf und ab, ohne Pause. || Behind the red door someone was walking up and down with light steps, without a break.
+„So geht das den ganzen Tag“, flüsterte Poole. „Und einmal habe ich ihn weinen hören.“ || "It goes on like that all day," whispered Poole. "And once I heard him weeping."
+
+„Henry!“, rief Utterson laut. „Ich will dich sehen, sonst brechen wir die Tür auf!“ || "Henry!" called Utterson loudly. "I want to see you, or else we'll break down the door!"
+
+„Utterson“, bat die Stimme, „um Gottes willen, hab Mitleid!“ || "Utterson," begged the voice, "for God's sake, have pity!"
+
+„Das ist nicht Jekylls Stimme, das ist Hydes!“, schrie Utterson. „Los, Poole!“ || "That is not Jekyll's voice, it's Hyde's!" shouted Utterson. "Now, Poole!"
+
+Erst nach dem fünften Schlag fiel die Tür nach innen. || Only after the fifth blow did the door fall inwards.
+Vor ihnen lag ein stilles Zimmer mit einem ruhigen Feuer, und der Tisch war für den Tee gedeckt. || Before them lay a quiet room with a calm fire, and the table was laid for tea.
+Mitten im Zimmer lag Edward Hyde und war tot. || In the middle of the room lay Edward Hyde, and he was dead.
+Er trug Kleider, die ihm viel zu groß waren, Kleider in der Größe des Doktors. || He was wearing clothes that were much too big for him, clothes of the doctor's size.
+
+Sie suchten überall nach Jekyll, sogar im Keller, aber sie fanden nichts. || They looked for Jekyll everywhere, even in the cellar, but they found nothing.
+Auf dem Schreibtisch lag ein neues Testament. || On the desk lay a new will.
+Wo früher der Name Hyde gestanden hatte, las Utterson jetzt mit größtem Staunen seinen eigenen. || Where the name Hyde had once stood, Utterson now read, to his utter astonishment, his own.
+Daneben lag ein dicker Umschlag. „Lies zuerst, was Lanyon dir geschrieben hat“, stand auf einem Zettel. || Beside it lay a thick envelope. "First read what Lanyon wrote to you," said a note.
+
+„Rufen Sie noch nicht die Polizei, Poole“, sagte Utterson. „Ich gehe nach Hause und lese.“ || "Don't call the police yet, Poole," said Utterson. "I am going home to read."
+==words==
+stürmisch | stormy
+dicht zusammen | close together
+aushalten (halte aus) | to bear, stand
+das Verbrechen, Verbrechen | crime
+geschehen (ist geschehen) | to happen
+das Schaf, Schafe | sheep
+das Gewitter, Gewitter | thunderstorm
+flüstern | to whisper
+klagen | to complain, lament
+sich verändern (hat sich verändert) | to change
+der Zettel, Zettel | note, slip of paper
+das Pulver, Pulver | powder
+angeblich | supposedly
+rein | pure
+bemerken | to notice
+der Zwerg, Zwerge | dwarf
+ermorden | to murder
+die Pflicht, Pflichten | duty
+aufbrechen (brechen auf) | to break open
+die Axt, Äxte | axe
+auf und ab | up and down
+bitten (bat) | to ask, beg
+um Gottes willen | for God's sake
+das Mitleid | pity
+der Schlag, Schläge | blow
+den Tisch decken (gedeckt) | to lay the table
+mitten in | in the middle of
+der Keller, Keller | cellar
+das Staunen | astonishment
+==questions==
+? Warum glaubt Poole, dass ein Fremder in dem Zimmer ist?
+* Stimme und Größe passen nicht zu seinem Herrn.
+- Die Schrift auf den Zetteln ist ihm unbekannt.
+- Dr. Jekyll ist vor acht Tagen verreist.
+! "Das war nicht seine Stimme!" and "Mein Herr ist groß, und das war fast ein Zwerg."
+? Was verlangt die Person hinter der Tür seit Tagen?
+- Besseres Essen und warmen Tee.
+- Einen Besuch von Mr. Utterson.
+* Ein ganz bestimmtes, reines Pulver.
+! "aber jedes Mal war das Pulver angeblich nicht rein genug."
+? Was ist an dem Toten merkwürdig?
+- Er hat einen Brief in der Hand.
+* Er trägt Kleider, die ihm nicht passen.
+- Er sieht genau aus wie Dr. Jekyll.
+! "Er trug Kleider, die ihm viel zu groß waren, Kleider in der Größe des Doktors."
+? Was ist in dem neuen Testament anders?
+* Utterson bekommt jetzt alles statt Hyde.
+- Poole und die Diener bekommen das Haus.
+- Es steht gar kein Name mehr darin.
+! "Wo früher der Name Hyde gestanden hatte, las Utterson jetzt mit größtem Staunen seinen eigenen." Eigenen = his own (name).

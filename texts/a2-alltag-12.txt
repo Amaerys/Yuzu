@@ -1,0 +1,87 @@
+title: Es müssen immer acht sein
+title_en: There must always be eight
+level: A2
+kind: mystery
+intro: First night as a museum guard. The work is easy: walk, drink coffee, and count the people in one old painting.
+grammar: numbers · als and wenn · imperative with du · auf/neben/hinter + dative
+---
+Heute ist meine erste Nacht als Wächter im Museum. || Tonight is my first night as a guard in the museum.
+Der alte Herr Wenzel zeigt mir alles. || Old Mr Wenzel shows me everything.
+Vor einem großen Bild bleibt er stehen. || He stops in front of a big painting.
+Acht Personen sitzen dort an einem langen Tisch. || Eight people are sitting there at a long table.
+„Zähl sie jede Nacht“, sagt er. „Es müssen immer acht sein.“ || "Count them every night," he says. "There must always be eight."
+Dann nimmt er seinen Mantel und geht nach Hause. || Then he takes his coat and goes home.
+
+Um Mitternacht zähle ich acht Personen. || At midnight I count eight people.
+Um zwei Uhr sind es nur noch sieben. || At two o'clock there are only seven.
+Der Stuhl in der Mitte ist leer. || The chair in the middle is empty.
+Vorher war dort eine Frau in einem roten Kleid. || Before, there was a woman in a red dress there.
+
+Im ersten Stock höre ich leise Schritte. || On the first floor I hear quiet footsteps.
+Meine Hände sind kalt, als ich Herrn Wenzel anrufe. || My hands are cold when I call Mr Wenzel.
+„Die Frau in Rot ist weg!“, sage ich. || "The woman in red is gone!" I say.
+„Ach so“, sagt er müde. „Die geht um zwei immer spazieren.“ || "Oh, that," he says tiredly. "She always goes for a walk at two."
+„Und was soll ich tun?“ || "And what should I do?"
+„Nichts. Aber wenn sie dich grüßt, antworte nicht.“ || "Nothing. But if she greets you, don't answer."
+
+Die Schritte kommen langsam die Treppe herunter. || The footsteps slowly come down the stairs.
+Ich sehe auf den Boden und zähle bis hundert. || I look at the floor and count to a hundred.
+Es riecht nach Kerzen und altem Wein. || It smells of candles and old wine.
+„Guten Abend“, sagt eine freundliche Stimme hinter mir. || "Good evening," says a friendly voice behind me.
+Meine Mutter hat mich gut erzogen. || My mother brought me up well.
+„Guten Abend“, sage ich. || "Good evening," I say.
+
+Am Morgen kommt Herr Wenzel zurück und stellt sich vor das Bild. || In the morning Mr Wenzel comes back and stands in front of the painting.
+Er zählt langsam und schüttelt den Kopf. || He counts slowly and shakes his head.
+„Neun“, sagt er leise. „Schon wieder einer.“ || "Nine," he says quietly. "Yet another one."
+Ich möchte ihn rufen, aber ich kann nicht. || I want to call to him, but I can't.
+Der Platz neben der Frau in Rot ist sehr bequem. || The seat next to the woman in red is very comfortable.
+==words==
+der Wächter, Wächter | guard
+stehen bleiben (bleibt … stehen) | to stop, stand still
+das Bild, Bilder | picture, painting
+zählen (zähl) | to count
+der Mantel, Mäntel | coat
+die Mitternacht | midnight
+die Mitte | middle
+leer | empty
+vorher | before
+das Kleid, Kleider | dress
+der Stock (im ersten Stock) | floor, storey
+leise | quiet(ly)
+der Schritt, Schritte | step, footstep
+spazieren gehen (geht … spazieren) | to go for a walk
+grüßen (grüßt) | to greet
+die Treppe, Treppen | stairs
+herunterkommen (kommen … herunter) | to come down
+der Boden, Böden | floor, ground
+riechen nach (riecht) | to smell of
+die Kerze, Kerzen | candle
+erziehen (hat erzogen) | to bring up, raise
+sich stellen (stellt sich) | to go and stand
+den Kopf schütteln (schüttelt) | to shake one's head
+schon wieder | yet again
+rufen | to call
+der Platz, Plätze | seat, place
+bequem | comfortable
+==questions==
+? Was ist um zwei Uhr anders?
+- Ein neuer Mann sitzt am Tisch.
+- Das Bild hängt im ersten Stock.
+* Eine Person fehlt auf dem Bild.
+! „Um zwei Uhr sind es nur noch sieben. Der Stuhl in der Mitte ist leer.“
+? Welchen Fehler macht der Wächter?
+- Er zählt die Personen falsch.
+* Er antwortet der Frau.
+- Er ruft Herrn Wenzel zu spät an.
+! Mr Wenzel says „wenn sie dich grüßt, antworte nicht“, but the guard says: „Guten Abend“.
+? Wo ist der Wächter am Morgen?
+* Auf dem Bild
+- Zu Hause im Bett
+- Hinter Herrn Wenzel
+! Mr Wenzel counts „Neun“, and the guard says: „Der Platz neben der Frau in Rot ist sehr bequem.“
+? Was bedeutet „Schon wieder einer“?
+- Herr Wenzel hat wieder ein neues Bild gekauft.
+- Herr Wenzel hat sich schon wieder verzählt.
+* Das ist auch anderen Wächtern passiert.
+! „schon wieder“ = yet again. It is not the first time.

@@ -1,0 +1,99 @@
+title: Die Vorstellung
+title_en: The presentation
+level: B2
+kind: hospital
+intro: On his first day he presents a patient without a single mistake, and still forgets the most obvious thing.
+grammar: structure of a case presentation · Konjunktiv I · nouns with fixed prepositions
+---
+Um Viertel nach zehn blieb die Oberärztin vor mir stehen und schaute auf die Uhr. || At a quarter past ten the senior physician stopped in front of me and looked at her watch.
+„Sie haben fünf Minuten“, sagte sie. || "You have five minutes," she said.
+Ich hatte die halbe Nacht geübt, allerdings vor dem Badezimmerspiegel, der nie Zwischenfragen stellt. || I had practised half the night, though in front of the bathroom mirror, which never interrupts with questions.
+
+„Ich möchte Ihnen Frau Sabine Sommer vorstellen, eine 47-jährige Patientin, die sich heute Morgen wegen starker Oberbauchschmerzen bei uns vorgestellt hat.“ || "I would like to present Ms Sabine Sommer, a 47-year-old patient who came to us this morning because of severe upper abdominal pain."
+„Die Schmerzen hätten gestern Abend plötzlich begonnen, etwa eine Stunde nach einem fettreichen Essen.“ || "She says the pain began suddenly yesterday evening, about an hour after a fatty meal."
+„Sie seien zuerst krampfartig gewesen, jetzt seien sie dauerhaft und strahlten in die rechte Schulter aus.“ || "At first it was cramping, she says; now it is constant and radiates to the right shoulder."
+„Auf einer Skala von null bis zehn gibt sie eine Acht an.“ || "On a scale from zero to ten she gives it an eight."
+„Begleitsymptome?“, fragte die Oberärztin, ohne aufzublicken. || "Accompanying symptoms?" asked the senior physician without looking up.
+„Übelkeit, zweimaliges Erbrechen und seit der Nacht Fieber bis 38,6 Grad; dunklen Urin oder hellen Stuhl hat sie nicht bemerkt.“ || "Nausea, vomiting twice, and since last night a fever of up to 38.6 degrees; she hasn't noticed dark urine or pale stools."
+
+„Die vegetative Anamnese ist bis auf Schlafstörungen unauffällig.“ || "The review of general functions is unremarkable apart from sleep problems."
+„An Vorerkrankungen sind Gallensteine bekannt, die vor zwei Jahren zufällig entdeckt wurden, außerdem eine Unterfunktion der Schilddrüse.“ || "As for previous illnesses, she is known to have gallstones, which were discovered by chance two years ago, and an underactive thyroid."
+„Sie nimmt täglich L-Thyroxin und hat eine Penicillinallergie, die sich durch Hautausschlag äußert.“ || "She takes L-thyroxine daily and has a penicillin allergy, which shows itself as a skin rash."
+„Ihre Mutter wurde vor Jahren an der Galle operiert, der Vater ist gesund.“ || "Her mother had a gallbladder operation years ago; her father is healthy."
+„Frau Sommer ist Busfahrerin, geschieden, raucht nicht und trinkt gelegentlich ein Glas Wein.“ || "Ms Sommer is a bus driver, divorced, doesn't smoke and has an occasional glass of wine."
+
+„Bei der Untersuchung war der rechte Oberbauch stark druckempfindlich, das Murphy-Zeichen war positiv.“ || "On examination the right upper abdomen was very tender; Murphy's sign was positive."
+„Die Augen sind nicht gelb verfärbt, Herz und Lunge sind unauffällig, der Puls liegt bei 102.“ || "Her eyes are not yellow, heart and lungs are unremarkable, and her pulse is 102."
+„Und Ihre Verdachtsdiagnose?“ || "And your suspected diagnosis?"
+„Die anamnestischen Angaben und der Befund deuten am ehesten auf eine akute Cholezystitis hin.“ || "The history and the findings point most likely to acute cholecystitis."
+„Warum nicht einfach eine Kolik?“ || "Why not simply a colic?"
+„Wegen des Fiebers, und weil eine Kolik normalerweise nach ein paar Stunden nachlässt.“ || "Because of the fever, and because a colic normally eases after a few hours."
+„Differenzialdiagnostisch kommen eine Pankreatitis, ein Ulkus und, was man nicht vergessen darf, ein Hinterwandinfarkt in Betracht.“ || "In the differential diagnosis we should consider pancreatitis, an ulcer and, which must not be forgotten, an inferior myocardial infarction."
+
+Zum ersten Mal hob sie den Kopf. || For the first time she raised her head.
+„Was schlagen Sie vor?“ || "What do you suggest?"
+„Ein EKG ist bereits geschrieben, es ist unauffällig.“ || "An ECG has already been done; it is normal."
+„Ich würde Blut abnehmen, einschließlich Leberwerten, Lipase und Troponin, und sofort einen Ultraschall des Bauches machen.“ || "I would take blood, including liver values, lipase and troponin, and do an ultrasound of the abdomen straight away."
+„Bis dahin bleibt sie nüchtern und bekommt Infusionen und ein Schmerzmittel.“ || "Until then she stays fasting and gets IV fluids and a painkiller."
+„Sollte sich der Verdacht bestätigen, brauchen wir ein Antibiotikum, das trotz der Allergie sicher ist, und möglichst bald die Chirurgie.“ || "If the suspicion is confirmed, we need an antibiotic that is safe in spite of the allergy, and surgery as soon as possible."
+„Ich habe ihr das alles erklärt; am meisten beschäftigt sie, wer morgen ihre Buslinie fährt.“ || "I've explained all this to her; what is on her mind most is who will drive her bus route tomorrow."
+
+Die Oberärztin schwieg so lange, dass ich im Kopf den ganzen Vortrag noch einmal durchging. || The senior physician was silent for so long that I went through the whole presentation again in my head.
+„Vollständig, geordnet, viereinhalb Minuten“, sagte sie schließlich. || "Complete, well organised, four and a half minutes," she said at last.
+„Trotzdem fehlt mir eine wesentliche Information.“ || "Even so, I'm missing one essential piece of information."
+Mir wurde heiß. || I went hot all over.
+Hatte ich das Gewicht vergessen, den Impfstatus, die letzte Mahlzeit? || Had I forgotten the weight, the vaccinations, the last meal?
+„Ich weiß jetzt alles über Frau Sommer“, sagte sie, „aber wer sind eigentlich Sie?“ || "I now know everything about Ms Sommer," she said, "but who exactly are you?"
+==words==
+die Zwischenfrage, Zwischenfragen | question that interrupts
+der Oberbauch | upper abdomen
+krampfartig | cramping
+dauerhaft | constant, lasting
+ausstrahlen in (strahlt aus) | to radiate to (pain)
+das Begleitsymptom, Begleitsymptome | accompanying symptom
+die Übelkeit | nausea
+das Erbrechen | vomiting
+der Stuhl | here: stool
+die vegetative Anamnese | questions about sleep, appetite, bowels, weight etc.
+unauffällig | unremarkable, normal
+der Gallenstein, Gallensteine | gallstone
+die Unterfunktion der Schilddrüse | underactive thyroid
+sich äußern durch | to show itself as
+der Hautausschlag, Hautausschläge | skin rash
+gelegentlich | occasional(ly)
+druckempfindlich | tender (to pressure)
+die Verdachtsdiagnose, Verdachtsdiagnosen | suspected diagnosis
+hindeuten auf (deuten auf … hin) | to point to
+am ehesten | most likely
+die Kolik, Koliken | colic
+nachlassen (lässt nach) | to ease, let up
+in Betracht kommen | to be a possibility
+der Hinterwandinfarkt, Hinterwandinfarkte | inferior (posterior wall) heart attack
+nüchtern | fasting, with an empty stomach
+sich bestätigen | to be confirmed
+einschließlich (+ Genitiv) | including
+der Vortrag, Vorträge | talk, presentation
+wesentlich | essential
+==questions==
+? Warum hat der Arzt schon ein EKG schreiben lassen?
+- Frau Sommer hatte früher Herzprobleme.
+- Die Oberärztin hatte es vorher verlangt.
+* Auch ein Herzinfarkt kann solche Schmerzen machen.
+! "... und, was man nicht vergessen darf, ein Hinterwandinfarkt in Betracht."
+? Was spricht am deutlichsten für eine entzündete Gallenblase?
+* Fieber, Druckschmerz rechts oben und bekannte Steine.
+- Schlafstörungen, Gewichtsverlust und dunkler Urin.
+- Die Allergie, der Hautausschlag und der Wein.
+! "... seit der Nacht Fieber", "das Murphy-Zeichen war positiv" and "An Vorerkrankungen sind Gallensteine bekannt".
+? Was muss man bei der Wahl des Antibiotikums beachten?
+- Es muss als Tablette erhältlich sein.
+* Die Patientin verträgt kein Penicillin.
+- Das L-Thyroxin verliert sonst seine Wirkung.
+! "... ein Antibiotikum, das trotz der Allergie sicher ist." She "hat eine Penicillinallergie".
+? Was hat der Arzt am Ende tatsächlich vergessen?
+- Er hat das Gewicht nicht genannt.
+- Er hat keine Diagnose gestellt.
+* Er hat sich selbst nicht vorgestellt.
+! "Ich weiß jetzt alles über Frau Sommer, aber wer sind eigentlich Sie?"
+==note==
+"Vorstellen" does three jobs here: der Patient stellt sich vor (comes to be seen), ich stelle die Patientin vor (I present her), ich stelle mich vor (I introduce myself).

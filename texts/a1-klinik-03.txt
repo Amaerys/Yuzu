@@ -1,0 +1,87 @@
+title: Null bis zehn
+title_en: Zero to ten
+level: A1
+kind: hospital
+intro: An old farmer with a broken arm needs a number for his pain, and he has his own scale.
+grammar: numbers · Wie stark …? · heißt = means
+---
+Herr Petersen ist Bauer. Er ist achtundsiebzig. || Mr Petersen is a farmer. He is seventy-eight.
+Sein Arm ist gebrochen. Ich sehe das sofort. || His arm is broken. I can see that at once.
+
+„Herr Petersen, wie stark sind Ihre Schmerzen?“ || "Mr Petersen, how bad is your pain?"
+
+„Es geht“, sagt er. || "Not too bad," he says.
+
+„Sagen Sie mir bitte eine Zahl. || "Please tell me a number.
+Null heißt: keine Schmerzen. || Zero means: no pain.
+Zehn heißt: die stärksten Schmerzen.“ || Ten means: the worst pain."
+
+Er sieht seinen Arm an und denkt nach. || He looks at his arm and thinks.
+
+„Zwei.“ || "Two."
+
+„Zwei? Ihr Arm ist gebrochen!“ || "Two? Your arm is broken!"
+
+„Ja“, sagt er. „Das sehe ich auch.“ || "Yes," he says. "I can see that too."
+
+„Und was ist für Sie eine Zehn?“ || "And what is a ten for you?"
+
+Herr Petersen ist lange still. || Mr Petersen is silent for a long time.
+
+„1987“, sagt er dann. „Die Kuh.“ || "1987," he says then. "The cow."
+
+Ich warte, aber mehr sagt er nicht. || I wait, but he says nothing more.
+Ich schreibe: Schmerzen, zwei von zehn. || I write: pain, two out of ten.
+
+„Ich habe hier etwas gegen die Schmerzen. Möchten Sie das?“ || "I have something for the pain here. Would you like it?"
+
+„Ist es stark?“ || "Is it strong?"
+
+„Ja, es ist stark.“ || "Yes, it is strong."
+
+Er sieht aus dem Fenster. || He looks out of the window.
+
+„Gut“, sagt er. „Dann sagen wir sechs.“ || "All right," he says. "Then let's say six."
+==words==
+der Bauer, Bauern | farmer
+der Arm, Arme | arm
+gebrochen | broken
+sofort | at once
+stark | strong; (of pain) bad, severe
+stärkste (die stärksten) | strongest, worst
+der Schmerz, Schmerzen | pain
+Es geht. | It's all right; not too bad.
+die Zahl, Zahlen | number
+null | zero
+heißen (heißt) | here: to mean
+ansehen (sieht … an) | to look at
+nachdenken (denkt nach) | to think (it over)
+auch | also, too
+lange | for a long time
+still | silent
+dann | then
+die Kuh, Kühe | cow
+warten | to wait
+mehr | more
+schreiben | to write
+zwei von zehn | two out of ten
+etwas gegen die Schmerzen | something for the pain
+das Fenster, Fenster | window
+==questions==
+? Warum ist Herr Petersen beim Arzt?
+- Sein Rücken tut sehr weh.
+- Er hat Angst vor Kühen.
+* Sein Arm ist kaputt.
+! "Sein Arm ist gebrochen."
+? Was wissen wir über das Jahr 1987?
+* Da hatte er sehr starke Schmerzen.
+- Da war er noch kein Bauer.
+- Da hatte er noch keine Kühe.
+! The doctor asks "Was ist für Sie eine Zehn?" and he answers: "1987. Die Kuh."
+? Warum sagt er am Ende „sechs“?
+- Er versteht die Zahlen nicht.
+* Er möchte das starke Medikament.
+- Er möchte schnell nach Hause.
+! He first asks "Ist es stark?", and only then says: "Dann sagen wir sechs."
+==note==
+"Gegen" means "against": a German takes something against the pain, not for it.

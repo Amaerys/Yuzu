@@ -1,0 +1,95 @@
+title: Zu spät
+title_en: Too late
+level: A2
+kind: mystery
+series: Zimmer 13
+part: 11
+intro: Dr Reuter has practised one sentence for thirty-two years. Tonight he has to say it.
+grammar: Perfekt mit sein (einschlafen, werden) · als · dass · wenn
+---
+„Ich war achtundzwanzig und seit dreißig Stunden im Dienst“, erzählt Dr. Reuter. || "I was twenty-eight and had been on duty for thirty hours," says Dr Reuter.
+„Um zehn nach drei ist in meinem Zimmer das Licht angegangen. || "At ten past three the light came on in my room.
+Ich habe gedacht: nur noch fünf Minuten. || I thought: just five more minutes.
+Dann bin ich wieder eingeschlafen.“ || Then I fell asleep again."
+
+„Und Tobias?“ || "And Tobias?"
+
+„Er hat noch gelebt, als ich gekommen bin. Um 4:20 Uhr ist er gestorben. || "He was still alive when I came. He died at 4:20.
+Vielleicht war es schon um zehn nach drei zu spät, vielleicht auch nicht.“ || Perhaps it was already too late at ten past three, perhaps not."
+
+„Was haben Sie dem Chef gesagt?“ || "What did you tell the boss?"
+
+„Dass ich kein Licht gesehen habe.“ Er sieht auf seine Hände. || "That I hadn't seen a light." He looks at his hands.
+„Martha hat alles verloren, und ich bin Oberarzt geworden. || "Martha lost everything, and I became a senior doctor.
+Jetzt bezahle ich ihren Platz im Pflegeheim, aber sie weiß es nicht. || Now I pay for her place in the nursing home, but she doesn't know.
+Und jede Nacht sehe ich von meinem Haus das Licht im siebten Fenster.“ || And every night I see the light in the seventh window from my house."
+
+„Sie braucht kein Geld“, sage ich. „Sie braucht einen Arzt, wenn sie ruft.“ || "She doesn't need money," I say. "She needs a doctor when she calls."
+
+In der nächsten Nacht sitzt Martha wieder neben dem leeren Bett. || The next night Martha is sitting beside the empty bed again.
+Um zehn nach drei drückt sie den roten Knopf. || At ten past three she presses the red button.
+Eine Minute später steht Dr. Reuter in der Tür. || One minute later Dr Reuter is standing in the doorway.
+
+„Schwester Martha“, sagt er, und seine Stimme zittert. || "Nurse Martha," he says, and his voice is shaking.
+„Sie haben gerufen, und ich bin nicht gekommen. || "You called, and I didn't come.
+Es war meine Schuld, nicht Ihre.“ || It was my fault, not yours."
+
+Martha sieht ihn lange an. Uwe weint, ganz leise. || Martha looks at him for a long time. Uwe is crying, very quietly.
+
+„Sie kommen spät, Herr Reuter“, sagt sie. || "You're late, Mr Reuter," she says.
+Dann steht sie auf und gibt ihm ihren Stuhl. || Then she stands up and gives him her chair.
+„Aber jetzt sind Sie ja da. Dann habe ich Feierabend.“ || "But you're here now. Then my shift is over."
+Und sie macht selbst das Licht aus. || And she turns off the light herself.
+
+„Zum Glück ist sie wieder gesund“, sagt Petra an der Tür zu mir. || "Luckily she's well again," Petra says to me at the door.
+„In der Nacht vom 14. Januar hatte sie 39 Fieber und konnte nicht aufstehen.“ || "On the night of 14 January she had a temperature of 39 and couldn't get up."
+
+Ich bleibe stehen. || I stop.
+Das war meine erste Nacht, und das Licht war an. || That was my first night, and the light was on.
+==words==
+im Dienst | on duty
+die Stunde, Stunden | hour
+denken (habe gedacht) | to think
+nur noch | only … more
+einschlafen (bin eingeschlafen) | to fall asleep
+leben (hat gelebt) | to live, be alive
+zu spät | too late
+der Chef, Chefs | boss; here: head of department
+werden (bin geworden) | to become
+bezahlen | to pay (for)
+der Platz, Plätze | place
+das Geld | money
+nächst- (in der nächsten Nacht) | next
+später | later
+die Schuld | fault, guilt
+der Stuhl, Stühle | chair
+aufstehen (steht auf) | to stand up, get up
+ja (Jetzt sind Sie ja da.) | here: a small word for "as we both can see"
+Feierabend haben | to be finished with work for the day
+selbst | herself, himself; here: she does it on her own
+zum Glück | luckily
+gesund | healthy, well
+39 Fieber | a temperature of 39 °C
+==questions==
+? Warum ist Dr. Reuter 1994 nicht sofort gekommen?
+- Er hat das Licht in seinem Zimmer nicht gesehen.
+* Er hat das Licht gesehen und ist wieder eingeschlafen.
+- Er war gerade bei einem anderen Patienten im OP.
+! "Ich habe gedacht: nur noch fünf Minuten. Dann bin ich wieder eingeschlafen."
+? Warum hat Dr. Reuter Samira schon nach der ersten Nacht nach „zehn nach drei“ gefragt?
+* Er sieht jede Nacht das Licht im siebten Fenster.
+- Uwe hat ihm am Telefon alles erzählt.
+- Petra hat ihm von Marthas Fieber erzählt.
+! "Jede Nacht sehe ich von meinem Haus das Licht im siebten Fenster."
+? Was braucht Martha nach Samiras Meinung?
+- Einen besseren Platz im Pflegeheim
+- Mehr Geld von Dr. Reuter
+* Einen Arzt, und er muss kommen
+! "Sie braucht kein Geld. Sie braucht einen Arzt, wenn sie ruft."
+? Was ist an Petras letztem Satz so wichtig?
+- Martha ist jetzt wieder sehr krank.
+* Martha war in der ersten Nacht nicht in Zimmer 13.
+- Petra hat in der ersten Nacht nicht gearbeitet.
+! "Hatte sie 39 Fieber und konnte nicht aufstehen", but "das Licht war an".
+==note==
+"Feierabend" is the time after work, and a word Germans love: "Ich habe Feierabend" = my shift is over.

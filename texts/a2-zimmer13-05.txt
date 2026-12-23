@@ -1,0 +1,88 @@
+title: Hinter dem Schrank
+title_en: Behind the cupboard
+level: A2
+kind: mystery
+series: Zimmer 13
+part: 5
+intro: For ten minutes Samira is alone on the ward. Ten minutes are enough.
+grammar: hinter/vor/über + Dativ · weil · aus dem, in dem · sich bewegen
+---
+In der dritten Nacht habe ich Glück. || On the third night I am lucky.
+Um drei Uhr muss Uwe in die Notaufnahme, weil eine Kollegin dort Hilfe braucht. || At three o'clock Uwe has to go to the emergency department because a colleague needs help there.
+„Fass nichts an“, sagt er, als er geht. || "Don't touch anything," he says as he leaves.
+Das ist ein schlechter Rat für eine neugierige Ärztin. || That is bad advice for a curious doctor.
+
+Ich gehe bis zum Ende vom Flur. || I go to the end of the corridor.
+Dort steht der große Schrank mit der Bettwäsche. || There stands the big cupboard with the bed linen.
+Ich leuchte mit der Taschenlampe auf den Boden. || I shine the torch on the floor.
+Vor dem Schrank sind lange Kratzer, manche alt und manche ganz neu. || In front of the cupboard there are long scratches, some old and some quite new.
+Jemand hat ihn oft zur Seite geschoben. || Someone has often pushed it to the side.
+
+Ich schiebe auch. || I push too.
+Der Schrank ist schwer, aber er bewegt sich. || The cupboard is heavy, but it moves.
+Hinter ihm ist eine graue Tür. || Behind it is a grey door.
+An der Tür hängen zwei Zahlen aus Metall: eine 1 und eine 3. || On the door hang two metal numbers: a 1 and a 3.
+
+Ich drücke die Klinke, aber die Tür ist abgeschlossen. || I press the handle, but the door is locked.
+Dann höre ich Schritte. || Then I hear footsteps.
+Sie kommen nicht aus dem Flur, sie kommen aus dem Zimmer. || They are not coming from the corridor, they are coming from the room.
+
+Ich sehe auf meine Uhr. Es ist zehn nach drei. || I look at my watch. It is ten past three.
+Über der Tür geht eine kleine rote Lampe an. || Above the door a small red lamp comes on.
+
+„Halten Sie durch“, sagt eine Frau hinter der Tür. || "Hold on," says a woman behind the door.
+Ihre Stimme ist alt und sehr ruhig. || Her voice is old and very calm.
+„Ich habe gerufen. Der Arzt kommt gleich.“ || "I have called. The doctor is coming."
+
+Mein Herz schlägt bis zum Hals. || My heart is in my mouth.
+Ich klopfe. „Ich bin Ärztin! Können Sie bitte aufmachen?“ || I knock. "I'm a doctor! Can you open the door, please?"
+
+Auf der anderen Seite wird es still. || On the other side it goes silent.
+Ich höre jemanden atmen. || I can hear someone breathing.
+Dann bewegt sich die Klinke, ganz langsam. || Then the handle moves, very slowly.
+Von innen. || From the inside.
+==words==
+Glück haben | to be lucky
+anfassen (Fass nichts an!) | to touch
+der Rat, Ratschläge | (piece of) advice
+neugierig | curious
+leuchten | to shine (a light)
+der Boden, Böden | floor
+der Kratzer, Kratzer | scratch
+manche | some
+ganz | quite, very, completely
+schieben (hat geschoben) | to push
+zur Seite | to the side, out of the way
+schwer | heavy
+sich bewegen (bewegt sich) | to move
+hängen | to hang
+das Metall, Metalle | metal
+die Klinke, Klinken | door handle
+abgeschlossen | locked
+der Schritt, Schritte | step, footstep
+die Stimme, Stimmen | voice
+mein Herz schlägt bis zum Hals | my heart is in my mouth (literally: beats up to my throat)
+klopfen | to knock
+aufmachen | to open
+still | silent
+atmen | to breathe
+langsam | slow, slowly
+von innen | from the inside
+==questions==
+? Woran sieht Samira, dass der Schrank nicht immer am selben Platz steht?
+- An der Bettwäsche
+* An den Kratzern auf dem Boden
+- An den Zahlen aus Metall
+! "Vor dem Schrank sind lange Kratzer … Jemand hat ihn oft zur Seite geschoben."
+? Warum macht Samira die Tür nicht selbst auf?
+* Sie hat keinen Schlüssel.
+- Sie hat zu viel Angst.
+- Der Schrank steht noch davor.
+! "Ich drücke die Klinke, aber die Tür ist abgeschlossen."
+? Was macht die Frau im Zimmer?
+- Sie ruft laut um Hilfe für sich.
+- Sie bittet Samira um einen Arzt.
+* Sie spricht ruhig mit einer anderen Person.
+! She comforts someone else: "Halten Sie durch … Ich habe gerufen. Der Arzt kommt gleich."
+==note==
+"vor, hinter, über, neben" + dative answer the question "wo?": hinter der Tür, vor dem Schrank, über der Tür.

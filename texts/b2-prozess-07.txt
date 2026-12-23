@@ -1,0 +1,106 @@
+title: Der Maler Titorelli
+title_en: The painter Titorelli
+level: B2
+kind: classic
+series: Der Prozess (leichter erzählt)
+part: 7
+author: Franz Kafka
+year: 1925
+adapted: frei und gekürzt nacherzählt
+intro: There are three kinds of acquittal, explains the court painter. The first one he has never seen.
+grammar: reported speech with Konjunktiv I · man-sentences and passive · lassen + infinitive
+---
+Der Winter kam, und der Anwalt arbeitete noch immer an der ersten Eingabe. || Winter came, and the lawyer was still working on the first petition.
+Sie sei beinahe fertig, versicherte er jedes Mal, allerdings würden erste Eingaben vom Gericht meistens gar nicht gelesen. || It was nearly finished, he assured K. every time, although first petitions were usually not read by the court at all.
+In der Bank konnte K. kaum noch an etwas anderes denken. || At the bank K. could hardly think of anything else any more.
+Da gab ihm ein Fabrikant einen Rat: Er solle einen gewissen Titorelli besuchen, der die Richter porträtiere und deshalb allerlei höre. || Then a factory owner gave him some advice: he should visit a certain Titorelli, who painted portraits of the judges and therefore heard all sorts of things.
+
+Das Atelier lag unter dem Dach eines Hauses, das noch ärmer aussah als das mit den Kanzleien. || The studio was under the roof of a building that looked even poorer than the one with the court offices.
+Eine Schar kleiner Mädchen lief kichernd hinter K. die Treppe hinauf. || A flock of little girls ran giggling up the stairs behind K.
+Der Maler empfing ihn barfuß und im Nachthemd, schickte die Kinder hinaus und bot ihm höflich das Bett als Sitzplatz an, weil es nur einen Stuhl gab. || The painter received him barefoot and in his nightshirt, sent the children out and politely offered him the bed to sit on, because there was only one chair.
+Durch die Ritzen in der Bretterwand sahen die Mädchen weiter zu. || Through the cracks in the wooden wall the girls went on watching.
+Auch sie seien vom Gericht, flüsterte Titorelli. || They were from the court too, whispered Titorelli.
+K. starrte ihn an. || K. stared at him.
+„Es gehört ja alles zum Gericht“, sagte der Maler, als wäre das allgemein bekannt. || "Everything belongs to the court, after all," said the painter, as if that were common knowledge.
+
+Dann fragte er ihn geradeheraus, ob er unschuldig sei. || Then he asked him straight out whether he was innocent.
+„Vollkommen“, antwortete K. mit Vergnügen, denn so offen hatte ihn das noch niemand gefragt. || "Completely," K. answered with pleasure, for nobody had ever asked him that so openly.
+Dann sei die Sache ja einfach, fand Titorelli. || In that case the matter was simple, Titorelli thought.
+Allerdings lasse sich das Gericht von einer Schuld, an die es einmal glaube, niemals wieder abbringen. || Though once the court believed in somebody's guilt, it could never be talked out of it again.
+
+Es gebe drei Möglichkeiten, fuhr er fort. || There were three possibilities, he went on.
+Erstens den wirklichen Freispruch: Das sei natürlich das Beste, nur habe er persönlich noch keinen erlebt, man kenne solche Fälle bloß aus alten Legenden. || First, the real acquittal: that was of course the best, only he personally had never seen one; such cases were known merely from old legends.
+
+Zweitens den scheinbaren Freispruch: Dafür sammle er bei den Richtern Unterschriften, und eines Tages dürfe K. als freier Mann nach Hause gehen. || Second, the apparent acquittal: for that he would collect signatures from the judges, and one day K. would be allowed to go home a free man.
+Die Akte aber wandere weiter von Büro zu Büro. || The file, however, would go on wandering from office to office.
+Irgendwann nehme ein Richter sie in die Hand und lasse ihn erneut verhaften, vielleicht nach Jahren, vielleicht noch am selben Abend. || At some point a judge would pick it up and have him arrested again, perhaps years later, perhaps that very evening.
+„Und dann?“, fragte K. || "And then?" asked K.
+Dann bemühe man sich um den zweiten scheinbaren Freispruch, auf den die dritte Verhaftung folge, und so weiter. || Then one worked towards the second apparent acquittal, which was followed by the third arrest, and so on.
+
+Drittens bleibe die Verschleppung. || Third, there was still the delay.
+Dabei sorge man dafür, dass der Prozess über sein erstes Stadium nie hinauskomme. || Here one made sure that the trial never got beyond its first stage.
+Man müsse den Richter nur regelmäßig besuchen, ihn bei Laune halten und sich hin und wieder kurz verhören lassen, damit es so aussehe, als geschehe etwas. || One only had to visit the judge regularly, keep him in a good mood and be questioned briefly now and then, so that it looked as if something was happening.
+Verurteilt werde man auf diese Weise nie. || In this way one was never convicted.
+„Freigesprochen aber auch nicht“, sagte K. leise. || "But never acquitted either," K. said quietly.
+Titorelli nickte anerkennend, denn sein Gast hatte das Wesentliche verstanden. || Titorelli nodded appreciatively, for his guest had grasped the essential point.
+
+Inzwischen war es in dem kleinen Raum so heiß, dass K. der Schweiß auf der Stirn stand. || By now it was so hot in the little room that sweat was standing on K.'s forehead.
+Das Fenster lasse sich leider nicht öffnen, sagte der Maler, dafür bleibe aber die Wärme so schön im Zimmer. || Unfortunately the window could not be opened, said the painter, but on the plus side the warmth stayed so nicely in the room.
+
+Bevor er K. gehen ließ, zog er noch ein staubiges Bild unter dem Bett hervor: zwei kümmerliche Bäume in dunklem Gras, dahinter ein Sonnenuntergang. || Before he let K. go, he pulled out a dusty picture from under the bed: two miserable trees in dark grass, behind them a sunset.
+K. kaufte es, um endlich an die Luft zu kommen. || K. bought it so that he could finally get out into the air.
+Das zweite Bild, laut Titorelli ein Gegenstück, zeigte genau dasselbe, das dritte ebenfalls, und K. nahm sie alle. || The second picture, according to Titorelli a companion piece, showed exactly the same thing, and so did the third, and K. took them all.
+
+Dann durfte er über das Bett steigen und durch eine kleine Hintertür hinaus. || Then he was allowed to climb over the bed and leave through a little back door.
+Vor ihm lag ein langer Gang mit Holzbänken, und die Luft war noch schlechter als im Atelier. || Before him lay a long corridor with wooden benches, and the air was even worse than in the studio.
+Es waren Gerichtskanzleien, und Titorelli wunderte sich nur, dass K. sich wunderte. || They were court offices, and Titorelli was only surprised that K. was surprised.
+So etwas gebe es schließlich auf fast jedem Dachboden. || After all, there was something like that in almost every attic.
+==words==
+die Eingabe, Eingaben | petition, written submission
+versichern (versicherte) | to assure
+der Fabrikant, Fabrikanten | factory owner
+porträtieren | to paint somebody's portrait
+allerlei | all sorts of things
+das Atelier, Ateliers | (artist's) studio
+die Schar, Scharen | flock, crowd
+kichern (kichernd) | to giggle
+die Ritze, Ritzen | crack, gap
+geradeheraus | straight out, frankly
+jemanden von etwas abbringen | to talk somebody out of something
+der Freispruch, Freisprüche | acquittal
+freisprechen (freigesprochen) | to acquit
+bloß | only, merely
+scheinbar | apparent, seeming
+die Unterschrift, Unterschriften | signature
+erneut | again, once more
+sich bemühen um + Akk. | to work towards, to try to get
+die Verschleppung, Verschleppungen | here: (deliberate) delay, dragging out
+das Stadium, Stadien | stage, phase
+jemanden bei Laune halten | to keep somebody in a good mood
+anerkennend | appreciative, approving
+das Wesentliche | the essential point
+der Schweiß | sweat
+staubig | dusty
+kümmerlich | miserable, stunted
+das Gegenstück, Gegenstücke | counterpart, companion piece
+==questions==
+? Warum schickt der Fabrikant K. zu Titorelli?
+* Der Maler hat durch seine Arbeit Kontakt zu Richtern.
+- Der Maler ist selbst einmal freigesprochen worden.
+- Der Maler schreibt bessere Eingaben als der Anwalt.
+! "der die Richter porträtiere und deshalb allerlei höre": he paints the judges and so hears things.
+? Was ist das Problem beim scheinbaren Freispruch?
+- Man muss dafür seine Schuld gestehen.
+- Die Richter geben dafür keine Unterschrift.
+* Man kann jederzeit wieder verhaftet werden.
+! "Irgendwann nehme ein Richter sie in die Hand und lasse ihn erneut verhaften": the file stays alive.
+? Was haben der zweite und der dritte Weg gemeinsam?
+- Beide sind nach wenigen Jahren abgeschlossen.
+* Bei beiden wird man das Verfahren nie endgültig los.
+- Beide funktionieren nur ohne fremde Hilfe.
+! "und so weiter" for the second way, "Freigesprochen aber auch nicht" for the third: neither ever ends the case.
+? Warum kauft K. die Bilder?
+* Er möchte so schnell wie möglich gehen.
+- Er findet die Landschaften wirklich gelungen.
+- Er will sie einem der Richter schenken.
+! "K. kaufte es, um endlich an die Luft zu kommen." He would buy anything to get out of the hot room.

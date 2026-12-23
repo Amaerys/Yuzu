@@ -1,0 +1,89 @@
+title: Wir sind fünf
+title_en: There are five of us
+level: A1
+kind: mystery
+series: Das Haus am Kanal
+part: 4
+intro: Behind the broken kitchen clock there is a photo, and one person in it has no face.
+grammar: ein, eine, einen · kein · numbers
+---
+„Warum nicht?“, fragt Nora. || "Why not?" asks Nora.
+Der Mann antwortet nicht. || The man does not answer.
+Er geht auf sein Boot und macht die Tür zu. || He goes onto his boat and closes the door.
+
+In der Küche hängt eine alte Uhr. || An old clock is hanging in the kitchen.
+Sie ist kaputt. Sie zeigt immer neun Uhr. || It is broken. It always shows nine o'clock.
+Neun Uhr, wie das Licht! || Nine o'clock, like the light!
+
+Nora nimmt die Uhr von der Wand. || Nora takes the clock off the wall.
+Etwas fällt auf den Boden. || Something falls on the floor.
+Es ist ein Foto, alt und schwarz-weiß. || It is a photo, old and black and white.
+
+Es ist Winter. Hinten steht Ilses Haus. || It is winter. Ilse's house is in the background.
+Vorne stehen vier junge Leute im Schnee. || In front, four young people are standing in the snow.
+Eine Frau lächelt. Das ist Gerda! || One woman is smiling. That is Gerda!
+Ein Mann ist groß und dünn. || One man is tall and thin.
+Das ist der Mann vom Boot. || That is the man from the boat.
+Der zweite Mann trägt eine Uniform. || The second man is wearing a uniform.
+
+Und die zweite Frau? || And the second woman?
+Sie trägt einen hellen Mantel mit drei großen Knöpfen. || She is wearing a light-coloured coat with three big buttons.
+Aber sie hat kein Gesicht. || But she has no face.
+Da sind nur Kratzer, tief und wild. || There are only scratches, deep and wild.
+
+Nora macht mit dem Handy ein Bild. || Nora takes a picture with her phone.
+Dann dreht sie das Foto um. || Then she turns the photo over.
+Hinten steht: „16. Februar 1979. Wir sind fünf.“ || On the back it says: "16 February 1979. There are five of us."
+
+Fünf? || Five?
+Nora zählt noch einmal. || Nora counts once more.
+Eins, zwei, drei, vier. || One, two, three, four.
+==words==
+antworten | to answer
+das Boot, Boote | boat
+zumachen (macht zu) | to close
+die Uhr, Uhren | clock, watch
+kaputt | broken
+zeigen | to show
+immer | always
+wie | like, as
+die Wand, Wände | wall
+fallen (fällt) | to fall
+der Boden, Böden | floor
+schwarz-weiß | black and white
+hinten | at the back, in the background
+vorne | in front
+jung | young
+die Leute | people
+der Schnee | snow
+dünn | thin
+tragen (trägt) | to wear
+die Uniform, Uniformen | uniform
+hell | light, light-coloured
+der Mantel, Mäntel | coat
+der Knopf, Knöpfe | button
+das Gesicht, Gesichter | face
+der Kratzer, Kratzer | scratch
+tief | deep
+das Bild, Bilder | picture
+umdrehen (dreht um) | to turn over
+zählen | to count
+noch einmal | once more, again
+==questions==
+? Wo ist das Foto?
+- in einem Mantel
+- auf dem alten Boot
+* hinter der Uhr
+! "Nora nimmt die Uhr von der Wand. Etwas fällt auf den Boden." The photo was behind the clock.
+? Wen kennt Nora auf dem Foto noch nicht?
+* den Mann in Uniform
+- die Frau mit dem Lächeln
+- den großen, dünnen Mann
+! "Das ist Gerda!" and "Das ist der Mann vom Boot." Of these three, only the man in uniform is new to her.
+? Was passt nicht zusammen?
+- Auf dem Foto ist Sommer, hinten steht „Februar“.
+* Auf dem Foto sind vier Leute, hinten steht „fünf“.
+- Auf dem Foto sind fünf Leute, hinten steht „vier“.
+! "Wir sind fünf." But Nora counts "eins, zwei, drei, vier".
+==note==
+"Wir sind fünf" means "there are five of us", not "we are five years old". Keep that sentence in mind.

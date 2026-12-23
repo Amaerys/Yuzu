@@ -1,0 +1,107 @@
+title: Das erste Duell
+title_en: The first duel
+level: B1
+kind: classic
+series: Schuld und Sühne (leicht erzählt)
+part: 10
+author: Fjodor Dostojewski
+year: 1866
+adapted: frei und gekürzt nacherzählt
+intro: The examining magistrate wears slippers, giggles, and has read everything Raskolnikow ever wrote.
+grammar: Präteritum · Konjunktiv II · wenn-Sätze · Passiv
+---
+„Die Uhr meines Vaters liegt noch bei der Alten“, dachte Raskolnikow. || "My father's watch is still at the old woman's," thought Raskolnikow.
+„Wenn ich mich nicht melde, fällt es auf. Also gehe ich selbst zu Porfiri.“ || "If I don't come forward, it will be noticed. So I'll go to Porfiri myself."
+Porfiri Petrowitsch, der den Mord untersuchte, war zufällig mit Rasumichin verwandt. || Porfiri Petrowitsch, who was investigating the murder, happened to be related to Rasumichin.
+
+Rasumichin hatte sich schon am ersten Abend in Dunja verliebt. || Rasumichin had fallen in love with Dunja on the very first evening.
+Auf dem Weg ärgerte Raskolnikow ihn so lange damit, bis er rot wie eine Rose wurde. || On the way Raskolnikow teased him about it until he turned as red as a rose.
+So trat Raskolnikow laut lachend bei Porfiri ein, und genau das hatte er gewollt. || So Raskolnikow entered Porfiri's flat laughing loudly, and that was exactly what he had wanted.
+
+Porfiri war etwa fünfunddreißig, klein und rund, und er empfing sie in Hausschuhen. || Porfiri was about thirty-five, small and round, and he received them in slippers.
+Sein Gesicht war gemütlich, fast wie das einer alten Tante, nur die Augen passten nicht dazu. || His face was homely, almost like an old aunt's, only the eyes didn't go with it.
+„Ich warte schon lange auf Sie“, sagte er freundlich. || "I have been waiting for you for a long time," he said kindly.
+
+Raskolnikow erschrak. „Sie haben gewartet?“ || Raskolnikow started. "You were waiting?"
+
+„Alle anderen Kunden der Alten haben sich schon gemeldet. Ihr Name stand sauber auf dem Papier, in das die Uhr gewickelt war. || "All the old woman's other customers have already come forward. Your name was written neatly on the paper the watch was wrapped in.
+Übrigens habe ich Ihren Artikel gelesen. Wunderbar! Über das Verbrechen!“ || By the way, I have read your article. Wonderful! On crime!"
+
+„Er ist gedruckt worden?“ || "It has been printed?"
+
+„Vor zwei Monaten. Sie teilen die Menschen dort in gewöhnliche und außergewöhnliche. || "Two months ago. In it you divide people into ordinary and extraordinary ones.
+Die gewöhnlichen müssen gehorchen, und die außergewöhnlichen dürfen, nun ja, alles?“ || The ordinary ones must obey, and the extraordinary ones may do, well, anything?"
+
+„So habe ich es nicht geschrieben“, sagte Raskolnikow ruhig. || "That is not how I wrote it," said Raskolnikow calmly.
+„Ich sage nur, dass ein Napoleon nicht stehen bleibt, wenn auf seinem Weg zu einem großen Ziel Blut fließt.“ || "I only say that a Napoleon doesn't stop when blood flows on his way to a great goal."
+
+„Und wie erkennt man sie?“, kicherte Porfiri. „Sollte man ihnen vielleicht eine Uniform geben? || "And how does one recognise them?" giggled Porfiri. "Should they perhaps be given a uniform?
+Stellen Sie sich vor, ein gewöhnlicher Mensch verwechselt sich mit einem Napoleon!“ || Imagine an ordinary man mistaking himself for a Napoleon!"
+
+„Das kommt oft vor. Aber solche Leute kommen nicht weit.“ || "That happens often. But such people don't get far."
+
+„Das beruhigt mich. Und noch eine kleine Frage, bitte verzeihen Sie. || "That reassures me. And one more little question, please forgive me.
+Als Sie das schrieben, haben Sie sich da nicht selbst für ein klein wenig außergewöhnlich gehalten?“ || When you wrote that, didn't you consider yourself just a tiny bit extraordinary, too?"
+
+„Das ist gut möglich“, sagte Raskolnikow verächtlich. || "That is quite possible," said Raskolnikow scornfully.
+
+„Und würden Sie dann auch über Leichen gehen? Zum Beispiel, um jemanden auszurauben?“ || "And would you then also walk over dead bodies? To rob somebody, for example?"
+
+„Wenn ich es täte, würde ich es Ihnen sicher nicht erzählen.“ || "If I did, I certainly wouldn't tell you."
+Rasumichin sah entsetzt von einem zum anderen. || Horrified, Rasumichin looked from one to the other.
+
+An der Tür nahm Porfiri seine Hand und hielt sie fest. || At the door Porfiri took his hand and held on to it.
+„Beinahe hätte ich es vergessen! Als Sie gegen acht bei der Alten waren, haben Sie da im zweiten Stock zwei Maler gesehen?“ || "I almost forgot! When you were at the old woman's around eight, did you see two painters on the second floor?"
+
+Raskolnikow suchte die Falle, und sein Herz blieb fast stehen. || Raskolnikow searched for the trap, and his heart almost stopped.
+„Maler? Nein, daran erinnere ich mich nicht“, sagte er langsam. „Aber im vierten Stock zog jemand aus.“ || "Painters? No, I don't remember any," he said slowly. "But on the fourth floor someone was moving out."
+
+„Moment!“, rief Rasumichin. „Die Maler waren doch erst am Tag des Mordes da, und er war zwei Tage vorher dort!“ || "Wait!" cried Rasumichin. "But the painters were only there on the day of the murder, and he was there two days before!"
+
+„Ach!“ Porfiri schlug sich lachend an die Stirn. „Dann habe ich das wohl verwechselt.“ || "Oh!" Laughing, Porfiri slapped his forehead. "Then I must have mixed that up."
+Aber seine Augen lachten nicht mit. || But his eyes were not laughing along.
+==words==
+sich melden | to come forward, to get in touch
+auffallen (fällt … auf) | to be noticed, to attract attention
+zufällig | by chance
+verwandt (mit + Dat.) | related (to)
+empfangen (empfing) | to receive (visitors)
+der Hausschuh, Hausschuhe | slipper
+gemütlich | homely, cosy
+übrigens | by the way
+das Verbrechen, - | crime
+drucken (ist gedruckt worden) | to print
+teilen (in + Akk.) | to divide (into)
+gewöhnlich | ordinary
+außergewöhnlich | extraordinary
+gehorchen | to obey
+fließen | to flow
+kichern | to giggle
+sich etwas vorstellen (Stellen Sie sich vor …!) | to imagine something
+verwechseln | to mix up, to mistake for
+vorkommen (kommt vor) | to happen, to occur
+beruhigen | to reassure, to calm
+verächtlich | scornful(ly)
+über Leichen gehen | to walk over dead bodies, to stop at nothing
+ausrauben (auszurauben) | to rob
+entsetzt | horrified
+beinahe | almost
+die Falle, Fallen | trap
+ausziehen (zog aus) | to move out
+die Stirn, Stirnen | forehead
+==questions==
+? Warum macht Raskolnikow auf dem Weg Witze über Rasumichin?
+- Er will, dass Dunja davon erfährt.
+* Er will bei Porfiri unschuldig wirken.
+- Er will Rasumichin nicht mitnehmen.
+! "So trat Raskolnikow laut lachend bei Porfiri ein, und genau das hatte er gewollt." A laughing man looks harmless.
+? Was sagt Raskolnikows Artikel?
+* Manche Menschen dürfen für ein großes Ziel töten.
+- Jeder Mensch darf in der Not ein Verbrechen begehen.
+- Napoleon war im Grunde ein gewöhnlicher Mann.
+! "… dass ein Napoleon nicht stehen bleibt, wenn auf seinem Weg zu einem großen Ziel Blut fließt": that is the core of his reply.
+? Was ist die Falle in Porfiris letzter Frage?
+- Im zweiten Stock hat es nie eine Wohnung gegeben.
+- Rasumichin kennt die beiden Maler persönlich.
+* Wer die Maler sah, war am Mordtag im Haus.
+! "Die Maler waren doch erst am Tag des Mordes da." A "yes" would have put him in the house that evening.

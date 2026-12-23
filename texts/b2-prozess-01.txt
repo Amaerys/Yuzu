@@ -1,0 +1,105 @@
+title: Die Verhaftung
+title_en: The arrest
+level: B2
+kind: classic
+series: Der Prozess (leichter erzählt)
+part: 1
+author: Franz Kafka
+year: 1925
+adapted: frei und gekürzt nacherzählt
+intro: Two strangers are eating Josef K.'s breakfast, and they have come to arrest him.
+grammar: Präteritum · reported speech with Konjunktiv I · als ob / als wären
+---
+An seinem dreißigsten Geburtstag wartete Josef K. vergeblich auf sein Frühstück. || On his thirtieth birthday Josef K. waited in vain for his breakfast.
+Sonst brachte es ihm die Köchin seiner Vermieterin jeden Morgen um acht ans Bett. || Normally his landlady's cook brought it to his bed at eight every morning.
+Er klingelte, und herein kam ein Mann, den er noch nie gesehen hatte. || He rang, and in came a man he had never seen before.
+Statt zu grüßen, erkundigte sich der Fremde, ob K. geklingelt habe. || Instead of greeting him, the stranger enquired whether K. had rung.
+
+Im Wohnzimmer von Frau Grubach saß ein zweiter Mann am offenen Fenster und las. || In Frau Grubach's living room a second man was sitting by the open window, reading.
+Er ließ das Buch sinken und erklärte, K. dürfe die Wohnung nicht verlassen, er sei nämlich verhaftet. || He lowered his book and explained that K. was not allowed to leave the flat; he was under arrest, you see.
+„Und weswegen?“, fragte K. || "And what for?" asked K.
+Das mitzuteilen, gehöre nicht zu ihren Aufgaben, erwiderte der Mann freundlich. || It was not among their duties to tell him that, the man replied in a friendly tone.
+Das Verfahren habe nun einmal begonnen, und K. werde alles zu gegebener Zeit erfahren. || The proceedings had simply begun, and K. would learn everything in due course.
+
+Die beiden Wächter, Franz und Willem, interessierten sich vor allem für K.s Nachthemd. || The two guards, Franz and Willem, were interested above all in K.'s nightshirt.
+Sie befühlten den Stoff und rieten ihm, seine gute Wäsche lieber ihnen anzuvertrauen als dem Depot. || They felt the fabric and advised him to entrust his good linen to them rather than to the depot.
+Dort werde viel gestohlen, sagten sie, und so ein Prozess könne sich hinziehen. || A lot got stolen there, they said, and a trial like this could drag on.
+Dann setzten sie sich wieder an den Tisch und aßen weiter, und erst jetzt bemerkte K., dass es sein Frühstück war. || Then they sat down at the table again and went on eating, and only now did K. notice that it was his breakfast.
+
+Vielleicht erlaubten sich seine Kollegen aus der Bank zum Geburtstag einen groben Scherz mit ihm. || Perhaps his colleagues from the bank were playing a crude birthday joke on him.
+Vorsichtshalber suchte er nach einem Ausweis, fand aber zunächst nur den für sein Fahrrad. || To be on the safe side he looked for some identification, but at first found only the permit for his bicycle.
+Schließlich brachte er seine Geburtsurkunde, doch die Wächter sahen nicht einmal hin. || In the end he brought his birth certificate, but the guards did not even look at it.
+Sie seien nur kleine Angestellte, sagte Willem und tauchte ein Butterbrot in den Honig, aber ein Irrtum sei ausgeschlossen. || They were only minor employees, said Willem, dipping a slice of bread and butter into the honey, but a mistake was out of the question.
+Die Behörde suche die Schuld nämlich nicht, sie werde von ihr angezogen, so stehe es im Gesetz. || The authority did not go looking for guilt, you see, it was drawn to it; that was what the law said.
+„Dieses Gesetz kenne ich nicht“, sagte K. || "I don't know this law," said K.
+Das, meinte Willem, sei für ihn umso schlimmer. || That, said Willem, was all the worse for him.
+
+Dann durfte K. vor den Aufseher treten, allerdings erst, nachdem er einen schwarzen Anzug angezogen hatte. || Then K. was allowed to appear before the inspector, though only after he had put on a black suit.
+Der Aufseher hatte sich ausgerechnet im Zimmer von Fräulein Bürstner eingerichtet, einer Mieterin, die K. kaum kannte. || The inspector had set himself up in, of all places, the room of Fräulein Bürstner, a lodger K. hardly knew.
+Ihr Nachttisch diente als Schreibtisch, und er schob darauf eine Kerze und ein Nadelkissen hin und her, als wären es Beweisstücke. || Her bedside table served as a desk, and on it he pushed a candle and a pincushion back and forth as if they were pieces of evidence.
+In der Ecke betrachteten drei junge Männer die Fotos der abwesenden Dame. || In the corner three young men were looking at the absent lady's photographs.
+
+„Wer klagt mich eigentlich an?“, wollte K. wissen. || "Who is actually accusing me?" K. wanted to know.
+Der Aufseher zählte seine Streichhölzer. || The inspector counted his matches.
+Ob K. überhaupt angeklagt sei, wisse er nicht, sagte er dann, verhaftet sei er jedenfalls. || Whether K. was accused at all he did not know, he said then; he was under arrest, in any case.
+Im Übrigen solle er weniger Lärm um seine Unschuld machen, das verderbe den sonst recht guten Eindruck. || Besides, he should make less noise about his innocence, it spoiled the otherwise rather good impression.
+
+K. streckte ihm versöhnlich die Hand hin, doch der Aufseher griff nach seinem Hut und fragte, ob K. jetzt nicht zur Arbeit wolle. || K. held out his hand in a conciliatory way, but the inspector reached for his hat and asked whether K. did not want to go to work now.
+„Zur Arbeit? Ich bin doch verhaftet!“ || "To work? But I'm under arrest!"
+Gewiss, antwortete der Aufseher, aber das solle ihn nicht daran hindern, seinen Beruf auszuüben. || Certainly, answered the inspector, but that was not supposed to stop him from doing his job.
+Um ihm den Weg zu erleichtern, habe er sogar drei Angestellte aus K.s Bank mitgebracht. || To make the journey easier for him, he had even brought along three employees from K.'s bank.
+Erst jetzt erkannte K. die drei jungen Männer bei den Fotos. || Only now did K. recognise the three young men by the photographs.
+
+So fuhr er mit einer halben Stunde Verspätung und verhaftet in die Bank, wo man ihm herzlich zum Geburtstag gratulierte. || So he went to the bank half an hour late and under arrest, and there they warmly wished him a happy birthday.
+==words==
+vergeblich | in vain
+die Vermieterin, Vermieterinnen | landlady
+sich erkundigen (erkundigte sich) | to enquire
+verhaften (verhaftet) | to arrest
+weswegen | why, what for
+das Verfahren, Verfahren | proceedings, legal case
+zu gegebener Zeit | in due course
+der Wächter, Wächter | guard
+befühlen (befühlte) | to feel, to touch (to test something)
+jemandem etwas anvertrauen | to entrust something to somebody
+das Depot, Depots | depot, storage place
+sich hinziehen | to drag on
+sich einen Scherz erlauben | to play a joke
+vorsichtshalber | to be on the safe side
+die Geburtsurkunde, Geburtsurkunden | birth certificate
+tauchen (tauchte) | to dip
+ausgeschlossen | out of the question
+die Behörde, Behörden | authority, public office
+die Schuld | guilt
+anziehen (angezogen) | to attract; also: to put on (clothes)
+der Aufseher, Aufseher | inspector, supervisor
+ausgerechnet | of all things, of all places
+das Nadelkissen, Nadelkissen | pincushion
+das Beweisstück, Beweisstücke | piece of evidence
+anklagen (klagt an, angeklagt) | to accuse, to charge
+das Streichholz, Streichhölzer | match
+versöhnlich | conciliatory
+einen Beruf ausüben | to practise a profession, to do a job
+==questions==
+? Warum raten die Wächter K., ihnen seine Wäsche zu geben?
+- Weil Verhaftete keine private Wäsche tragen dürfen.
+* Weil im Depot angeblich viel verschwindet.
+- Weil sie die Wäsche als Beweisstück brauchen.
+! "Dort werde viel gestohlen, sagten sie": they claim theft at the depot is the problem, though they clearly like the fabric themselves.
+? Was erfährt K. vom Aufseher über die Anklage?
+- Dass er wegen eines Vergehens in der Bank angeklagt ist.
+- Dass die Anklage ihm schriftlich zugeschickt wird.
+* Dass der Aufseher selbst nicht weiß, ob es eine gibt.
+! "Ob K. überhaupt angeklagt sei, wisse er nicht": he only knows that K. is under arrest.
+? Was ist das Besondere an dieser Verhaftung?
+* K. darf weiterleben und arbeiten wie bisher.
+- K. muss bis zum Urteil in seinem Zimmer bleiben.
+- K. wird von den Wächtern in die Bank gebracht.
+! "aber das solle ihn nicht daran hindern, seinen Beruf auszuüben": the arrest does not stop him from doing his job.
+? Warum sind die drei jungen Männer mitgekommen?
+- Sie sollen bezeugen, dass K. unschuldig ist.
+* Sie sollen K. auf dem Weg zur Arbeit begleiten.
+- Sie sollen Fräulein Bürstner nach K. fragen.
+! "Um ihm den Weg zu erleichtern, habe er sogar drei Angestellte aus K.s Bank mitgebracht." They are bank employees meant to go with him.
+==note==
+This is a free, shortened retelling of Kafka's novel in modern German; the full original is much longer and richer, and well worth reading afterwards. Officials here almost never speak directly: watch the reported speech in Konjunktiv I (er sei verhaftet, er wisse nicht), which keeps everybody politely at a distance.

@@ -1,0 +1,93 @@
+title: Die Zimmerherren
+title_en: The lodgers
+level: A2
+kind: classic
+series: Die Verwandlung (leicht erzählt)
+part: 6
+author: Franz Kafka
+year: 1915
+adapted: frei und gekürzt nacherzählt
+intro: Three gentlemen with beards rent a room, and one evening Grete plays the violin for them.
+grammar: Präsens als Erzählzeit · weil, dass, wenn · Komparativ mit als
+---
+Der Apfel steckt noch immer in Gregors Rücken, und Gregor kriecht nur noch langsam. || The apple is still stuck in Gregor's back, and Gregor can only crawl slowly now.
+Dafür lässt die Familie am Abend seine Tür offen. || In return, the family leaves his door open in the evening.
+Er liegt im Dunkeln und sieht ihnen zu. || He lies in the dark and watches them.
+Der Vater schläft in seiner Uniform, die Mutter näht, und Grete lernt Französisch. || The father sleeps in his uniform, the mother sews, and Grete studies French.
+Sie sind alle so müde, dass sie kaum sprechen. || They are all so tired that they hardly speak.
+
+Weil das Geld nicht reicht, vermieten sie ein Zimmer. || Because the money is not enough, they rent out a room.
+Jetzt wohnen drei Zimmerherren bei ihnen. || Now three lodgers live with them.
+Alle drei haben einen Bart, und alle drei lieben Ordnung. || All three have a beard, and all three love order.
+Alte Stühle und Kisten braucht man nicht mehr, also stellt man sie zu Gregor. || Old chairs and boxes are no longer needed, so they are put in with Gregor.
+
+Am Abend bekommen die Herren Fleisch und Kartoffeln. || In the evening the gentlemen get meat and potatoes.
+Der mittlere Herr probiert zuerst, und erst dann lächelt die Mutter. || The middle gentleman tastes first, and only then does the mother smile.
+Gregor hört, wie sie kauen. || Gregor hears them chewing.
+Er selbst isst fast nichts mehr. || He himself eats almost nothing any more.
+
+Eines Abends spielt Grete in der Küche Violine. || One evening Grete is playing the violin in the kitchen.
+Die Zimmerherren hören es und bitten sie ins Wohnzimmer. || The lodgers hear it and ask her into the living room.
+Aber schon bald stehen sie am Fenster, rauchen und warten auf das Ende. || But soon they are standing at the window, smoking and waiting for the end.
+
+Nur Gregor hört wirklich zu. || Only Gregor is really listening.
+Ist er ein Tier, wenn Musik ihn so glücklich macht? || Is he an animal, if music makes him so happy?
+Er kriecht weiter und weiter in das helle Zimmer. || He crawls further and further into the bright room.
+Er möchte Grete von seinem Plan mit dem Konservatorium erzählen. || He would like to tell Grete about his plan with the conservatory.
+
+„Herr Samsa!“, ruft der mittlere Herr und zeigt auf den Boden. || "Mr Samsa!" cries the middle gentleman and points at the floor.
+Die Musik hört auf. || The music stops.
+Die drei Herren haben keine Angst. || The three gentlemen are not afraid.
+Sie finden Gregor sogar interessanter als die Violine. || They even find Gregor more interesting than the violin.
+Der Vater will sie schnell in ihr Zimmer schieben, und das ärgert sie. || The father tries to push them quickly into their room, and that annoys them.
+
+„In dieser Wohnung kann man nicht leben“, sagt der mittlere Herr ruhig. || "One cannot live in this flat," says the middle gentleman calmly.
+„Ich kündige sofort, und ich bezahle nichts.“ || "I am giving notice at once, and I will pay nothing."
+
+„Wir kündigen auch“, sagen die beiden anderen. || "We are giving notice too," say the other two.
+Dann gehen sie in ihr Zimmer und schlagen die Tür zu. || Then they go into their room and slam the door.
+In der Stille fällt die Violine auf den Boden. || In the silence the violin falls to the floor.
+==words==
+stecken (steckt) | to be stuck
+dafür | in return, to make up for it
+zusehen (sieht zu) | to watch
+nähen (näht) | to sew
+kaum | hardly
+reichen (reicht) | to be enough
+vermieten | to rent out
+der Zimmerherr, Zimmerherren | lodger (old word)
+der Bart, Bärte | beard
+die Ordnung | order, tidiness
+die Kiste, Kisten | box, crate
+mittlere | middle
+probieren (probiert) | to try, taste
+lächeln (lächelt) | to smile
+kauen | to chew
+rauchen | to smoke
+weiter und weiter | further and further
+hell | bright
+das Konservatorium, Konservatorien | conservatory, music college
+zeigen auf (zeigt auf) | to point at
+aufhören (hört auf) | to stop
+sogar | even
+schieben | to push
+ärgern (ärgert) | to annoy
+kündigen (kündige) | to give notice
+zuschlagen (schlagen zu) | to slam
+die Stille | silence
+==questions==
+? Warum wohnen fremde Leute in der Wohnung?
+- Sie sind Freunde vom Vater aus der Bank.
+* Die Familie braucht mehr Geld.
+- Sie wollen Grete Violine spielen hören.
+! "Weil das Geld nicht reicht, vermieten sie ein Zimmer."
+? Wie finden die Zimmerherren Gretes Musik?
+* Zuerst interessant, dann langweilig.
+- Zuerst zu laut, dann sehr schön.
+- Von Anfang bis Ende langweilig.
+! First they ask Grete into the living room, but soon they "rauchen und warten auf das Ende".
+? Was wollen die Zimmerherren am Ende?
+- Sie wollen ein besseres Zimmer in der Wohnung.
+- Sie wollen, dass Grete weiterspielt.
+* Sie wollen ausziehen und kein Geld geben.
+! "Ich kündige sofort, und ich bezahle nichts."

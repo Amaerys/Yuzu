@@ -1,0 +1,105 @@
+title: Was Lanyon sah
+title_en: What Lanyon saw
+level: B1
+kind: classic
+series: Dr. Jekyll und Mr. Hyde (leicht erzählt)
+part: 8
+author: Robert Louis Stevenson
+year: 1886
+adapted: frei und gekürzt nacherzählt
+intro: At midnight a stranger in ridiculous clothes knocks on a doctor's door and asks for a drawer full of powder.
+grammar: ich-narrator in the Präteritum · Konjunktiv II · relative clauses
+---
+Lieber Utterson, am 9. Januar bekam ich mit der Abendpost einen Brief von Henry Jekyll. || Dear Utterson, on the 9th of January I received a letter from Henry Jekyll in the evening post.
+Das wunderte mich, denn wir hatten noch am Abend vorher zusammen gegessen. || That surprised me, because we had dined together only the evening before.
+„Mein Leben und mein Verstand hängen heute Nacht von dir ab“, schrieb er. || "My life and my reason depend on you tonight," he wrote.
+Ich sollte aus seinem Zimmer eine bestimmte Schublade holen und sie mit zu mir nehmen. || I was to fetch a certain drawer from his room and take it home with me.
+Um Mitternacht würde dann ein Mann kommen, dem ich sie geben sollte. || At midnight a man would then come, and I was to give it to him.
+
+Ich war sicher, dass mein Kollege den Verstand verloren hatte, aber ich tat, was er wollte. || I was sure that my colleague had lost his mind, but I did what he wanted.
+In der Schublade fand ich weißes Pulver, ein Glas mit einer blutroten Flüssigkeit und ein Heft voller Daten. || In the drawer I found white powder, a glass with a blood-red liquid and a notebook full of dates.
+Neben manchen stand nur ein Wort: „doppelt“. || Beside some of them stood just one word: "double".
+Ich schickte die Diener ins Bett und legte eine geladene Pistole bereit. || I sent the servants to bed and laid a loaded pistol ready.
+
+Um zwölf klopfte es leise. || At twelve there was a soft knock.
+Vor der Tür drückte sich ein kleiner Mann an die Wand. || Outside the door a small man was pressing himself against the wall.
+Seine Kleider waren aus gutem Stoff, aber lächerlich weit, und die Hose hatte er unten umgeschlagen. || His clothes were made of good cloth but were ridiculously wide, and he had turned up his trousers at the bottom.
+Bei jedem anderen hätte ich gelacht. || With anyone else I would have laughed.
+Aber etwas an ihm war so falsch und so böse, dass mir das Lachen verging. || But something about him was so wrong and so evil that the laughter died in me.
+
+„Haben Sie sie?“, rief er und packte mich am Arm. „Haben Sie die Schublade?“ || "Have you got it?" he cried and grabbed me by the arm. "Have you got the drawer?"
+
+„Setzen Sie sich bitte erst einmal“, sagte ich so ruhig wie zu einem Patienten und zeigte auf die Schublade. || "Please sit down first," I said, as calmly as to a patient, and pointed to the drawer.
+
+Als er sie sah, weinte er fast vor Erleichterung. „Haben Sie ein Messglas?“, fragte er. || When he saw it, he almost wept with relief. "Do you have a measuring glass?" he asked.
+
+Er mischte die rote Flüssigkeit mit dem Pulver. || He mixed the red liquid with the powder.
+Es zischte und dampfte, wurde dunkelviolett und schließlich hellgrün. || It hissed and steamed, turned dark purple and finally pale green.
+Dann stellte er das Glas ab und sah mich prüfend an. || Then he put the glass down and gave me a searching look.
+
+„Sie haben die Wahl“, sagte er. „Ich kann jetzt mit diesem Glas gehen, und Sie bleiben so klug wie vorher. || "You have the choice," he said. "I can leave now with this glass, and you will remain as wise as before.
+Oder Sie sehen zu, und dann werden Sie etwas erfahren, was Sie nie für möglich gehalten hätten.“ || Or you watch, and then you will learn something that you would never have thought possible."
+
+„Ich bin schon zu weit gegangen“, antwortete ich. „Ich will das Ende sehen.“ || "I have already gone too far," I answered. "I want to see the end."
+
+„Dann denken Sie an Ihren Eid, Lanyon! || "Then remember your oath, Lanyon!
+Sie haben immer über Menschen gelacht, die mehr wussten als Sie. Sehen Sie her!“ || You have always laughed at people who knew more than you. Look!"
+
+Er trank das Glas in einem Zug aus und schrie. || He drained the glass in one gulp and screamed.
+Er hielt sich am Tisch fest, sein Gesicht wurde schwarz und schien zu schmelzen. || He held on to the table, his face turned black and seemed to melt.
+Ich sprang auf und wich bis an die Wand zurück. || I jumped up and backed away to the wall.
+„O Gott“, schrie ich, „o Gott!“ || "Oh God," I screamed, "oh God!"
+Denn vor mir stand, bleich und zitternd wie jemand, der von den Toten zurückkommt, Henry Jekyll. || For before me, pale and trembling like someone who has come back from the dead, stood Henry Jekyll.
+
+Was er mir in der nächsten Stunde erzählte, kann ich nicht aufschreiben. || What he told me in the next hour I cannot write down.
+Ich habe es gesehen, und doch frage ich mich, ob ich es glaube. || I saw it, and yet I ask myself whether I believe it.
+Nur eins noch, Utterson. || Just one more thing, Utterson.
+Der Mann, der in jener Nacht in mein Haus kam, wird im ganzen Land als Mörder von Carew gesucht. || The man who came into my house that night is wanted all over the country as the murderer of Carew.
+==words==
+sich wundern (das wunderte mich) | to be surprised (that surprised me)
+der Verstand | reason, mind
+abhängen von (hängen ab) | to depend on
+bestimmt | certain, particular
+die Flüssigkeit, Flüssigkeiten | liquid
+das Heft, Hefte | notebook
+geladen | loaded
+der Stoff, Stoffe | cloth, fabric
+lächerlich | ridiculous
+umschlagen (umgeschlagen) | to turn up (trousers)
+böse | evil
+mir vergeht das Lachen (verging) | I no longer feel like laughing
+die Erleichterung | relief
+mischen | to mix
+zischen | to hiss
+dampfen | to steam
+prüfend | searching, examining
+die Wahl haben | to have the choice
+zusehen (sehen zu) | to watch
+der Eid, Eide | oath
+in einem Zug | in one gulp
+sich festhalten an (hielt sich fest) | to hold on to
+schmelzen | to melt
+zurückweichen (wich zurück) | to back away
+jener (in jener Nacht) | that (that night)
+gesucht werden | to be wanted (by the police)
+==questions==
+? Warum legt Lanyon eine Pistole bereit?
+- Er will Henry Jekyll in der Nacht erschießen.
+* Er findet die ganze Sache verdächtig.
+- Er hat in der Schublade eine Drohung gefunden.
+! "Ich war sicher, dass mein Kollege den Verstand verloren hatte": he helps, but he is careful.
+? Warum sind die Kleider des Fremden so weit?
+- Er hat sie in der Eile aus einem Laden gestohlen.
+- Er ist in den letzten Wochen krank gewesen.
+* Sie gehören zu einem viel größeren Körper.
+! "Seine Kleider waren aus gutem Stoff, aber lächerlich weit": they are Jekyll's clothes, and only Jekyll fits them.
+? Welche Wahl gibt der Mann Dr. Lanyon?
+* Zusehen und alles wissen oder nichts erfahren.
+- Selbst aus dem Glas trinken oder sterben.
+- Die Polizei rufen oder viel Geld bekommen.
+! "Oder Sie sehen zu, und dann werden Sie etwas erfahren, was Sie nie für möglich gehalten hätten."
+? Was hat Lanyon in dieser Nacht verstanden?
+- Hyde hat Jekyll schon vor Wochen ermordet.
+* Jekyll und Hyde sind ein und derselbe Mensch.
+- Jekyll und Hyde sind heimlich Brüder.
+! "Denn vor mir stand, bleich und zitternd wie jemand, der von den Toten zurückkommt, Henry Jekyll": a moment before, the murderer had stood there.

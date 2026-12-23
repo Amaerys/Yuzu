@@ -1,0 +1,98 @@
+title: Der Pfiff in der Nacht
+title_en: The whistle in the night
+level: A2
+kind: classic
+series: Sherlock Holmes: Das gefleckte Band (leicht erzählt)
+part: 3
+author: Arthur Conan Doyle
+year: 1892
+adapted: frei und gekürzt nacherzählt
+intro: A locked room, a burnt match and last words that nobody understands.
+grammar: Perfekt (haben/sein) · konnte, wollte, war · weil · Wechselpräpositionen
+---
+Helen Stoner hat weitererzählt. || Helen Stoner went on with her story.
+
+Unsere drei Schlafzimmer liegen nebeneinander im Erdgeschoss. || Our three bedrooms are side by side on the ground floor.
+Zuerst kommt das Zimmer von Dr. Roylott, dann das von Julia, dann meins. || First comes Dr Roylott's room, then Julia's, then mine.
+An diesem Abend ist Julia noch einmal zu mir gekommen. || That evening Julia came to me once more.
+„Helen, pfeifst du manchmal in der Nacht?“, hat sie gefragt. || "Helen, do you sometimes whistle in the night?" she asked.
+
+„Nein, warum?“ || "No, why?"
+
+„Ich höre immer um drei Uhr einen leisen Pfiff. || "I always hear a soft whistle at three o'clock.
+Ich weiß nicht, woher er kommt.“ || I don't know where it comes from."
+Dann hat sie gelächelt und ihre Tür abgeschlossen. || Then she smiled and locked her door.
+Das haben wir wegen der Tiere immer gemacht. || We always did that because of the animals.
+
+Draußen war Sturm, und ich konnte in dieser Nacht nicht schlafen. || There was a storm outside, and I could not sleep that night.
+Plötzlich hat Julia laut geschrien. || Suddenly Julia screamed loudly.
+Ich bin sofort aus dem Zimmer gelaufen. || I ran out of the room at once.
+Da habe ich einen leisen Pfiff gehört, und danach ist etwas aus Metall zugefallen. || Then I heard a soft whistle, and after that something made of metal fell shut.
+Julia hat ihre Tür aufgemacht. || Julia opened her door.
+Ihr Gesicht war weiß, und sie konnte kaum stehen. || Her face was white, and she could hardly stand.
+„O Gott, Helen“, hat sie gerufen, „es war das Band! Das gefleckte Band!“ || "Oh God, Helen," she cried, "it was the band! The speckled band!"
+Mit der Hand hat sie auf das Zimmer von Dr. Roylott gezeigt. || With her hand she pointed to Dr Roylott's room.
+Kurz danach war sie tot. || Shortly afterwards she was dead.
+
+Holmes hat jetzt sehr gerade gesessen. || Holmes was now sitting very upright.
+„Hatte sie etwas in der Hand?“ || "Did she have anything in her hand?"
+
+„Ja, ein abgebranntes Streichholz.“ || "Yes, a burnt match."
+
+„Sie hatte also Licht und hat etwas gesehen. War es Gift?“ || "So she had light and saw something. Was it poison?"
+
+„Die Ärzte haben nichts gefunden. || "The doctors found nothing.
+Und Tür und Fenster waren von innen zu.“ || And the door and window were shut from the inside."
+
+„Vielleicht hat sie ‚die Bande‘ gesagt und nicht ‚das Band‘? || "Perhaps she said 'the gang' and not 'the band'?
+Vielleicht hat sie die Leute im Park gemeint.“ || Perhaps she meant the people in the park."
+
+„Das habe ich auch schon gedacht“, hat Helen geantwortet. || "I have thought of that, too," answered Helen.
+
+„Und warum kommen Sie heute zu mir?“ || "And why do you come to me today?"
+
+„Weil ich nun auch heiraten will. || "Because now I want to get married, too.
+Seit zwei Tagen sind Arbeiter in meinem Zimmer, und ich schlafe in Julias Bett.“ || For two days there have been workmen in my room, and I sleep in Julia's bed."
+Sie hat kurz geschwiegen. || She was silent for a moment.
+„Letzte Nacht habe ich den Pfiff gehört.“ || "Last night I heard the whistle."
+==words==
+nebeneinander | side by side
+das Erdgeschoss, Erdgeschosse | ground floor
+pfeifen (pfeifst) | to whistle
+der Pfiff, Pfiffe | (a) whistle
+abschließen (hat abgeschlossen) | to lock
+der Sturm, Stürme | storm
+schreien (hat geschrien) | to scream
+zufallen (ist zugefallen) | to fall shut
+kaum | hardly
+das Band, Bänder | band, ribbon
+gefleckt | speckled, spotted
+zeigen auf (hat gezeigt) | to point to
+kurz danach | shortly afterwards
+gerade | straight, upright
+abgebrannt | burnt (down)
+das Streichholz, Streichhölzer | match (for fire)
+das Gift, Gifte | poison
+von innen | from the inside
+die Bande, Banden | gang, band of people
+meinen (hat gemeint) | to mean
+der Arbeiter, Arbeiter | workman
+schweigen (hat geschwiegen) | to be silent
+==questions==
+? Was hat Holmes durch das Streichholz verstanden?
+- Julia hat in der Nacht noch geraucht.
+* Julia hat vor ihrem Tod etwas gesehen.
+- Jemand wollte im Zimmer Feuer machen.
+! "Sie hatte also Licht und hat etwas gesehen."
+? Warum ist der Fall so schwierig?
+- Helen erinnert sich nicht mehr gut.
+- Die Ärzte haben Gift gefunden, aber zu spät.
+* Niemand konnte in Julias Zimmer kommen.
+! "Tür und Fenster waren von innen zu."
+? Warum hat Helen gerade heute so große Angst?
+* Es passiert das Gleiche wie bei Julia.
+- Dr. Roylott will die Hochzeit verbieten.
+- Die Arbeiter pfeifen nachts vor ihrem Zimmer.
+! She wants to marry, sleeps "in Julias Bett", and "letzte Nacht habe ich den Pfiff gehört."
+==note==
+"Das Band" (a strip, a ribbon) and "die Bande" (a gang) sound almost the same. In the English original both are "band", so Holmes cannot know which one Julia meant.

@@ -1,0 +1,88 @@
+title: Falsche Nummer
+title_en: Wrong number
+level: A1
+kind: mystery
+intro: Every evening at eight a stranger calls. Then, one evening, she doesn't.
+grammar: anrufen (trennbar) · war · mein, Ihr, seine
+---
+Es ist acht Uhr abends, und mein Handy klingelt. || It is eight in the evening and my phone is ringing.
+Die Nummer kenne ich nicht. || I don't know the number.
+
+„Karl?“, fragt eine alte Stimme. || "Karl?" asks an old voice.
+
+„Nein“, sage ich. „Sie haben die falsche Nummer.“ || "No," I say. "You have the wrong number."
+
+„Ach so“, sagt die Frau. || "Oh, I see," says the woman.
+„Das macht nichts. Wie war Ihr Tag?“ || "Never mind. How was your day?"
+
+Niemand in dieser Stadt fragt mich das. || Nobody in this city asks me that.
+Also erzähle ich, und sie hat Zeit. || So I tell her, and she has time.
+
+Sie heißt Erika. || Her name is Erika.
+Jetzt ruft sie jeden Abend an. || Now she calls every evening.
+Ich sage: „Die Tag war lang.“ || I say: "Die Tag war lang." (The day was long.)
+Sie sagt: „Der Tag.“ Dann hört sie weiter zu. || She says: "Der Tag." Then she goes on listening.
+
+Dann kommt ein Montag, und das Handy klingelt nicht. || Then a Monday comes, and the phone doesn't ring.
+Am Dienstag klingelt es auch nicht. || On Tuesday it doesn't ring either.
+
+Am Mittwoch rufe ich ihre Nummer an. || On Wednesday I call her number.
+„Ja?“, sagt ein Mann. Seine Stimme ist müde. || "Yes?" says a man. His voice is tired.
+
+„Guten Abend. Ist Erika da?“ || "Good evening. Is Erika there?"
+
+„Hier gibt es keine Erika“, sagt er. || "There is no Erika here," he says.
+„Das ist die falsche Nummer.“ || "This is the wrong number."
+
+Ich sehe auf mein Handy. || I look at my phone.
+Die Nummer ist richtig. || The number is right.
+Einen Moment lang sind wir beide still. || For a moment we are both silent.
+
+„Das macht nichts“, sage ich dann. || "Never mind," I say then.
+„Wie war Ihr Tag?“ || "How was your day?"
+==words==
+falsch | wrong
+die Nummer, Nummern | number
+abends | in the evening
+das Handy, Handys | mobile phone
+klingeln (klingelt) | to ring
+kennen (ich kenne) | to know (a person, a thing)
+die Stimme, Stimmen | voice
+ach so | oh, I see
+das macht nichts | never mind, it doesn't matter
+Wie war Ihr Tag? | How was your day?
+niemand | nobody
+in dieser Stadt | in this city
+also | so
+erzählen (ich erzähle) | to tell, talk about
+Zeit haben | to have time
+anrufen (ruft an) | to call, phone
+jeden Abend | every evening
+lang | long
+zuhören (hört zu) | to listen
+weiter | on, further
+müde | tired
+es gibt | there is, there are
+sehen auf (ich sehe auf) | to look at
+richtig | right, correct
+einen Moment lang | for a moment
+beide | both
+still | silent, quiet
+==questions==
+? Warum ruft Erika am Anfang an?
+- Sie sucht eine Freundin.
+- Sie braucht einen Arzt.
+* Sie möchte mit Karl sprechen.
+! The first word she says is "Karl?" She has the wrong number.
+? Was macht Erika jeden Abend?
+* Sie fragt und hört lange zu.
+- Sie spricht nur über Karl.
+- Sie erzählt von ihrer Stadt.
+! "Wie war Ihr Tag?" is her question, and "Dann hört sie weiter zu."
+? Was ist am Mittwoch komisch?
+- Erika hat eine neue Nummer.
+* Die Nummer ist richtig, aber Erika ist weg.
+- Das Handy ist seit Montag kaputt.
+! "Hier gibt es keine Erika", but "Die Nummer ist richtig."
+==note==
+"Die Tag" is a mistake on purpose: it is "der Tag". Small phrases like "Das macht nichts" are worth learning whole.

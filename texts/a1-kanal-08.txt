@@ -1,0 +1,85 @@
+title: Der Mantel
+title_en: The coat
+level: A1
+kind: mystery
+series: Das Haus am Kanal
+part: 8
+intro: A coat, a box of letters, and one question for the old policeman.
+grammar: war · dass · wollen
+---
+Am Morgen öffnet Nora den Schrank im Zimmer oben. || In the morning Nora opens the wardrobe in the room upstairs.
+Da hängt ein heller Mantel mit drei großen Knöpfen. || A light-coloured coat with three big buttons is hanging there.
+Nora kennt diesen Mantel. || Nora knows this coat.
+Er ist auf dem Foto! || It is in the photo!
+
+Das war Ilses Mantel. || That was Ilse's coat.
+Also ist Ilse die Frau ohne Gesicht. || So Ilse is the woman without a face.
+Es ist ihr Foto, und es sind ihre Kratzer. || It is her photo, and the scratches are hers too.
+Ilse will ihr Gesicht nicht mehr sehen. || Ilse does not want to see her own face any more.
+Aber warum? || But why?
+
+Unter dem Mantel steht eine Kiste mit Briefen. || Under the coat there is a box of letters.
+Jedes Jahr ein Brief, immer im Februar. || One letter every year, always in February.
+Nora liest den letzten: || Nora reads the last one:
+
+„Liebe Ilse, || "Dear Ilse,
+die Polizei sagt, dass Klara im Zug war. || the police say that Klara was on the train.
+Im Zug um neun Uhr nach Hamburg. || On the nine o'clock train to Hamburg.
+Aber Klara war nie hier. || But Klara was never here.
+Bitte, wo ist meine Schwester? || Please, where is my sister?
+Marta Vogt, Hamburg“ || Marta Vogt, Hamburg"
+
+Der Zug um neun Uhr! || The nine o'clock train!
+Darum die kaputte Uhr. Darum das Licht. || That explains the broken clock. That explains the light.
+
+Am Kanal trifft Nora Hauke. || By the canal Nora meets Hauke.
+
+„Herr Jansen, eine Frage. || "Mr Jansen, a question.
+Wer war 1979 hier die Polizei?“ || Who were the police here in 1979?"
+
+Hauke lächelt zum ersten Mal. || Hauke smiles for the first time.
+
+„Ich“, sagt er. „Nur ich.“ || "I was," he says. "Only me."
+==words==
+öffnen | to open
+der Schrank, Schränke | wardrobe
+hängen | to hang
+der Mantel, Mäntel | coat
+der Knopf, Knöpfe | button
+kennen | to know, recognise
+also | so, therefore
+der Kratzer, Kratzer | scratch
+wollen (will) | to want
+nicht mehr | no longer, not any more
+die Kiste, Kisten | box, chest
+der Brief, Briefe | letter
+jedes Jahr | every year
+der letzte Brief | the last letter
+lesen (liest) | to read
+der Zug, Züge | train
+die Polizei | police
+dass | that
+nie | never
+die Schwester, Schwestern | sister
+darum | that is why
+treffen (trifft) | to meet
+die Frage, Fragen | question
+zum ersten Mal | for the first time
+==questions==
+? Woher weiß Nora, dass die Frau ohne Gesicht Ilse ist?
+* Ilses Mantel ist auf dem Foto.
+- Ilses Name ist auf dem Foto.
+- Ole sagt Nora den Namen.
+! "Nora kennt diesen Mantel. Er ist auf dem Foto!" The three big buttons are the proof.
+? Wer ist Marta Vogt?
+- Ilses Schwester
+- Noras Schwester
+* Klaras Schwester
+! "Aber Klara war nie hier. Bitte, wo ist meine Schwester?"
+? Was ist mit der Polizei von 1979?
+- Sie war in Hamburg.
+* Sie war nur ein Mann: Hauke.
+- Sie war im Zug mit Klara.
+! "Ich", sagt er. "Nur ich." So the story about the train comes from Hauke alone.
+==note==
+"Die Polizei" is singular in German: Die Polizei sagt … In English it is plural: the police say …

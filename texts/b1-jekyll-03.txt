@@ -1,0 +1,102 @@
+title: Das Versprechen
+title_en: The promise
+level: B1
+kind: classic
+series: Dr. Jekyll und Mr. Hyde (leicht erzählt)
+part: 3
+author: Robert Louis Stevenson
+year: 1886
+adapted: frei und gekürzt nacherzählt
+intro: A good dinner, a warm fire, and one name that makes the host turn pale.
+grammar: Konjunktiv II · wenn-clauses · damit · dass-clauses
+---
+Zwei Wochen später lud Dr. Jekyll ein paar alte Freunde zum Essen ein. || Two weeks later Dr Jekyll invited a few old friends to dinner.
+Das Essen war gut, der Wein war noch besser, und alle gingen spät nach Hause. || The food was good, the wine was even better, and everyone went home late.
+Nur Utterson blieb sitzen, denn er wollte mit seinem Freund allein sprechen. || Only Utterson stayed in his seat, because he wanted to talk to his friend alone.
+
+Jekyll saß auf der anderen Seite des Kamins, ein großer Mann um die fünfzig mit einem klugen, freundlichen Gesicht. || Jekyll sat on the other side of the fireplace, a tall man of about fifty with a clever, friendly face.
+Man sah ihm an, dass er Utterson wirklich gern hatte. || You could tell by looking at him that he was truly fond of Utterson.
+
+„Ich muss mit dir über dein Testament reden“, begann der Anwalt. || "I have to talk to you about your will," the lawyer began.
+
+„Du Armer“, sagte Jekyll und lachte ein bisschen zu laut. „Kein Anwalt hat so viel Ärger mit mir wie du.“ || "You poor man," said Jekyll and laughed a little too loudly. "No lawyer has as much trouble with me as you do."
+
+„Du weißt, dass es mir nie gefallen hat“, sagte Utterson. „Und jetzt habe ich etwas über diesen Hyde erfahren.“ || "You know that I never liked it," said Utterson. "And now I have found out something about this Hyde."
+
+Das schöne Gesicht des Arztes wurde weiß bis zu den Lippen. || The doctor's handsome face turned white to the lips.
+„Ich will nichts davon hören“, sagte er. „Wir wollten dieses Thema doch lassen.“ || "I don't want to hear anything about it," he said. "We agreed to leave this subject alone."
+
+„Es war etwas Schreckliches“, sagte Utterson. || "It was something terrible," said Utterson.
+
+„Das ändert nichts“, antwortete Jekyll. „Du verstehst meine Lage nicht, und Reden würde sie nicht besser machen.“ || "That changes nothing," answered Jekyll. "You don't understand my situation, and talking wouldn't make it better."
+
+Eine Weile hörte man nur das Feuer. || For a while only the fire could be heard.
+
+„Henry“, sagte Utterson dann, „du kannst mir vertrauen. || "Henry," said Utterson then, "you can trust me.
+Wenn dieser Mann dich in der Hand hat, dann könnte ich dir helfen.“ || If this man has you in his power, I could help you."
+
+„Du bist ein guter Mensch“, sagte Jekyll leise. „Ich würde dir mehr vertrauen als jedem anderen, mehr sogar als mir selbst. || "You are a good man," said Jekyll quietly. "I would trust you more than anyone else, more even than myself.
+Aber es ist nicht so schlimm, wie du denkst. || But it is not as bad as you think.
+Eins kann ich dir sagen, damit du heute Nacht schlafen kannst. || I can tell you one thing, so that you can sleep tonight.
+Sobald ich will, bin ich Mr. Hyde los.“ || The moment I choose, I am rid of Mr Hyde."
+
+Utterson sah lange ins Feuer. „Dann hoffe ich, dass du es bald willst.“ || Utterson looked into the fire for a long time. "Then I hope that you will choose it soon."
+
+„Da ist noch etwas“, sagte Jekyll, während sie aufstanden. || "There is one more thing," said Jekyll as they got up.
+„Ich weiß, dass du Hyde getroffen hast, und ich fürchte, er war unhöflich. || "I know that you have met Hyde, and I'm afraid he was rude.
+Aber wenn ich eines Tages nicht mehr da bin, sollst du ihm helfen, damit er bekommt, was ihm gehört.“ || But if one day I am no longer here, I want you to help him so that he gets what belongs to him."
+
+„Ich werde ihn niemals mögen“, sagte Utterson. || "I shall never like him," said Utterson.
+
+„Das verlange ich auch nicht“, sagte Jekyll. „Tu es für mich.“ || "I'm not asking you to," said Jekyll. "Do it for me."
+
+Bei diesen Worten legte er dem Anwalt die Hand auf den Arm. || With these words he laid his hand on the lawyer's arm.
+Es war eine große, weiße, gepflegte Hand, die Hand eines Arztes. || It was a large, white, well-kept hand, the hand of a doctor.
+Utterson seufzte. „Gut“, sagte er. „Ich verspreche es.“ || Utterson sighed. "Very well," he said. "I promise."
+
+Fast ein Jahr lang bereute er es nicht. || For almost a year he did not regret it.
+==words==
+einladen (lud ein) | to invite
+der Kamin, Kamine | fireplace
+um die fünfzig | about fifty (years old)
+klug | clever
+jemandem etwas ansehen (sah an) | to be able to tell something from someone's face
+jemanden gern haben | to be fond of someone
+der Ärger | trouble, annoyance
+erfahren | to find out, learn
+die Lippe, Lippen | lip
+ein Thema lassen | to leave a subject alone
+schrecklich | terrible
+die Lage, Lagen | situation
+vertrauen | to trust
+jemanden in der Hand haben | to have someone in one's power
+schlimm | bad
+damit | so that
+sobald | as soon as
+etwas/jemanden los sein | to be rid of something/someone
+unhöflich | rude
+eines Tages | one day
+niemals | never
+gepflegt | well-kept, groomed
+seufzen | to sigh
+versprechen (verspreche) | to promise
+das Versprechen, Versprechen | promise
+bereuen | to regret
+==questions==
+? Wie reagiert Jekyll, als er den Namen Hyde hört?
+* Er bekommt Angst und will nicht weiterreden.
+- Er lacht und erzählt eine lustige Geschichte.
+- Er wird wütend und schickt Utterson weg.
+! "Das schöne Gesicht des Arztes wurde weiß bis zu den Lippen." He refuses the subject, but he stays friendly.
+? Womit will Jekyll seinen Freund beruhigen?
+- Er will das Testament sofort ändern.
+- Er hat Hyde seit Monaten nicht gesehen.
+* Er kann sich jederzeit von Hyde trennen.
+! "Sobald ich will, bin ich Mr. Hyde los." Whether that is true is another matter.
+? Was verspricht Utterson am Ende?
+- Er wird freundlicher zu Hyde sein.
+* Er wird Hyde helfen, wenn Jekyll nicht mehr da ist.
+- Er wird mit niemandem über das Essen sprechen.
+! "sollst du ihm helfen, damit er bekommt, was ihm gehört": liking Hyde is not part of the deal.
+==note==
+"Etwas los sein" means to be rid of something: Ich bin ihn los. It takes the accusative.

@@ -1,0 +1,64 @@
+title: Das Taxi
+title_en: The taxi
+level: A1
+kind: funny
+series: Erste Texte
+part: 3
+intro: A doctor takes a taxi to the hospital. The driver is happy to hear it.
+grammar: Fragen mit Sind Sie …? · ich bin, Sie sind
+---
+Es ist Nacht. || It is night.
+Das Taxi ist alt. Der Fahrer ist sehr blass. || The taxi is old. The driver is very pale.
+
+„Guten Abend. Wohin?“ || "Good evening. Where to?"
+
+„Zum Krankenhaus, bitte.“ || "To the hospital, please."
+
+„Sind Sie krank?“ || "Are you ill?"
+
+„Nein, ich bin Arzt.“ || "No, I am a doctor."
+
+„Sie sind Arzt?“ || "You are a doctor?"
+
+„Ja. Ich bin neu hier.“ || "Yes. I am new here."
+
+„Das ist gut“, sagt der Fahrer. „Das ist sehr, sehr gut.“ || "That is good," says the driver. "That is very, very good."
+
+„Warum?“ || "Why?"
+
+„Ich bin krank.“ || "I am ill."
+==words==
+die Nacht, Nächte | night
+das Taxi, Taxis | taxi
+alt | old
+der Fahrer, Fahrer | driver
+blass | pale
+wohin? | where to?
+zum Krankenhaus | to the hospital
+das Krankenhaus, Krankenhäuser | hospital
+bitte | please
+krank | ill, sick
+der Arzt, Ärzte | doctor
+neu | new
+hier | here
+gut | good
+sehr | very
+warum? | why?
+==questions==
+? Wer ist Arzt?
+* Der Gast im Taxi
+- Der Fahrer
+- Niemand
+! The passenger says: "Nein, ich bin Arzt."
+? Warum ist der Fahrer blass?
+- Er ist neu hier.
+* Er ist krank.
+- Er ist Arzt.
+! At the end the driver says: "Ich bin krank."
+? Warum sagt der Fahrer: „Das ist sehr gut“?
+- Das Taxi ist neu.
+- Das Krankenhaus ist gut.
+* Er braucht einen Arzt.
+! "Sie sind Arzt?" and then "Ich bin krank." A sick man is glad to have a doctor in the car.
+==note==
+With a job, German has no "ein": "Ich bin Arzt", not "Ich bin ein Arzt". A woman says "Ich bin Ärztin".

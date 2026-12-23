@@ -1,0 +1,110 @@
+title: Betreff: Kabine vier
+title_en: Subject: Cubicle four
+level: C1
+kind: letter
+intro: A retired German teacher complains about seven hours in the emergency department. The medical director writes back.
+grammar: formal letter style · genitive after wegen, trotz, während · Konjunktiv II of the past
+---
+Sehr geehrter Herr Professor Lindqvist, || Dear Professor Lindqvist,
+am 3. Februar habe ich meine Mutter, 88 Jahre alt, um 13.10 Uhr in Ihre Notaufnahme begleitet. || On 3 February at 1.10 p.m. I accompanied my mother, aged 88, to your emergency department.
+Verlassen haben wir sie um 20.25 Uhr. || We left it at 8.25 p.m.
+Dass ein gebrochenes Handgelenk hinter einem Herzinfarkt zurückstehen muss, versteht jeder, meine Mutter übrigens als Erste. || That a broken wrist has to take second place to a heart attack is something everyone understands, my mother, incidentally, first of all.
+Ich beschwere mich daher nicht über die Dauer, sondern über das, was während dieser Dauer nicht geschah. || So I am not complaining about the length of time but about what did not happen during it.
+
+Erstens hat uns niemand gesagt, dass es so lange dauern würde. || First, nobody told us that it would take so long.
+Auf meine dritte Nachfrage erhielt ich die Auskunft, wir seien „im System“. || When I asked for the third time I was informed that we were "in the system".
+Zweitens wurde meine Mutter, die vierzig Jahre lang ein Postamt geleitet hat, in ihrer Gegenwart als „die Radiusfraktur in vier“ bezeichnet. || Second, my mother, who ran a post office for forty years, was referred to in her own presence as "the radius fracture in four".
+Sie fragte mich daraufhin, ob die anderen drei Radiusfrakturen auch schon so lange warteten. || Thereupon she asked me whether the other three radius fractures had been waiting that long as well.
+Drittens ist beim Röntgen ihre untere Zahnprothese abhandengekommen, und viertens teilt uns der Arztbrief mit, die Patientin sei „wegen dem Sturz“ vorgestellt worden. || Third, her lower denture went missing during the X-ray, and fourth, the discharge letter informs us, with the wrong case after wegen, that the patient had presented "because of the fall".
+
+Ich war Deutschlehrer und weiß, dass man am vierten Punkt nicht stirbt. || I was a German teacher and I know that nobody dies of the fourth point.
+Aber wer den Genitiv verliert, der verliert auch Zähne. || But he who loses the genitive will lose teeth as well.
+Einer Entschuldigung der Art, man bedauere, falls bei uns der Eindruck entstanden sein sollte, bedarf es nicht. || There is no need for an apology of the kind that regrets if we should have gained the impression.
+Der Eindruck ist nicht entstanden, er wurde gemacht. || The impression was not gained, it was made.
+Mit freundlichen Grüßen || Yours sincerely,
+Ruprecht Hollmann || Ruprecht Hollmann
+
+Sehr geehrter Herr Hollmann, || Dear Herr Hollmann,
+für Ihren Brief danke ich Ihnen, und zwar nicht aus Höflichkeit. || Thank you for your letter, and I do not say so out of politeness.
+Unsere Rechtsabteilung hat mir einen Entwurf vorgelegt, in dem genau jener Satz stand, den Sie sich verbeten haben. || Our legal department presented me with a draft containing precisely the sentence you said you would not put up with.
+Ich habe ihn weggeworfen und bin stattdessen in die Notaufnahme gegangen, wo ich mich an einem Freitagnachmittag vier Stunden lang auf einen Stuhl in Kabine vier gesetzt habe, ohne Kittel und ohne Namensschild. || I threw it away and went down to the emergency department instead, where on a Friday afternoon I sat on a chair in cubicle four for four hours, without a white coat and without a name badge.
+
+Ich kann Ihnen berichten, was ich gelernt habe. || I can report to you what I learned.
+In den ersten zwanzig Minuten ist man Patient, danach Möbel. || For the first twenty minutes you are a patient, after that a piece of furniture.
+Dreimal wurde mir versichert, es komme gleich jemand, und jedes Mal war es aufrichtig gemeint. || Three times I was assured that someone was just coming, and each time it was sincerely meant.
+Nach zweieinhalb Stunden fragte mich eine Reinigungskraft, ob mir kalt sei. || After two and a half hours a cleaner asked me whether I was cold.
+Sie war die Einzige, und sie hat eine Decke geholt. || She was the only one, and she fetched a blanket.
+
+Es wäre unsere Aufgabe gewesen, Ihrer Mutter die voraussichtliche Wartezeit zu nennen, ihr etwas gegen die Schmerzen anzubieten und sie mit ihrem Namen anzusprechen. || It would have been our duty to tell your mother the expected waiting time, to offer her something for the pain and to address her by her name.
+Nichts davon ist geschehen, und nichts davon hätte mehr Personal erfordert. || None of this happened, and none of it would have required more staff.
+Dafür bitte ich sie um Entschuldigung, ohne „falls“ und ohne „Eindruck“. || For this I ask her forgiveness, without an "if" and without an "impression".
+Seit dem 1. März geht zu jeder vollen Stunde eine Pflegekraft durch den Wartebereich und sagt jedem Einzelnen, warum er noch wartet und ungefähr wie lange. || Since 1 March, every hour on the hour, a nurse has been walking through the waiting area and telling each person why they are still waiting and roughly for how long.
+Das hat die Wartezeit um keine Minute verkürzt und die Beschwerden halbiert. || It has not shortened the waiting time by a single minute, and it has halved the complaints.
+
+Der Kollege, der den Arztbrief verfasst hat, war an jenem Tag seit elf Stunden im Dienst. || The colleague who wrote the discharge letter had been on duty for eleven hours that day.
+Das erklärt den Dativ, entschuldigt ihn aber nicht. || That explains the dative but does not excuse it.
+Er lässt Ihnen ausrichten, er habe in seiner dritten Sprache noch nie so gründlich über „wegen“ nachgedacht, und legt eine berichtigte Fassung bei. || He asks me to tell you that in his third language he has never thought so thoroughly about "wegen", and he encloses a corrected version.
+Im Vertrauen: Ich habe den Fehler beim Unterschreiben auch nicht bemerkt, und Deutsch ist meine erste. || In confidence: I did not notice the mistake either when I signed it, and German is my first.
+
+Bleibt die Prothese. || That leaves the denture.
+Sie ist gefunden worden, und zwar in der Tasche des Bleimantels, in die Ihre Mutter sie nach Aussage der Röntgenassistentin selbst gesteckt hat, „damit sie nicht verstrahlt wird“. || It has been found, in the pocket of the lead apron, where, according to the radiographer, your mother put it herself, "so that it doesn't get irradiated".
+Wir haben sie gereinigt und würden sie gern persönlich überbringen. || We have cleaned it and would be glad to deliver it in person.
+Mit freundlichen Grüßen || Yours sincerely,
+Prof. Dr. Henrik Lindqvist, Ärztlicher Direktor || Prof. Dr Henrik Lindqvist, Medical Director
+
+Sehr geehrter Herr Professor, || Dear Professor,
+die Übergabe hat stattgefunden, bei Streuselkuchen, den meine Mutter wieder kauen konnte. || The handover has taken place, over crumble cake, which my mother was able to chew again.
+Sie lässt Ihnen sagen, einen Mann, der vier Stunden sitzen bleibe, hätte sie jederzeit bei der Post eingestellt. || She asks me to tell you that she would have hired a man who stays seated for four hours at the post office any day.
+Ihr Schreiben habe ich korrigiert. || I have corrected your letter.
+Es war fehlerfrei. || There were no mistakes in it.
+Hollmann || Hollmann
+==words==
+zurückstehen | to take second place
+sich beschweren (beschwere) | to complain
+die Auskunft, Auskünfte | information
+in ihrer Gegenwart | in her presence
+bezeichnen als (bezeichnet) | to refer to as
+abhandenkommen (abhandengekommen) | to go missing
+bedauern (bedauere) | to regret
+einer Sache bedürfen (bedarf) | to require something (+ genitive)
+sich etwas verbitten (verbeten) | to refuse to tolerate something
+der Entwurf, Entwürfe | draft
+aufrichtig | sincere(ly)
+die Reinigungskraft, Reinigungskräfte | cleaner
+voraussichtlich | expected, probable
+erfordern (erfordert) | to require
+verkürzen (verkürzt) | to shorten
+verfassen (verfasst) | to write, draw up
+jemandem etwas ausrichten | to pass on a message to someone
+beilegen (legt bei) | to enclose
+im Vertrauen | in confidence
+der Bleimantel, Bleimäntel | lead apron
+nach Aussage | according to (a statement by)
+verstrahlt | contaminated by radiation
+überbringen | to deliver
+die Übergabe, Übergaben | handover
+der Streuselkuchen, Streuselkuchen | crumble cake
+einstellen (eingestellt) | here: to hire
+==questions==
+? Worüber beschwert sich Herr Hollmann ausdrücklich nicht?
+* Über die lange Wartezeit an sich.
+- Über die Sprache des Personals.
+- Über die fehlenden Informationen.
+! "Ich beschwere mich daher nicht über die Dauer, sondern über das, was während dieser Dauer nicht geschah."
+? Was ist an dem Satz „wegen dem Sturz“ für ihn falsch?
+- Seine Mutter ist gar nicht gestürzt.
+- Das Wort „Sturz“ klingt in einem Brief unhöflich.
+* Nach „wegen“ gehört hier der Genitiv.
+! "Aber wer den Genitiv verliert...": it should be "wegen des Sturzes". The director adds: "Das erklärt den Dativ."
+? Wie hat der Ärztliche Direktor den Vorwurf geprüft?
+- Er hat alle Mitarbeiter der Schicht schriftlich befragt.
+* Er hat sich unerkannt selbst in eine Kabine gesetzt.
+- Er hat die Rechtsabteilung in die Notaufnahme geschickt.
+! "...vier Stunden lang auf einen Stuhl in Kabine vier gesetzt habe, ohne Kittel und ohne Namensschild."
+? Was hat die neue Regel seit dem 1. März bewirkt?
+- Es wird schneller behandelt, aber nicht weniger geklagt.
+- Es arbeitet mehr Personal im Wartebereich als vorher.
+* Man wartet genauso lange, beschwert sich aber seltener.
+! "Das hat die Wartezeit um keine Minute verkürzt und die Beschwerden halbiert."
+==note==
+In formal German, wegen takes the genitive: wegen des Sturzes. In everyday speech "wegen dem Sturz" is common, but in a doctor's letter it will be noticed.

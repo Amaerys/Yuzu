@@ -1,0 +1,87 @@
+title: Keine Auskunft
+title_en: No information
+level: B1
+kind: hospital
+intro: A frightened daughter calls the ward, and the young doctor is not even allowed to say whether her father is there.
+grammar: so … dass · ob-clauses · dürfen · Plusquamperfekt
+---
+„Station drei, Pavel Novak, guten Tag.“ || "Ward three, Pavel Novak, hello."
+„Hier ist Julia Hartmann“, rief eine Frau. „Wie geht es meinem Vater?“ || "This is Julia Hartmann," a woman cried. "How is my father?"
+Sie sprach so schnell, dass Pavel nach dem Namen fragen musste. || She was talking so fast that Pavel had to ask for the name.
+Die Nachbarin hatte am Morgen einen Krankenwagen vor dem Haus gesehen und sie angerufen. || That morning the neighbour had seen an ambulance outside the house and called her.
+
+Herr Hartmann lag tatsächlich in Zimmer sechs, mit einer Magenblutung, die man zum Glück gestoppt hatte. || Mr Hartmann was indeed in room six, with a stomach bleed that had fortunately been stopped.
+Aber am Telefon kann jeder behaupten, dass er eine Tochter ist. || But on the phone anybody can claim to be a daughter.
+„Ich verstehe, dass Sie sich Sorgen machen“, sagte Pavel. || "I understand that you're worried," said Pavel.
+„Leider darf ich Ihnen am Telefon nicht einmal sagen, ob jemand bei uns ist.“ || "I'm afraid I'm not even allowed to tell you on the phone whether someone is here."
+
+„Dann ist er also tot?“ || "So he's dead, then?"
+„Das habe ich nicht gesagt.“ || "I didn't say that."
+„Sie sagen ja überhaupt nichts!“, rief sie, und damit hatte sie recht. || "You're not saying anything at all!" she cried, and she was right about that.
+Er bat sie um ihre Nummer und versprach, sich wieder zu melden. || He asked for her number and promised to get back to her.
+
+Herr Hartmann saß im Bett und löste ein Kreuzworträtsel. || Mr Hartmann was sitting up in bed doing a crossword.
+„Bitte sagen Sie ihr kein Wort“, bat er, als er von dem Anruf hörte. || "Please don't say a word to her," he begged when he heard about the call.
+„Julia hat morgen ihre letzte Prüfung. Sie soll in Ruhe lernen.“ || "Julia has her final exam tomorrow. She should study in peace."
+Pavel fand das falsch, aber die Entscheidung lag beim Patienten. || Pavel thought that was wrong, but the decision was the patient's.
+Also rief er die Tochter an und sagte noch einmal, dass er nichts sagen durfte. || So he called the daughter and said once again that he wasn't allowed to say anything.
+Sie legte auf, bevor er fertig war. || She hung up before he had finished.
+
+Zwei Stunden später stand eine junge Frau mit nassen Haaren in Zimmer sechs. || Two hours later a young woman with wet hair was standing in room six.
+Sie war so lange den Flur auf und ab gelaufen, bis sie hinter einer Tür die Stimme ihres Vaters erkannte. || She had walked up and down the corridor until she recognised her father's voice behind a door.
+„Was machst du hier?“, rief Herr Hartmann. „Du musst doch lernen!“ || "What are you doing here?" cried Mr Hartmann. "You're supposed to be studying!"
+
+Julia sah auf ihre nassen Schuhe. || Julia looked at her wet shoes.
+„Die Prüfung war schon letzte Woche“, sagte sie. „Ich habe sie nicht bestanden.“ || "The exam was last week already," she said. "I didn't pass."
+„Ich wollte nicht, dass du dir Sorgen machst.“ || "I didn't want you to worry."
+
+Eine Weile sagte keiner etwas. || For a while nobody said anything.
+Dann rückte Herr Hartmann zur Seite, damit sie sich zu ihm setzen konnte. || Then Mr Hartmann moved over so that she could sit down with him.
+„Herr Novak“, fragte sie, „haben Sie gewusst, warum er mir nichts sagen wollte?“ || "Mr Novak," she asked, "did you know why he didn't want to tell me anything?"
+Pavel hatte die Hand schon an der Tür. || Pavel already had his hand on the door.
+„Dazu“, sagte er, „darf ich leider keine Auskunft geben.“ || "About that," he said, "I'm afraid I can't give any information."
+==words==
+die Auskunft, Auskünfte | information
+die Station, Stationen | ward
+die Nachbarin, Nachbarinnen | neighbour (female)
+der Krankenwagen, Krankenwagen | ambulance
+tatsächlich | indeed, actually
+die Magenblutung, Magenblutungen | stomach bleed
+behaupten | to claim
+sich Sorgen machen | to worry
+nicht einmal | not even
+überhaupt nichts | nothing at all
+recht haben (hatte recht) | to be right
+bitten um + Akk. (bat) | to ask for
+versprechen (versprach) | to promise
+sich melden | to get in touch
+ein Kreuzworträtsel lösen (löste) | to do a crossword
+die Prüfung, Prüfungen | exam
+in Ruhe | in peace
+die Entscheidung, Entscheidungen | decision
+auflegen (legte auf) | to hang up
+nass | wet
+der Flur, Flure | corridor
+auf und ab | up and down
+erkennen (erkannte) | to recognise
+eine Prüfung bestehen (bestanden) | to pass an exam
+eine Weile | a while
+zur Seite rücken (rückte) | to move over
+==questions==
+? Warum sagt Pavel der Tochter beim ersten Anruf nichts?
+- Er weiß noch nicht, was der Vater hat.
+- Der Vater hat es ihm schon vorher verboten.
+* Er kann nicht sicher sein, wer am Telefon ist.
+! "Aber am Telefon kann jeder behaupten, dass er eine Tochter ist." The father forbids it only later.
+? Warum soll Julia nichts erfahren?
+* Ihr Vater glaubt, dass sie vor einer Prüfung steht.
+- Ihr Vater ist seit einem Streit böse auf sie.
+- Ihr Vater möchte im Krankenhaus keinen Besuch.
+! "Julia hat morgen ihre letzte Prüfung. Sie soll in Ruhe lernen."
+? Was haben Vater und Tochter gemeinsam?
+- Beide mögen keine Krankenhäuser.
+* Beide haben dem anderen etwas verschwiegen.
+- Beide haben Pavel um einen Rat gebeten.
+! "Ich wollte nicht, dass du dir Sorgen machst." Both stayed silent for the same reason.
+==note==
+Useful on the phone: "Leider darf ich Ihnen keine Auskunft geben." In Germany the duty of confidentiality (die Schweigepflicht) holds towards relatives too: as a rule the patient has to agree first.

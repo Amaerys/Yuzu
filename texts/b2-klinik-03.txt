@@ -1,0 +1,99 @@
+title: Der gepackte Koffer
+title_en: The packed suitcase
+level: B2
+kind: hospital
+intro: She has brought pyjamas, a toothbrush and instructions for her own funeral.
+grammar: questions in a medical history · seit/vor · Konjunktiv II for politeness
+---
+Zimmer drei, kurz nach sieben: Frau Lorenz, 68, sitzt aufrecht auf der Liege und hält mit beiden Händen einen Koffer fest. || Room three, shortly after seven: Ms Lorenz, 68, is sitting upright on the couch and holding on to a suitcase with both hands.
+
+Arzt: Guten Morgen, Frau Lorenz, mein Name ist Keller, ich bin der diensthabende Arzt. || Doctor: Good morning, Ms Lorenz, my name is Keller, I'm the doctor on duty.
+Was führt Sie zu uns? || What brings you to us?
+Patientin: Mein Herz ist aus dem Takt geraten. || Patient: My heart has lost its rhythm.
+Es stolpert, dann rast es, dann stolpert es wieder. || It stumbles, then it races, then it stumbles again.
+Bitte sagen Sie mir ehrlich, ob ich heute sterbe, ich habe nämlich alles dabei. || Please tell me honestly whether I'm going to die today, because I've got everything with me.
+
+Arzt: Sie sind am Monitor, Ihr Blutdruck ist stabil, und ich bleibe jetzt bei Ihnen. || Doctor: You're on the monitor, your blood pressure is stable, and I'm staying with you now.
+Im Moment sehe ich nichts, was Sie akut bedroht. || At the moment I can see nothing that is an immediate threat to you.
+Wann genau hat das Herzrasen angefangen? || When exactly did the racing heart start?
+Patientin: Gestern Abend, während der Nachrichten. || Patient: Yesterday evening, during the news.
+Arzt: Hatten Sie dabei Schmerzen in der Brust, Atemnot oder Schwindel, oder sind Sie ohnmächtig geworden? || Doctor: Did you have chest pain, shortness of breath or dizziness with it, or did you faint?
+Patientin: Nein, nur beim Treppensteigen bin ich seit ein paar Tagen schneller außer Atem. || Patient: No, only I've been getting out of breath more quickly on the stairs for a few days.
+Arzt: Seit ein paar Tagen, sagen Sie? || Doctor: For a few days, you say?
+
+Patientin: Ich dachte, das sei das Alter. || Patient: I thought it was old age.
+Allerdings beschwert sich meine Uhr seit Sonntag, dass etwas nicht stimmt. || Mind you, my watch has been complaining since Sunday that something isn't right.
+Ich habe sie dann ausgeschaltet, weil sie so aufdringlich war. || I switched it off then, because it was so pushy.
+Arzt: Das ist eine sehr wichtige Information, heute ist nämlich Donnerstag. || Doctor: That is very important information, because today is Thursday.
+Auf dem EKG sehe ich Vorhofflimmern: Die Vorhöfe schlagen nicht mehr richtig, sondern zittern nur noch, und deshalb ist Ihr Puls unregelmäßig. || On the ECG I can see atrial fibrillation: the atria no longer beat properly, they only quiver, and that is why your pulse is irregular.
+
+Patientin: Dann geben Sie mir doch einfach einen Stromstoß, wie im Fernsehen! || Patient: Then just give me an electric shock, like on television!
+Arzt: Genau das wäre heute riskant. || Doctor: That is exactly what would be risky today.
+Wenn das Flimmern länger als einen Tag besteht, kann sich im Herzen ein Gerinnsel gebildet haben, das sich dabei löst und einen Schlaganfall verursacht. || If the fibrillation has lasted longer than a day, a clot may have formed in the heart, which can come loose in the process and cause a stroke.
+Patientin (leise): Daran ist meine Mutter gestorben. || Patient (quietly): That is what my mother died of.
+Arzt: Das tut mir leid, und jetzt verstehe ich Ihren Koffer besser. || Doctor: I'm sorry, and now I understand your suitcase better.
+Gegen genau diese Gefahr können wir heute viel tun, vor allem mit einem Medikament, das die Blutgerinnung hemmt. || Against precisely this danger we can do a great deal today, above all with a drug that inhibits blood clotting.
+
+Arzt (zieht einen Stuhl heran): Dafür muss ich noch einiges wissen. || Doctor (pulls up a chair): For that I still need to know a few things.
+Hatten Sie jemals eine schwere Blutung, zum Beispiel im Magen, und nehmen Sie regelmäßig Medikamente ein? || Have you ever had a serious bleed, for example in the stomach, and do you take any medicines regularly?
+Patientin: Geblutet habe ich nie, und ich nehme nur etwas gegen den hohen Blutdruck, wenn ich daran denke. || Patient: I've never had a bleed, and I only take something for my high blood pressure, when I remember it.
+Arzt: Ist Ihre Schilddrüse schon einmal untersucht worden, und wie viel Alkohol trinken Sie? || Doctor: Has your thyroid ever been tested, and how much alcohol do you drink?
+Patientin: Die Schilddrüse nie, und Eierlikör nur an Feiertagen, wobei ich die Feiertage selbst festlege. || Patient: My thyroid never, and egg liqueur only on holidays, although I decide on the holidays myself.
+
+Arzt: Wir nehmen Blut ab, machen einen Herzultraschall und bremsen zunächst den Puls. || Doctor: We'll take blood, do an ultrasound of the heart and slow your pulse down first.
+Darf ich fragen, was in dem Koffer ist? || May I ask what is in the suitcase?
+Patientin: Schlafanzug, Zahnbürste und ein Zettel für meine Tochter, damit es bei der Beerdigung keine Nelken gibt. || Patient: Pyjamas, a toothbrush and a note for my daughter, so that there are no carnations at the funeral.
+Arzt: Den Schlafanzug werden Sie wahrscheinlich brauchen, den Zettel heute wohl kaum. || Doctor: You'll probably need the pyjamas, but hardly the note, not today.
+Patientin: Geben Sie ihn ihr trotzdem, sie hat am Samstag Geburtstag, und ich hasse Nelken wirklich. || Patient: Give it to her anyway; it's her birthday on Saturday, and I really do hate carnations.
+==words==
+diensthabend | on duty
+aus dem Takt geraten | to lose its rhythm
+stolpern | to stumble, skip
+rasen | to race
+bedrohen | to threaten
+das Herzrasen | racing heart, palpitations
+die Atemnot | shortness of breath
+der Schwindel | dizziness
+ohnmächtig werden | to faint
+außer Atem | out of breath
+aufdringlich | pushy, intrusive
+das Vorhofflimmern | atrial fibrillation
+der Vorhof, Vorhöfe | atrium
+zittern | to tremble, quiver
+der Stromstoß, Stromstöße | electric shock
+das Gerinnsel, Gerinnsel | blood clot
+sich lösen | here: to come loose
+verursachen | to cause
+die Blutgerinnung | blood clotting
+hemmen | to inhibit
+die Blutung, Blutungen | bleeding, bleed
+die Schilddrüse, Schilddrüsen | thyroid
+der Eierlikör | egg liqueur, advocaat
+festlegen (lege fest) | to fix, decide on
+bremsen | to brake, slow down
+die Beerdigung, Beerdigungen | funeral
+die Nelke, Nelken | carnation
+wohl kaum | hardly, probably not
+==questions==
+? Warum ist die Uhr von Frau Lorenz für den Arzt wichtig?
+* Sie zeigt, dass die Störung schon länger besteht.
+- Sie misst den Blutdruck genauer als der Monitor.
+- Sie beweist, dass gestern Abend alles normal war.
+! "Allerdings beschwert sich meine Uhr seit Sonntag" and "heute ist nämlich Donnerstag".
+? Weshalb lehnt der Arzt den Stromstoß heute ab?
+- Das Herz der Patientin ist dafür zu schwach.
+- Der Blutdruck der Patientin ist nicht stabil.
+* Ein Gerinnsel könnte ins Gehirn gelangen.
+! "... kann sich im Herzen ein Gerinnsel gebildet haben, das sich dabei löst und einen Schlaganfall verursacht."
+? Was erklärt die große Angst von Frau Lorenz am besten?
+- Sie wurde schon einmal ohnmächtig.
+* Ihre Mutter starb an einem Schlaganfall.
+- Ihre Tochter hat dieselbe Krankheit.
+! "Daran ist meine Mutter gestorben", right after the doctor mentions a stroke.
+? Wofür soll der Zettel am Ende dienen?
+- Er soll dem Arzt die Medikamente nennen.
+- Er soll die Beerdigung der Mutter regeln.
+* Er soll schon beim Geburtstag Nelken verhindern.
+! "Geben Sie ihn ihr trotzdem, sie hat am Samstag Geburtstag, und ich hasse Nelken wirklich."
+==note==
+"Seit" + present tense: Seit Sonntag beschwert sich die Uhr = it began on Sunday and is still going on. For a finished point in time use "vor": vor vier Tagen.

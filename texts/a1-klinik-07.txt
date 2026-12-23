@@ -1,0 +1,93 @@
+title: Herr Schmidt ist schon hier
+title_en: Mr Schmidt is already here
+level: A1
+kind: hospital
+intro: At the night desk a man gives his name, and the computer says he is already lying in room eight.
+grammar: Wie ist Ihr Name? · dates · es gibt + accusative
+---
+Es ist spät. || It is late.
+Ein Mann steht an der Anmeldung und hustet. || A man is standing at the front desk and coughing.
+
+„Guten Abend. Wie ist Ihr Name, bitte?“ || "Good evening. What is your name, please?"
+
+„Schmidt. Hans Schmidt.“ || "Schmidt. Hans Schmidt."
+
+„Wie schreibt man das? Mit d und t?“ || "How do you spell that? With d and t?"
+
+„Ja, mit d und t.“ || "Yes, with d and t."
+
+„Und wann sind Sie geboren?“ || "And when were you born?"
+
+„Am ersten Mai 1950.“ || "On the first of May 1950."
+
+Frau Yilmaz tippt. Dann hört sie auf. || Ms Yilmaz types. Then she stops.
+
+„Herr Schmidt, Sie sind schon hier“, sagt sie. || "Mr Schmidt, you are already here," she says.
+
+„Ja“, sagt er. „Das sehen Sie doch.“ || "Yes," he says. "You can see that."
+
+„Nein. Sie liegen in Zimmer acht.“ || "No. You are in bed in room eight."
+
+Der Mann wird blass. || The man turns pale.
+
+„Und wie geht es mir?“, fragt er. || "And how am I?" he asks.
+
+„Ihre Versichertenkarte, bitte“, sagt Frau Yilmaz. || "Your insurance card, please," says Ms Yilmaz.
+
+Er sucht die Karte und findet sie. || He looks for the card and finds it.
+Die Nummer ist anders. || The number is different.
+Es gibt also zwei Männer: ein Name, ein Geburtstag. || So there are two men: one name, one birthday.
+Das ist gefährlich. || That is dangerous.
+Jeder bekommt jetzt ein Armband mit Nummer. || Each of them now gets a wristband with a number.
+
+Herr Schmidt braucht ein Bett. || Mr Schmidt needs a bed.
+Nur in Zimmer acht ist noch ein Bett frei. || Only in room eight is there still a free bed.
+Frau Yilmaz sieht den Arzt an. || Ms Yilmaz looks at the doctor.
+
+„Nein“, sagt der Arzt sofort. || "No," says the doctor at once.
+==words==
+spät | late
+die Anmeldung | front desk, registration
+husten | to cough
+schreiben | to write; to spell
+Wann sind Sie geboren? | When were you born?
+tippen | to type
+aufhören (hört auf) | to stop
+schon | already
+liegen | to lie, to be in bed
+das Zimmer, Zimmer | room
+blass | pale
+werden (wird) | to become, turn
+die Versichertenkarte, Versichertenkarten | health insurance card
+suchen | to look for
+finden | to find
+die Nummer, Nummern | number
+anders | different
+es gibt | there is, there are
+also | so, therefore
+der Geburtstag, Geburtstage | birthday
+gefährlich | dangerous
+jeder | each (of them)
+das Armband, Armbänder | wristband
+das Bett, Betten | bed
+frei | free
+ansehen (sieht … an) | to look at
+sofort | at once
+==questions==
+? Warum tippt Frau Yilmaz nicht weiter?
+- Der Computer ist plötzlich aus.
+* Der Name ist schon im Computer.
+- Der Mann hat keinen Vornamen.
+! "Herr Schmidt, Sie sind schon hier."
+? Was ist bei den zwei Männern nicht gleich?
+- Der Name.
+- Der Geburtstag.
+* Die Nummer.
+! "Die Nummer ist anders." Name and birthday are the same.
+? Warum sagt der Arzt am Ende „Nein“?
+* Zwei Herren Schmidt in einem Zimmer sind gefährlich.
+- Herr Schmidt ist gesund und braucht kein Bett.
+- In Zimmer acht ist kein Bett mehr frei.
+! One name, one birthday: "Das ist gefährlich." Sharing a room would make a mix-up easy.
+==note==
+Three phrases for every shift: Wie ist Ihr Name? · Wann sind Sie geboren? · Ihre Versichertenkarte, bitte.

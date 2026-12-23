@@ -1,0 +1,72 @@
+title: Wohnung vier
+title_en: Flat four
+level: A1
+kind: mystery
+series: Erste Texte
+part: 12
+intro: Two strangers on a train find out that they have far too much in common.
+grammar: woher?, wohin?, wo? · ich auch · einen Schlüssel
+---
+Der Zug fährt nach Bonn. || The train is going to Bonn.
+Ein Mann sitzt am Fenster. || A man is sitting by the window.
+
+„Kommen Sie aus Bonn?“, frage ich. || "Are you from Bonn?" I ask.
+
+„Nein, aus Köln. Aber jetzt wohne ich in Bonn.“ || "No, from Cologne. But now I live in Bonn."
+
+„Ich auch! Heute ist mein erster Tag.“ || "Me too! Today is my first day."
+
+„Meiner auch“, sagt er. „Wo wohnen Sie?“ || "Mine too," he says. "Where do you live?"
+
+„Gartenstraße acht.“ || "Gartenstraße eight."
+
+Der Mann ist still. || The man is silent.
+„Das ist auch meine Adresse“, sagt er. || "That is my address too," he says.
+„Wohnung vier.“ || "Flat four."
+
+Ich habe Wohnung vier. || I have flat four.
+Hier ist mein Schlüssel. || Here is my key.
+Er hat auch einen Schlüssel. || He has a key too.
+Die Schlüssel sind gleich. || The keys are the same.
+
+Neben uns sitzt eine Frau. || A woman is sitting next to us.
+„Entschuldigung“, sagt sie. || "Excuse me," she says.
+„Ich wohne in Wohnung vier.“ || "I live in flat four."
+==words==
+der Zug, Züge | train
+fahren nach (fährt nach) | to go to (by train, car)
+am Fenster | by the window
+kommen aus | to come from
+Köln | Cologne
+jetzt | now
+wohnen (ich wohne) | to live (somewhere)
+ich auch | me too
+heute | today
+mein erster Tag | my first day
+meiner auch | mine too
+die Straße, Straßen (Gartenstraße) | street
+die Adresse, Adressen | address
+still | silent, quiet
+die Wohnung, Wohnungen | flat, apartment
+der Schlüssel, Schlüssel | key
+gleich | the same
+neben uns | next to us
+Entschuldigung | excuse me, sorry
+==questions==
+? Woher kommt der Mann?
+- Er kommt aus Bonn.
+- Er kommt aus Berlin.
+* Er kommt aus Köln.
+! "Nein, aus Köln. Aber jetzt wohne ich in Bonn."
+? Was haben die zwei Männer im Zug?
+- Den gleichen Koffer
+* Die gleiche Adresse
+- Den gleichen Namen
+! "Das ist auch meine Adresse." Even the keys are the same.
+? Was ist am Ende das Problem?
+* Drei Leute haben eine Wohnung.
+- Die Wohnung ist sehr teuer.
+- Der Zug fährt nicht nach Bonn.
+! "Ich wohne in Wohnung vier." So there are now three people for one flat.
+==note==
+Three little question words: woher? (from where), wohin? (to where), wo? (where). With cities: aus Köln, nach Bonn, in Bonn.

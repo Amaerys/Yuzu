@@ -1,0 +1,88 @@
+title: Alles gut
+title_en: All good
+level: A1
+kind: hospital
+intro: At two in the morning a grey-faced man has only two words for the doctor.
+grammar: present tense · haben/sein · negation with nicht and kein
+---
+Es ist zwei Uhr nachts. || It is two o'clock at night.
+Frau Lang bringt ihren Mann in die Notaufnahme. || Mrs Lang brings her husband to the emergency department.
+Sein Gesicht ist grau, und seine Stirn ist nass. || His face is grey, and his forehead is wet.
+
+„Guten Abend, Herr Lang. Was ist los?“ || "Good evening, Mr Lang. What is the matter?"
+
+„Alles gut“, sagt er. || "All good," he says.
+
+„Haben Sie Schmerzen?“ || "Are you in pain?"
+
+„Alles gut.“ || "All good."
+
+„Bekommen Sie gut Luft?“ || "Can you breathe well?"
+
+„Alles gut“, sagt er sehr leise. || "All good," he says very quietly.
+
+Seine Hand liegt auf der Brust. || His hand is on his chest.
+Seine Frau sieht mich an. Sie schüttelt den Kopf. || His wife looks at me. She shakes her head.
+
+„Wir machen jetzt ein EKG“, sage ich. || "We are going to do an ECG now," I say.
+
+Das EKG sagt nicht „Alles gut“. || The ECG does not say "All good".
+Herr Lang hat einen Herzinfarkt. || Mr Lang is having a heart attack.
+Jetzt muss alles schnell gehen. || Now everything has to go fast.
+Zwanzig Minuten später ist er im Herzkatheterlabor. || Twenty minutes later he is in the cath lab.
+
+Um acht Uhr ist die Nacht zu Ende. || At eight o'clock the night is over.
+Ich bin müde, aber ich besuche noch Herrn Lang. || I am tired, but I still visit Mr Lang.
+Sein Gesicht ist nicht mehr grau. || His face is no longer grey.
+
+„Guten Morgen, Herr Lang. Wie geht es Ihnen?“ || "Good morning, Mr Lang. How are you?"
+
+Er denkt lange nach. || He thinks for a long time.
+
+„Nicht so gut“, sagt er. || "Not so good," he says.
+
+Ich bin sehr froh. || I am very glad.
+==words==
+nachts | at night
+bringen | to bring
+die Notaufnahme, Notaufnahmen | emergency department
+das Gesicht, Gesichter | face
+grau | grey
+die Stirn | forehead
+nass | wet
+Was ist los? | What is the matter?
+der Schmerz, Schmerzen | pain
+Luft bekommen | to get air, to be able to breathe
+leise | quiet, quietly
+die Brust | chest
+den Kopf schütteln | to shake one's head
+das EKG, EKGs | ECG
+der Herzinfarkt, Herzinfarkte | heart attack
+schnell | fast
+später | later
+das Herzkatheterlabor, Herzkatheterlabore | cath lab
+zu Ende | over, finished
+müde | tired
+besuchen | to visit
+Herrn (von: Herr) | Mr (as an object)
+nicht mehr | no longer
+nachdenken (denkt nach) | to think (it over)
+froh | glad
+==questions==
+? Was zeigt seine Frau dem Arzt?
+- Ihr Mann möchte nach Hause.
+* „Alles gut“ stimmt nicht.
+- Sie hat auch Schmerzen.
+! "Seine Frau sieht mich an. Sie schüttelt den Kopf."
+? Was zeigt das EKG?
+- Das Herz ist gesund.
+- Das Gerät ist kaputt.
+* Herr Lang ist sehr krank.
+! "Herr Lang hat einen Herzinfarkt."
+? Warum ist der Arzt am Ende froh?
+* Herr Lang sagt jetzt die Wahrheit.
+- Herr Lang geht jetzt nach Hause.
+- Herr Lang sagt wieder „Alles gut“.
+! After a whole night of "Alles gut" he finally says: "Nicht so gut."
+==note==
+"Bekommen Sie gut Luft?" is the everyday way to ask about shortness of breath.

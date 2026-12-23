@@ -1,0 +1,119 @@
+title: Eine zu schöne Kurve
+title_en: Too beautiful a chart
+level: B2
+kind: mystery
+series: Die Akte Lindner
+part: 6
+intro: An old lung doctor reads a fever chart like a confession, and notices that somebody forgot to examine the patient's back.
+grammar: participle attributes · nominal style of clinical notes · conditional sentences without "wenn"
+---
+Dr. Brandt kam persönlich, mit dem Zug und ohne Gruß. || Dr Brandt came in person, by train and without a greeting.
+Die Werkstatt hatte aus dem verklebten Block einundsechzig einzelne Blätter gemacht. || The workshop had turned the stuck-together block into sixty-one separate sheets.
+Es waren die Fieberkurven und Notizen des Patienten Lindner von Januar 1942 bis April 1945. || They were the fever charts and notes of the patient Lindner from January 1942 to April 1945.
+Jede Seite war mit einem Namen gestempelt, dessen Träger die letzten sechzehn Monate gar nicht mehr erlebt hatte. || Each page was stamped with a name whose bearer had not lived to see the last sixteen months.
+
+Der alte Arzt setzte seine Brille auf und las die Kurven, wie andere Leute Zeitung lesen. || The old doctor put on his glasses and read the charts the way other people read the newspaper.
+Eine halbe Stunde lang hörte man nur das Umblättern. || For half an hour there was nothing to be heard but the turning of pages.
+„Das hier ist Dekoration“, sagte er dann. || "This here is decoration," he said then.
+„Wie meinen Sie das?“ || "What do you mean?"
+„Alle vierzehn Tage beginnt dieselbe Kurve von vorn, zweieinhalb Jahre lang.“ || "Every fourteen days the same curve starts all over again, for two and a half years."
+„Kein Mensch fiebert nach dem Kalender.“ || "Nobody runs a fever by the calendar."
+„Eine Kurve, die so schön ist, hat jemand abends am Schreibtisch gemalt.“ || "A curve as beautiful as that was painted by somebody at a desk in the evening."
+
+Er blätterte weiter, und plötzlich blieb sein Finger liegen. || He leafed on, and suddenly his finger stopped.
+„Ab hier nicht mehr.“ || "Not from here on."
+Es war das Blatt vom September 1944. || It was the sheet for September 1944.
+Die Linie, die bis dahin so ordentlich auf und ab gegangen war, wurde unruhig, stieg abends und fiel morgens, jeden Tag ein wenig anders. || The line, which until then had gone up and down so neatly, became restless, rose in the evenings and fell in the mornings, a little differently each day.
+Das Gewicht, zweieinhalb Jahre lang unverändert, begann zu sinken. || The weight, unchanged for two and a half years, began to drop.
+„So etwas denkt sich keiner aus“, sagte Dr. Brandt leise. || "Nobody makes that sort of thing up," Dr Brandt said quietly.
+„Dieser Mann war gesund, und dann war er es nicht mehr.“ || "This man was healthy, and then he no longer was."
+
+Von diesem Blatt an fand sich neben der runden Schrift der Schwester noch eine zweite Handschrift, klein, steil und sparsam. || From this sheet on there was, beside the nurse's round writing, a second hand, small, upright and economical.
+Ich las die Einträge vor. || I read the entries aloud.
+
+21. September 1944. || 21 September 1944.
+Seit drei Wochen abends erhöhte Temperatur, Nachtschweiß, trockener Husten. || For three weeks raised temperature in the evenings, night sweats, dry cough.
+Über der rechten Lungenspitze vorn verkürzter Klopfschall, feuchte Rasselgeräusche. || Over the apex of the right lung, in front, dull percussion note, moist rales.
+Rücken nicht untersucht. || Back not examined.
+
+2. November 1944. || 2 November 1944.
+Auswurf unter dem Mikroskop positiv. || Sputum positive under the microscope.
+Patient hat nichts anderes erwartet. || Patient expected nothing else.
+Rücken nicht untersucht. || Back not examined.
+
+17. Januar 1945. || 17 January 1945.
+Gewicht 52 Kilogramm, zum ersten Mal Blut im Auswurf. || Weight 52 kilograms, blood in the sputum for the first time.
+Schwester H. wurde gebeten, das Zimmer nur noch mit Mundschutz zu betreten. || Sister H. was asked to enter the room only with a face mask from now on.
+Sie hält sich nicht daran. || She does not comply.
+
+„Der Mann versteht etwas von seinem Fach“, sagte Dr. Brandt. || "The man knows his trade," said Dr Brandt.
+„Aber warum schreibt er jedes Mal, dass er den Rücken nicht untersucht hat?“ || "But why does he write every time that he hasn't examined the back?"
+„Gerade hinten hört man oft am meisten, das lernt man im ersten klinischen Jahr.“ || "The back is precisely where you often hear the most, you learn that in your first clinical year."
+„Wäre das mein Assistenzarzt gewesen, hätte ich ihn sofort zurück ins Zimmer geschickt.“ || "Had he been my junior doctor, I would have sent him straight back into the room."
+
+Ich dachte an die Blechdose, an das bezahlte Bett und an den Satz, den Hanna Reuter in jener Nacht gesagt hatte. || I thought of the tin, of the paid-for bed and of the sentence Hanna Reuter had spoken that night.
+Er hätte es besser wissen müssen als jeder andere. || He should have known better than anyone.
+Dann legte ich mir eine Hand auf die Brust und versuchte, mit der anderen zwischen meine Schulterblätter zu kommen. || Then I laid one hand on my chest and tried to reach between my shoulder blades with the other.
+„Sie hätten ihn nicht zurückschicken müssen“, sagte ich. „Er war schon drin.“ || "You wouldn't have had to send him back," I said. "He was already in there."
+„Er kommt an seinen eigenen Rücken nicht heran.“ || "He can't reach his own back."
+
+Dr. Brandt nahm die Brille ab. || Dr Brandt took off his glasses.
+Lange sagte niemand etwas, nicht einmal Milan. || For a long time nobody said anything, not even Milan.
+
+Es gab ein Versteck, das jeder Polizist freiwillig mied, weil darin angeblich eine offene Tuberkulose lag. || There was a hiding place that every policeman avoided of his own accord, because there was supposedly a case of open tuberculosis in it.
+Damit das glaubhaft war, musste es zwischen den wirklich Kranken liegen, auf ihrem Flur und in ihrer Luft. || To be credible it had to lie among the people who really were ill, on their corridor and in their air.
+Das Versteck war sicher, weil es gefährlich war, und der Mann darin hatte das vom ersten Tag an gewusst. || The hiding place was safe because it was dangerous, and the man inside had known that from the first day.
+Zweieinhalb Jahre hatte er sich selbst beobachtet und gewartet, und dann hatte er sachlich seinen eigenen Befund notiert. || For two and a half years he had observed himself and waited, and then he had soberly written down his own findings.
+
+„Ein Lungenarzt“, sagte Dr. Brandt, „der sich 1942 verstecken musste.“ || "A lung doctor," said Dr Brandt, "who had to go into hiding in 1942."
+„Wissen Sie, wie viele Ärzte in diesem Haus vor dem Krieg gearbeitet haben?“ || "Do you know how many doctors worked in this place before the war?"
+„Elf“, sagte Milan, der bereits den Karton mit den Personalakten auf den Tisch hob. || "Eleven," said Milan, who was already lifting the box of personnel files onto the table.
+„Und bis 1942 sind sieben davon gegangen.“ || "And by 1942 seven of them had left."
+==words==
+der Träger, Träger | bearer (here: of a name)
+erleben (hatte erlebt) | to live to see, experience
+umblättern (das Umblättern) | to turn the page(s)
+von vorn beginnen | to start all over again
+fiebern (fiebert) | to run a fever
+sich etwas ausdenken (denkt sich aus) | to make something up
+sinken | to drop, sink
+sparsam | economical, thrifty
+der Nachtschweiß | night sweats
+die Lungenspitze, Lungenspitzen | apex of the lung
+verkürzter Klopfschall | dull percussion note
+das Rasselgeräusch, Rasselgeräusche | rale, crackle
+der Auswurf | sputum
+sich an etwas halten (hält sich daran) | to comply with, stick to something
+das Fach, Fächer | here: field, trade
+das Schulterblatt, Schulterblätter | shoulder blade
+an etwas herankommen (kommt … heran) | to be able to reach something
+das Versteck, Verstecke | hiding place
+freiwillig | voluntarily, of one's own accord
+meiden (mied) | to avoid
+glaubhaft | credible, believable
+beobachten (beobachtet) | to observe
+sachlich | sober, matter-of-fact
+sich verstecken | to hide
+==questions==
+? Woran erkennt Dr. Brandt, dass die Kurven bis 1944 erfunden sind?
+- Die Werte sind für eine Tuberkulose zu niedrig.
+* Dieselbe Kurve wiederholt sich regelmäßig.
+- Sie sind mit einer anderen Tinte geschrieben.
+! „Alle vierzehn Tage beginnt dieselbe Kurve von vorn. … Kein Mensch fiebert nach dem Kalender.“
+? Warum steht dort immer wieder „Rücken nicht untersucht“?
+- Der Assistenzarzt war faul und unerfahren.
+- Der Patient hatte dort zu starke Schmerzen.
+* Der Schreiber untersuchte sich selbst.
+! „Er kommt an seinen eigenen Rücken nicht heran.“
+? Was macht das Versteck so tragisch?
+* Was die Polizei fernhielt, machte den Mann darin krank.
+- Die Polizei wusste von Anfang an, wer dort lag.
+- Der Mann ahnte nicht, wie gefährlich das Zimmer war.
+! „Das Versteck war sicher, weil es gefährlich war, und der Mann darin hatte das vom ersten Tag an gewusst.“
+? Was verrät der Eintrag vom 17. Januar 1945 über Schwester H.?
+- Sie kommt aus Angst seltener zu ihm.
+* Ihr ist die Nähe zu ihm wichtiger als ihre Sicherheit.
+- Sie hat die Regeln der Station nicht verstanden.
+! „Schwester H. wurde gebeten, das Zimmer nur noch mit Mundschutz zu betreten. Sie hält sich nicht daran.“
+==note==
+"Wäre das mein Assistenzarzt gewesen, hätte ich …" is an "if" sentence without "wenn": the verb simply moves to the front. Clinical notes drop articles and "sein": "Rücken nicht untersucht."

@@ -1,0 +1,86 @@
+title: Das siebte Fenster
+title_en: The seventh window
+level: A2
+kind: mystery
+series: Zimmer 13
+part: 4
+intro: Samira should be in bed. Instead she stands in the snow and counts.
+grammar: Komparativ · dass-Sätze · auf/an/neben + Dativ · Ordinalzahlen
+---
+In meinem Heft stehen jetzt vier neue Spuren. || There are now four new clues in my notebook.
+Eine Tasse zu viel, eine Frau, ein Mann und ein Pfleger mit einem Geheimnis. || One cup too many, a woman, a man and a nurse with a secret.
+
+Am Morgen frage ich Dr. Reuter: „Was wissen Sie über Zimmer 13?“ || In the morning I ask Dr Reuter: "What do you know about room 13?"
+
+„Das steht nicht im Plan“, sagt er und sieht auf seine Uhr. || "It is not on the plan," he says and looks at his watch.
+„Gehen Sie schlafen, Frau Haddad.“ || "Go and get some sleep, Ms Haddad."
+
+Ich gehe nicht schlafen, ich gehe in den Garten hinter dem Krankenhaus. || I don't go to sleep, I go into the garden behind the hospital.
+Der Schnee geht mir bis zum Knie. || The snow comes up to my knees.
+Auf dieser Seite hat unsere Station sechs Zimmer, und jedes Zimmer hat ein Fenster. || On this side our ward has six rooms, and every room has one window.
+Ich zähle sieben Fenster. || I count seven windows.
+Ich zähle noch einmal, weil ich müde bin, aber es bleiben sieben. || I count again because I am tired, but it is still seven.
+
+Am sechsten Fenster sitzt Frau Kröger in ihrem Sessel und winkt. || At the sixth window Ms Kröger is sitting in her armchair and waving.
+Das siebte Fenster ist direkt daneben. || The seventh window is right next to it.
+Es ist kleiner als die anderen, und es steht ein bisschen offen. || It is smaller than the others, and it is slightly open.
+Das bedeutet, dass dort jemand lüftet. || That means that someone is letting in fresh air there.
+Jemand lüftet ein Zimmer, und dieses Zimmer gibt es nicht. || Someone is airing a room, and this room doesn't exist.
+
+„Suchen Sie etwas?“ || "Are you looking for something?"
+Eine Frau raucht vor einer Tür. Auf dem Schild steht: Pflegeheim Abendstern. || A woman is smoking outside a door. The sign says: Abendstern Nursing Home.
+
+„Ich habe nicht gewusst, dass hier ein Pflegeheim ist“, sage ich. || "I didn't know that there was a nursing home here," I say.
+
+„Wir sind direkt neben Ihrer Station“, sagt sie. „Ich bin Petra vom Nachtdienst.“ || "We're right next to your ward," she says. "I'm Petra from the night shift."
+
+„Dann wissen Sie vielleicht, wer dort oben wohnt?“ || "Then perhaps you know who lives up there?"
+
+Petra macht ihre Zigarette aus. „Fragen Sie Uwe“, sagt sie und geht hinein. || Petra puts out her cigarette. "Ask Uwe," she says and goes inside.
+
+Ich sehe wieder nach oben. || I look up again.
+Da macht eine Hand von innen das siebte Fenster zu. || At that moment a hand closes the seventh window from the inside.
+==words==
+zu viel | too much, too many
+das Geheimnis, Geheimnisse | secret
+wissen (hat gewusst) | to know
+der Garten, Gärten | garden
+bis zu (zum) | up to
+das Knie, Knie | knee
+die Seite, Seiten | side
+noch einmal | once more, again
+der Sessel, Sessel | armchair
+sechst-, siebt- (das siebte Fenster) | sixth, seventh
+winken | to wave
+direkt daneben | right next to it
+offen stehen (steht offen) | to be open
+bedeuten | to mean
+lüften | to air (a room), let in fresh air
+suchen | to look for
+rauchen | to smoke
+ausmachen (macht aus) | to put out (a cigarette)
+das Schild, Schilder | sign
+das Pflegeheim, Pflegeheime | nursing home
+der Abendstern | evening star
+vielleicht | perhaps
+oben | up (there), upstairs
+hineingehen (geht hinein) | to go in
+die Hand, Hände | hand
+von innen | from the inside
+zumachen (macht zu) | to close
+==questions==
+? Was findet Samira im Garten heraus?
+- Die Station hat sieben Zimmer im Plan.
+* Es gibt ein Fenster mehr als Zimmer.
+- Frau Kröger hat kein Fenster in ihrem Zimmer.
+! "… hat unsere Station sechs Zimmer, und jedes Zimmer hat ein Fenster. Ich zähle sieben Fenster."
+? Was zeigt das offene Fenster?
+- Das Fenster ist schon lange kaputt.
+- Frau Kröger hat ein zweites Zimmer.
+* Jemand kommt in dieses Zimmer.
+! "Das bedeutet, dass dort jemand lüftet." A window does not open itself, so somebody uses the room.
+? Was stimmt wahrscheinlich über Petra?
+* Sie weiß etwas, aber sie will es nicht sagen.
+- Sie arbeitet neu hier und kennt niemanden.
+- Sie hat Angst, weil Rauchen verboten ist.
+! She avoids the question: "‚Fragen Sie Uwe‘, sagt sie und geht hinein."

@@ -1,0 +1,126 @@
+title: Die Bohrmaschine
+title_en: The electric drill
+level: C1
+kind: hospital
+intro: A man is dead and his chest is still rising. His wife is asked what he would have wanted, and nobody ever asked him.
+grammar: Konjunktiv II of the past (hätte gewollt) · precise explanation in simple main clauses · passive with sein
+---
+Man soll es im Sitzen sagen und das Wort benutzen. || You should say it sitting down, and you should use the word.
+Beides habe ich mir früh angewöhnt, denn wer im Stehen von einem „Geschehen ohne Perspektive“ spricht, hat hinterher zwei Angehörige, die nach der Rehaklinik fragen. || I got into the habit of both early on, for anyone who talks standing up about a "situation without prospects" will afterwards have two relatives asking about the rehab clinic.
+Frau Seeger saß links am Tisch, rechts ihr Schwager, der Bruder ihres Mannes, und dazwischen war so viel Platz, dass ich mir meinen Teil dachte. || Frau Seeger sat on the left of the table, on the right her brother-in-law, her husband's brother, and there was so much space between them that I drew my own conclusions.
+
+„Ihr Mann ist tot“, sagte ich. || "Your husband is dead," I said.
+„Sein Tod ist heute um 14.52 Uhr festgestellt worden.“ || "His death was established today at 2.52 p.m."
+„Aber er atmet“, sagte sie. || "But he's breathing," she said.
+„Ich war doch eben bei ihm. Er ist warm.“ || "I was with him just now. He's warm."
+
+„Die Maschine atmet“, sagte ich. || "The machine is breathing," I said.
+„Sie drückt Luft in seine Lunge, und solange das Herz auf diese Weise Sauerstoff bekommt, schlägt es noch eine Zeit lang weiter. || "It pushes air into his lungs, and as long as the heart gets oxygen in this way, it goes on beating for a while.
+Das Herz braucht dafür das Gehirn nicht. || The heart does not need the brain for that.
+Alles andere, was Ihr Mann war, hat es gebraucht.“ || Everything else that your husband was did need it."
+
+Dann erklärte ich, was geschehen war, ohne Eile und ohne Latein. || Then I explained what had happened, without haste and without Latin.
+Durch die Blutung sei der Druck im Schädel so hoch gestiegen, dass kein Blut mehr ins Gehirn gelangt sei. || Because of the bleeding, I said, the pressure in the skull had risen so high that no more blood had reached the brain.
+Das ganze Gehirn sei ausgefallen, auch der Teil, der den Atem steuere, und zwar unwiederbringlich. || The entire brain had ceased to function, including the part that controls breathing, and irretrievably so.
+„Er liegt nicht im Koma“, sagte ich. || "He is not in a coma," I said.
+„Aus einem Koma kann man unter Umständen aufwachen. Hieraus nicht.“ || "From a coma it is sometimes possible to wake up. Not from this."
+
+„Und wenn Sie sich irren?“, fragte der Schwager. || "And what if you're wrong?" asked the brother-in-law.
+Die Frage ist berechtigt, und ich bin jedem dankbar, der sie laut stellt. || It is a legitimate question, and I am grateful to anyone who asks it out loud.
+„Es waren zwei Ärzte“, sagte ich, „eine Neurologin und ein Intensivmediziner, die ihn unabhängig voneinander untersucht haben, gestern Abend und heute noch einmal, mit mehr als zwölf Stunden Abstand. || "There were two doctors," I said, "a neurologist and an intensive care physician, who examined him independently of each other, yesterday evening and again today, more than twelve hours apart.
+Keiner von beiden hat mit Transplantationen etwas zu tun, das schreibt das Gesetz so vor. || Neither of them has anything to do with transplants; the law requires that.
+Ganz zum Schluss wird geprüft, ob er von selbst atmet, wenn man ihn lässt. || At the very end they check whether he breathes on his own if he is given the chance.
+Er hat nicht geatmet.“ || He did not breathe."
+
+Ich ließ eine Pause, und nach einer Weile fragte Frau Seeger selbst. || I left a pause, and after a while it was Frau Seeger herself who asked.
+„Sie haben Transplantationen gesagt.“ || "You said transplants."
+„Ja. Bei Ihrem Mann käme eine Organspende infrage. || "Yes. Organ donation would be a possibility in your husband's case.
+Wir haben keinen Ausweis gefunden, und im Organspende-Register steht kein Eintrag. || We found no donor card, and there is no entry in the organ donor register.
+Hat er jemals mit Ihnen darüber gesprochen?“ || Did he ever talk to you about it?"
+
+„Nein“, sagte sie. || "No," she said.
+„Er hat über den Müll gesprochen.“ || "He talked about the rubbish."
+„Er hätte das nie gewollt“, warf der Schwager ein. || "He would never have wanted it," the brother-in-law interjected.
+„Der ist ja nicht einmal zum Zahnarzt gegangen.“ || "He wouldn't even go to the dentist."
+„Woher willst du das wissen?“, sagte sie, ohne ihn anzusehen. || "How would you know?" she said without looking at him.
+„Du hast ihn sechs Jahre nicht gesehen.“ || "You haven't seen him for six years."
+
+Ich musste an dieser Stelle etwas sagen, das kalt klingt und niemanden verletzen soll. || At this point I had to say something that sounds cold and is not meant to hurt anyone.
+Das Gesetz frage zuerst die Ehefrau, und überhaupt frage es nur Angehörige, die in den letzten zwei Jahren persönlichen Kontakt zu dem Verstorbenen gehabt hätten. || The law asks the wife first, I said, and in any case it only asks relatives who have had personal contact with the deceased in the last two years.
+Auch sie entscheide aber nicht nach ihren eigenen Wünschen. || But she too was not to decide according to her own wishes.
+„Es geht nicht darum, was Sie wollen, Frau Seeger, und schon gar nicht darum, was wir wollen. || "It isn't about what you want, Frau Seeger, and certainly not about what we want.
+Es geht darum, was er vermutlich gesagt hätte. || It is about what he would presumably have said.
+Ein Nein ist eine vollständige Antwort. Sie brauchen dafür keinen Grund.“ || A no is a complete answer. You don't need a reason for it."
+
+Lange sagte niemand etwas. || For a long time nobody said anything.
+Nebenan piepte ein Gerät und beruhigte sich wieder. || Next door a machine beeped and calmed down again.
+„Ich habe noch seine Bohrmaschine“, sagte plötzlich der Schwager. || "I've still got his drill," the brother-in-law said suddenly.
+Er sagte es zur Tischplatte. || He said it to the tabletop.
+„Deswegen bin ich nicht gekommen. || "That's why I didn't come.
+Erst hatte ich sie vergessen, dann war sie kaputt, und dann war es zu lange her.“ || First I'd forgotten it, then it was broken, and then it had been too long."
+
+Frau Seeger sah ihn zum ersten Mal an. || Frau Seeger looked at him for the first time.
+„Das wusste er doch“, sagte sie. || "But he knew that," she said.
+„Ich hab gesagt, hol sie dir zurück, das war eine gute. || "I said, go and get it back, that was a good one.
+Und weißt du, was er geantwortet hat? || And do you know what he answered?
+Im Schrank bohrt sie auch nicht. Soll sie halt einer brauchen.“ || It's not drilling anything in the cupboard either. Let someone get some use out of it."
+
+Sie hörte sich selbst zu, während sie das sagte, man konnte es sehen. || She was listening to herself as she said it, you could see that.
+Dann legte sie beide Hände auf den Tisch, als müsste sie ihn am Boden halten. || Then she put both hands on the table as if she had to hold it down.
+„So war er mit allem“, sagte sie zu mir. || "He was like that about everything," she said to me.
+„Schreiben Sie ja.“ || "Write yes."
+
+Sie blieb bei ihm, bis er in den Operationssaal gebracht wurde, und sie wollte ihn danach noch einmal sehen, was selbstverständlich möglich ist. || She stayed with him until he was taken to the operating theatre, and she wanted to see him once more afterwards, which is of course possible.
+Es war vier Uhr morgens. || It was four in the morning.
+Der Schwager wartete im Flur mit zwei Bechern Kaffee, von denen einer für sie war. || The brother-in-law was waiting in the corridor with two cups of coffee, one of which was for her.
+Kein Gerät lief mehr, und das Zimmer war sehr still. || No machine was running any more, and the room was very quiet.
+Sie nahm seine Hand, die nun kalt war, und hielt sie lange. || She took his hand, which was cold now, and held it for a long time.
+„Jetzt glaube ich es Ihnen“, sagte sie. || "Now I believe you," she said.
+==words==
+sich etwas angewöhnen (angewöhnt) | to get into the habit of
+der Angehörige, Angehörigen | relative
+der Schwager, Schwäger | brother-in-law
+sich seinen Teil denken (dachte) | to draw one's own conclusions
+der Schädel, Schädel | skull
+gelangen (gelangt) | to reach, get to
+ausfallen (ausgefallen) | here: to fail, cease to function
+unwiederbringlich | irretrievably
+unter Umständen | in certain circumstances
+berechtigt | legitimate, justified
+unabhängig voneinander | independently of each other
+vorschreiben (schreibt vor) | to prescribe, require
+infrage kommen (käme infrage) | to be a possibility
+der Ausweis, Ausweise | here: organ donor card
+der Eintrag, Einträge | entry
+einwerfen (warf ein) | here: to interject
+der Verstorbene, Verstorbenen | the deceased
+vermutlich | presumably
+schon gar nicht | certainly not, least of all
+die Bohrmaschine, Bohrmaschinen | electric drill
+piepen (piepte) | to beep
+die Tischplatte, Tischplatten | tabletop
+der Becher, Becher | cup, mug
+der Operationssaal, Operationssäle | operating theatre
+==questions==
+? Warum ist die Haut des Mannes noch warm, obwohl er tot ist?
+- Weil das Gehirn das Herz noch schwach steuert.
+* Weil das Herz durch die künstliche Beatmung noch weiterschlägt.
+- Weil er in einem tiefen Koma liegt.
+! "...solange das Herz auf diese Weise Sauerstoff bekommt, schlägt es noch eine Zeit lang weiter. Das Herz braucht dafür das Gehirn nicht."
+? Wonach muss sich Frau Seeger bei ihrer Entscheidung richten?
+- Nach der Empfehlung der beiden untersuchenden Ärzte.
+- Nach dem Wunsch der Mehrheit in der Familie.
+* Nach dem, was ihr Mann vermutlich gewollt hätte.
+! "Es geht darum, was er vermutlich gesagt hätte": the law calls this the mutmaßlicher Wille.
+? Warum darf der Bruder des Toten nicht mitentscheiden?
+* Er hatte seit Jahren keinen persönlichen Kontakt zu ihm.
+- Er ist gegen jede Form von Medizin.
+- Er hat die Bohrmaschine nicht zurückgegeben.
+! The law only asks relatives "die in den letzten zwei Jahren persönlichen Kontakt" had, and the wife comes first: "Du hast ihn sechs Jahre nicht gesehen."
+? Was wird durch die Geschichte mit der Bohrmaschine klar?
+- Dass die Brüder sich gegenseitig bestohlen haben.
+* Dass der Mann seine Sachen lieber nützlich sah als zurückbekam.
+- Dass die Frau ihrem Schwager nie verzeihen wird.
+! "Im Schrank bohrt sie auch nicht. Soll sie halt einer brauchen." His wife hears the answer to the doctor's question in it.
+==note==
+The law shown here (Entscheidungslösung) needs a yes from the person or, if none is known, from the next of kin following the person's presumed will. In December 2026 the Bundestag passed an opt-out rule (Widerspruchslösung) and the Bundesrat approved it. It is to apply from 1 January 2030; until then the law in this text stands.

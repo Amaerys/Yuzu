@@ -1,0 +1,94 @@
+title: Unter dem Kanapee
+title_en: Under the settee
+level: A2
+kind: classic
+series: Die Verwandlung (leicht erzählt)
+part: 4
+author: Franz Kafka
+year: 1915
+adapted: frei und gekürzt nacherzählt
+intro: Gregor gets used to his new life, and the family does its sums.
+grammar: Präsens und Perfekt · wollte, hatte, war · wenn, dass, weil · Dativ (es schmeckt ihm)
+---
+Am Abend wacht Gregor auf, weil es nach Essen riecht. || In the evening Gregor wakes up because there is a smell of food.
+Neben der Tür steht eine Schüssel Milch mit weißem Brot. || Next to the door there is a bowl of milk with white bread.
+Früher hat er Milch geliebt, aber jetzt schmeckt sie ihm nicht mehr. || He used to love milk, but now he does not like the taste of it any more.
+Er kriecht unter das Kanapee. || He crawls under the settee.
+Dort ist es eng und dunkel, und das gefällt ihm. || It is narrow and dark there, and he likes that.
+
+Am nächsten Morgen sieht Grete, dass die Schüssel noch voll ist. || The next morning Grete sees that the bowl is still full.
+Sie überlegt und bringt ihm dann verschiedene Sachen auf einer alten Zeitung. || She thinks about it and then brings him various things on an old newspaper.
+Da liegen altes Gemüse, Knochen, trockenes Brot und ein Stück Käse. || There are old vegetables, bones, dry bread and a piece of cheese.
+Vor zwei Tagen war dieser Käse für Gregor noch Müll. || Two days ago this cheese was still rubbish to Gregor.
+Jetzt isst er ihn zuerst. || Now he eats it first.
+
+So bekommt er jeden Tag sein Essen, und niemand spricht mit ihm. || So he gets his food every day, and nobody speaks to him.
+Die anderen glauben nämlich, dass er sie nicht versteht. || The others believe, you see, that he does not understand them.
+Also hört Gregor an der Tür zu. || So Gregor listens at the door.
+Die Familie redet meistens über Geld. || The family talks mostly about money.
+Fünf Jahre lang hat nur Gregor gearbeitet. || For five years only Gregor worked.
+Jetzt ist noch Geld für ein oder zwei Jahre da, aber nicht für immer. || Now there is still money for a year or two, but not for ever.
+Der Vater ist alt, die Mutter hat Asthma, und Grete ist erst siebzehn. || The father is old, the mother has asthma, and Grete is only seventeen.
+
+Grete spielt sehr schön Violine. || Grete plays the violin very beautifully.
+Gregor hatte einen Plan: Er wollte ihr das Konservatorium bezahlen. || Gregor had a plan: he wanted to pay for the conservatory for her.
+Zu Weihnachten wollte er es allen sagen. || He wanted to tell everyone at Christmas.
+Dieser Plan ist im Moment nicht sehr nützlich. || At the moment this plan is not very useful.
+
+Wenn Grete in sein Zimmer kommt, läuft sie zuerst zum Fenster. || When Grete comes into his room, she runs to the window first.
+Sie macht es weit auf und atmet tief, auch wenn es kalt ist. || She opens it wide and breathes deeply, even when it is cold.
+Sie kann ihren Bruder nicht ansehen, und Gregor versteht das. || She cannot look at her brother, and Gregor understands that.
+Deshalb trägt er ein Betttuch zum Kanapee und versteckt sich darunter. || So he carries a sheet to the settee and hides underneath it.
+Für diese Arbeit braucht er vier Stunden. || This job takes him four hours.
+
+Einmal hebt er das Tuch ein bisschen hoch und sieht zu ihr hinauf. || Once he lifts the sheet a little and looks up at her.
+Er glaubt, dass Grete ihn dankbar ansieht. || He believes that Grete is giving him a grateful look.
+Sicher ist er nicht. || He is not certain.
+==words==
+riechen (es riecht nach) | to smell (it smells of)
+die Schüssel, Schüsseln | bowl
+kriechen (kriecht) | to crawl
+das Kanapee, Kanapees | settee, sofa (old word)
+eng | narrow, tight
+überlegen (überlegt) | to think about it, consider
+verschieden | various, different
+der Knochen, Knochen | bone
+trocken | dry
+der Müll | rubbish
+nämlich | you see, that is (gives a reason)
+zuhören (hört zu) | to listen
+meistens | mostly
+erst siebzehn | only seventeen
+die Violine, Violinen | violin
+das Konservatorium, Konservatorien | conservatory, music college
+Weihnachten (zu Weihnachten) | Christmas (at Christmas)
+nützlich | useful
+atmen (atmet) | to breathe
+tief | deep, deeply
+auch wenn | even when, even if
+das Betttuch, Betttücher | sheet
+sich verstecken (versteckt sich) | to hide
+darunter | underneath it
+hochheben (hebt hoch) | to lift up
+dankbar | grateful, gratefully
+==questions==
+? Warum spricht niemand mit Gregor?
+- Die Familie ist zu müde von der Arbeit.
+- Gregor will nicht, dass man mit ihm spricht.
+* Die Familie denkt, dass er nichts versteht.
+! "Die anderen glauben nämlich, dass er sie nicht versteht."
+? Warum ist das Geld jetzt ein Problem?
+* Bis jetzt hat allein Gregor Geld verdient.
+- Das Konservatorium für Grete ist sehr teuer.
+- Der Vater hat das ganze Geld verloren.
+! "Fünf Jahre lang hat nur Gregor gearbeitet", and the savings last "ein oder zwei Jahre".
+? Was macht Gregor mit dem Betttuch?
+- Er macht sich damit ein warmes Bett.
+* Er hilft damit seiner Schwester.
+- Er hängt es vor das kalte Fenster.
+! "Sie kann ihren Bruder nicht ansehen": so he "versteckt sich darunter" to spare her the sight.
+? Schmeckt Gregor noch das gleiche Essen wie früher?
+- Ja, aber er hat keinen Hunger.
+* Nein, er mag jetzt altes Essen.
+- Nein, er isst gar nichts mehr.
+! The cheese was "noch Müll" two days ago. "Jetzt isst er ihn zuerst."

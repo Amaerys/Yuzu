@@ -1,0 +1,101 @@
+title: Das Band
+title_en: The band
+level: A2
+kind: classic
+series: Sherlock Holmes: Das gefleckte Band (leicht erzählt)
+part: 8
+author: Arthur Conan Doyle
+year: 1892
+adapted: frei und gekürzt nacherzählt
+intro: Behind the last door Watson finally sees the speckled band, and it moves.
+grammar: Perfekt (haben/sein) · dass, wenn · Wechselpräpositionen
+---
+Holmes hat zweimal geklopft, aber niemand hat geantwortet. || Holmes knocked twice, but nobody answered.
+Dann haben wir die Tür aufgemacht. || Then we opened the door.
+Eine Lampe hat gebrannt, und der Eisenschrank war offen. || A lamp was burning, and the iron safe was open.
+Dr. Roylott hat auf dem Stuhl gesessen, mit der Hundeleine auf den Knien. || Dr Roylott was sitting on the chair, with the dog lead on his knees.
+Er war tot. || He was dead.
+Um seinen Kopf war ein gelbes Band mit braunen Flecken. || Around his head there was a yellow band with brown spots.
+„Das Band“, hat Holmes geflüstert. „Das gefleckte Band!“ || "The band," whispered Holmes. "The speckled band!"
+
+Da hat sich das Band bewegt. || Then the band moved.
+Aus den Haaren ist langsam der Kopf einer Schlange gekommen. || Slowly the head of a snake came out of his hair.
+„Eine Sumpfotter“, hat Holmes gesagt, „die giftigste Schlange in Indien.“ || "A swamp adder," said Holmes, "the most venomous snake in India."
+Er hat die Leine genommen und die Schlinge um ihren Hals gelegt. || He took the lead and put the loop around its neck.
+Dann hat er sie in den Eisenschrank geworfen und die Tür zugeschlagen. || Then he threw it into the safe and slammed the door.
+Metall auf Metall: Dieses Geräusch kannte ich aus Helens Geschichte. || Metal on metal: I knew this sound from Helen's story.
+
+Am Morgen haben wir Helen mit dem Zug zu ihrer Tante gebracht. || In the morning we took Helen to her aunt by train.
+Am nächsten Tag hat Holmes mir auf der Rückfahrt alles erklärt. || The next day, on the journey home, Holmes explained everything to me.
+„Zuerst hatte ich eine falsche Idee. || "At first I had the wrong idea.
+Ich habe nur an die Leute im Park gedacht. || I only thought of the people in the park.
+Dann habe ich das Loch, die Schnur und das Bett gesehen. || Then I saw the hole, the rope and the bed.
+Die Schnur war keine Klingel, sie war eine Brücke. || The rope was not a bell, it was a bridge.
+Nachts ist die Schlange darauf zum Bett gekrochen. || At night the snake crawled along it to the bed.
+Wenn er gepfiffen hat, ist sie zu ihrer Milch zurückgekommen. || When he whistled, it came back to its milk.
+Sie beißt nicht jede Nacht, aber er hatte ja Zeit.“ || It does not bite every night, but he had time, after all."
+
+„Und die Ärzte haben nichts gemerkt?“, habe ich gefragt. || "And the doctors noticed nothing?" I asked.
+
+„Wer sucht schon zwei kleine Punkte auf der Haut?“ || "Who looks for two small dots on the skin?"
+
+„Und warum hat sie ihn gebissen?“ || "And why did it bite him?"
+
+„Mein Stock hat sie wütend gemacht, und sie ist schnell zurückgekrochen. || "My cane made it angry, and it crawled back quickly.
+Auf der anderen Seite hat sie dann den ersten Menschen gebissen. || On the other side it then bit the first person.
+Ich bin also ein bisschen schuld am Tod von Dr. Roylott.“ || So I am a little to blame for Dr Roylott's death."
+
+Holmes hat eine Weile aus dem Fenster gesehen. || Holmes looked out of the window for a while.
+„Aber ich glaube nicht, dass ich deshalb schlecht schlafe.“ || "But I do not think that I will sleep badly because of it."
+==words==
+klopfen (hat geklopft) | to knock
+brennen (hat gebrannt) | to burn
+das Knie, Knie | knee
+der Fleck, Flecken | spot, stain
+flüstern (hat geflüstert) | to whisper
+sich bewegen (hat sich bewegt) | to move
+die Schlange, Schlangen | snake
+die Sumpfotter, Sumpfottern | swamp adder (Doyle's invention)
+giftig (die giftigste) | venomous, poisonous (the most venomous)
+die Leine, Leinen | lead, leash
+die Schlinge, Schlingen | loop, noose
+der Hals, Hälse | neck
+zuschlagen (hat zugeschlagen) | to slam
+das Geräusch, Geräusche | sound, noise
+kennen (kannte) | to know
+die Klingel, Klingeln | bell
+die Brücke, Brücken | bridge
+kriechen (ist gekrochen) | to crawl
+pfeifen (hat gepfiffen) | to whistle
+beißen (hat gebissen) | to bite
+die Rückfahrt, Rückfahrten | journey back
+merken (hat gemerkt) | to notice
+der Punkt, Punkte | dot, point
+die Haut | skin
+wütend | furious, angry
+schuld sein an | to be to blame for
+eine Weile | a while
+deshalb | because of that
+==questions==
+? Was war das gefleckte Band?
+- Ein Tuch von den Leuten im Park.
+* Ein gefährliches Tier aus Indien.
+- Die Klingelschnur neben dem Bett.
+! The band moves, and "aus den Haaren ist langsam der Kopf einer Schlange gekommen."
+? Wofür war die Klingelschnur da?
+- Julia sollte damit die Küche rufen.
+- Dr. Roylott wollte damit den Schrank öffnen.
+* Die Schlange sollte darauf zum Bett kommen.
+! "Die Schnur war keine Klingel, sie war eine Brücke."
+? Warum hat Dr. Roylott gepfiffen?
+* Er wollte die Schlange zurückholen.
+- Er wollte den Schwestern Angst machen.
+- Er wollte die Leute im Park rufen.
+! "Wenn er gepfiffen hat, ist sie zu ihrer Milch zurückgekommen."
+? Wie denkt Holmes über seine Schuld?
+- Er ist traurig und kann nicht schlafen.
+* Er sieht sie, aber sie stört ihn wenig.
+- Er sagt, dass nur Watson schuld ist.
+! "Ich bin also ein bisschen schuld ... Aber ich glaube nicht, dass ich deshalb schlecht schlafe."
+==note==
+The "swamp adder" is not a real snake: Doyle made it up, and real snakes do not live on milk. The story works anyway.

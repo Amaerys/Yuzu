@@ -1,0 +1,86 @@
+title: Freie Fahrt
+title_en: Drive free
+level: B1
+kind: knowledge
+intro: Aunt Gisela wants a speed limit on the motorway, Uncle Bernd does not, and both have studied the numbers.
+grammar: so … wie · Konjunktiv II (gäbe, würde) · passive · wer-clauses
+---
+Bei uns beginnt der Streit immer nach dem Kaffee, und er dauert so lange wie der Kuchen. || At our house the argument always starts after the coffee, and it lasts as long as the cake.
+Tante Gisela möchte ein Tempolimit auf der Autobahn. Onkel Bernd möchte es nicht. || Aunt Gisela wants a speed limit on the motorway. Uncle Bernd doesn't.
+Ich bin der Neffe, der dazwischen sitzt. || I am the nephew who sits in between.
+
+Dabei ist das Land voller Schilder. || And yet the country is full of signs.
+In der Stadt gilt normalerweise Tempo 50, auf der Landstraße Tempo 100. || In town the limit is normally 50, on country roads 100.
+Nur auf der Autobahn gibt es für Autos keine allgemeine Grenze, und das ist in Europa fast einmalig. || Only on the motorway is there no general limit for cars, and that is almost unique in Europe.
+Auf mehr als siebzig Prozent des Netzes darf man so schnell fahren, wie es Wetter und Verkehr erlauben. || On more than seventy per cent of the network you may drive as fast as weather and traffic allow.
+Empfohlen werden seit den siebziger Jahren höchstens 130, aber eine Empfehlung ist kein Verbot. || Since the seventies a maximum of 130 has been recommended, but a recommendation is not a ban.
+
+„Einmal ging es doch auch!“, sagt Tante Gisela. || "It worked once before!" says Aunt Gisela.
+Sie meint den Winter 1973, als wegen der Ölkrise das Benzin knapp war. || She means the winter of 1973, when petrol was scarce because of the oil crisis.
+Damals durfte man ein paar Monate lang nur 100 fahren. || Back then you were only allowed to drive 100 for a few months.
+„Und dann?“, fragt Onkel Bernd, obwohl er die Antwort kennt. || "And then?" asks Uncle Bernd, although he knows the answer.
+Dann protestierte der größte Autoclub mit einem Spruch, den bis heute jeder kennt: „Freie Fahrt für freie Bürger!“ || Then the biggest motoring club protested with a slogan that everyone still knows today: "Free driving for free citizens!"
+
+Jetzt legen beide ihre Zahlen auf den Tisch. || Now they both put their numbers on the table.
+„Mit einem Limit gäbe es weniger Unfälle und weniger CO2“, sagt sie. || "With a limit there would be fewer accidents and less CO2," she says.
+„Pro Kilometer sterben auf der Autobahn viel weniger Menschen als auf der Landstraße“, sagt er. || "Per kilometre, far fewer people die on the motorway than on country roads," he says.
+Das stimmt, aber es beweist nicht, dass ein Limit nichts nützen würde. || That is true, but it doesn't prove that a limit would be of no use.
+Wie viel es wirklich nützen würde, ist umstritten, denn die Studien nennen sehr verschiedene Zahlen. || How much use it would really be is disputed, because the studies give very different figures.
+
+In Umfragen ist inzwischen eine Mehrheit für das Limit, sogar unter den Mitgliedern des Autoclubs. || In surveys a majority is now in favour of the limit, even among the members of the motoring club.
+Trotzdem wurde bis heute kein dauerhaftes Limit eingeführt. || Even so, no permanent limit has been introduced to this day.
+Manche Themen sind in Deutschland gefährlicher als 200 Stundenkilometer. || In Germany some subjects are more dangerous than 200 kilometres an hour.
+
+Letzten Sonntag fuhren die beiden zusammen nach Hause, und Onkel Bernd saß am Steuer. || Last Sunday the two of them drove home together, and Uncle Bernd was at the wheel.
+Nach einer Stunde rief ich an, um zu fragen, wer gewonnen hatte. || After an hour I called to ask who had won.
+„Niemand“, sagte Tante Gisela. „Wir stehen im Stau.“ || "Nobody," said Aunt Gisela. "We're stuck in a traffic jam."
+==words==
+der Streit | argument, quarrel
+das Tempolimit, Tempolimits | speed limit
+der Neffe, Neffen | nephew
+dabei | and yet
+das Schild, Schilder | sign
+gelten (gilt) | to apply, be valid
+die Landstraße, Landstraßen | country road
+allgemein | general
+die Grenze, Grenzen | limit, border
+einmalig | unique
+das Netz, Netze | network
+erlauben | to allow
+empfehlen (empfohlen) | to recommend
+höchstens | at most
+das Verbot, Verbote | ban
+knapp | scarce
+der Spruch, Sprüche | slogan, saying
+der Bürger, Bürger | citizen
+beweisen (beweist) | to prove
+nützen | to be of use
+umstritten | disputed
+die Umfrage, Umfragen | survey
+die Mehrheit, Mehrheiten | majority
+das Mitglied, Mitglieder | member
+dauerhaft | permanent
+einführen (eingeführt) | to introduce
+das Steuer, Steuer | steering wheel
+der Stau, Staus | traffic jam
+==questions==
+? Was gilt auf den meisten Teilen der Autobahn?
+- Man darf höchstens 130 fahren, sonst muss man zahlen.
+* 130 wird empfohlen, aber man darf schneller fahren.
+- Man darf nur nachts schneller als 130 fahren.
+! "... aber eine Empfehlung ist kein Verbot."
+? Warum gab es 1973 für kurze Zeit ein Limit?
+* Man wollte Benzin sparen.
+- Es gab zu viele Unfälle.
+- Der Autoclub hatte es verlangt.
+! "... als wegen der Ölkrise das Benzin knapp war." The club protested against it.
+? Was sagt der Erzähler über das Argument von Onkel Bernd?
+- Die Zahl ist falsch, aber das Ergebnis ist richtig.
+- Die Zahl ist richtig und beendet den Streit.
+* Die Zahl ist richtig, aber sie beweist nicht genug.
+! "Das stimmt, aber es beweist nicht, dass ein Limit nichts nützen würde."
+? Warum hat am Ende niemand gewonnen?
+- Die beiden sprechen nicht mehr miteinander.
+* Im Stau spielt das Tempolimit keine Rolle.
+- Onkel Bernd ist viel zu schnell gefahren.
+! "Wir stehen im Stau." Whoever is right, they are doing zero.

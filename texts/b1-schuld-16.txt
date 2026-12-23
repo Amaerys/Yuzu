@@ -1,0 +1,113 @@
+title: Sieh mich an
+title_en: Look at me
+level: B1
+kind: classic
+series: Schuld und Sühne (leicht erzählt)
+part: 16
+author: Fjodor Dostojewski
+year: 1866
+adapted: frei und gekürzt nacherzählt
+intro: He has promised to tell her who the murderer is, and he cannot find the words.
+grammar: Präteritum · Konjunktiv II der Vergangenheit · um … zu · ob-Sätze
+---
+Vor Sonjas Tür blieb Raskolnikow stehen und fragte sich: „Muss ich es ihr wirklich sagen?“ || Outside Sonja's door Raskolnikow stopped and asked himself: "Do I really have to tell her?"
+Er spürte, dass er musste, und wusste nicht, warum. || He felt that he had to, and did not know why.
+
+Zuerst stellte er ihr eine seltsame Frage. || First he asked her a strange question.
+„Nehmen wir an, Sie dürften entscheiden, wer sterben soll: Luschin, damit er nichts Böses mehr tut, oder Katerina Iwanowna mit den Kindern?“ || "Let us suppose you could decide who is to die: Luschin, so that he does no more evil, or Katerina Iwanowna with the children?"
+
+„Wie könnte ich das entscheiden?“, rief Sonja. „Wer hat mich zum Richter gemacht?“ || "How could I decide that?" cried Sonja. "Who made me a judge?"
+
+Er senkte den Kopf und schwieg lange. || He bowed his head and was silent for a long time.
+„Ich habe gestern gesagt, dass ich dir den Namen des Mörders nenne“, begann er schließlich mit einem hilflosen Lächeln. || "I said yesterday that I would tell you the murderer's name," he finally began with a helpless smile.
+„Er wollte Lisaweta nicht töten. Er wollte nur die Alte töten, und da kam sie herein.“ || "He didn't want to kill Lisaweta. He only wanted to kill the old woman, and then she came in."
+
+Eine schreckliche Minute verging. || A terrible minute passed.
+„Kannst du es nicht erraten?“, fragte er. || "Can't you guess?" he asked.
+
+„N-nein“, flüsterte Sonja. || "N-no," whispered Sonja.
+
+„Sieh mich genau an.“ || "Look at me carefully."
+
+Da hob sie langsam die linke Hand, wie ein Kind, das Angst hat. || Then she slowly raised her left hand, like a child who is afraid.
+Genauso hatte Lisaweta ihre Hand gehoben. || Lisaweta had raised her hand in exactly the same way.
+Ihr Schrecken ging auf ihn über, und plötzlich hatten beide dasselbe Gesicht. || Her terror passed over to him, and suddenly they both had the same face.
+
+„Hast du es erraten?“ || "Have you guessed?"
+
+„Mein Gott!“, stöhnte sie. || "My God!" she moaned.
+Sie sprang auf und lief weg, aber dann kam sie zurück, fiel ihm um den Hals und hielt ihn ganz fest. || She jumped up and ran from him, but then she came back, threw her arms around his neck and held him very tight.
+„Was hast du dir nur angetan! Auf der ganzen Welt ist jetzt niemand so unglücklich wie du!“ || "What have you done to yourself! No one in the whole world is as unhappy as you are now!"
+Ein Gefühl, das er lange nicht gekannt hatte, füllte seine Brust, und zwei Tränen liefen über sein Gesicht. || A feeling he had not known for a long time filled his chest, and two tears ran down his face.
+
+„Aber warum?“, fragte sie. „Du hattest Hunger, nicht wahr? Du wolltest deiner Mutter helfen?“ || "But why?" she asked. "You were hungry, weren't you? You wanted to help your mother?"
+
+„Nein, Sonja. Wenn ich nur aus Hunger getötet hätte, dann wäre ich jetzt glücklich! || "No, Sonja. If I had killed only out of hunger, I would be happy now!
+Ich wollte wissen, ob ich eine Laus bin wie alle oder ein Mensch. || I wanted to know whether I am a louse like everybody else or a human being.
+Ob ich über die Grenze gehen kann. Ob ich das Recht habe.“ || Whether I can cross the line. Whether I have the right."
+
+„Das Recht zu töten?“, rief sie. || "The right to kill?" she cried.
+
+„Ich habe nur eine Laus getötet, eine nutzlose, böse Laus.“ || "I only killed a louse, a useless, wicked louse."
+
+„Ein Mensch ist doch keine Laus!“ || "But a human being is not a louse!"
+
+„Das weiß ich auch“, sagte er müde. „Wer erst lange fragt, ob er das Recht hat, der hat es nicht. || "I know that, too," he said wearily. "Anyone who has to ask for long whether he has the right does not have it.
+Habe ich denn die Alte getötet? Mich selbst habe ich getötet, mit einem Schlag und für immer. || Was it the old woman I killed? It was myself I killed, with one blow and for ever.
+Was soll ich jetzt tun?“ || What am I to do now?"
+
+„Steh auf!“, sagte sie, und ihre Augen leuchteten. || "Get up!" she said, and her eyes were shining.
+„Geh sofort zur Kreuzung, küss die Erde und sag laut zu allen Menschen: Ich habe getötet!“ || "Go to the crossroads at once, kiss the earth and say aloud to all people: I have killed!"
+
+„Ins Gefängnis soll ich? Zu diesen Leuten, die selbst Millionen Menschen quälen? Nein, Sonja.“ || "I am to go to prison? To those people who themselves torment millions of human beings? No, Sonja."
+
+„Wie willst du denn so leben?“ || "But how will you live like this?"
+Sie hielt ihm ein kleines Kreuz aus Holz hin, aber er zog die Hand zurück. || She held out a small wooden cross to him, but he drew back his hand.
+„Noch nicht. Später.“ || "Not yet. Later."
+
+Hinter der dünnen Tür knarrte leise ein Stuhl. || Behind the thin door a chair creaked softly.
+==words==
+der Richter, - | judge
+nennen | to name, to tell (a name)
+hilflos | helpless
+erraten | to guess (correctly)
+heben (hob, gehoben) | to raise
+der Schrecken, - | terror, fright
+übergehen auf (ging … über) | to pass over to
+stöhnen | to moan
+jemandem um den Hals fallen (fiel) | to throw one's arms around someone's neck
+sich etwas antun (angetan) | to do something (terrible) to oneself
+füllen | to fill
+die Brust | chest
+nicht wahr? | isn't that so?
+die Grenze, Grenzen | border, line
+das Recht, Rechte | right
+nutzlos | useless
+der Schlag, Schläge | blow
+für immer | for ever
+leuchten | to shine
+die Erde | earth, ground
+das Kreuz, Kreuze | cross
+zurückziehen (zog … zurück) | to draw back
+knarren | to creak
+==questions==
+? Warum stellt er Sonja zuerst die Frage über Luschin?
+- Er möchte Luschin etwas Böses antun.
+* Er will hören, ob man über Leben entscheiden darf.
+- Er will wissen, ob sie Katerina Iwanowna liebt.
+! It is his own theory in disguise, and her answer destroys it: "Wer hat mich zum Richter gemacht?"
+? Wie erfährt Sonja die Wahrheit?
+- Er nennt ihr am Ende deutlich seinen Namen.
+- Sie hat es schon von Lisaweta gewusst.
+* Sie erkennt es, als sie ihn genau ansieht.
+! "Sieh mich genau an", and a moment later she raises her hand as Lisaweta did. He never says it.
+? Was ist nach seinen eigenen Worten der wahre Grund?
+* Er wollte sich selbst auf die Probe stellen.
+- Er wollte seiner Mutter und Dunja helfen.
+- Er wollte mit dem Geld Gutes tun.
+! "Ich wollte wissen, ob ich eine Laus bin wie alle oder ein Mensch."
+? Was bedeutet das Geräusch am Schluss?
+- Sonja hat vergessen, die Tür abzuschließen.
+* Swidrigailow hört nebenan alles mit.
+- Lisawetas alter Stuhl steht im Zimmer.
+! "Hinter der dünnen Tür knarrte leise ein Stuhl." Swidrigailow had put it there the night before.

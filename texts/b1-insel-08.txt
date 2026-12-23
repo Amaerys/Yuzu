@@ -1,0 +1,102 @@
+title: Die letzte Fähre
+title_en: The last ferry
+level: B1
+kind: mystery
+series: Die Insel ohne Uhren
+part: 8
+intro: The ferry does not sail, the lights go out, and the whole harbour takes off its shoes.
+grammar: Präteritum · obwohl, weil, bis, bevor · relative clauses
+---
+Am Sonntag um zehn stand ich mit Theda Folkerts und zwei Koffern im Hafen. || On Sunday at ten I was standing in the harbour with Theda Folkerts and two suitcases.
+Das Meer hatte die Farbe von altem Blei, und die Fähre schlug gegen die Mauer. || The sea was the colour of old lead, and the ferry was banging against the wall.
+An der Tafel hing ein Zettel, auf dem nur ein Wort stand: Ausfall. || On the board hung a note with only one word on it: cancelled.
+
+„Der Sturm ist früher da“, sagte Enno. || "The storm's here early," said Enno.
+„Wenn ich jetzt losfahre, haben wir heute Abend drei neue Kreuze.“ || "If I set off now, we'll have three new crosses tonight."
+
+Frau Folkerts sah zur Hafenuhr hinauf. || Mrs Folkerts looked up at the harbour clock.
+„Siebzehn nach vier“, las sie vor. „Dann haben wir ja noch Zeit.“ || "Seventeen minutes past four," she read out. "Then we've still got time."
+Ich wusste nicht, ob das ein Witz war, und sie wusste es auch nicht. || I did not know whether that was a joke, and neither did she.
+
+Aus der Praxis rief ich die Polizei auf dem Festland an. || From the practice I called the police on the mainland.
+Ich sprach von einem Grab, einem Paar Schuhen und neunzehn Zahlen. || I spoke of a grave, a pair of shoes and nineteen numbers.
+Der Beamte schwieg so lange, dass ich seinen Stift hörte. || The officer was silent for so long that I could hear his pen.
+„Bis der Sturm vorbei ist, kommt niemand zu Ihnen“, sagte er dann. || "Until the storm is over, nobody can get to you," he said then.
+„Ist im Moment jemand in Gefahr?“ || "Is anyone in danger at the moment?"
+
+„Nein“, antwortete ich. || "No," I answered.
+Es war mein sechster Tag als Arzt auf dieser Insel, und ich hatte noch immer nichts verstanden. || It was my sixth day as a doctor on this island, and I still had not understood anything.
+
+Gegen neun Uhr abends stieg das Wasser über den Kai, und kurz darauf ging überall das Licht aus. || Towards nine in the evening the water rose over the quay, and shortly afterwards the lights went out everywhere.
+Alle, die unten am Hafen wohnten, kamen mit Decken, Taschenlampen und Kindern in das Kurhaus. || Everyone who lived down by the harbour came to the spa hall with blankets, torches and children.
+An der Tür zog jeder seine Schuhe aus, obwohl draußen die Welt unterging. || At the door everyone took off their shoes, although the world was ending outside.
+Nur Enno behielt seine Stiefel an, weil er die Nacht auf der Fähre verbringen wollte. || Only Enno kept his boots on, because he wanted to spend the night on the ferry.
+
+„Siebenundzwanzig Paar“, meldete Jelto. „Und eins, das immer da steht.“ || "Twenty-seven pairs," Jelto reported. "And one that is always there."
+
+Antje Cornelius stellte sich mit einer Kerze auf die kleine Bühne. || Antje Cornelius stood on the small stage with a candle.
+„Wir bleiben zusammen, und wir bleiben ruhig“, sagte sie. || "We stay together, and we stay calm," she said.
+„Enno kümmert sich um den Strom, Onno macht Punsch, und morgen trinken wir hier alle Kaffee.“ || "Enno will see to the power, Onno will make punch, and tomorrow we'll all have coffee here."
+Man wollte ihr glauben, so wie man einer Krankenschwester glaubt, bevor die Spritze kommt. || You wanted to believe her, the way you believe a nurse before the injection comes.
+
+Als sie an mir vorbeiging, hielt ich sie auf. || When she walked past me, I stopped her.
+„Fast alle, die am Nikolausabend hier waren, haben denselben Traum“, sagte ich. || "Almost everyone who was here on St Nicholas' Eve has the same dream," I said.
+„Welche Zahl haben Sie, Frau Cornelius?“ || "What number do you have, Mrs Cornelius?"
+
+Die Kerze in ihrer Hand bewegte sich nicht. || The candle in her hand did not move.
+„Ich träume nie“, sagte sie. || "I never dream," she said.
+
+Wiebke öffnete gerade ein Fenster, aber die Bürgermeisterin machte es wieder zu. || Wiebke was just opening a window, but the mayor closed it again.
+„Es zieht“, sagte sie. „Denken Sie an die Kinder.“ || "There's a draught," she said. "Think of the children."
+
+Dann begann es unter unseren Füßen zu brummen, und die Lampen gingen an. || Then a humming began beneath our feet, and the lamps came on.
+Alle klatschten, nur Jelto nicht. || Everyone clapped, only Jelto did not.
+Er saß auf seiner Matratze und hielt sich die Ohren zu. || He was sitting on his mattress with his hands over his ears.
+„So fängt der Traum an“, sagte er. || "This is how the dream starts," he said.
+==words==
+das Blei | lead (metal)
+schlagen gegen (schlug gegen) | to bang against
+die Tafel, Tafeln | board
+der Zettel, Zettel | note, slip of paper
+der Ausfall, Ausfälle | cancellation; failure
+losfahren (fahre los) | to set off
+das Grab, Gräber | grave
+der Beamte, Beamten | (police) officer, official
+vorbei | over, past
+steigen (stieg) | to rise
+der Kai, Kais | quay
+kurz darauf | shortly afterwards
+die Taschenlampe, Taschenlampen | torch, flashlight
+untergehen (ging unter) | to go under; (of the world) to end
+anbehalten (behielt an) | to keep on (clothes)
+melden (meldete) | to report
+die Kerze, Kerzen | candle
+die Bühne, Bühnen | stage
+sich kümmern um | to see to, take care of
+die Spritze, Spritzen | injection
+jemanden aufhalten (hielt auf) | to stop someone, hold someone up
+es zieht | there is a draught
+klatschen (klatschten) | to clap
+die Matratze, Matratzen | mattress
+zuhalten (hielt sich die Ohren zu) | to cover (one's ears)
+==questions==
+? Warum fährt die Fähre nicht?
+* Der Sturm ist früher gekommen als erwartet.
+- Enno will den Arzt nicht gehen lassen.
+- Die Fähre ist an der Mauer kaputtgegangen.
+! "Der Sturm ist früher da", sagte Enno.
+? Welche Antwort am Telefon war ein Fehler?
+- Dass auf der Insel ein neues Grab liegt.
+* Dass im Moment niemand in Gefahr ist.
+- Dass neunzehn Menschen denselben Traum haben.
+! "Ist im Moment jemand in Gefahr?" "Nein", antwortete ich. He still had not understood.
+? Warum schließt die Bürgermeisterin das Fenster?
+- Sie will nicht, dass man draußen das Licht sieht.
+- Sie hat Angst, dass Wasser in den Saal kommt.
+* Sie sagt, dass die kalte Luft den Kindern schadet.
+! "Es zieht. Denken Sie an die Kinder." That is the reason she gives.
+? Warum klatscht Jelto nicht?
+- Er mag die Bürgermeisterin nicht.
+* Er kennt das Geräusch aus der ersten Nacht.
+- Er hat schon wieder Bauchschmerzen.
+! "So fängt der Traum an." The humming of the generator belongs to his memory.

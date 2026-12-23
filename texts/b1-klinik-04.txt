@@ -1,0 +1,92 @@
+title: Zwei Schneiders
+title_en: Two Schneiders
+level: B1
+kind: letter
+intro: A doctor writes to a colleague at the end of a night in which nothing happened, but only just.
+grammar: Konjunktiv II past (hätte, wäre) · relative clauses · Perfekt and Präteritum in a letter
+---
+Liebe Miriam, || Dear Miriam,
+
+du hast heute frei, deshalb liest du diese Nachricht wahrscheinlich erst morgen. || you have today off, so you probably won't read this message until tomorrow.
+Ich schreibe sie trotzdem jetzt, weil ich nicht schlafen kann. || I'm writing it now all the same, because I can't sleep.
+Heute Nacht hätte ich beinahe einen schweren Fehler gemacht, und du sollst es von mir erfahren. || Last night I almost made a serious mistake, and I want you to hear it from me.
+
+Auf unserer Station liegen im Moment zwei Männer, die Schneider heißen. || On our ward at the moment there are two men called Schneider.
+Der eine liegt in Zimmer vier, der andere in Zimmer vierzehn. || One is in room four, the other in room fourteen.
+Gegen drei Uhr rief mich die Pflege an, weil der Herr in Zimmer vierzehn hohes Fieber hatte. || Around three the nurses called me because the gentleman in room fourteen had a high fever.
+Ich war müde, öffnete im Computer die Akte „Schneider“ und verordnete ein Antibiotikum. || I was tired, opened the file "Schneider" on the computer and prescribed an antibiotic.
+Es war ein Penicillin, und in der Akte stand nichts von einer Allergie. || It was a penicillin, and the file said nothing about an allergy.
+
+Ines hatte die Infusion schon in der Hand, als sie den Patienten nach seinem Geburtsdatum fragte. || Ines already had the drip in her hand when she asked the patient for his date of birth.
+Das macht sie immer, auch mitten in der Nacht und auch bei Leuten, die sie seit Wochen kennt. || She always does that, even in the middle of the night and even with people she has known for weeks.
+Seine Antwort passte nicht zu dem Datum auf dem Etikett. || His answer didn't match the date on the label.
+Ich hatte die falsche Akte geöffnet. || I had opened the wrong file.
+In der richtigen stand in roter Schrift: schwere Penicillinallergie. || In the right one it said in red letters: severe penicillin allergy.
+
+Es ist also nichts passiert. || So nothing happened.
+Diesen Satz habe ich mir seitdem ungefähr hundertmal gesagt. || I have told myself that sentence about a hundred times since.
+Er stimmt, und er hilft überhaupt nicht. || It is true, and it doesn't help at all.
+Wenn Ines nicht gefragt hätte, würde ich dir jetzt einen ganz anderen Brief schreiben. || If Ines hadn't asked, I would be writing you a very different letter now.
+
+Ich habe schon mit dem Oberarzt gesprochen und den Fall gemeldet, damit andere daraus lernen können. || I have already talked to the senior physician and reported the case so that others can learn from it.
+Beide Akten haben jetzt einen Warnhinweis. || Both files now carry a warning.
+Auch dem Patienten habe ich erzählt, was beinahe geschehen wäre. || I also told the patient what almost happened.
+Er hörte ruhig zu und wollte dann nur wissen, ob Ines gern Schokolade isst. || He listened calmly and then only wanted to know whether Ines likes chocolate.
+
+Eine Bitte habe ich noch: Frag mich morgen nicht, wie es mir geht. || I have one more request: don't ask me tomorrow how I am.
+Trink lieber einen Kaffee mit mir, dann erzähle ich es dir von selbst. || Have a coffee with me instead, then I'll tell you without being asked.
+
+Bis morgen, dein Jakob || See you tomorrow, Jakob
+
+PS: Der andere Herr Schneider hat sich heute Morgen gewundert, warum ihn plötzlich jeder nach seinem Geburtstag fragt. || PS: The other Mr Schneider was wondering this morning why everybody is suddenly asking him about his birthday.
+Er glaubt, dass wir eine Überraschung planen. || He thinks we are planning a surprise.
+==words==
+freihaben (hast frei) | to have the day off
+trotzdem | all the same, nevertheless
+beinahe | almost
+der Fehler, Fehler | mistake
+erfahren | to find out, hear (news)
+die Station, Stationen | ward
+die Pflege | nursing staff, care
+die Akte, Akten | file, record
+verordnen (verordnete) | to prescribe
+die Infusion, Infusionen | drip, infusion
+das Geburtsdatum, Geburtsdaten | date of birth
+mitten in der Nacht | in the middle of the night
+passen zu (passte) | to match
+das Etikett, Etiketten | label
+die Schrift, Schriften | writing, letters
+schwer | severe, serious
+seitdem | since then
+überhaupt nicht | not at all
+melden (gemeldet) | to report
+der Fall, Fälle | case
+der Warnhinweis, Warnhinweise | warning note
+geschehen (was geschehen wäre) | to happen
+die Bitte, Bitten | request
+von selbst | of one's own accord
+sich wundern (gewundert) | to be surprised, wonder
+die Überraschung, Überraschungen | surprise
+==questions==
+? Welchen Fehler hat Jakob gemacht?
+* Er hat in die Akte des falschen Patienten gesehen.
+- Er hat dem Patienten die falsche Infusion gegeben.
+- Er hat die rote Warnung in der Akte nicht beachtet.
+! "Ich hatte die falsche Akte geöffnet." The red warning was in the other file, and the drip was never given.
+? Warum ist am Ende nichts passiert?
+- Jakob hat die Allergie noch rechtzeitig bemerkt.
+* Ines hat eine Frage gestellt, die sie immer stellt.
+- Der Patient hat selbst nach dem Medikament gefragt.
+! "... als sie den Patienten nach seinem Geburtsdatum fragte. Das macht sie immer."
+? Was wünscht sich Jakob von Miriam?
+- Sie soll dem Oberarzt nichts erzählen.
+- Sie soll am nächsten Tag für ihn arbeiten.
+* Sie soll mit ihm Kaffee trinken und ihn nicht ausfragen.
+! "Frag mich morgen nicht, wie es mir geht. Trink lieber einen Kaffee mit mir."
+? Warum fragen alle den anderen Herrn Schneider nach seinem Geburtstag?
+- Die Station plant für ihn eine kleine Feier.
+* Man will die beiden Männer nicht mehr verwechseln.
+- Er hat den Tag bei der Aufnahme falsch genannt.
+! "Beide Akten haben jetzt einen Warnhinweis." The surprise party exists only in his head.
+==note==
+"beinahe" or "fast" + Konjunktiv II past = something that almost happened: "Ich hätte beinahe einen Fehler gemacht." After the greeting and its comma, a German letter goes on with a small letter.

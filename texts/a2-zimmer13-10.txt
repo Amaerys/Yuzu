@@ -1,0 +1,95 @@
+title: Durch das Fenster
+title_en: Through the window
+level: A2
+kind: mystery
+series: Zimmer 13
+part: 10
+intro: Someone is coming up the stairs. Then Samira puts an old book on a bench.
+grammar: Perfekt · weil · Modalverben im Präteritum (musste, konnten) · Dativ
+---
+Dann hören wir Schritte auf der Treppe, schnelle Schritte. || Then we hear footsteps on the stairs, fast footsteps.
+Dr. Reuter kommt um die Ecke. || Dr Reuter comes round the corner.
+Unter dem schwarzen Mantel trägt er einen Schlafanzug, und in seinen Haaren ist Schnee. || Under his black coat he is wearing pyjamas, and there is snow in his hair.
+
+„Meine Haustür ist zugeschneit“, sagt er und atmet schwer. || "My front door is snowed in," he says, breathing heavily.
+„Ich musste aus dem Fenster klettern. Wo ist er?“ || "I had to climb out of the window. Where is he?"
+
+Er ist sechzig Jahre alt. || He is sixty years old.
+Uwe sieht ihn an, und zum ersten Mal nickt er ihm zu. || Uwe looks at him, and for the first time he nods to him.
+
+Im OP stehe ich Dr. Reuter gegenüber. || In the operating theatre I stand opposite Dr Reuter.
+Seine Hände sind ruhig, aber über der Maske sind seine Augen nass. || His hands are calm, but above the mask his eyes are wet.
+Die Milz war an zwei Stellen gerissen. || The spleen was torn in two places.
+Wir konnten sie nicht retten, aber Leon konnten wir retten. || We could not save it, but we could save Leon.
+
+Um acht Uhr ist Leon wieder wach. || At eight o'clock Leon is awake again.
+Seine Mutter sitzt an seinem Bett und schimpft, weil sie so froh ist. || His mother is sitting by his bed and telling him off, because she is so happy.
+
+Ich finde Dr. Reuter auf einer Bank im Flur. || I find Dr Reuter on a bench in the corridor.
+Er hat wieder seine Gummistiefel an. || He has his rubber boots on again.
+
+„Das haben Sie gut gemacht, Frau Haddad“, sagt er. || "You did that well, Ms Haddad," he says.
+„Wie sind Sie so schnell auf die Milz gekommen?“ || "How did you think of the spleen so quickly?"
+
+„Eine Krankenschwester hat mir von der Schulter erzählt.“ || "A nurse told me about the shoulder."
+
+„Das war klug von ihr. Wie heißt sie?“ || "That was clever of her. What is her name?"
+
+Ich lege das alte Nachtbuch neben ihn auf die Bank. || I put the old night book on the bench next to him.
+Er öffnet es nicht. || He doesn't open it.
+Er weiß schon, was darin steht. || He already knows what is in it.
+
+„Martha Sander“, sage ich. „Sie hat 1994 dreimal den Arzt gerufen.“ || "Martha Sander," I say. "She called the doctor three times in 1994."
+„Aber in der Zeitung hat gestanden, dass sie nicht gerufen hat. || "But the newspaper said that she hadn't called.
+Wer war damals der Arzt?“ || Who was the doctor back then?"
+
+Draußen wird es langsam hell. || Outside it is slowly getting light.
+Dr. Reuter legt eine Hand auf das Buch, so vorsichtig wie auf einen Patienten. || Dr Reuter puts a hand on the book, as carefully as on a patient.
+
+„Ich“, sagt er. || "I was," he says.
+==words==
+die Treppe, Treppen | stairs, staircase
+um die Ecke | round the corner
+der Schlafanzug, Schlafanzüge | pyjamas
+das Haar, Haare | hair
+die Haustür, Haustüren | front door
+zugeschneit | snowed in, blocked by snow
+klettern | to climb
+zunicken (nickt zu) (+ Dativ) | to nod to
+gegenüber (+ Dativ) | opposite
+die Maske, Masken | mask
+die Stelle, Stellen | place, spot
+gerissen | torn
+retten | to save, rescue
+schimpfen | to tell off, scold
+froh | glad, happy
+die Bank, Bänke | bench
+der Gummistiefel, Gummistiefel | rubber boot
+kommen auf (sind auf die Milz gekommen) | to hit on, think of (an idea)
+erzählen von (+ Dativ) | to tell about
+klug | clever
+darin | in it
+draußen | outside
+hell | light, bright
+vorsichtig | careful, carefully
+==questions==
+? Warum ist Dr. Reuter so spät gekommen?
+- Er hat das Telefon nicht gehört.
+- Er ist noch einmal eingeschlafen.
+* Er konnte seine Haustür nicht öffnen.
+! "Meine Haustür ist zugeschneit … Ich musste aus dem Fenster klettern."
+? Wie geht es Leon nach der Operation?
+* Er lebt, aber er hat keine Milz mehr.
+- Er lebt, und auch die Milz ist gerettet.
+- Er schläft noch und braucht eine zweite Operation.
+! "Wir konnten sie nicht retten, aber Leon konnten wir retten."
+? Warum öffnet Dr. Reuter das Nachtbuch nicht?
+- Er findet das alte Buch langweilig.
+* Er kennt die Wahrheit schon.
+- Er kann ohne Brille nicht lesen.
+! "Er weiß schon, was darin steht."
+? Wer ist „eine Krankenschwester“ in Samiras Antwort?
+- Petra aus dem Pflegeheim
+- Eine Kollegin aus der Notaufnahme
+* Martha aus Zimmer 13
+! Samira gives the name herself: "Martha Sander."
