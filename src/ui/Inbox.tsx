@@ -1,5 +1,6 @@
 // Inbox: packs (and curation files) that arrived in the inbox folder of the sync (Drive, or the GitHub repository).
 // Nothing is added until the user reviews the cards and taps Add. A whole pack can be removed later.
+import { Art } from "./Art";
 import { confirmSheet } from "./kit";
 import { useState } from "react";
 import { fmtDate, fmtDateTime } from "../lib/dates";
@@ -94,7 +95,7 @@ export function Inbox({ onClose }: { onClose: () => void }) {
     <div className="screen">
       <div className="row"><h1 className="grow" style={{ margin: 0 }}>Inbox</h1><button className="icon-btn" aria-label="Close inbox" onClick={onClose}><IconClose /></button></div>
       <p className="small muted">Packs that you or Claude put in the <b>inbox</b> folder {store.syncBackend() === "drive" ? <>on Drive (My Apps › Yuzu › collection › inbox)</> : <>of your sync repository</>}. Review each one before it joins your collection.</p>
-      {store.inbox.length === 0 && <div className="empty">Nothing waiting. A pack put in the inbox folder shows here after the next sync.</div>}
+      {store.inbox.length === 0 && <div className="empty"><Art k="note" size={48} block />Nothing waiting. A pack put in the inbox folder shows here after the next sync.</div>}
       {store.inbox.map((e) => (
         <button key={e.sha} className="tree-row" style={{ width: "100%", textAlign: "left" }} onClick={() => setOpen(e.sha)}>
           <span className="name">{str(e.pack?.name) || e.file}</span>

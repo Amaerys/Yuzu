@@ -1,3 +1,4 @@
+import { Art } from "./Art";
 import { SyncPill } from "./SyncPill";
 import { TodayBoard, Doors } from "./Story";
 import { lastRead } from "../lib/story";
@@ -298,6 +299,8 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
  * Coach (from Orange 8.2.0): up to four soft suggestions that wait for a tap and can be dismissed for the day.
  * Nothing changes until you choose it; anything that moves cards can be undone.
  */
+/** The picture for a tip, by the first word of its id. A tip without one stays plain. */
+const TIP_ART: Record<string, string> = { postnight: "moon", night: "moon", tmrw: "moon", citrus: "lemon", loop: "chart", next: "graduate", recap: "star", postpone: "calendar", boss: "swords", endings: "letters", missed: "repeat", weak: "target" };
 function Coach({ missed, weakest, bossReady, overdue, newLeft, onStudy, onBoss, onFilter, onRecap, onTab, calm, rest, onLoop }: { onLoop: (r: LoopReview) => void; /** the calm Today: the first three, titled "Needs you" */ calm?: boolean; /** the calm Today's More: the ones after the first three */ rest?: boolean; onTab?: (t: any) => void; missed: Card[]; weakest: { name: string; retention: number; n: number } | null; bossReady: { name: string; ready: number } | null; overdue: number; newLeft: number; onStudy: OnStudy; onBoss?: (path: string, view: View, name: string) => void; onFilter?: (f: Filter) => void; onRecap: () => void }) {
   const today = store.isoToday(new Date(store.dayStart())); // the study day (starts at the rollover hour, 04:00 by default), not the calendar day
   const [saved, setSaved] = useState<{ day: string; ids: string[] }>(() => { try { const x = JSON.parse(localStorage.getItem("yuzu-coach") ?? "{}"); return { day: String(x.day ?? ""), ids: Array.isArray(x.ids) ? x.ids : [] }; } catch { return { day: "", ids: [] }; } });
@@ -347,7 +350,7 @@ function Coach({ missed, weakest, bossReady, overdue, newLeft, onStudy, onBoss, 
     <h2>{calm ? "Needs you" : rest ? "More suggestions" : "Worth a few minutes"}</h2>
     {shown.map((t) => (
       <div key={t.id} className="row coach-row" style={{ gap: 0, alignItems: "stretch" }}>
-        <button className="stack grow" style={{ "--spine": t.spine, marginBottom: 8 } as any} data-hint={t.why} onClick={t.act}><span className="name">{t.title}<div className="meta">{t.meta}</div></span><span className="muted"><IconPlay /></span></button>
+        <button className="stack grow" style={{ "--spine": t.spine, marginBottom: 8 } as any} data-hint={t.why} onClick={t.act}><Art k={TIP_ART[t.id.replace(/-.*$/, "")] ?? ""} size={28} /><span className="name">{t.title}<div className="meta">{t.meta}</div></span><span className="muted"><IconPlay /></span></button>
         <button className="coach-x" aria-label={`Dismiss: ${t.title}`} onClick={() => dismiss(t.id)}>✕</button>
       </div>))}
   </>);

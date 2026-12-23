@@ -9,6 +9,9 @@ export function whatsNewDue(hasCards: boolean): boolean {
 export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, __VERSION__); } catch { /* fine */ } };
 
 const NOTES: Record<string, [string, string][]> = {
+  "2.13": [
+    ["Drawn pictures", "The Seventies print you picked: a picture on Today's tips, on the German level strip, at the end of a session and on two empty screens. One calm picture per row, no emojis."],
+  ],
   "2.12": [
     ["Sign in from the top", "Today has a button at the top: Sign in when Google is signed out, a round arrow that syncs when it is signed in."],
     ["One sign-in for all your apps", "A sign-in in any of your apps on this device counts for Yuzu too. If the new sign-in does not finish, Yuzu uses its earlier one for a day, so you are never locked out."],

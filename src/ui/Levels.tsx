@@ -1,6 +1,7 @@
 // 2.7: how far you are in each level (A1 … C2) of a deck that is played in order. One strip on Today per such deck; a tap
 // opens the numbers. Before, the level showed only as a small bar inside a session, so "where am I in German" had no answer
 // on the screen the app opens on.
+import { Art } from "./Art";
 import { useState } from "react";
 import { Sheet } from "./kit";
 import { store, type LevelProgress } from "../lib/store";
@@ -19,7 +20,7 @@ export function LevelStrips() {
       {list.map((p) => { const cur = p.levels.find((l) => l.level === p.current) ?? p.levels[0]; const say = p.finished ? `${p.title}: every line started` : `${p.title}: level ${p.current}, ${pct(cur.started, cur.lines)}% of its lines started`;
         return (
           <button key={p.deck} className="level-strip" data-testid="level-strip" onClick={() => setOpen(p.deck)} aria-label={say + ". Open the numbers"}>
-            <span className="ls-head"><span className="door-k">{p.title}</span><b>{p.finished ? "All levels" : p.current}</b><span className="small muted num">{p.finished ? "every line started" : `${pct(cur.started, cur.lines)}%`}</span></span>
+            <span className="ls-head"><Art k={/^de/i.test(p.lang || "") ? "de" : "graduate"} size={24} /><span className="door-k">{p.title}</span><b>{p.finished ? "All levels" : p.current}</b><span className="small muted num">{p.finished ? "every line started" : `${pct(cur.started, cur.lines)}%`}</span></span>
             <span className="ls-track" aria-hidden="true">{p.levels.map((l) => (
               <span key={l.level} className={"ls" + (!p.finished && l.level === p.current ? " cur" : "") + (l.started >= l.lines ? " full" : "")} style={{ flexGrow: Math.max(l.lines / p.lines, 0.08) }}>
                 <span className="ls-bar"><i style={{ width: width(l.started, l.lines) }} /></span><em className="small">{l.level}</em>

@@ -1,3 +1,4 @@
+import { Art } from "./Art";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, lazy, Suspense, Component, type ReactNode } from "react";
 import { fmtDate, fmtDateTime, fmtTime } from "../lib/dates";
 import { store, type View } from "../lib/store";
@@ -1091,6 +1092,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
         <div className="study-top"><button className="icon-btn" onClick={onExit} aria-label="Close"><IconClose /></button><div className="grow" />{acts.current.length > 0 && <button className="icon-btn" onClick={undo} aria-label="Undo" title="Undo (Ctrl+Z)"><IconUndo /></button>}</div>
         <div className="study-body">
           <div className="done">
+            <Art k={answers.length >= 5 && ok / answers.length >= 0.9 ? "trophy" : "star"} size={56} block />
             <div className="big">{doneCount}</div>
             <div>{doneCount === 1 ? "card" : "cards"} in {mins} min{answers.length ? ` · ${Math.round((ok / answers.length) * 100)}% recalled` : ""}{pages ? ` · ${pages} page${pages === 1 ? "" : "s"} read` : ""}</div>
             {answers.length > 1 && <div className="end-tally" data-testid="end-tally" role="img" aria-label={`Again ${tally[0]}, Hard ${tally[1]}, Good ${tally[2]}, Easy ${tally[3]}`}>

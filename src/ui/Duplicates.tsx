@@ -1,3 +1,4 @@
+import { Art } from "./Art";
 import { useMemo, useState } from "react";
 import { store } from "../lib/store";
 import { noteTitle, renderCard } from "../lib/render";
@@ -53,7 +54,7 @@ export function Duplicates({ onClose }: { onClose: () => void }) {
             <button className="btn" onClick={() => setI((i + 1) % pairs.length)}>Skip</button>
           </div>
         </>
-      ) : <div className="empty">No similar pairs waiting. New ones appear after imports and packs.</div>}
+      ) : <div className="empty"><Art k="done" size={48} block />No similar pairs waiting. New ones appear after imports and packs.</div>}
       {store.mergeLog.length > 0 && (
         <>
           <button className="btn ghost block" style={{ marginTop: 16 }} onClick={() => setShowLog(!showLog)}>{showLog ? "Hide" : "Show"} merged ({store.mergeLog.length})</button>

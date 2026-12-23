@@ -1886,3 +1886,12 @@ summary.set-found { outline-offset: -3px; }
 .answer-bar.big button { min-height: 88px; }
 .answer-bar.mirror { direction: rtl; }
 .answer-bar.mirror button { direction: ltr; }
+
+/* 2.13: the drawn art (Seventies print). One calm picture per row; nothing else in the row gets colour from it. */
+:root { --art-n: #8f4a39; --art-m: #b9415d; --art-b: #c25a38; --art-d: #64945f; --art-t: #4d9f94; }
+:root[data-ui="paper"] { --art-n: #6b2f26; --art-m: #a12b45; --art-b: #a8442a; --art-d: #4c7a4a; --art-t: #3f8f86; }
+.art-box { display: inline-flex; flex: none; line-height: 0; align-self: center; }
+.art-box > svg { display: block; width: 100%; height: 100%; }
+.art-block { display: flex; margin: 0 auto 12px; }
+.stack > .art-box { margin-right: 0; }
+.level-strip .ls-head > .art-box { margin-right: 2px; }
