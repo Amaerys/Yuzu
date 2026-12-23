@@ -200,7 +200,9 @@ export function gridExpected(g: Grid, key: string): Expected { const [r, c] = ke
 // ------------------------------------------------------------------ sequence
 /** How far an order is from the right one: the pieces that would have to move (length minus the longest run kept in order), plus decoys used. */
 export function sequenceMisses(picked: string[], s: Sequence): number {
-  const decoysUsed = picked.filter((p) => !s.items.includes(p)).length; const pos = picked.filter((p) => s.items.includes(p)).map((p) => s.items.indexOf(p));
+  // 2.7: a piece can be there twice ("die … die"): its first use counts as the first of them, its second as the second.
+  const decoysUsed = picked.filter((p) => !s.items.includes(p)).length; const used = new Map<string, number>();
+  const pos = picked.filter((p) => s.items.includes(p)).map((p) => { const from = (used.get(p) ?? -1) + 1; const at = s.items.indexOf(p, from); const i = at < 0 ? s.items.lastIndexOf(p) : at; used.set(p, i); return i; });
   const tails: number[] = []; for (const x of pos) { let lo = 0, hi = tails.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (tails[mid] < x) lo = mid + 1; else hi = mid; } tails[lo] = x; }
   return s.items.length - tails.length + decoysUsed;
 }

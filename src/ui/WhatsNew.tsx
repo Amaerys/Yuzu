@@ -9,6 +9,13 @@ export function whatsNewDue(hasCards: boolean): boolean {
 export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, __VERSION__); } catch { /* fine */ } };
 
 const NOTES: Record<string, [string, string][]> = {
+  "2.7": [
+    ["Where you are in German", "Today shows a strip for a deck that is played in order: its levels from A1 up, how much of each you have started, and the level you are in. Tap it for the numbers."],
+    ["ä ö ü ß keys", "Every answer box in a German deck has a small row of keys for ä, ö, ü and ß, with ⇧ for a capital. They type where your cursor is."],
+    ["Hear it slower", "Press play on a recorded sound a second time within a few seconds and it plays slower. The device voice already did this."],
+    ["Practise today's misses", "Library, hold a deck, Practice now starts with Today's misses: the cards you answered Again today, once more, with their dates left alone."],
+    ["Fixes", "An ordering exercise with the same piece twice can be finished. Matching pairs accepts either tile of a text that appears twice. A word's “In other cards” count now agrees with the Library's search."],
+  ],
   "2.6": [
     ["Your short stories are in Read", "Every story and reading text in your German deck now has its own tile in the Read tab, whatever that deck’s options say. Tap one to read it. The box on top finds a single piece by its title."],
     ["Tap a word", "Its meaning opens at once, with the sentence in English when you want it. From there you can hear it, make a card from it, or highlight it."],

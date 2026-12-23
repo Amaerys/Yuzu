@@ -1,6 +1,7 @@
 import { TodayBoard, Doors } from "./Story";
 import { lastRead } from "../lib/story";
 import { slipSummary } from "../lib/endings";
+import { LevelStrips } from "./Levels";
 import { store, type View, type ExamStatus } from "../lib/store";
 import { LoopReviewSheet } from "./LoopReview";
 import type { LoopReview } from "../lib/claudeloop";
@@ -236,6 +237,7 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
             </div>
           </div>
           <Doors ready={queue.length} mins={mins} onCards={() => onStudy("")} onStory={(root) => onStudy(store.playRoot(root) ?? root) /* 2.4: a story inside a deck that is played in order goes on in that deck's order (the door used to play the story lines alone and skip the exercises between them) */} onRead={(id) => { try { if (id) sessionStorage.setItem("yuzu-reader-open", id); } catch { /* opens the shelf */ } onTab?.("read" as any); }} />
+          <LevelStrips />
           <div className="rings" data-testid="today-rings">
             <MiniRing value={stats.today} max={stats.goal} label="done today" hint={`Goal|${stats.today} of ${stats.goal} reviews today.`} />
             <MiniRing value={parts.review + parts.learning} max={Math.max(1, queue.length)} label="due" hint={`Due|${parts.review.toLocaleString()} due and ${parts.learning.toLocaleString()} learning in today's session${held ? `; ${held.toLocaleString()} more wait for another day` : ""}.`} />
@@ -261,6 +263,7 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
               {action}
             </div>
           </div>
+          <LevelStrips />
           <div className="stat-grid">
 {store.settings.showStreak &&             <div className="stat" data-hint={`Streak|Days in a row with at least one review. ${store.settings.restDays === 1 ? "1 rest day a week doesn't" : `${store.settings.restDays} rest days a week don't`} break it.`}><b>{stats.streak}</b><span>day streak</span></div>}
             <div className="stat" data-hint="Reviews today|Every answer counts, including Again and repeats."><b>{stats.today}</b><span>reviews today</span></div>

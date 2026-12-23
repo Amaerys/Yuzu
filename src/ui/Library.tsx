@@ -171,7 +171,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
   const [cut, setCut] = useState<string | null>(null); // a deck cut, waiting for "Paste here"
   /** Practise a deck without touching its schedule: pick what to go through. */
   async function practise(p: string, name: string) {
-    const kinds = [["weakest", "The 30 shakiest cards"], ["new", "Preview 30 new cards"], ["random", "30 at random"], ["all", "The whole deck"]] as const;
+    const kinds = [["missed", "Today's misses"], ["weakest", "The 30 shakiest cards"], ["new", "Preview 30 new cards"], ["random", "30 at random"], ["all", "The whole deck"]] as const;
     const counts = kinds.map(([k]) => store.practiceCards(p, k, 30, view).length);
     const i = await pickSheet(`Practise “${name}” — nothing gets rescheduled`, kinds.map(([, l], j) => ({ label: `${l} (${counts[j].toLocaleString()})`, disabled: !counts[j] })));
     if (i === null || i < 0) return; const cards = store.practiceCards(p, kinds[i][0], 30, view); if (!cards.length) return;

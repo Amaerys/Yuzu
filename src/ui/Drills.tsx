@@ -12,6 +12,7 @@ import { shuffled } from "../lib/mcq";
 import { store } from "../lib/store";
 import { playSounds, stopSounds } from "./sound";
 import { useKeys, keepInside } from "./panelkit";
+import { CharKeys } from "./CharKeys";
 
 export interface DrillProps { payload: Payload; seed: string; done: boolean; mature?: boolean; /** the deck's language, when the card names none */ lang?: string | null; onDone: (r: EngineResult) => void; onNone?: () => void; /** a written answer the card wants sent to Claude (like explain-it) */ onSend?: (text: string) => void; /** 2.4: what was typed and what was wanted (a sentence, or one box of a table), for the endings tracker */ onTyped?: (typed: string, want: string) => void }
 const fine = () => typeof matchMedia === "function" && matchMedia("(pointer: fine)").matches;
@@ -23,7 +24,8 @@ export default function DrillPanel(p: DrillProps) {
   if (!drill) return null;
   const lang = (drill.d as { lang?: string }).lang ?? p.lang ?? undefined;
   const common = { ...p, lang };
-  switch (drill.kind) {
+  // 2.7: the keys for ä ö ü ß (or the deck language's own) sit under any drill that has a box to type in
+  const inner = (() => { switch (drill.kind) {
     case "dictate": return <DictateDrill {...common} d={drill.d} key={p.seed} />;
     case "transform": return <TransformDrill {...common} d={drill.d} key={p.seed} />;
     case "hunt": return <HuntDrill {...common} d={drill.d} key={p.seed} />;
@@ -32,7 +34,8 @@ export default function DrillPanel(p: DrillProps) {
     case "pairs": return <PairsDrill {...common} d={drill.d} key={p.seed} />;
     case "produce": return <ProduceDrill {...common} d={drill.d} key={p.seed} />;
     case "say": return <SayDrill {...common} d={drill.d} key={p.seed} />;
-  }
+  } })();
+  return <>{inner}<CharKeys lang={lang} key={"k" + p.seed} /></>;
 }
 type Inner<T> = Omit<DrillProps, "lang"> & { d: T; lang?: string };
 
@@ -67,7 +70,7 @@ function TypeLine({ value, onChange, onEnter, placeholder, lang, label, disabled
 function DictateDrill({ d, lang, done, onDone, onTyped }: Inner<Dictate>) {
   const [typed, setTyped] = useState(""); const [plays, setPlays] = useState(0); const [res, setRes] = useState<(WordDiff & { answer: string }) | null>(null); const [gave, setGave] = useState(false);
   const file = d.sound ? store.mediaUrl(d.sound.replace(/^\[sound:|\]$/g, "")) : null;
-  const play = (slow = false) => { setPlays((n) => n + 1); if (file) { playSounds([file]); return; } if (lang) void speak(d.text, lang, slow, d.speed); };
+  const play = (slow = false) => { setPlays((n) => n + 1); if (file) { playSounds([file], undefined, slow ? 0.75 : 1); return; } if (lang) void speak(d.text, lang, slow, d.speed); };
   // (the new card can arrive while the last one still shows its answer: wait for the front)
   useEffect(() => { if (done || plays) return; const t = setTimeout(() => play(), 350); return () => { clearTimeout(t); stopSounds(); }; }, [done]);
   const check = () => { if (!typed.trim() || res) return; const r = bestDiff(typed, [d.text, ...d.accept], d.focus); setRes(r); if (r.misses > 0) onTyped?.(typed, r.answer); const g = gradeFrom(r.misses, r.total); onDone({ grade: g, right: r.misses === 0, log: "dictation: " + typed.slice(0, 200) }); };
@@ -164,24 +167,29 @@ function GridDrill({ d, lang, done, seed, mature, onDone, onTyped }: Inner<Grid>
 
 // ------------------------------------------------------------------ sequence
 function SequenceDrill({ d, lang, done, seed, onDone }: Inner<Sequence>) {
-  const pool = useMemo(() => shuffled([...d.items, ...d.decoys], seed + ":seq"), [d, seed]); const [picked, setPicked] = useState<string[]>([]); const [miss, setMiss] = useState<number | null>(null);
-  const add = (x: string) => { if (miss !== null || picked.includes(x)) return; setPicked([...picked, x]); };
-  const check = () => { if (picked.length < d.items.length || miss !== null) return; const m = sequenceMisses(picked, d); setMiss(m); onDone({ grade: gradeFrom(m, Math.max(1, d.items.length - 1)), right: m === 0, log: "order: " + picked.map((p) => pool.indexOf(p) + 1).join(",") }); };
-  useKeys(!done && miss === null, (e) => { const n = Number(e.key); if (n >= 1 && n <= pool.length) { add(pool[n - 1]); return true; } if (e.key === "Backspace") { setPicked(picked.slice(0, -1)); return true; } if (e.key === "Enter" && picked.length >= d.items.length) { check(); return true; } return false; });
+  // 2.7: pieces are told apart by their place in the pool, not by their text. Two equal pieces ("die", "die") could not both
+  // be picked, Check stayed off, and the only way out was "Skip to the answer", which counts as Again.
+  const pool = useMemo(() => shuffled([...d.items, ...d.decoys], seed + ":seq"), [d, seed]); const [picked, setPicked] = useState<number[]>([]); const [miss, setMiss] = useState<number | null>(null);
+  const said = picked.map((i) => pool[i]);
+  const add = (i: number) => { if (miss !== null || picked.includes(i) || i < 0 || i >= pool.length) return; setPicked([...picked, i]); };
+  const check = () => { if (picked.length < d.items.length || miss !== null) return; const m = sequenceMisses(said, d); setMiss(m); onDone({ grade: gradeFrom(m, Math.max(1, d.items.length - 1)), right: m === 0, log: "order: " + picked.map((p) => p + 1).join(",") }); };
+  useKeys(!done && miss === null, (e) => { const n = Number(e.key); if (n >= 1 && n <= pool.length) { add(n - 1); return true; } if (e.key === "Backspace") { setPicked(picked.slice(0, -1)); return true; } if (e.key === "Enter" && picked.length >= d.items.length) { check(); return true; } return false; });
   const show = done || miss !== null;
+  // where each wanted piece ended up: in place, somewhere else (a place of yours that is not already right), or left out
+  const placed = d.items.map((x, i) => (said[i] === x ? i : said.findIndex((y, j) => y === x && d.items[j] !== y)));
   return <div className="game drill" {...keepInside} data-testid="drill-sequence">
     <Head kind="Put in order" task={d.task ?? "Tap the pieces in the right order"} />
     {!show && <>
-      <ol className="dr-seq-picked" aria-label="Your order">{picked.map((x, i) => <li key={x}><button type="button" className="dr-piece on" onClick={() => setPicked(picked.filter((y) => y !== x))} aria-label={`${i + 1}: ${x}. Tap to take it out`} lang={lang}>{x}</button></li>)}
+      <ol className="dr-seq-picked" aria-label="Your order">{picked.map((pi, i) => <li key={pi}><button type="button" className="dr-piece on" onClick={() => setPicked(picked.filter((y) => y !== pi))} aria-label={`${i + 1}: ${pool[pi]}. Tap to take it out`} lang={lang}>{pool[pi]}</button></li>)}
         {picked.length < d.items.length && <li className="dr-slot" aria-hidden="true">{picked.length + 1}</li>}</ol>
-      <div className="dr-pool">{pool.map((x, i) => <button key={x} type="button" className="dr-piece" disabled={picked.includes(x)} onClick={() => add(x)} lang={lang}><span className="mcq-key">{i + 1}</span>{x}</button>)}</div>
+      <div className="dr-pool">{pool.map((x, i) => <button key={i} type="button" className="dr-piece" disabled={picked.includes(i)} onClick={() => add(i)} lang={lang}><span className="mcq-key">{i + 1}</span>{x}</button>)}</div>
       {d.decoys.length > 0 && <p className="small muted">Some pieces don't belong. Leave them out.</p>}
       <div className="dr-row"><button type="button" className="btn primary grow" disabled={picked.length < d.items.length} onClick={check}>Check</button>{picked.length > 0 && <button type="button" className="btn" onClick={() => setPicked([])}>Start over</button>}</div>
       <p className="small muted dr-keys">Number keys pick · Backspace takes the last one back · Enter checks</p>
     </>}
     {show && <>
-      <ol className="dr-seq-right" lang={lang}>{d.items.map((x, i) => { const at = picked.indexOf(x); return <li key={x} className={at === i ? "ok" : at >= 0 ? "moved" : "missing"}>{x}{at >= 0 && at !== i ? <small> (you put it {at + 1}.)</small> : at < 0 && miss !== null ? <small> (left out)</small> : null}</li>; })}</ol>
-      {picked.filter((x) => d.decoys.includes(x)).map((x) => <p key={x} className="small dr-decoy"><del>{x}</del> doesn't belong here.</p>)}
+      <ol className="dr-seq-right" lang={lang}>{d.items.map((x, i) => { const at = placed[i]; return <li key={i} className={at === i ? "ok" : at >= 0 ? "moved" : "missing"}>{x}{at >= 0 && at !== i ? <small> (you put it {at + 1}.)</small> : at < 0 && miss !== null ? <small> (left out)</small> : null}</li>; })}</ol>
+      {said.map((x, i) => (d.decoys.includes(x) && !d.items.includes(x) ? <p key={i} className="small dr-decoy"><del>{x}</del> doesn't belong here.</p> : null))}
       {miss !== null && <Score grade={gradeFrom(miss, Math.max(1, d.items.length - 1))} />}
       {d.why && <p className="dr-why">{d.why}</p>}
     </>}

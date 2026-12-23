@@ -1835,3 +1835,32 @@ summary.set-found { outline-offset: -3px; }
 @media (max-width: 480px) { .rt-tiles { grid-template-columns: 1fr 1fr; } .rt-bar button { padding: 0 9px; font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { .rd-top { transition: none; } }
 [data-effects=off] .rt-stage { background: none; }
+
+/* ---- zz-v27.css */
+/* ---- 2.7 ---- */
+/* Today: where a deck that is played in order stands in its levels. One part per level, as wide as its share of the deck. */
+.level-strip { display: block; width: 100%; text-align: left; background: var(--panel, transparent); border: 1px solid var(--line); border-radius: var(--radius, 6px); padding: 10px 12px; margin: 10px 0; color: inherit; font: inherit; cursor: pointer; }
+.level-strip:focus-visible { outline: 2px solid var(--yuzu); outline-offset: 2px; }
+.level-strip .ls-head { display: flex; align-items: baseline; gap: 8px; }
+.level-strip .ls-head .door-k { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.level-strip .ls-track { display: flex; gap: 3px; margin-top: 8px; }
+.level-strip .ls { flex: 1 1 0; min-width: 22px; display: flex; flex-direction: column; gap: 3px; }
+.level-strip .ls-bar { display: block; height: 8px; background: var(--line-soft); overflow: hidden; }
+.level-strip .ls-bar > i { display: block; height: 100%; background: var(--muted); }
+.level-strip .ls.cur .ls-bar { background: var(--line); }
+.level-strip .ls.cur .ls-bar > i, .level-strip .ls.full .ls-bar > i { background: var(--yuzu); }
+.level-strip .ls em { font-style: normal; color: var(--muted); letter-spacing: .04em; }
+.level-strip .ls.cur em { color: inherit; font-weight: 600; }
+.level-table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; }
+.level-table th, .level-table td { text-align: right; padding: 7px 6px; border-bottom: 1px solid var(--line-soft); font-weight: 400; }
+.level-table th:first-child { text-align: left; font-weight: 600; }
+.level-table thead th { color: var(--muted); font-size: .85em; font-weight: 400; }
+.level-table tr.cur th, .level-table tr.cur td { background: color-mix(in srgb, var(--yuzu) 14%, transparent); }
+@media (forced-colors: active) { .level-strip .ls-bar { border: 1px solid CanvasText; } .level-strip .ls-bar > i { background: Highlight; } }
+/* The letters the keyboard lacks, under an answer box. Big enough for a thumb; they never take the focus from the box. */
+.char-keys-anchor { display: contents; }
+.char-keys { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+.char-key { min-width: 44px; min-height: 40px; padding: 4px 10px; font: inherit; font-size: 18px; line-height: 1; color: inherit; background: var(--panel, transparent); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; touch-action: manipulation; }
+.char-key:active { background: var(--line-soft); }
+.char-key.shift { color: var(--muted); }
+.char-key.shift.on { color: inherit; border-color: var(--yuzu); box-shadow: inset 0 0 0 1px var(--yuzu); }

@@ -32,13 +32,14 @@ import { SayIt, canRecord } from "./SayIt";
 import { sfx } from "./sfx";
 import { SKIN_CSS, isShortCard } from "./cardskin";
 import { artFor, deckTheme, THEME_COLORS, THEME_CSS } from "./subjectart";
-import { wireSounds, playSounds, stopSounds, cardSounds, whenSoundsDone } from "./sound";
+import { wireSounds, playSounds, replaySounds, stopSounds, cardSounds, whenSoundsDone } from "./sound";
 import { insertApart } from "../lib/drill";
 import { findPayloads, KNOWN, DRILL_KINDS, type Payload } from "../lib/engine/payload";
 import { acceptFor } from "../lib/accept";
 import { applyFlags, flagsToSet, faceFor } from "../lib/engine/flags";
 import type { EngineResult } from "./Engines";
 import { timeToPaint } from "../lib/perfmon";
+import { CharKeys } from "./CharKeys";
 import { levelsOf, levelBarAt } from "../lib/levels";
 import { History, type Step } from "./History";
 import { aiCheckOn, askAi, aiLine, type AiResult } from "../lib/aicheck";
@@ -525,7 +526,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
       if (e.key === "h" && !showAnswer) setHint(true);
       if (e.key === "l" && (showAnswer || readOnce) && canRead) readLine(); // 2.4: also a page that is read once (it has no answer side to wait for)
       if (e.key === "d") setDrawing((d) => !d);
-      if (e.key === "r") playSounds(cardSounds(document.querySelector(".study .paper .card-host")?.shadowRoot)); // the card itself, not one opened in the list of past cards
+      if (e.key === "r") replaySounds(cardSounds(document.querySelector(".study .paper .card-host")?.shadowRoot)); // the card itself, not one opened in the list of past cards
       if (e.key === "z" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); undo(); }
       if ((e.key === "u" || e.key === "Backspace") && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); undo(); } // back to the last card
       if ((e.key === "s" || e.key === "a") && !e.ctrlKey && !e.metaKey && !e.altKey && lang) { // the card's sentences, one at a time: S the next, A the same again (slower)
@@ -776,7 +777,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
     const drillSay = !showAnswer ? document.querySelector<HTMLElement>(".study .paper .game:not(.done) .yz-say") : null;
     if (drillSay) { drillSay.click(); return; }
     const sounds = cardSounds(document.querySelector(".study .paper .card-host")?.shadowRoot);
-    if (sounds.length) { playSounds(sounds); return; }
+    if (sounds.length) { replaySounds(sounds); return; }
     if (canRead && lineToSay && (showAnswer || readOnce || ((listenMode || dictation) && !showAnswer))) { readLine(); return; }
     flash(showAnswer || readOnce ? "Nothing to hear on this card" : "The sound comes with the answer");
   }
@@ -1278,7 +1279,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
               : <p className="small muted" style={{ margin: "8px 0 0" }}>{selfGrade ? (mcqRight ? "Correct." : "Not this one.") : mcqRight ? "Correct — Good is suggested." : "Not this one — Again is suggested."}</p>)}
           </div>}
           {(mcq || order || pairs) && showAnswer && rendered.mcqTail && <CardView html={rendered.mcqTail} css={rendered.css} dark={dark} side="back" quiet deck={card.source} />}
-          {typing && !showAnswer && <div style={{ marginTop: 12 }} onClick={(e) => e.stopPropagation()}><input className="typeans" aria-label={dictation ? "What you heard" : "Your answer"} autoFocus={typeof matchMedia === "function" && matchMedia("(pointer: fine)").matches} placeholder={dictation ? "Type what you hear, then Enter" : "Type the answer, then Enter"} value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="none" autoCorrect="off" /></div>}
+          {typing && !showAnswer && <div style={{ marginTop: 12 }} onClick={(e) => e.stopPropagation()}><input className="typeans" aria-label={dictation ? "What you heard" : "Your answer"} autoFocus={typeof matchMedia === "function" && matchMedia("(pointer: fine)").matches} placeholder={dictation ? "Type what you hear, then Enter" : "Type the answer, then Enter"} value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="none" autoCorrect="off" /><CharKeys lang={lang} from="parent" /></div>}
           {!showAnswer && hint && hintText && <div className="hint-line" onClick={(e) => e.stopPropagation()}>{hintText}</div>}
           {showAnswer && (hookOpen || hookText) && (
             <div className="hook" onClick={(e) => e.stopPropagation()}>

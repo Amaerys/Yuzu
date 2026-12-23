@@ -1,6 +1,6 @@
 // Hold a word on a card (Mephisto's pattern): the word under the finger, with ways to look it up, find it in your own
 // cards, copy, share, or hand it to the phone's own selection toolbar. Works inside the card's shadow root.
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { store } from "../lib/store";
 import { ActionSheet, snackbar } from "./kit";
 import { verbForms } from "../lib/forms";
@@ -61,7 +61,10 @@ const looksGerman = (s: string) => /[äöüß]/i.test(s) || /\b(der|die|das|und|
 
 export function WordSheet({ hit, deckPath, noteId, onClose, onSearch, onMenu }: { hit: WordHit; deckPath: string; noteId?: string; onClose: () => void; onSearch?: (q: string) => void; onMenu: () => void }) {
   const w = hit.word; const lower = w.toLowerCase();
-  const n = useMemo(() => { let c = 0; for (const note of store.notes.values()) if (note.id !== noteId && store.searchText(note).includes(lower)) c++; return c; }, [lower, noteId]);
+  // 2.7: counted with the Library's own search (every field), so the number is what the button then shows. It used to look at
+  // titles and tags only and said "Not in any other card" for a word that the Library found in a hundred.
+  const [n, setN] = useState<number | null>(null);
+  useEffect(() => { const cancel = { cancelled: false }; setN(null); void store.searchNotes(w, cancel).then((hits) => { if (!hits || cancel.cancelled) return; setN(hits.size - (noteId && hits.has(noteId) ? 1 : 0)); }).catch(() => { if (!cancel.cancelled) setN(0); }); return () => { cancel.cancelled = true; }; }, [lower, noteId]);
   const german = /^Language|German|Deutsch/i.test(deckPath) || looksGerman(hit.sentence);
   // What your own vocab cards say it means (any language deck; German-looking text elsewhere too)
   const mean = useMemo(() => (german || store.langFor(deckPath) ? store.meaningOf(w, deckPath, noteId)[0] : undefined), [w, deckPath, noteId]);
@@ -74,7 +77,7 @@ export function WordSheet({ hit, deckPath, noteId, onClose, onSearch, onMenu }: 
   };
   return (
     <ActionSheet title={mean ? `${mean.word} — ${mean.meaning}` : w} sub={[mean ? `from your card in ${mean.deck.split("::").slice(-2).join(" › ")}` : "", vf?.forms.length ? `Forms: ${vf.forms.join(" · ")}` : "", quote].filter(Boolean).join(" · ") || undefined} onClose={onClose} items={[
-      { label: n ? `In ${n.toLocaleString()} other card${n === 1 ? "" : "s"}` : "Not in any other card", hint: n ? "Library" : undefined, disabled: !n || !onSearch, onClick: () => onSearch?.(w) },
+      { label: n === null ? "Looking in your other cards…" : n ? `In ${n.toLocaleString()} other card${n === 1 ? "" : "s"}` : "Not in any other card", hint: n ? "Library" : undefined, disabled: !n || !onSearch, onClick: () => onSearch?.(w) },
       german ? { label: "Translate", hint: "Google Translate", onClick: () => open(`https://translate.google.com/?sl=de&tl=en&text=${encodeURIComponent(w)}&op=translate`) }
              : { label: "Define", hint: "Google", onClick: () => open(`https://www.google.com/search?q=define+${encodeURIComponent(w)}`) },
       vf && { label: `All forms of ${vf.inf}`, hint: "Wiktionary table", onClick: () => open(`https://de.wiktionary.org/wiki/Flexion:${encodeURIComponent(vf.inf)}`) },

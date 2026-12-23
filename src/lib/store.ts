@@ -1,6 +1,7 @@
 // In-memory collection + persistence + derived views (category tree, study queue, stats).
 import { holdReloads, whenIdle, isBusy } from "./busywork";
 import type { Card, CardState, Note, Notetype, Rating, Review } from "./model";
+import { LEVELS, levelsOf, type Level } from "./levels";
 import * as rawDb from "./db";
 import { rate, replay, retrievability, DEFAULT_CONFIG, type SchedulerConfig, DAY, toFsrs6, setActiveWeights } from "../scheduler/fsrs";
 import { fitChecked, fitEvidence, AUTO_GATE, MANUAL_MIN, calibration as calib, type CheckedFit } from "../scheduler/optimize";
@@ -343,6 +344,9 @@ export function ownerMoveOnce(owner: string, done: boolean): { owner: string; mo
 export function ownerBackOnce(owner: string, done: boolean): { owner: string; moved: boolean } {
   return !done && /^yuzu-cards$/i.test(owner) ? { owner: "Amaerys", moved: true } : { owner, moved: false };
 }
+/** 2.7: where a deck that is played in order stands in its levels (store.levelProgress). */
+export interface LevelProgress { deck: string; title: string; lang: string | null; /** the level of the next line not started yet */ current: Level; /** that line, 1-based */ line: number; lines: number; started: number; finished: boolean; levels: { level: Level; lines: number; started: number; settled: number }[] }
+
 export class Store {
   notetypes = new RevMap<string, Notetype>();
   /** Bumped when notes or cards are added, removed, edited (notes: fields or tags) or moved (cards: deck, note) — not on
@@ -691,7 +695,7 @@ export class Store {
       week: { start: (days as any[])[0].date, end: (days as any[])[6].date, done, target, need: Math.max(0, target - done), days: days as any },
       next: due && this.settings.citrusPlans ? { title: `Yuzu: ${due.toLocaleString()} cards`, minutes: needMin } : null,
       asks: this.settings.citrusPlans ? asks : [], pending,
-      extra: { due, minutesNeeded: needMin, overdue: this.overdueCount(), newPerDay: this.settings.newPerDay, noLimits: this.settings.newPerDay >= Store.NO_LIMIT, goal: this.settings.dailyGoal, reviewedToday: todayRevs.length, totalCards: this.cards.size, streak, knownNow: Math.round(this.knowledgeNow(now).known), retention30: all ? Math.round((ok / all) * 100) : null, cards: this.cards.size, rota: Object.keys(this.rota).sort().slice(-1)[0] ?? null, exams: (this.settings.deadlines ?? []).filter((d) => d.date >= today).map((d) => { const e = this.examStatus(d, now); return { name: d.name, date: d.date, daysLeft: e.daysLeft, needNewPerDay: e.needPerDay, covered: Math.round(e.coverage * 100), predictedRecall: e.predicted === null ? null : Math.round(e.predicted * 100), onTrack: e.onTrack }; }) },
+      extra: { due, minutesNeeded: needMin, overdue: this.overdueCount(), newPerDay: this.settings.newPerDay, noLimits: this.settings.newPerDay >= Store.NO_LIMIT, goal: this.settings.dailyGoal, reviewedToday: todayRevs.length, totalCards: this.cards.size, streak, knownNow: Math.round(this.knowledgeNow(now).known), retention30: all ? Math.round((ok / all) * 100) : null, cards: this.cards.size, rota: Object.keys(this.rota).sort().slice(-1)[0] ?? null, levels: this.levelProgress().map((p) => ({ deck: p.deck, title: p.title, lang: p.lang, current: p.current, line: p.line, lines: p.lines, started: p.started, finished: p.finished, levels: p.levels })), months: this.monthTotals(), exams: (this.settings.deadlines ?? []).filter((d) => d.date >= today).map((d) => { const e = this.examStatus(d, now); return { name: d.name, date: d.date, daysLeft: e.daysLeft, needNewPerDay: e.needPerDay, covered: Math.round(e.coverage * 100), predictedRecall: e.predicted === null ? null : Math.round(e.predicted * 100), onTrack: e.onTrack }; }) },
     };
   }
   /**
@@ -3729,8 +3733,9 @@ export class Store {
   }
   /** Cards to practise without touching the schedule: the shakiest seen ones, new ones to preview (in the deck's order),
    *  a random mix, or the whole deck (in line order for an ordered deck, else shuffled). Paused cards are left out. */
-  practiceCards(path: string, kind: "weakest" | "new" | "random" | "all", n = 30, view: View = "decks", now = Date.now()): Card[] {
+  practiceCards(path: string, kind: "weakest" | "new" | "random" | "all" | "missed", n = 30, view: View = "decks", now = Date.now()): Card[] {
     const all = this.cardsIn(path, view).filter((c) => !c.suspended);
+    if (kind === "missed") { const ids = new Set(this.missedToday(now).map((c) => c.id)); return all.filter((c) => ids.has(c.id)).slice(0, 200); } // 2.7: today's misses once more, dates untouched
     const shuffle = (l: Card[]) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const ordered = !!this.optsFor(path).opts.ordered; const line = (a: Card, b: Card) => compareLines(this.notes.get(a.nid), this.notes.get(b.nid)) || a.ord - b.ord;
     if (kind === "weakest") return all.filter((c) => c.state !== "new").map((c) => [c, retrievability(Math.max(0, now - c.lastReview) / DAY, c.stability)] as const).sort((a, b) => a[1] - b[1]).slice(0, n).map((x) => x[0]);
@@ -3738,6 +3743,41 @@ export class Store {
     if (kind === "random") return shuffle(all).slice(0, n);
     return ordered ? all.sort(line) : shuffle(all);
   }
+  /** 2.7: how far each deck that is played in order has come in its levels (A1 … C2): per level its lines, the lines started
+   *  (any card of the line seen) and the lines that have settled (a card in review whose memory holds three weeks or more).
+   *  Shown on Today and Progress and written into the status file for the other apps. One pass over the deck's cards, kept
+   *  until a review or a change to the decks. Decks with fewer than two levels are left out. */
+  levelProgress(): LevelProgress[] {
+    const roots = Object.entries(this.settings.deckOpts ?? {}).filter(([p, o]) => !!o && o.playInOrder === true && this.playRoot(p) === p).map(([p]) => p).sort();
+    const sig = `${this.structureVersion}|${this.pauseVersion}|${this.reviews.length}|${roots.join("\u0001")}`;
+    if (this.levelMemo && this.levelMemo.sig === sig) return this.levelMemo.out;
+    const out: LevelProgress[] = [];
+    for (const root of roots) {
+      const order = this.lineOrder(root); if (order.nids.length < 2) continue;
+      const m = levelsOf(order, (id) => this.notes.get(id)); if (!m) continue;
+      const started = new Set<string>(), settled = new Set<string>();
+      for (const c of this.cardsIn(root, "decks")) { if (c.state === "new") continue; started.add(c.nid); if (c.state === "review" && c.stability >= 21) settled.add(c.nid); }
+      const per = m.present.map((l) => ({ level: LEVELS[l], lines: m.counts[l], started: 0, settled: 0 })); const slot = new Map(m.present.map((l, i) => [l, i]));
+      let next: number | null = null;
+      for (let i = 0; i < order.nids.length; i++) { const id = order.nids[i]; const row = per[slot.get(m.at[i])!]; if (started.has(id)) { row.started++; if (settled.has(id)) row.settled++; } else if (next === null) next = i; }
+      const seen = per.reduce((a, r) => a + r.started, 0);
+      out.push({ deck: root, title: root.split("::").pop() ?? root, lang: this.langFor(root) ?? null, current: next === null ? per[per.length - 1].level : LEVELS[m.at[next]], line: next === null ? order.nids.length : next + 1, lines: order.nids.length, started: seen, finished: next === null, levels: per });
+    }
+    this.levelMemo = { sig, out }; return out;
+  }
+  private levelMemo: { sig: string; out: LevelProgress[] } | null = null;
+  /** 2.7: reviews and minutes per month, the last 14 months, for the year page of the hub ("YYYY-MM" in local time). Kept until a review is added. */
+  monthTotals(): Record<string, { minutes: number; reviews: number }> {
+    if (this.monthMemo && this.monthMemo.n === this.reviews.length) return this.monthMemo.out;
+    const from = new Date(); from.setDate(1); from.setHours(0, 0, 0, 0); from.setMonth(from.getMonth() - 13); const t0 = from.getTime();
+    const acc = new Map<string, { ms: number; reviews: number }>(); let key = "", lo = 0, hi = 0, cur: { ms: number; reviews: number } | null = null;
+    for (const r of this.reviews) { if (r.ts < t0) continue;
+      if (r.ts < lo || r.ts >= hi) { const d = new Date(r.ts); key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; lo = new Date(d.getFullYear(), d.getMonth(), 1).getTime(); hi = new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime(); cur = acc.get(key) ?? acc.set(key, { ms: 0, reviews: 0 }).get(key)!; }
+      cur!.reviews++; cur!.ms += Math.min(r.durationMs ?? 0, 120000); }
+    const out: Record<string, { minutes: number; reviews: number }> = {}; for (const k of [...acc.keys()].sort()) { const v = acc.get(k)!; out[k] = { minutes: Math.round(v.ms / 60000), reviews: v.reviews }; }
+    this.monthMemo = { n: this.reviews.length, out }; return out;
+  }
+  private monthMemo: { n: number; out: Record<string, { minutes: number; reviews: number }> } | null = null;
   /** Where a deck is in its order: lines started (any card of the note seen) and the next new line. */
   lineProgress(root: string): { started: number; total: number; next: number | null } {
     const o = this.lineOrder(root); const started = new Set<string>(); const fresh = new Set<string>();

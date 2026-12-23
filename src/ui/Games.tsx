@@ -44,21 +44,22 @@ export function OrderGame({ answers, decoys, seed, done, onDone }: { answers: st
 /** Match the pairs: tap one tile on each side. A wrong pair shakes and counts as a miss; the card is right with no misses. */
 export function MatchGame({ pairs, seed, done, onDone }: { pairs: Pair[]; seed: string; done: boolean; onDone: (right: boolean) => void }) {
   const L = useMemo(() => shuffled(pairs.map((p, i) => ({ t: p.left, i })), seed + ":l"), [seed]); const R = useMemo(() => shuffled(pairs.map((p, i) => ({ t: p.right, i })), seed + ":r"), [seed]);
-  const [a, setA] = useState<number | null>(null); const [b, setB] = useState<number | null>(null); const [ok, setOk] = useState<number[]>([]); const [miss, setMiss] = useState(0); const [bad, setBad] = useState<[number, number] | null>(null);
-  useEffect(() => { setA(null); setB(null); setOk([]); setMiss(0); setBad(null); }, [seed]);
+  const [a, setA] = useState<number | null>(null); const [b, setB] = useState<number | null>(null); const [ok, setOk] = useState<number[]>([]); const [okR, setOkR] = useState<number[]>([]); const [miss, setMiss] = useState(0); const [bad, setBad] = useState<[number, number] | null>(null);
+  useEffect(() => { setA(null); setB(null); setOk([]); setOkR([]); setMiss(0); setBad(null); }, [seed]);
   const finished = useRef(false); useEffect(() => { finished.current = false; }, [seed]);
   function tryPair(l: number | null, r: number | null) {
     if (l === null || r === null) return;
-    if (l === r) { const next = [...ok, l]; setOk(next); setA(null); setB(null); if (next.length === pairs.length && !finished.current) { finished.current = true; setTimeout(() => onDone(miss === 0), 350); } }
+    // 2.7: two pairs can share a text on one side ("sie" twice): either tile of that text goes with either partner. `ok` holds the left tiles used, `okR` the right ones.
+    if (l === r || pairs[l].left === pairs[r].left || pairs[l].right === pairs[r].right) { const next = [...ok, l]; setOk(next); setOkR([...okR, r]); setA(null); setB(null); if (next.length === pairs.length && !finished.current) { finished.current = true; setTimeout(() => onDone(miss === 0), 350); } }
     else { setMiss((m) => m + 1); setBad([l, r]); setTimeout(() => { setBad(null); setA(null); setB(null); }, 450); }
   }
-  const pick = (side: "l" | "r", i: number) => { if (done || bad || ok.includes(i)) return; if (side === "l") { setA(i); tryPair(i, b); } else { setB(i); tryPair(a, i); } };
-  const cls = (side: "l" | "r", i: number) => "tile pair" + (done || ok.includes(i) ? " matched" : "") + ((side === "l" ? a : b) === i ? " on" : "") + (bad && bad[side === "l" ? 0 : 1] === i ? " bad" : "");
+  const pick = (side: "l" | "r", i: number) => { if (done || bad || (side === "l" ? ok : okR).includes(i)) return; if (side === "l") { setA(i); tryPair(i, b); } else { setB(i); tryPair(a, i); } };
+  const cls = (side: "l" | "r", i: number) => "tile pair" + (done || (side === "l" ? ok : okR).includes(i) ? " matched" : "") + ((side === "l" ? a : b) === i ? " on" : "") + (bad && bad[side === "l" ? 0 : 1] === i ? " bad" : "");
   return (
     <div className={"game match-game" + (done ? " done" : "")} data-testid="match-game" onClick={(e) => e.stopPropagation()}>
       {!done ? <div className="mg-cols">
         <div className="mg-col" role="group" aria-label="Left side">{L.map((x) => <button key={x.i} className={cls("l", x.i)} disabled={ok.includes(x.i)} onClick={() => pick("l", x.i)} data-pair={x.i}>{x.t}</button>)}</div>
-        <div className="mg-col" role="group" aria-label="Right side">{R.map((x) => <button key={x.i} className={cls("r", x.i)} disabled={ok.includes(x.i)} onClick={() => pick("r", x.i)} data-pair={x.i}>{x.t}</button>)}</div>
+        <div className="mg-col" role="group" aria-label="Right side">{R.map((x) => <button key={x.i} className={cls("r", x.i)} disabled={okR.includes(x.i)} onClick={() => pick("r", x.i)} data-pair={x.i}>{x.t}</button>)}</div>
       </div> : <div className="mg-list" data-testid="match-answer">{pairs.map((p, i) => <div key={i} className="mg-pair"><span>{p.left}</span><span className="mg-eq">=</span><span>{p.right}</span></div>)}</div>}
       {!done && <p className="small muted mg-tip">{miss ? `${miss} miss${miss > 1 ? "es" : ""}` : "Tap one on each side"}</p>}
       {done && <p className="small muted">{ok.length < pairs.length ? "You flipped the card before matching them all." : miss ? `${miss} miss${miss > 1 ? "es" : ""} on the way.` : "All matched, no misses."}</p>}
@@ -90,7 +91,7 @@ export function Blitz({ path, name, seconds = 60, onClose }: { path: string; nam
   const keyRef = useRef<(e: KeyboardEvent) => void>(() => {});
   keyRef.current = (e) => { if (e.key === "Escape") { onClose(); return; } if (/^[1-9]$/.test(e.key)) { e.preventDefault(); pick(Number(e.key) - 1); } if (opts.length === 2 && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); pick(e.key === "ArrowLeft" ? 0 : 1); } };
   useEffect(() => { const h = (e: KeyboardEvent) => keyRef.current(e); window.addEventListener("keydown", h, true); return () => window.removeEventListener("keydown", h, true); }, []);
-  const dark = document.documentElement.dataset.mode !== "light";
+  const dark = !!store.settings.nightCards; // 2.7: as the study screen does (it read a flag nothing sets, so a timed round always drew night cards)
   return (
     <div className="blitz" data-testid="blitz" role="dialog" aria-label={`Timed round, ${name}`}>
       <div className="blitz-top">
