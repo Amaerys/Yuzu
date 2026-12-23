@@ -48,7 +48,7 @@ export function Shelf({ shelves, places, onOpen, head, children }: { shelves: { 
   const tile = (it: Item) => { const st = statusOf(it, places); const many = it.parts.length > 1; const listed = parts === it.id;
     return (<div key={it.id} className={"rt-tile" + (listed ? " listed" : "") + (st.pct >= 100 ? " done" : "")}>
       <button className="rt-tile-open" onClick={() => onOpen(it)}><span className="rt-tile-top">{it.level && <span className={"rt-lv l-" + it.level}>{it.level}</span>}<span className="small muted">{st.pct >= 100 ? "✓ read" : [many ? `${it.parts.length} parts` : "", it.minutes ? time(it.minutes) : ""].filter(Boolean).join(" · ")}</span></span>
-        <b lang="de">{it.title}</b>{(it.en || it.note) && <span className="small muted rt-tile-sub">{it.en ?? it.note}</span>}{st.pct > 0 && st.pct < 100 && <span className="rd-bar"><i style={{ width: st.pct + "%" }} /></span>}</button>
+        <b lang="de">{it.title}</b>{(it.en || it.note) && <span className="small muted rt-tile-sub">{it.lib?.author ? it.note : it.en ?? it.note}</span>}{st.pct > 0 && st.pct < 100 && <span className="rd-bar"><i style={{ width: st.pct + "%" }} /></span>}</button>
       {many && <button className="rt-tile-parts" aria-expanded={listed} onClick={() => setParts(listed ? null : it.id)}>{listed ? "Close the list" : `All ${it.parts.length} parts`}</button>}
       {listed && <ol className="rt-parts">{it.parts.map((p, i) => <li key={i}><button lang="de" onClick={() => onOpen(it, i)}>{(places[doneKey(it.id, i)]?.pct ?? 0) >= 97 ? "✓ " : ""}{p.title}</button></li>)}</ol>}
     </div>); };

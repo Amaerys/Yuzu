@@ -1,0 +1,86 @@
+title: Teil 1
+title_en: Part 1
+level: B2
+kind: classic
+series: Die Geschichte von dem Gespensterschiff
+series_en: The Tale of the Ghost Ship
+part: 1
+author: Wilhelm Hauff
+year: 1825
+pack: klassik
+source: Aus dem Märchen-Almanach auf das Jahr 1826. Vollständiger Text, Rechtschreibung modernisiert.
+intro: Two shipwrecked men climb aboard a silent ship. The crew is dead, until night falls.
+---
+Mein Vater hatte einen kleinen Laden in Balsora; er war weder arm noch reich und einer von jenen Leuten, die nicht gerne etwas wagen, aus Furcht, das Wenige zu verlieren, das sie haben. || My father had a small shop in Balsora; he was neither poor nor rich, and one of those people who do not like to venture anything, for fear of losing the little they have.
+Er erzog mich schlicht und recht und brachte es bald so weit, dass ich ihm an die Hand gehen konnte. || He brought me up plainly and honestly, and soon got me so far that I could lend him a hand.
+Gerade als ich achtzehn Jahre alt war, als er die erste größere Spekulation machte, starb er, wahrscheinlich aus Gram, tausend Goldstücke dem Meere anvertraut zu haben. || Just when I was eighteen years old, when he was making his first larger speculation, he died, probably of grief at having entrusted a thousand gold pieces to the sea.
+Ich musste ihn bald nachher wegen seines Todes glücklich preisen, denn wenige Wochen hernach lief die Nachricht ein, dass das Schiff, dem mein Vater seine Güter mitgegeben hatte, versunken sei. || Soon afterwards I had to count him fortunate in his death, for a few weeks later the news came in that the ship to which my father had given his goods had gone down.
+Meinen jugendlichen Mut konnte aber dieser Unfall nicht beugen. || But this misfortune could not bend my youthful courage.
+
+Ich machte alles vollends zu Geld, was mein Vater hinterlassen hatte, und zog aus, um in der Fremde mein Glück zu probieren, nur von einem alten Diener meines Vaters begleitet. || I turned everything my father had left entirely into money and set out to try my luck in foreign parts, accompanied only by an old servant of my father’s.
+
+Im Hafen von Balsora schifften wir uns mit günstigem Winde ein. || In the harbour of Balsora we embarked with a favourable wind.
+Das Schiff, auf dem ich mich eingemietet hatte, war nach Indien bestimmt. || The ship on which I had taken my passage was bound for India.
+Wir waren schon fünfzehn Tage auf der gewöhnlichen Straße gefahren, als uns der Kapitän einen Sturm verkündete. || We had already been sailing for fifteen days on the usual route when the captain announced a storm to us.
+Er machte ein bedenkliches Gesicht, denn es schien, er kenne in dieser Gegend das Fahrwasser nicht genug, um einem Sturm mit Ruhe begegnen zu können. || He made a worried face, for it seemed that he did not know the waters in this region well enough to be able to meet a storm with calm.
+Er ließ alle Segel einziehen, und wir trieben ganz langsam hin. || He had all the sails taken in, and we drifted along quite slowly.
+Die Nacht war angebrochen, war hell und kalt, und der Kapitän glaubte schon, sich in den Anzeichen des Sturmes getäuscht zu haben. || Night had fallen, it was bright and cold, and the captain already believed that he had been mistaken in the signs of the storm.
+Auf einmal schwebte ein Schiff, das wir vorher nicht gesehen hatten, dicht an dem unsrigen vorbei. || All at once a ship which we had not seen before glided past, close beside ours.
+
+Wildes Jauchzen und Geschrei erscholl aus dem Verdeck herüber, worüber ich mich zu dieser angstvollen Stunde vor einem Sturm nicht wenig wunderte. || Wild cheering and shouting rang across from its deck, at which, in this anxious hour before a storm, I wondered not a little.
+Aber der Kapitän an meiner Seite wurde blass wie der Tod. || But the captain at my side turned as pale as death.
+„Mein Schiff ist verloren“, rief er, „dort segelt der Tod!“ || “My ship is lost,” he cried, “there sails Death!”
+
+Ehe ich ihn noch über diesen sonderbaren Ausruf befragen konnte, stürzten schon heulend und schreiend die Matrosen herein. || Before I could even question him about this strange exclamation, the sailors came rushing in, howling and screaming.
+„Habt ihr ihn gesehen?“ schrien sie. || “Have you seen him?” they screamed.
+„Jetzt ist’s mit uns vorbei!“ || “Now it’s all over with us!”
+
+Der Kapitän aber ließ Trostsprüche aus dem Koran vorlesen und setzte sich selbst ans Steuerruder. || But the captain had words of comfort read aloud from the Koran and sat down at the helm himself.
+Aber vergebens! || But in vain!
+Zusehends brauste der Sturm auf, und ehe eine Stunde verging, krachte das Schiff und blieb sitzen. || The storm rose visibly, and before an hour had passed the ship gave a crack and stuck fast.
+Die Boote wurden ausgesetzt, und kaum hatten sich die letzten Matrosen gerettet, so versank das Schiff vor unseren Augen, und als ein Bettler fuhr ich in die See hinaus. || The boats were lowered, and scarcely had the last sailors saved themselves when the ship sank before our eyes, and as a beggar I went out into the open sea.
+Aber der Jammer hatte noch kein Ende. || But the misery was not yet at an end.
+Fürchterlicher tobte der Sturm; das Boot war nicht mehr zu regieren. || The storm raged more dreadfully; the boat could no longer be steered.
+Ich hatte meinen alten Diener fest umschlungen, und wir versprachen uns, nie voneinander zu weichen. || I had clasped my old servant tightly, and we promised each other never to part from one another.
+Endlich brach der Tag an. || At last the day broke.
+Aber mit dem ersten Anblick der Morgenröte fasste der Wind das Boot, in welchem wir saßen, und stürzte es um. || But with the first glimpse of the dawn the wind seized the boat in which we were sitting and overturned it.
+
+Ich habe keinen meiner Schiffsleute mehr gesehen. || I never saw any of my shipmates again.
+Der Sturz hatte mich betäubt; und als ich aufwachte, befand ich mich in den Armen meines alten treuen Dieners, der sich auf das umgeschlagene Boot gerettet und mich nachgezogen hatte. || The fall had stunned me; and when I awoke, I found myself in the arms of my faithful old servant, who had saved himself on the overturned boat and pulled me up after him.
+Der Sturm hatte sich gelegt. || The storm had died down.
+Von unserem Schiff war nichts mehr zu sehen, wohl aber entdeckten wir nicht weit von uns ein anderes Schiff, auf das die Wellen uns hintrieben. || Of our ship there was nothing more to be seen, but not far from us we did discover another ship, towards which the waves were driving us.
+Als wir näher hinzukamen, erkannte ich das Schiff als dasselbe, das in der Nacht an uns vorbeifuhr und welches den Kapitän so sehr in Schrecken gesetzt hatte. || When we came nearer, I recognised the ship as the same one that had gone past us in the night and had thrown the captain into such terror.
+Ich empfand ein sonderbares Grauen vor diesem Schiffe. || I felt a strange horror of this ship.
+Die Äußerung des Kapitäns, die sich so furchtbar bestätigt hatte, das öde Aussehen des Schiffes, auf dem sich, so nahe wir auch herankamen, so laut wir schrien, niemand zeigte, erschreckten mich. || The captain’s remark, which had been so dreadfully confirmed, the desolate look of the ship, on which, however near we came and however loudly we shouted, no one showed himself, frightened me.
+Doch es war unser einziges Rettungsmittel; darum priesen wir den Propheten, der uns so wundervoll erhalten hatte. || Yet it was our only means of rescue; therefore we praised the Prophet, who had preserved us so wonderfully.
+
+Am Vorderteil des Schiffes hing ein langes Tau herab. || From the bow of the ship a long rope hung down.
+Mit Händen und Füßen ruderten wir darauf zu, um es zu erfassen. || With hands and feet we paddled towards it in order to catch hold of it.
+Endlich glückte es. || At last we succeeded.
+Noch einmal erhob ich meine Stimme, aber immer blieb es still auf dem Schiff. || Once more I raised my voice, but still all remained silent on the ship.
+Da klimmten wir an dem Tau hinauf, ich als der Jüngste voran. || Then we climbed up the rope, I, as the younger, going first.
+Aber Entsetzen! || But horror!
+Welches Schauspiel stellte sich meinem Auge dar, als ich das Verdeck betrat! || What a spectacle presented itself to my eyes when I set foot on the deck!
+Der Boden war mit Blut gerötet, zwanzig bis dreißig Leichname in türkischen Kleidern lagen auf dem Boden, am mittleren Mastbaum stand ein Mann, reich gekleidet, den Säbel in der Hand, aber das Gesicht war blass und verzerrt, durch die Stirn ging ein großer Nagel, der ihn an den Mastbaum heftete, auch er war tot. || The floor was red with blood, twenty to thirty corpses in Turkish dress lay on the floor, at the middle mast stood a man, richly dressed, his sabre in his hand, but his face was pale and distorted, through his forehead went a great nail which fastened him to the mast, and he too was dead.
+
+Schrecken fesselte meine Schritte, ich wagte kaum zu atmen. || Terror fettered my steps, I scarcely dared to breathe.
+Endlich war auch mein Begleiter heraufgekommen. || At last my companion too had come up.
+Auch ihn überraschte der Anblick des Verdecks, das gar nichts Lebendiges, sondern nur so viele schreckliche Tote zeigte. || He too was taken aback by the sight of the deck, which showed nothing living at all, but only so many dreadful dead.
+Wir wagten es endlich, nachdem wir in der Seelenangst zum Propheten gefleht hatten, weiter vorzuschreiten. || At last, after we had implored the Prophet in the anguish of our souls, we ventured to go further forward.
+Bei jedem Schritte sahen wir uns um, ob nicht etwas Neues, noch Schrecklicheres sich darbiete; aber alles blieb, wie es war; weit und breit nichts Lebendiges als wir und das Weltmeer. || At every step we looked round to see whether something new, something still more dreadful, might present itself; but everything remained as it was; far and wide nothing living but ourselves and the ocean.
+Nicht einmal laut zu sprechen wagten wir, aus Furcht, der tote, am Mast angespießte Kapitano möchte seine starren Augen nach uns hindrehen oder einer der Getöteten möchte seinen Kopf umwenden. || We did not even dare to speak aloud, for fear that the dead Capitano spiked to the mast might turn his staring eyes towards us, or that one of the slain might turn his head.
+
+Endlich waren wir bis an eine Treppe gekommen, die in den Schiffsraum führte. || At last we had come as far as a stairway that led into the hold.
+Unwillkürlich machten wir dort halt und sahen einander an, denn keiner wagte es recht, seine Gedanken zu äußern. || Involuntarily we halted there and looked at each other, for neither quite dared to utter his thoughts.
+
+„O Herr“, sprach mein treuer Diener, „hier ist etwas Schreckliches geschehen. || “O master,” said my faithful servant, “something dreadful has happened here.
+Doch wenn auch das Schiff da unten voll Mörder steckt, so will ich mich ihnen doch lieber auf Gnade und Ungnade ergeben, als längere Zeit unter diesen Toten zubringen.“ || Yet even if the ship down there is full of murderers, I would still rather surrender to them at their mercy than spend any longer among these dead.”
+Ich dachte wie er; wir fassten uns ein Herz und stiegen voll Erwartung hinunter. || I thought as he did; we took heart and climbed down, full of expectation.
+Totenstille war aber auch hier, und nur unsere Schritte hallten auf der Treppe. || But here too there was a deathly silence, and only our steps echoed on the stairs.
+Wir standen an der Türe der Kajüte. || We stood at the door of the cabin.
+Ich legte mein Ohr an die Türe und lauschte; es war nichts zu hören. || I laid my ear against the door and listened; there was nothing to be heard.
+Ich machte auf. || I opened it.
+Das Gemach bot einen unordentlichen Anblick dar. || The room presented a disorderly sight.
+Kleider, Waffen und andere Geräte lagen untereinander. || Clothes, weapons and other gear lay all in a jumble.
+Nichts in Ordnung. || Nothing in order.
+Die Mannschaft oder wenigstens der Kapitano mussten vor kurzem gezechet haben; denn es lag alles noch umher. || The crew, or at least the Capitano, must have been carousing not long before; for everything was still lying about.

@@ -1,0 +1,23 @@
+title: Drei Wünsche
+title_en: Three wishes
+level: B2
+kind: classic
+series: Kannitverstan und andere Geschichten
+series_en: Kannitverstan and other stories
+part: 2
+author: Johann Peter Hebel
+year: 1811
+pack: klassik
+source: Schatzkästlein des rheinischen Hausfreundes und Kalender. Vollständige Texte, Rechtschreibung modernisiert.
+intro: Three friends wish, and the last one wins.
+---
+Diesmal ist aber die Frau Anna Fritze nicht dabei, auch riecht es nicht nach Rosenduft und Morgenrot, sondern nach Klingenberger und nach Kalbfleisch in einer sauren Brühe. || This time, however, Frau Anna Fritze is not of the party, nor does it smell of the scent of roses and the red of dawn, but of Klingenberg wine and of veal in a sour broth.
+Drei lustige Kameraden saßen beisammen zu Kehl im Lamm, und als sie das Saueressen verzehrt hatten und noch eine Flasche voll Klingenberger miteinander tranken, sprachen sie von allerlei und fingen zuletzt an zu wünschen. || Three merry comrades were sitting together at the Lamb in Kehl, and when they had eaten up the sour dish and were drinking another bottle of Klingenberg together, they spoke of all sorts of things and at last began to make wishes.
+Endlich wurden sie der Rede eins, es sollte jeder noch einen kernhaften Wunsch tun, und wer den größten Wunsch hervorbringe, der soll frei ausgehen an der Zeche. || Finally they agreed that each should make one more pithy wish, and whoever brought forth the greatest wish should go free of the bill.
+
+Da sprach der erste: „So wünsch’ ich dann, dass ich alle Festungsgräben von ganz Straßburg und Kehl voll feiner Nähnadeln hätte und zu jeder Nadel einen Schneider, und jeder Schneider müsste mir ein Jahr lang lauter Maltersäcke nähen, und wenn ich dann jeden Maltersack voll doppelte Dublonen hätte, so wollte ich zufrieden sein.“ || Then the first said: “Well then, I wish that I had all the fortress moats of the whole of Strasbourg and Kehl full of fine sewing needles, and for each needle a tailor, and each tailor had to sew me nothing but corn sacks for a year, and if I then had each corn sack full of double doubloons, I would be content.”
+
+Der zweite sagte: „So wollt’ ich denn, dass das ganze Straßburger Münster bis unter die Krone des Turmes hinauf voll Wechselbriefe vom feinsten Postpapier läge, so viel darin Platz haben, und wäre mir auf jedem Wechselbrief so viel Geld verschrieben, als in allen deinen Maltersäcken Platz hat, und ich hätt’s.“ || The second said: “Well then, I would like the whole of Strasbourg Minster, right up to below the crown of the tower, to be full of bills of exchange on the finest notepaper, as many as there is room for in it, and that on each bill of exchange as much money were made over to me as there is room for in all your corn sacks, and that I had it.”
+Der dritte sagte: „So wollt ich denn, dass ihr beide hättet, was ihr wünscht, und dass euch alsdann beide in Einer Nacht der Henker holte, und ich wär euer Erbe.“ || The third said: “Well then, I would like you both to have what you wish for, and that the hangman should then fetch you both in one and the same night, and that I were your heir.”
+
+Der dritte ging frei aus an der Zeche, und die zwei andern bezahlten. || The third went free of the bill, and the two others paid.

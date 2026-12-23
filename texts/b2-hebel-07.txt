@@ -1,0 +1,35 @@
+title: Der Barbierjunge von Segringen
+title_en: The barber's boy of Segringen
+level: B2
+kind: classic
+series: Kannitverstan und andere Geschichten
+series_en: Kannitverstan and other stories
+part: 7
+author: Johann Peter Hebel
+year: 1811
+pack: klassik
+source: Schatzkästlein des rheinischen Hausfreundes und Kalender. Vollständige Texte, Rechtschreibung modernisiert.
+intro: Shave the stranger without a cut and be rich. Cut him and die.
+---
+Man muss Gott nicht versuchen, aber auch die Menschen nicht. || One must not tempt God, but neither must one tempt people.
+Denn im vorigen Spätjahr kam in dem Wirtshause zu Segringen ein Fremder von der Armee an, der einen starken Bart hatte und fast wunderlich aussah, also dass ihm nicht recht zu trauen war. || For last autumn there arrived at the inn at Segringen a stranger from the army who had a heavy beard and looked almost odd, so that he was not quite to be trusted.
+Der sagt zum Wirt, eh’ er etwas zu essen und zu trinken fordert: „Habt Ihr keinen Barbier im Ort, der mich rasieren kann?“ || Before he calls for anything to eat and drink, he says to the innkeeper: “Have you no barber in the place who can shave me?”
+Der Wirt sagt Ja und holt den Barbierer. || The innkeeper says yes and fetches the barber.
+Zu dem sagt der Fremde: „Ihr sollt mir den Bart abnehmen, aber ich habe eine kitzliche Haut. || To him the stranger says: “You are to take off my beard, but I have a ticklish skin.
+Wenn Ihr mich nicht ins Gesicht schneidet, so bezahl’ ich Euch vier Kronentaler. || If you don’t cut my face, I’ll pay you four crown thalers.
+Wenn Ihr mich aber schneidet, so stech’ ich Euch tot. || But if you cut me, I’ll stab you dead.
+Ihr wäret nicht der erste.“ || You wouldn’t be the first.”
+
+Wie der erschrockene Mann das hörte (denn der fremde Herr machte ein Gesicht, als wenn es nicht vexiert wäre, und das spitzige, kalte Eisen lag auf dem Tisch), so springt er fort und schickt den Gesellen. || When the frightened man heard this (for the strange gentleman made a face as if it were no joke, and the sharp, cold steel lay on the table), he runs off and sends the journeyman.
+Zu dem sagt der Herr das nämliche. || To him the gentleman says the very same.
+Wie der Gesell das nämliche hört, springt er ebenfalls fort und schickt den Lehrjungen. || When the journeyman hears the very same, he likewise runs off and sends the apprentice.
+Der Lehrjunge lässt sich blenden von dem Geld und denkt: „Ich wag’s. || The apprentice lets himself be dazzled by the money and thinks: “I’ll risk it.
+Geratet es und ich schneide ihn nicht, so kann ich mir für vier Kronentaler einen neuen Rock auf die Kirchweihe kaufen und einen Schnepper. || If it turns out well and I don’t cut him, then for four crown thalers I can buy myself a new coat for the parish fair, and a lancet.
+Geratet’s nicht, so weiß ich, was ich tue“, und rasiert den Herrn. || If it doesn’t turn out well, I know what I’ll do,” and shaves the gentleman.
+Der Herr hält ruhig still, weiß nicht, in welcher entsetzlichen Todesgefahr er ist, und der verwegene Lehrjunge spaziert ihm auch ganz kaltblütig mit dem Messer im Gesicht und um die Nase herum, als wenn’s nur um einen Sechser oder im Fall eines Schnittes um ein Stücklein Zundel oder Fließpapier darauf zu tun wäre und nicht um vier Kronentaler und um ein Leben, und bringt ihm glücklich den Bart aus dem Gesicht ohne Schnitt und ohne Blut und dachte doch, als er fertig war: „Gottlob!“ || The gentleman keeps quite still, does not know in what terrible mortal danger he is, and the daring apprentice, too, strolls quite cold-bloodedly about his face and around his nose with the razor, as if it were only a matter of a six-kreuzer piece or, in case of a cut, of a little piece of tinder or blotting paper to put on it, and not of four crown thalers and a life, and safely gets the beard off his face without a cut and without blood, and yet thought, when he had finished: “Thank God!”
+
+Als aber der Herr aufgestanden war und sich im Spiegel beschaut und abgetrocknet hatte und gibt dem Jungen die vier Kronentaler, sagt er zu ihm: „Aber junger Mensch, wer hat dir den Mut gegeben, mich zu rasieren, so doch dein Herr und der Gesell sind fortgesprungen? || But when the gentleman had got up and had looked at himself in the mirror and dried himself, and gives the boy the four crown thalers, he says to him: “But young man, who gave you the courage to shave me, when your master and the journeyman ran away?
+Denn wenn du mich geschnitten hättest, so hätt’ ich dich erstochen.“ || For if you had cut me, I would have stabbed you.”
+Der Lehrjunge aber bedankte sich lächelnd für das schöne Stück Geld und sagte: „Gnädiger Herr, Ihr hättet mich nicht verstochen, sondern wenn Ihr gezuckt hättet und ich hätt’ Euch ins Gesicht geschnitten, so wär’ ich Euch zuvorgekommen, hätt’ Euch augenblicklich die Gurgel abgehauen und wäre auf- und davongesprungen.“ || But the apprentice thanked him with a smile for the handsome sum of money and said: “Gracious sir, you would not have stabbed me; no, if you had twitched and I had cut your face, I would have been quicker than you, would have cut your throat that instant and would have been up and away.”
+
+Als aber der fremde Herr das hörte und an die Gefahr dachte, in der er gesessen war, ward er erst blass vor Schrecken und Todesangst, schenkte dem Burschen noch einen Kronentaler extra und hat seitdem zu keinem Barbier mehr gesagt: „Ich steche dich tot, wenn du mich schneidest.“ || But when the strange gentleman heard this and thought of the danger in which he had sat, only then did he turn pale with terror and mortal fear, gave the lad one more crown thaler extra, and since then has never again said to any barber: “I’ll stab you dead if you cut me.”

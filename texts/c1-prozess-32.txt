@@ -1,0 +1,114 @@
+title: 7. Advokat · Fabrikant · Maler (9)
+title_en: 7. Lawyer · Manufacturer · Painter (9)
+level: C1
+kind: classic
+series: Der Prozess
+series_en: The Trial
+part: 32
+author: Franz Kafka
+year: 1925
+pack: prozess
+source: Erstausgabe, Verlag Die Schmiede, Berlin 1925. Vollständiger Text, Rechtschreibung modernisiert, lange Absätze geteilt.
+---
+Der Maler beobachtete die Wirkung, die seine Erklärung auf K. gemacht hatte und sagte dann mit einer gewissen Ängstlichkeit: „Fällt es Ihnen nicht auf, dass ich fast wie ein Jurist spreche? || The painter observed the effect his explanation had had on K. and then said with a certain anxiety: “Doesn’t it strike you that I talk almost like a jurist?
+Es ist der ununterbrochene Verkehr mit den Herren vom Gericht, der mich so beeinflusst. || It is the uninterrupted contact with the gentlemen of the court that influences me so.
+Ich habe natürlich viel Gewinn davon, aber der künstlerische Schwung geht zum großen Teil verloren.“ || Naturally I gain a great deal from it, but the artistic verve is for the most part lost.”
+„Wie sind Sie denn zum erstenmal mit den Richtern in Verbindung gekommen?“ fragte K., er wollte zuerst das Vertrauen des Malers gewinnen, bevor er ihn geradezu in seine Dienste nahm. || “How did you first come into contact with the judges, then?” asked K.; he wanted to win the painter’s confidence first, before he took him outright into his service.
+„Das war sehr einfach,“ sagte der Maler, „ich habe diese Verbindung geerbt. || “That was very simple,” said the painter, “I inherited this connection.
+Schon mein Vater war Gerichtsmaler. || My father before me was a painter to the court.
+Es ist das eine Stellung, die sich immer vererbt. || It is a position that is always handed down.
+Man kann dafür neue Leute nicht brauchen. || New people are of no use for it.
+Es sind nämlich für das Malen der verschiedenen Beamtengrade so verschiedene, vielfache und vor allem geheime Regeln aufgestellt, dass sie überhaupt nicht außerhalb bestimmter Familien bekannt werden. || For the painting of the various grades of officials, you see, such various, manifold and above all secret rules have been laid down that they do not become known at all outside certain families.
+Dort in der Schublade z. B. habe ich die Aufzeichnungen meines Vaters, die ich niemandem zeige. || There in the drawer, for example, I have my father’s notes, which I show to no one.
+Aber nur wer sie kennt, ist zum Malen von Richtern befähigt. || But only someone who knows them is qualified to paint judges.
+Jedoch selbst wenn ich sie verlieren würde, blieben mir noch so viele Regeln, die ich allein in meinem Kopfe trage, dass mir niemand meine Stellung streitig machen könnte. || Yet even if I were to lose them, there would still remain to me so many rules that I alone carry in my head that no one could dispute my position with me.
+Es will doch jeder Richter so gemalt werden, wie die alten großen Richter gemalt worden sind, und das kann nur ich.“ || After all, every judge wants to be painted as the great old judges were painted, and only I can do that.”
+
+„Das ist beneidenswert,“ sagte K., der an seine Stellung in der Bank dachte. || “That is enviable,” said K., who was thinking of his position at the bank.
+„Ihre Stellung ist also unerschütterlich?“ || “So your position is unshakeable?”
+„Ja, unerschütterlich,“ sagte der Maler und hob stolz die Achseln. || “Yes, unshakeable,” said the painter and proudly raised his shoulders.
+„Deshalb kann ich es auch wagen, hie und da einem armen Manne, der einen Prozess hat, zu helfen.“ || “That is why I can also venture now and then to help a poor man who has a trial.”
+„Und wie tun Sie das?“ fragte K., als sei es nicht er, den der Mann soeben einen armen Mann genannt hatte. || “And how do you do that?” asked K., as if it were not he whom the man had just called a poor man.
+Der Maler aber ließ sich nicht ablenken, sondern sagte: „In Ihrem Fall z. B. werde ich, da Sie vollständig unschuldig sind, Folgendes unternehmen.“ || But the painter did not let himself be diverted and said: “In your case, for example, since you are completely innocent, I shall undertake the following.”
+Die wiederholte Erwähnung seiner Unschuld wurde K. schon lästig. || The repeated mention of his innocence was already becoming tiresome to K.
+Ihm schien es manchmal, als mache der Maler durch solche Bemerkungen einen günstigen Ausgang des Prozesses zur Voraussetzung seiner Hilfe, die dadurch natürlich in sich selbst zusammenfiel. || It sometimes seemed to him as if by such remarks the painter were making a favourable outcome of the trial the precondition of his help, which thereby naturally collapsed in upon itself.
+
+Trotz dieser Zweifel bezwang sich aber K. und unterbrach den Maler nicht. || But in spite of these doubts K. mastered himself and did not interrupt the painter.
+Verzichten wollte er auf die Hilfe des Malers nicht, dazu war er entschlossen, auch schien ihm diese Hilfe durchaus nicht fragwürdiger als die des Advokaten zu sein. || He did not want to do without the painter’s help, on that he was resolved, and besides, this help seemed to him by no means more questionable than the lawyer’s.
+K. zog sie jener sogar bei weitem vor, weil sie harmloser und offener dargeboten wurde. || K. even preferred it to the latter by far, because it was offered more harmlessly and more openly.
+
+Der Maler hatte seinen Sessel näher zum Bett gezogen und fuhr mit gedämpfter Stimme fort: „Ich habe vergessen, Sie zunächst zu fragen, welche Art der Befreiung Sie wünschen. || The painter had drawn his chair closer to the bed and went on in a lowered voice: “I forgot to ask you first what kind of release you wish for.
+Es gibt drei Möglichkeiten, nämlich die wirkliche Freisprechung, die scheinbare Freisprechung und die Verschleppung. || There are three possibilities, namely actual acquittal, apparent acquittal and protraction.
+Die wirkliche Freisprechung ist natürlich das Beste, nur habe ich nicht den geringsten Einfluss auf diese Art der Lösung. || Actual acquittal is of course the best, only I have not the slightest influence on this kind of solution.
+Es gibt meiner Meinung nach überhaupt keine einzelne Person, die auf die wirkliche Freisprechung Einfluss hätte. || In my opinion there is no single person at all who would have any influence on actual acquittal.
+Hier entscheidet wahrscheinlich nur die Unschuld des Angeklagten. || Here probably only the innocence of the accused decides.
+Da Sie unschuldig sind, wäre es wirklich möglich, dass Sie sich allein auf Ihre Unschuld verlassen. || Since you are innocent, it would really be possible for you to rely on your innocence alone.
+Dann brauchen Sie aber weder mich noch irgendeine andere Hilfe.“ || But then you need neither me nor any other help.”
+
+Diese geordnete Darstellung verblüffte K. anfangs, dann aber sagte er ebenso leise wie der Maler: „Ich glaube, Sie widersprechen sich.“ || This orderly exposition took K. aback at first, but then he said, just as softly as the painter: “I believe you are contradicting yourself.”
+„Wie denn?“ fragte der Maler geduldig und lehnte sich lächelnd zurück. || “How so?” asked the painter patiently and leaned back smiling.
+Dieses Lächeln erweckte in K. das Gefühl, als ob er jetzt daran gehe, nicht in den Worten des Malers, sondern in dem Gerichtsverfahren selbst Widersprüche zu entdecken. || This smile awakened in K. the feeling that he was now setting about discovering contradictions, not in the painter’s words, but in the court proceedings themselves.
+Trotzdem wich er aber nicht zurück und sagte: „Sie haben früher die Bemerkung gemacht, dass das Gericht für Beweisgründe unzugänglich ist, später haben Sie dies auf das öffentliche Gericht eingeschränkt und jetzt sagen Sie sogar, dass der Unschuldige vor dem Gericht keine Hilfe braucht. || Nevertheless he did not draw back and said: “Earlier you made the remark that the court is inaccessible to proofs, later you restricted this to the public court, and now you even say that the innocent man needs no help before the court.
+Darin liegt schon ein Widerspruch. || In that there is already a contradiction.
+Außerdem aber haben Sie früher gesagt, dass man die Richter persönlich beeinflussen kann, stellen aber jetzt in Abrede, dass die wirkliche Freisprechung, wie Sie sie nennen, jemals durch persönliche Beeinflussung zu erreichen ist. || But besides that, you said earlier that one can influence the judges personally, yet now you deny that actual acquittal, as you call it, can ever be attained by personal influence.
+Darin liegt der zweite Widerspruch.“ || In that lies the second contradiction.”
+
+„Diese Widersprüche sind leicht aufzuklären,“ sagte der Maler. || “These contradictions are easy to clear up,” said the painter.
+„Es ist hier von zwei verschiedenen Dingen die Rede, von dem, was im Gesetz steht, und von dem, was ich persönlich erfahren habe, das dürfen Sie nicht verwechseln. || “We are speaking here of two different things, of what stands in the Law and of what I have personally experienced; you must not confuse them.
+Im Gesetz, ich habe es allerdings nicht gelesen, steht natürlich einerseits, dass der Unschuldige freigesprochen wird, andererseits steht dort aber nicht, dass die Richter beeinflusst werden können. || In the Law, though I have not read it, it says of course on the one hand that the innocent man is acquitted, but on the other hand it does not say there that the judges can be influenced.
+Nun habe aber ich gerade das Gegenteil dessen erfahren. || But I for my part have experienced exactly the opposite of that.
+Ich weiß von keiner wirklichen Freisprechung, wohl aber von vielen Beeinflussungen. || I know of no actual acquittal, but I do know of many cases of influence.
+Es ist natürlich möglich, dass in allen mir bekannten Fällen keine Unschuld vorhanden war. || It is of course possible that in all the cases known to me there was no innocence present.
+Aber ist das nicht unwahrscheinlich? || But is that not improbable?
+In so vielen Fällen keine einzige Unschuld? || In so many cases not one single innocence?
+Schon als Kind hörte ich dem Vater genau zu, wenn er zu Hause von Prozessen erzählte, auch die Richter, die in sein Atelier kamen, erzählten vom Gericht, man spricht in unsern Kreisen überhaupt von nichts anderem; kaum bekam ich die Möglichkeit, selbst zu Gericht zu gehn, nützte ich sie immer aus, unzählbare Prozesse habe ich in wichtigen Stadien angehört und soweit sie sichtbar sind, verfolgt, und – ich muss es zugeben – nicht einen einzigen wirklichen Freispruch erlebt.“ || Even as a child I listened closely to my father when he told of trials at home, and the judges who came to his studio told of the court too; in our circles one speaks of nothing else at all; no sooner had I been given the possibility of going to court myself than I always made use of it; I have listened to countless trials at important stages and followed them as far as they are visible, and, I must admit, I have not witnessed one single actual acquittal.”
+
+„Keinen einzigen Freispruch also,“ sagte K., als rede er zu sich selbst und zu seinen Hoffnungen. || “Not one single acquittal, then,” said K., as if he were speaking to himself and to his hopes.
+„Das bestätigt aber die Meinung, die ich von dem Gericht schon habe. || “But that confirms the opinion I already have of the court.
+Es ist also auch von dieser Seite zwecklos. || So from this side too it is pointless.
+Ein einziger Henker könnte das ganze Gericht ersetzen.“ || A single hangman could replace the whole court.”
+„Sie dürfen nicht verallgemeinern,“ sagte der Maler unzufrieden, „ich habe ja nur von meinen Erfahrungen gesprochen.“ || “You must not generalise,” said the painter, displeased, “I have spoken only of my own experiences, after all.”
+„Das genügt doch,“ sagte K., „oder haben Sie von Freisprüchen aus früherer Zeit gehört?“ || “But that is enough,” said K., “or have you heard of acquittals from earlier times?”
+„Solche Freisprüche,“ antwortete der Maler, „soll es allerdings gegeben haben. || “Such acquittals,” answered the painter, “are indeed said to have occurred.
+Nur ist es sehr schwer, das festzustellen. || Only it is very difficult to establish that.
+Die abschließenden Entscheidungen des Gerichtes werden nicht veröffentlicht, sie sind nicht einmal den Richtern zugänglich, infolgedessen haben sich über alte Gerichtsfälle nur Legenden erhalten. || The final decisions of the court are not published, they are not even accessible to the judges, and as a result only legends have been preserved about old court cases.
+Diese enthalten allerdings sogar in der Mehrzahl wirkliche Freisprechungen, man kann sie glauben, nachweisbar sind sie aber nicht. || These do, to be sure, contain actual acquittals, even in the majority of them; one can believe them, but they cannot be proved.
+Trotzdem muss man sie nicht ganz vernachlässigen, eine gewisse Wahrheit enthalten sie wohl gewiss, auch sind sie sehr schön, ich selbst habe einige Bilder gemalt, die solche Legenden zum Inhalt haben.“ || Nevertheless one need not neglect them entirely; a certain truth they surely do contain, and they are also very beautiful; I myself have painted several pictures that have such legends as their subject.”
+
+„Bloße Legenden ändern meine Meinung nicht,“ sagte K., „man kann sich wohl auch vor Gericht auf diese Legenden nicht berufen?“ || “Mere legends do not change my opinion,” said K., “and I suppose one cannot appeal to these legends before the court either?”
+Der Maler lachte. || The painter laughed.
+„Nein, das kann man nicht,“ sagte er. || “No, one cannot do that,” he said.
+„Dann ist es nutzlos, darüber zu reden,“ sagte K., er wollte vorläufig alle Meinungen des Malers hinnehmen, selbst wenn er sie für unwahrscheinlich hielt und sie andern Berichten widersprachen. || “Then it is useless to talk about it,” said K.; for the time being he meant to accept all the painter’s opinions, even when he considered them improbable and they contradicted other reports.
+Er hatte jetzt nicht die Zeit, alles, was der Maler sagte, auf die Wahrheit hin zu überprüfen oder gar zu widerlegen, es war schon das Äußerste erreicht, wenn er den Maler dazu bewog, ihm in irgendeiner, sei es auch in einer nicht entscheidenden Weise zu helfen. || He did not now have the time to check everything the painter said for its truth, let alone to refute it; the utmost was already achieved if he moved the painter to help him in some way or other, even if in one that was not decisive.
+Darum sagte er: „Sehn wir also von der wirklichen Freisprechung ab, Sie erwähnten aber noch zwei andere Möglichkeiten.“ || So he said: “Let us leave actual acquittal aside, then; but you mentioned two other possibilities.”
+
+„Die scheinbare Freisprechung und die Verschleppung. || “Apparent acquittal and protraction.
+Um die allein kann es sich handeln,“ sagte der Maler. || It can only be a matter of those,” said the painter.
+„Wollen Sie aber nicht, ehe wir davon reden, den Rock ausziehn? || “But wouldn’t you like to take off your jacket before we talk about them?
+Es ist Ihnen wohl heiß.“ || I expect you are hot.”
+„Ja,“ sagte K., der bisher auf nichts als auf die Erklärungen des Malers geachtet hatte, dem aber jetzt, da er an die Hitze erinnert worden war, starker Schweiß auf der Stirn ausbrach. || “Yes,” said K., who until now had paid attention to nothing but the painter’s explanations, but on whose forehead, now that he had been reminded of the heat, heavy sweat broke out.
+„Es ist fast unerträglich.“ || “It is almost unbearable.”
+Der Maler nickte, als verstehe er K.s Unbehagen sehr gut. || The painter nodded as if he understood K.’s discomfort very well.
+„Könnte man nicht das Fenster öffnen?“ fragte K. „Nein,“ sagte der Maler. || “Couldn’t one open the window?” asked K. “No,” said the painter.
+„Es ist bloß eine fest eingesetzte Glasscheibe, man kann es nicht öffnen.“ || “It is merely a pane of glass fixed firmly in place; it cannot be opened.”
+Jetzt erkannte K., dass er die ganze Zeit über darauf gehofft hatte, plötzlich werde der Maler oder er zum Fenster gehn und es aufreißen. || Now K. realised that he had been hoping the whole time that suddenly the painter or he himself would go to the window and tear it open.
+
+Er war darauf vorbereitet, selbst den Nebel mit offenem Mund einzuatmen. || He was prepared to breathe in even the fog with open mouth.
+Das Gefühl, hier von der Luft vollständig abgesperrt zu sein, verursachte ihm Schwindel. || The feeling of being completely cut off from the air here made him dizzy.
+Er schlug leicht mit der Hand auf das Federbett neben sich und sagte mit schwacher Stimme: „Das ist ja unbequem und ungesund.“ || He struck the feather bed beside him lightly with his hand and said in a weak voice: “But that is uncomfortable and unhealthy.”
+„O nein,“ sagte der Maler zur Verteidigung seines Fensters. || “Oh no,” said the painter in defence of his window.
+„Dadurch, dass es nicht aufgemacht werden kann, wird, trotzdem es nur eine einfache Scheibe ist, die Wärme hier besser festgehalten als durch ein Doppelfenster. || “Because it cannot be opened, the warmth is held in better here, although it is only a single pane, than by a double window.
+Will ich aber lüften, was nicht sehr notwendig ist, da durch die Balkenritzen überall Luft eindringt, kann ich eine meiner Türen oder sogar beide öffnen.“ || But if I want to air the room, which is not very necessary, since air gets in everywhere through the cracks between the beams, I can open one of my doors or even both.”
+
+K., durch diese Erklärung ein wenig getröstet, blickte herum, um die zweite Tür zu finden. || K., a little comforted by this explanation, looked around to find the second door.
+Der Maler bemerkte das und sagte: „Sie ist hinter Ihnen, ich musste sie durch das Bett verstellen.“ || The painter noticed this and said: “It is behind you, I had to block it with the bed.”
+Jetzt erst sah K. die kleine Türe in der Wand. || Only now did K. see the little door in the wall.
+„Es ist eben hier alles viel zu klein für ein Atelier,“ sagte der Maler, als wolle er einem Tadel K.s zuvorkommen. || “Everything here is just much too small for a studio,” said the painter, as if he wanted to forestall a reproof from K.
+„Ich musste mich einrichten so gut es ging. || “I had to arrange myself as best I could.
+Das Bett vor der Tür steht natürlich an einem sehr schlechten Platz. || The bed in front of the door is of course in a very bad place.
+Der Richter z. B., den ich jetzt male, kommt immer durch die Tür beim Bett und ich habe ihm auch einen Schlüssel von dieser Tür gegeben, damit er, auch wenn ich nicht zu Hause bin, hier im Atelier auf mich warten kann. || The judge, for example, whom I am painting now, always comes through the door by the bed, and I have also given him a key to this door so that he can wait for me here in the studio even when I am not at home.
+Nun kommt er aber gewöhnlich früh am Morgen, während ich noch schlafe. || But then he usually comes early in the morning, while I am still asleep.
+Es reißt mich natürlich immer aus dem tiefsten Schlaf, wenn sich neben dem Bett die Türe öffnet. || Naturally it always tears me out of the deepest sleep when the door beside the bed opens.
+Sie würden jede Ehrfurcht vor den Richtern verlieren, wenn Sie die Flüche hören würden, mit denen ich ihn empfange, wenn er früh über mein Bett steigt. || You would lose all reverence for the judges if you heard the curses with which I receive him when he climbs over my bed in the early morning.
+Ich könnte ihm allerdings den Schlüssel wegnehmen, aber es würde dadurch nur ärger werden. || I could take the key away from him, to be sure, but that would only make things worse.
+Man kann hier alle Türen mit der geringsten Anstrengung aus den Angeln brechen.“ || Here one can break all the doors off their hinges with the slightest effort.”

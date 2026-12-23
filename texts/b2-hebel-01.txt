@@ -1,0 +1,29 @@
+title: Seltsamer Spazierritt
+title_en: A strange ride
+level: B2
+kind: classic
+series: Kannitverstan und andere Geschichten
+series_en: Kannitverstan and other stories
+part: 1
+author: Johann Peter Hebel
+year: 1811
+pack: klassik
+source: Schatzkästlein des rheinischen Hausfreundes und Kalender. Vollständige Texte, Rechtschreibung modernisiert.
+intro: A man, a boy and a donkey, and everyone knows better.
+---
+Ein Mann reitet auf seinem Esel nach Haus und lässt seinen Buben zu Fuß nebenher laufen. || A man is riding home on his donkey and has his boy walk beside him on foot.
+Kommt ein Wanderer und sagt: „Das ist nicht recht, Vater, dass Ihr reitet und lasst Euern Sohn laufen; Ihr habt stärkere Glieder.“ || Along comes a wayfarer and says: “That is not right, father, that you ride and let your son walk; you have stronger limbs.”
+Da stieg der Vater vom Esel herab und ließ den Sohn reiten. || Then the father got down from the donkey and let the son ride.
+Kommt wieder ein Wandersmann und sagt: „Das ist nicht recht, Bursche, dass du reitest und lässest deinen Vater zu Fuß gehen. || Along comes another wayfarer and says: “That is not right, lad, that you ride and let your father go on foot.
+Du hast jüngere Beine.“ || You have younger legs.”
+Da saßen beide auf und ritten eine Strecke. || Then they both got on and rode for a stretch.
+Kommt ein dritter Wandersmann und sagt: „Was ist das für ein Unverstand: zwei Kerle auf einem schwachen Tier? || Along comes a third wayfarer and says: “What sort of folly is this: two fellows on one weak animal?
+Sollte man nicht einen Stock nehmen und euch beide hinabjagen?“ || Ought one not to take a stick and chase you both down?”
+Da stiegen beide ab und gingen selbdritt zu Fuß, rechts und links der Vater und Sohn, und in der Mitte der Esel. || Then they both got off and went on foot, all three together, father and son on the right and left, and the donkey in the middle.
+
+Kommt ein vierter Wandersmann und sagt: „Ihr seid drei kuriose Gesellen. || Along comes a fourth wayfarer and says: “You are three curious fellows.
+Ist’s nicht genug, wenn zwei zu Fuß gehen? || Is it not enough if two go on foot?
+Geht’s nicht leichter, wenn einer von euch reitet?“ || Is it not easier if one of you rides?”
+Da band der Vater dem Esel die vordern Beine zusammen, und der Sohn band ihm die hintern Beine zusammen, zogen einen starken Baumpfahl durch, der an der Straße stand, und trugen den Esel auf der Achsel heim. || Then the father tied the donkey’s front legs together, and the son tied its hind legs together, they pushed through them a strong tree stake that stood by the road, and carried the donkey home on their shoulders.
+
+So weit kann’s kommen, wenn man es allen Leuten will recht machen. || It can come to that when you want to please everybody.

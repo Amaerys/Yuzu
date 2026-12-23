@@ -1,0 +1,23 @@
+title: Das seltsame Rezept
+title_en: The strange prescription
+level: B2
+kind: classic
+series: Kannitverstan und andere Geschichten
+series_en: Kannitverstan and other stories
+part: 3
+author: Johann Peter Hebel
+year: 1811
+pack: klassik
+source: Schatzkästlein des rheinischen Hausfreundes und Kalender. Vollständige Texte, Rechtschreibung modernisiert.
+intro: A farmer brings a house door to the pharmacy.
+---
+Es ist sonst kein großer Spaß dabei, wenn man ein Rezept in die Apotheke tragen muss; aber vor langen Jahren war es doch einmal ein Spaß. || As a rule there is no great fun in having to carry a prescription to the apothecary’s; but many years ago it was once fun after all.
+Da hielt ein Mann von einem entlegenen Hof eines Tages mit einem Wagen und zwei Stieren vor der Stadtapotheke still, lud sorgsam eine große tannene Stubentüre ab und trug sie hinein. || One day a man from a remote farm stopped with a cart and two oxen outside the town apothecary’s, carefully unloaded a big firwood parlour door and carried it in.
+Der Apotheker machte große Augen und sagte: „Was wollt Ihr da, guter Freund, mit Eurer Stubentüre? || The apothecary opened his eyes wide and said: “What do you want here, good friend, with your parlour door?
+Der Schreiner wohnt um zwei Häuser links.“ || The joiner lives two houses to the left.”
+Dem sagte der Mann, der Doktor sei bei seiner kranken Frau gewesen und habe ihr wollen ein Tränklein verordnen, so sei in dem ganzen Haus keine Feder, keine Tinte und kein Papier gewesen, nur eine Kreide. || The man told him that the doctor had been with his sick wife and had wanted to prescribe her a little potion, but in the whole house there had been no pen, no ink and no paper, only a piece of chalk.
+
+Da habe der Herr Doktor das Rezept an die Stubentüre geschrieben, und nun soll der Herr Bachin so gut sein und das Tränklein kochen. || So the doctor had written the prescription on the parlour door, and now would Herr Bachin be so good as to brew the little potion.
+
+Item, wenn es nur gut getan hat. || Well then, as long as it did some good.
+Wohl dem, der sich in der Not zu helfen weiß. || Happy the man who knows how to help himself in need.

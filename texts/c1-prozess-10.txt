@@ -1,0 +1,104 @@
+title: 3. Im leeren Sitzungssaal (1)
+title_en: 3. In the empty courtroom (1)
+level: C1
+kind: classic
+series: Der Prozess
+series_en: The Trial
+part: 10
+author: Franz Kafka
+year: 1925
+pack: prozess
+source: Erstausgabe, Verlag Die Schmiede, Berlin 1925. Vollständiger Text, Rechtschreibung modernisiert, lange Absätze geteilt.
+---
+K. wartete während der nächsten Woche von Tag zu Tag auf eine neuerliche Verständigung, er konnte nicht glauben, dass man seinen Verzicht auf Verhör wörtlich genommen hatte, und als die erwartete Verständigung bis Sonntagabend wirklich nicht kam, nahm er an, er sei stillschweigend in das gleiche Haus für die gleiche Zeit wieder vorgeladen. || During the following week K. waited from day to day for a further notification; he could not believe that his renunciation of hearings had been taken literally, and when the expected notification did indeed not come by Sunday evening, he assumed that he was tacitly summoned again to the same building for the same time.
+Er begab sich daher Sonntags wieder hin, ging diesmal geradewegs über Treppen und Gänge; einige Leute, die sich seiner erinnerten, grüßten ihn an ihren Türen, aber er musste niemanden mehr fragen und kam bald zu der richtigen Tür. || So on Sunday he went there again, and this time went straight up stairs and along corridors; some people who remembered him greeted him at their doors, but he no longer had to ask anyone and soon came to the right door.
+Auf sein Klopfen wurde ihm gleich aufgemacht, und ohne sich weiter nach der bekannten Frau umzusehn, die bei der Tür stehen blieb, wollte er gleich ins Nebenzimmer. || At his knock the door was opened to him at once, and without looking round any further at the woman he already knew, who remained standing by the door, he wanted to go straight into the next room.
+
+„Heute ist keine Sitzung,“ sagte die Frau. || “There is no session today,” said the woman.
+„Warum sollte keine Sitzung sein?“ fragte er und wollte es nicht glauben. || “Why should there be no session?” he asked, and would not believe it.
+Aber die Frau überzeugte ihn, indem sie die Tür des Nebenzimmers öffnete. || But the woman convinced him by opening the door of the next room.
+Es war wirklich leer und sah in seiner Leere noch kläglicher aus, als am letzten Sonntag. || It really was empty and in its emptiness looked even more wretched than on the previous Sunday.
+Auf dem Tisch, der unverändert auf dem Podium stand, lagen einige Bücher. || On the table, which stood unchanged on the platform, lay some books.
+„Kann ich mir die Bücher anschauen,“ fragte K., nicht aus besonderer Neugierde, sondern nur um nicht vollständig nutzlos hier gewesen zu sein. || “Can I have a look at the books?” asked K., not out of any particular curiosity, but only so as not to have been here for nothing at all.
+„Nein,“ sagte die Frau und schloss wieder die Tür, „das ist nicht erlaubt. || “No,” said the woman and closed the door again, “that is not allowed.
+Die Bücher gehören dem Untersuchungsrichter.“ || The books belong to the examining magistrate.”
+„Ach so,“ sagte K. und nickte, „die Bücher sind wohl Gesetzbücher und es gehört zu der Art dieses Gerichtswesens, dass man nicht nur unschuldig, sondern auch unwissend verurteilt wird.“ || “Ah, I see,” said K. and nodded, “the books are no doubt law books, and it is in the nature of this judicial system that one is condemned not only innocent but also ignorant.”
+
+„Es wird so sein,“ sagte die Frau, die ihn nicht genau verstanden hatte. || “That must be so,” said the woman, who had not quite understood him.
+„Nun, dann gehe ich wieder,“ sagte K. „Soll ich dem Untersuchungsrichter etwas melden?“ fragte die Frau. || “Well, then I shall go again,” said K. “Shall I give the examining magistrate a message?” asked the woman.
+„Sie kennen ihn?“ fragte K. „Natürlich,“ sagte die Frau, „mein Mann ist ja Gerichtsdiener.“ || “You know him?” asked K. “Of course,” said the woman, “my husband is the court usher, after all.”
+Erst jetzt merkte K., dass das Zimmer, in dem letzthin nur ein Waschbottich gestanden war, jetzt ein völlig eingerichtetes Wohnzimmer bildete. || Only now did K. notice that the room, in which last time there had stood only a washtub, now formed a fully furnished living room.
+Die Frau bemerkte sein Staunen und sagte: „Ja, wir haben hier freie Wohnung, müssen aber an Sitzungstagen das Zimmer ausräumen. || The woman noticed his astonishment and said: “Yes, we have free lodgings here, but on session days we have to clear out the room.
+Die Stellung meines Mannes hat manche Nachteile.“ || My husband’s position has a good many disadvantages.”
+„Ich staune nicht so sehr über das Zimmer,“ sagte K. und blickte sie böse an, „als vielmehr darüber, dass Sie verheiratet sind.“ || “I am not so much astonished at the room,” said K. and gave her an angry look, “as at the fact that you are married.”
+
+„Spielen Sie vielleicht auf den Vorfall in der letzten Sitzung an, durch den ich Ihre Rede störte,“ fragte die Frau. || “Are you perhaps alluding to the incident in the last session, by which I disturbed your speech?” asked the woman.
+„Natürlich,“ sagte K., „heute ist es ja schon vorüber und fast vergessen, aber damals hat es mich geradezu wütend gemacht. || “Of course,” said K., “today it is over, to be sure, and almost forgotten, but at the time it made me downright furious.
+Und nun sagen Sie selbst, dass Sie eine verheiratete Frau sind.“ || And now you say yourself that you are a married woman.”
+„Es war nicht zu Ihrem Nachteil, dass Ihre Rede abgebrochen wurde. || “It was not to your disadvantage that your speech was broken off.
+Man hat nachher noch sehr ungünstig über sie geurteilt.“ || Afterwards they still judged it very unfavourably.”
+„Mag sein,“ sagte K. ablenkend, „aber Sie entschuldigt das nicht.“ || “That may be,” said K., turning the subject, “but it does not excuse you.”
+„Ich bin vor allen entschuldigt, die mich kennen,“ sagte die Frau, „der, welcher mich damals umarmt hat, verfolgt mich schon seit langem. || “I am excused in the eyes of all who know me,” said the woman; “the man who embraced me that time has been pursuing me for a long while already.
+Ich mag im allgemeinen nicht verlockend sein, für ihn bin ich es aber. || I may not be tempting in general, but to him I am.
+Es gibt hiefür keinen Schutz, auch mein Mann hat sich schon damit abgefunden; will er seine Stellung behalten, muss er es dulden, denn jener Mann ist Student und wird voraussichtlich zu größerer Macht kommen. || There is no protection against it; even my husband has come to terms with it by now; if he wants to keep his position he must put up with it, for that man is a student and will in all likelihood come to greater power.
+Er ist immerfort hinter mir her, gerade ehe Sie kamen, ist er fortgegangen.“ || He is always after me; he went away only just before you came.”
+
+„Es passt zu allem andern,“ sagte K., „es überrascht mich nicht.“ || “It fits with everything else,” said K., “it does not surprise me.”
+„Sie wollen hier wohl einiges verbessern,“ fragte die Frau langsam und prüfend, als sage sie etwas, was sowohl für sie als für K. gefährlich war. || “I suppose you want to improve a few things here?” the woman asked slowly and searchingly, as if she were saying something that was dangerous both for her and for K.
+„Ich habe das schon aus Ihrer Rede geschlossen, die mir persönlich sehr gut gefallen hat. || “I already gathered that from your speech, which I personally liked very much.
+Ich habe allerdings nur einen Teil gehört, den Anfang habe ich versäumt und während des Schlusses lag ich mit dem Studenten auf dem Boden. – Es ist ja so widerlich hier,“ sagte sie nach einer Pause und fasste K.s Hand. || To be sure, I heard only part of it, I missed the beginning, and during the end I was lying on the floor with the student. It is so disgusting here, you know,” she said after a pause and took hold of K.’s hand.
+„Glauben Sie, dass es Ihnen gelingen wird, eine Besserung zu erreichen?“ || “Do you believe you will succeed in bringing about an improvement?”
+K. lächelte und drehte seine Hand ein wenig in ihren weichen Händen. || K. smiled and turned his hand a little in her soft hands.
+
+„Eigentlich,“ sagte er, „bin ich nicht dazu angestellt, Besserungen hier zu erreichen, wie Sie sich ausdrücken, und wenn Sie es z. B. dem Untersuchungsrichter sagen würden, würden Sie ausgelacht oder bestraft werden. || “Actually,” he said, “I am not employed to bring about improvements here, as you put it, and if you were to say it to the examining magistrate, for example, you would be laughed at or punished.
+Tatsächlich hätte ich mich auch aus freiem Willen in diese Dinge gewiss nicht eingemischt und meinen Schlaf hätte die Verbesserungsbedürftigkeit dieses Gerichtswesens niemals gestört. || In fact I would certainly not have interfered in these matters of my own free will, and the need for improvement in this judicial system would never have disturbed my sleep.
+Aber ich bin dadurch, dass ich angeblich verhaftet wurde – ich bin nämlich verhaftet – gezwungen worden, hier einzugreifen, und zwar um meinetwillen. || But by the fact that I was allegedly arrested, for I am in fact arrested, I have been forced to intervene here, and indeed for my own sake.
+Wenn ich aber dabei auch Ihnen irgendwie nützlich sein kann, werde ich es natürlich sehr gerne tun. || But if in doing so I can be useful to you too in some way, I shall of course do it very gladly.
+Nicht etwa nur aus Nächstenliebe, sondern außerdem deshalb, weil auch Sie mir helfen können.“ || Not only out of love of my neighbour, say, but also because you too can help me.”
+
+„Wie könnte ich denn das,“ fragte die Frau. || “How could I do that, then?” asked the woman.
+„Indem Sie mir z. B. jetzt die Bücher dort auf dem Tisch zeigen.“ || “By showing me now, for example, the books there on the table.”
+„Aber gewiss,“ rief die Frau und zog ihn eiligst hinter sich her. || “But certainly,” cried the woman, and pulled him after her in all haste.
+Es waren alte abgegriffene Bücher, ein Einbanddeckel war in der Mitte fast zerbrochen, die Stücke hingen nur durch Fasern zusammen. || They were old, well-thumbed books; one cover was almost broken through in the middle, and the pieces hung together only by threads.
+„Wie schmutzig hier alles ist,“ sagte K. kopfschüttelnd und die Frau wischte mit ihrer Schürze, ehe K. nach den Büchern greifen konnte, wenigstens oberflächlich den Staub weg. || “How dirty everything is here,” said K., shaking his head, and before K. could reach for the books the woman wiped the dust away with her apron, at least superficially.
+K. schlug das erste Buch auf, es erschien ein unanständiges Bild. || K. opened the first book; an indecent picture appeared.
+Ein Mann und eine Frau saßen nackt auf dem Kanapee, die gemeine Absicht des Zeichners war deutlich zu erkennen, aber seine Ungeschicklichkeit war so groß gewesen, dass schließlich doch nur ein Mann und eine Frau zu sehen waren, die allzu körperlich aus dem Bilde hervorragten, übermäßig aufrecht dasaßen und sich infolge falscher Perspektive nur mühsam einander zuwendeten. || A man and a woman were sitting naked on the sofa; the vulgar intention of the draughtsman was clearly recognisable, but his clumsiness had been so great that in the end there were nevertheless only a man and a woman to be seen, who stood out all too bodily from the picture, sat there excessively upright and, owing to false perspective, turned towards each other only with difficulty.
+
+K. blätterte nicht weiter, sondern schlug nur noch das Titelblatt des zweiten Buches auf, es war ein Roman mit dem Titel: „Die Plagen, welche Grete von ihrem Manne Hans zu erleiden hatte.“ || K. did not leaf any further, but only opened the title page of the second book; it was a novel with the title: “The Torments Which Grete Had to Suffer from Her Husband Hans.”
+„Das sind die Gesetzbücher, die hier studiert werden,“ sagte K., „von solchen Menschen soll ich gerichtet werden.“ || “These are the law books that are studied here,” said K., “it is by people like these that I am to be judged.”
+„Ich werde Ihnen helfen,“ sagte die Frau. || “I will help you,” said the woman.
+„Wollen Sie?“ || “Do you want me to?”
+„Könnten Sie denn das wirklich, ohne sich selbst in Gefahr zu bringen? || “Could you really do that without putting yourself in danger?
+Sie sagten doch vorhin, Ihr Mann sei sehr abhängig von Vorgesetzten.“ || You did say earlier that your husband is very dependent on his superiors.”
+„Trotzdem will ich Ihnen helfen,“ sagte die Frau, „kommen Sie, wir müssen es besprechen. || “I want to help you all the same,” said the woman; “come, we must talk it over.
+Über meine Gefahr reden Sie nicht mehr, ich fürchte die Gefahr nur dort, wo ich sie fürchten will. || Say no more about my danger; I fear danger only where I want to fear it.
+Kommen Sie.“ || Come.”
+
+Sie zeigte auf das Podium und bat ihn, sich mit ihr auf die Stufe zu setzen. || She pointed to the platform and asked him to sit down with her on the step.
+„Sie haben schöne dunkle Augen,“ sagte sie, nachdem sie sich gesetzt hatten und sah K. von unten ins Gesicht, „man sagt mir, ich hätte auch schöne Augen, aber Ihre sind viel schöner. || “You have beautiful dark eyes,” she said after they had sat down, and looked up into K.’s face from below, “people tell me that I have beautiful eyes too, but yours are much more beautiful.
+Sie fielen mir übrigens gleich damals auf, als Sie zum erstenmal hier eintraten. || By the way, they struck me right away, that time when you came in here for the first time.
+Sie waren auch der Grund, warum ich dann später hierher ins Versammlungszimmer ging, was ich sonst niemals tue und was mir sogar gewissermaßen verboten ist.“ || They were also the reason why I then came in here later, into the assembly room, which I otherwise never do and which is even forbidden to me, in a way.”
+‚Das ist also alles,‘ dachte K., ‚sie bietet sich mir an, sie ist verdorben wie alle hier rings herum, sie hat die Gerichtsbeamten satt, was ja begreiflich ist, und begrüßt deshalb jeden beliebigen Fremden mit einem Kompliment wegen seiner Augen.‘ Und K. stand stillschweigend auf, als hätte er seine Gedanken laut ausgesprochen und dadurch der Frau sein Verhalten erklärt. || ‘So that is all it is,’ thought K., ‘she is offering herself to me, she is depraved like everyone round about here, she is tired of the court officials, which is understandable, after all, and so greets any stranger that comes along with a compliment on his eyes.’ And K. stood up in silence, as if he had spoken his thoughts aloud and thereby explained his behaviour to the woman.
+
+„Ich glaube nicht, dass Sie mir helfen könnten,“ sagte er, „um mir wirklich zu helfen, müsste man Beziehungen zu hohen Beamten haben. || “I do not believe that you could help me,” he said, “to help me really, one would have to have connections with high officials.
+Sie aber kennen gewiss nur die niedrigen Angestellten, die sich hier in Mengen herumtreiben. || But you surely know only the low employees who hang about here in droves.
+Diese kennen Sie gewiss sehr gut und könnten bei ihnen auch manches durchsetzen, das bezweifle ich nicht, aber das Größte, was man bei ihnen durchsetzen könnte, wäre für den endgültigen Ausgang des Prozesses gänzlich belanglos. || These you surely know very well and could even get a good many things out of them, I do not doubt it, but the greatest thing one could get out of them would be of no consequence whatever for the final outcome of the trial.
+Sie aber hätten sich dadurch doch einige Freunde verscherzt. || But you would have lost some friends by it all the same.
+Das will ich nicht. || I do not want that.
+Führen Sie Ihr bisheriges Verhältnis zu diesen Leuten weiter, es scheint mir nämlich, dass es Ihnen unentbehrlich ist. || Keep up the relations you have had with these people so far, for it seems to me that you cannot do without them.
+Ich sage das nicht ohne Bedauern, denn, um Ihr Kompliment doch auch irgendwie zu erwidern, auch Sie gefallen mir gut, besonders wenn Sie mich wie jetzt so traurig ansehn, wozu übrigens für Sie gar kein Grund ist. || I say this not without regret, for, to return your compliment somehow after all, I like you very well too, especially when you look at me as sadly as now, for which, by the way, you have no reason at all.
+Sie gehören zu der Gesellschaft, die ich bekämpfen muss, befinden sich aber in ihr sehr wohl, Sie lieben sogar den Studenten, und wenn Sie ihn nicht lieben, so ziehen Sie ihn doch wenigstens Ihrem Manne vor. || You belong to the company that I must fight, yet you feel very much at home in it; you even love the student, and if you do not love him, at least you prefer him to your husband.
+Das konnte man aus Ihren Worten leicht erkennen.“ || That could easily be seen from your words.”
+
+„Nein,“ rief sie, blieb sitzen und griff nur nach K.s Hand, die er ihr nicht rasch genug entzog. || “No,” she cried, remained seated and only reached for K.’s hand, which he did not withdraw from her quickly enough.
+„Sie dürfen jetzt nicht weggehn, Sie dürfen nicht mit einem falschen Urteil über mich weggehn. || “You must not go away now, you must not go away with a false judgement of me.
+Brächten Sie es wirklich zustande, jetzt wegzugehn? || Could you really bring yourself to go away now?
+Bin ich wirklich so wertlos, dass Sie mir nicht einmal den Gefallen tun wollen, noch ein kleines Weilchen hierzubleiben?“ || Am I really so worthless that you will not even do me the favour of staying here just a little while longer?”
+„Sie missverstehen mich,“ sagte K. und setzte sich, „wenn Ihnen wirklich daran liegt, dass ich hierbleibe, bleibe ich gern, ich habe ja Zeit, ich kam doch in der Erwartung her, dass heute eine Verhandlung sein werde. || “You misunderstand me,” said K. and sat down, “if it really matters to you that I stay here, I shall gladly stay; I have time, after all, I came here in the expectation that there would be a hearing today.
+Mit dem, was ich früher sagte, wollte ich Sie nur bitten, in meinem Prozess nichts für mich zu unternehmen. || With what I said earlier I only wanted to ask you not to undertake anything for me in my trial.
+Aber auch das muss Sie nicht kränken, wenn Sie bedenken, dass mir am Ausgang des Prozesses gar nichts liegt und dass ich über eine Verurteilung nur lachen werde. || But even that need not hurt you, if you consider that the outcome of the trial does not matter to me at all and that I shall only laugh at a conviction.
+Vorausgesetzt, dass es überhaupt zu einem wirklichen Abschluss des Prozesses kommt, was ich sehr bezweifle. || Provided that it comes to a real conclusion of the trial at all, which I very much doubt.
+Ich glaube vielmehr, dass das Verfahren infolge Faulheit oder Vergesslichkeit oder vielleicht sogar infolge Angst der Beamtenschaft schon abgebrochen ist oder in der nächsten Zeit abgebrochen werden wird. || I believe rather that, owing to the laziness or forgetfulness or perhaps even the fear of the officials, the proceedings have already been broken off or will be broken off before long.
+Möglich ist allerdings auch, dass man in Hoffnung auf irgendeine größere Bestechung den Prozess scheinbar weiterführen wird, ganz vergeblich, wie ich heute schon sagen kann, denn ich besteche niemanden. || It is also possible, to be sure, that in the hope of some larger bribe they will go on with the trial for the sake of appearances, quite in vain, as I can say even today, for I do not bribe anyone.
+Es wäre immerhin eine Gefälligkeit, die Sie mir leisten könnten, wenn Sie dem Untersuchungsrichter oder irgend jemandem sonst, der wichtige Nachrichten gern verbreitet, mitteilen würden, dass ich niemals und durch keine Kunststücke, an denen die Herren wohl reich sind, zu einer Bestechung zu bewegen sein werde. || It would after all be a kindness that you could do me if you were to tell the examining magistrate, or anyone else who likes to spread important news, that I shall never be moved to give a bribe, not by any of the tricks in which these gentlemen are no doubt rich.
+Es wäre ganz aussichtslos, das können Sie ihnen offen sagen. || It would be quite hopeless, you can tell them that openly.

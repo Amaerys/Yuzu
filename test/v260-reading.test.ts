@@ -110,6 +110,7 @@ test("every text in the library has its English, a level and a source where it n
 test("every word in the library's texts has its help: in the chapter's list or in words.tsv", () => {
   const dir = path.join(path.dirname(new URL(import.meta.url).pathname), "../texts"); const help = new Map(fs.readFileSync(path.join(dir, "words.tsv"), "utf8").split("\n").filter(Boolean).map((l) => l.split("\t") as [string, string])); const missing: string[] = [];
   for (const [k, v] of help) { assert.equal(k, normWord(k), k); assert.equal(v.split("|").length, 2, k); assert.ok(v.split("|")[1].trim(), k); }
-  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".txt"))) { const x = parseText(fs.readFileSync(path.join(dir, f), "utf8"), f); if ((x.meta as any).source) continue; for (const p of x.paras) for (const [de] of p) for (const w of wordsIn(de)) { const k = normWord(w); if (k && !/^\d/.test(k) && !help.has(k) && !inList(x.words as any, w, de).length) missing.push(`${f}: ${w}`); } }
-  assert.deepEqual(missing.slice(0, 20), []);
+  const all = fs.readdirSync(dir).filter((x) => x.endsWith(".txt")).map((f) => [f, parseText(fs.readFileSync(path.join(dir, f), "utf8"), f)] as const); for (const [, x] of all) for (const [w, m] of x.words) if (!help.has(normWord(w))) help.set(normWord(w), `${w}|${m}`); // (the build adds the lists' own words)
+  for (const [f, x] of all) { for (const p of x.paras) for (const [de] of p) for (const w of wordsIn(de)) { const k = normWord(w); if (k && !/^\d/.test(k) && !help.has(k) && !inList(x.words as any, w, de).length) missing.push(`${w} (${f}: ${de.slice(0, 90)})`); } }
+  assert.deepEqual(missing.slice(0, 60), []);
 });
