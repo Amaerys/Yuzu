@@ -10,6 +10,7 @@ import * as fsrs from "./scheduler/fsrs";
 import { applyTheme } from "./ui/sfx";
 import { claimTab } from "./lib/tabs";
 import { takeSignInReturn } from "./lib/google";
+import { startFitWindow } from "./lib/fitwindow";
 // Back from Google's sign-in page: keep the token and wipe it from the address before anything is drawn or logged.
 store.signInReturn = takeSignInReturn();
 // Another tab took over: this copy stops (it reloads into the "open elsewhere" screen, so nothing stale can be written).
@@ -35,6 +36,7 @@ const remember = (where: string, e: unknown) => {
 window.addEventListener("error", (e) => remember("error", e.error ?? e.message));
 window.addEventListener("unhandledrejection", (e) => remember("promise", e.reason));
 
+startFitWindow(); // 2.4.1: a window bigger than its screen (Steam Deck Gaming Mode) is fitted, or made full screen on the next press
 let askedUpdate = false; // this page's own Update button was pressed
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   window.addEventListener("load", async () => {

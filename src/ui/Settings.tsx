@@ -23,7 +23,7 @@ import { GitHubSync } from "../lib/sync";
 import { repairApp } from "./App";
 import { noteTitle } from "../lib/render";
 import { speedLine } from "../lib/perfmon";
-import { THEMES, sfx, setUi, setTextSize, uiMode, textSize } from "./sfx";
+import { THEMES, sfx, setUi, setTextSize, uiMode, textSize, sizeKey } from "./sfx";
 import { holdAwake } from "../lib/wake";
 import { ZipFile } from "../lib/zipfile";
 
@@ -324,7 +324,7 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
           <div className="row" style={{ gap: 8, margin: "0 0 4px" }}><span className="small grow">Interface</span></div>
           <div className="seg" role="radiogroup" aria-label="Interface">{([["arcade", "Arcade"], ["clean", "Clean"], ["paper", "Paper"]] as const).map(([k, l]) => <button key={k} role="radio" aria-checked={ui === k} className={ui === k ? "on" : ""} onClick={() => { setUi(k); setUiState(k); sfx.tap(); }}>{l}</button>)}</div>
           <p className="small muted" style={{ margin: "-6px 0 10px" }}>{ui === "arcade" ? "8-bit: pixel type, square notched panels." : ui === "clean" ? "Dark, soft corners, plain type." : "Light, for daylight and long reading."}</p>
-          <div className="row" style={{ gap: 8, margin: "0 0 4px" }}><span className="small grow">Text size</span></div>
+          <div className="row" style={{ gap: 8, margin: "0 0 4px" }}><span className="small grow">Text size{sizeKey() === "yuzu-size-deck" ? " (this small screen keeps its own)" : ""}</span></div>
           <div className="seg" role="radiogroup" aria-label="Text size">{([["small", "Small"], ["normal", "Normal"], ["large", "Large"], ["xl", "Largest"]] as const).map(([k, l]) => <button key={k} role="radio" aria-checked={size === k} className={size === k ? "on" : ""} onClick={() => { setTextSize(k); setSizeState(k); }}>{l}</button>)}</div>
           <div className="row" style={{ gap: 8, margin: "4px 0 4px" }}><span className="small grow">Colours</span></div>
           <div className="themes">{THEMES.map((t) => <button key={t.id} className={s.theme === t.id ? "on" : ""} aria-pressed={s.theme === t.id} onClick={() => { store.saveSettings({ theme: t.id }); sfx.tap(); }}><span className="sw">{t.sw.map((c) => <i key={c} style={{ background: c }} />)}</span>{t.name}</button>)}</div>

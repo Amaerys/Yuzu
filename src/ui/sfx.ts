@@ -43,4 +43,8 @@ export type UiMode = "arcade" | "clean" | "paper"; export type TextSize = "small
 export function uiMode(): UiMode { return (document.documentElement.dataset.ui as UiMode) || "arcade"; }
 export function textSize(): TextSize { return (document.documentElement.dataset.size as TextSize) || "normal"; }
 export function setUi(m: UiMode) { document.documentElement.dataset.ui = m; try { localStorage.setItem("yuzu-ui", m); } catch { /* fine */ } applyTheme(document.documentElement.dataset.theme || "yuzu"); }
-export function setTextSize(z: TextSize) { document.documentElement.dataset.size = z; try { localStorage.setItem("yuzu-size", z); } catch { /* fine */ } }
+/** 2.4.1: the Steam Deck's own screen (1280 × 800 at 7 inches) keeps its own text size, Large unless another is chosen there, so
+ *  the choice made on a monitor stays as it is. The same test is in index.html, which sets the size before the first paint. */
+export function smallScreen(sw: number, sh: number, dpr: number, platform: string, ua: string): boolean { return sw <= 1280 && sh <= 800 && dpr < 1.5 && /Linux/i.test(platform) && !/Android|CrOS/i.test(ua); }
+export function sizeKey(): string { try { return smallScreen(screen.width, screen.height, devicePixelRatio || 1, navigator.platform || "", navigator.userAgent || "") ? "yuzu-size-deck" : "yuzu-size"; } catch { return "yuzu-size"; } }
+export function setTextSize(z: TextSize) { document.documentElement.dataset.size = z; try { localStorage.setItem(sizeKey(), z); } catch { /* fine */ } }
