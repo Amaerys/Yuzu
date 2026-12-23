@@ -815,6 +815,11 @@ export async function syncEverything(): Promise<void> {
     const signed = store.googleSignedIn(); const github = store.syncBackend() !== "drive" && store.syncConfigured();
     // not signed in (or Google can only renew by leaving the page): Google first; afterwards Yuzu syncs everything by itself
     if ((!signed && !github) || (signed && !store.googleConnected() && signInMode() === "page")) { await store.googleConnect(); return; }
+    // 2.4.2: signed in the hour-long way while Yuzu can keep this device signed in: Google's screen once, now, instead of waiting for the hour to end
+    if (signed && store.lastingSignInDue()) {
+      try { await store.googleConnect(); return; }
+      catch (e: any) { store.skipLastingSignIn(); snackbar(`${e?.message ?? "Google sign-in didn't finish."} Syncing with the sign-in you have.`); }
+    }
     await store.sync("manual"); // renews Google from this tap, syncs the cards, then media, Citrus's plan and the rota
   } catch (e: any) { snackbar(e?.message ?? String(e)); }
 }
@@ -823,7 +828,7 @@ function SyncTop() {
   const busyNow = useSyncExternalStore(onBusyChange, isBusy, isBusy);
   const st = store.syncStatus; const gs = store.googleStatus; const signed = store.googleSignedIn(); const github = store.syncBackend() !== "drive" && store.syncConfigured();
   const working = st.state === "syncing" || gs.state === "working";
-  const label = working ? "Syncing…" : !signed && !github ? "Connect Google and sync" : signed && !store.googleConnected() && signInMode() === "page" ? "Reconnect and sync" : "Sync";
+  const label = working ? "Syncing…" : !signed && !github ? "Connect Google and sync" : signed && !store.googleConnected() && signInMode() === "page" ? "Reconnect and sync" : signed && store.lastingSignInDue() ? "Stay signed in and sync" : "Sync";
   const err = st.state === "error" ? st.message : gs.state === "error" && signed ? gs.message : "";
   const at = lastSynced();
   const line = busyNow ? "Sync waits for the import" : working ? (st.state === "syncing" ? st.message : gs.message) : err || (st.state === "idle" && st.message ? st.message : at ? `Synced ${Date.now() - at < 20 * 3600000 ? fmtTime(at) : fmtDateTime(at)}` : "");

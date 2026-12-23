@@ -19,7 +19,7 @@ import { spokenText, backOnly } from "./voice";
 import { SIMILAR_TAG, mergeInto, similarPairs, strength } from "./dupes";
 import { importMedia, mediaRefs, IMG, AUDIO, YUZU_MEDIA_MARK, shrinkImage, mimeFor, forgiving, type MediaEnv, type FolderHandles } from "../import/media";
 import { writeZip, streamZip, ZipParts } from "./zipwrite";
-import { savedToken, tokenValid, signIn, signOut, inTap, prepareSignIn, onLateToken, signInMode, whoAmI, downloadBytes, changesSince, startToken, DEFAULT_CLIENT_ID, GoogleError, folderAppeared, renewSilently, onRenewed, keepsSignedIn, onSignInFailed } from "./google";
+import { savedToken, tokenValid, signIn, signOut, inTap, prepareSignIn, onLateToken, signInMode, whoAmI, downloadBytes, changesSince, startToken, DEFAULT_CLIENT_ID, GoogleError, folderAppeared, renewSilently, onRenewed, keepsSignedIn, onSignInFailed, keepWanted, onKeepLooked } from "./google";
 import { DriveMedia, DriveSync, writePacket, readReviews, writeStatus, readStatus, statusFingerprint, readPlan, newRotaFiles, trashStale, applyMediaChanges, type HubMetric, type HubProgress, type HubProposal, type HubAction, listBackups, pruneBackups, readBackup, todayName, type BackupInfo, PATHS, BUNDLE_BYTES, BUNDLE_FILES, LOOSE_ABOVE, type DriveIndex, type HubStatus, type CitrusPlan } from "./drive";
 import { rotaFromXlsx, shiftInfo } from "./rota.js";
 import { buildLexicon, addToLexicon, lookup, type Lexicon, type Entry } from "./lexicon";
@@ -427,6 +427,11 @@ export class Store {
     await signIn(this.clientId(), { renew });
     await this.afterSignIn();
   }
+  /** 2.4.2: this device is signed in the hour-long way while Yuzu can keep it signed in: the next press of Sync in Settings gets
+   *  the sign-in that lasts (Google's screen once). Not again in this session after Google's window was closed or failed. */
+  private lastingSkipped = false;
+  lastingSignInDue(): boolean { return !this.lastingSkipped && !!savedToken()?.email && keepWanted(this.clientId()); }
+  skipLastingSignIn() { this.lastingSkipped = true; this.uiBump(); }
   /** After a token arrived (from the window, a late answer, or back from Google's page): Drive becomes this device's home. */
   private async afterSignIn(): Promise<void> {
     const email = await whoAmI(); this.setGoogle("ok", `Connected as ${email || "you"}`);
@@ -458,6 +463,7 @@ export class Store {
     // 2.2: staying signed in. A sign-in renewed in the background clears the "needs a tap" state and lets a waiting sync run.
     onRenewed((_t, byCaller) => { this.setGoogle("ok", `Connected as ${this.googleEmail() || "you"}`); if (!byCaller) this.scheduleSync(500); });
     onSignInFailed((m) => { this.setGoogle("error", m); });
+    onKeepLooked(() => { this.uiBump(); }); // 2.4.2: the Settings button's wording follows what the Worker said
     const back = this.signInReturn; this.signInReturn = null;
     if (back?.ok) { this.afterSignIn().catch((e) => this.setGoogle("error", e?.message ?? String(e))); return; }
     if (back && !back.ok) { this.setGoogle("error", back.message ?? "Google sign-in didn't finish. Tap Connect again."); if (!savedToken()) return; }

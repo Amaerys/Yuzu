@@ -232,7 +232,11 @@ export const RENEW_EARLY = 5 * 60000;
 export function keepBlob(): string | null { try { return localStorage.getItem(KEEP_KEY) || null; } catch { return null; } }
 /** Whether this device stays signed in by itself (for the Settings row). */
 export const keepsSignedIn = (): boolean => !!keepBlob();
-function saveKeep(b: string) { try { localStorage.setItem(KEEP_KEY, b); } catch { /* fine */ } }
+function saveKeep(b: string) { try { localStorage.setItem(KEEP_KEY, b); localStorage.removeItem(NOKEEP_KEY); } catch { /* fine */ } }
+/** 2.4.2: when Google last signed this device in through the Worker but handed out nothing to keep (asking again at once would only show its screen again). */
+const NOKEEP_KEY = "yuzu-google-nokeep";
+export const NOKEEP_WAIT = 24 * 3600000;
+function noteNoKeep() { try { localStorage.setItem(NOKEEP_KEY, String(Date.now())); } catch { /* fine */ } }
 function forgetKeep() { try { localStorage.removeItem(KEEP_KEY); } catch { /* fine */ } }
 /** A sign-in that brought no new blob ends the kept one: otherwise the old blob (perhaps another account's) would renew itself back in an hour later. */
 function dropStaleKeep() { if (keepBlob()) { forgetKeep(); clearTimeout(renewTimer); renewTimer = undefined; } }
@@ -260,8 +264,23 @@ export function keepClient(): string { if (keepClientMem !== null) return keepCl
 function setKeepClient(id: string) { keepClientMem = id; try { if (id) localStorage.setItem(READY_KEY, id); else localStorage.removeItem(READY_KEY); } catch { /* fine */ } }
 /** Whether sign-in for this client goes through the Worker (the code flow) on this device. */
 export const keepOn = (clientId: string): boolean => !!clientId && keepClient() === clientId;
+/**
+ * 2.4.2: a device signed in the hour-long way gets the sign-in that lasts on its next press of Sync, not only once its hour is
+ * up: the Worker keeps sign-ins for this client, this device holds none, and Google did not decline to hand one out in the last day.
+ */
+export function keepWanted(clientId: string, now = Date.now()): boolean {
+  if (!keepOn(clientId) || keepBlob()) return false;
+  let at = 0; try { at = Number(localStorage.getItem(NOKEEP_KEY)) || 0; } catch { /* fine */ }
+  return !(at > 0 && now - at < NOKEEP_WAIT);
+}
+/** 2.4.2: an app left open asked the Worker once, at start, and never again: a secret added later was not noticed until the app
+ *  was closed and opened. Now a device with nothing kept asks again when it comes back into view, at most this often. */
+export const KEEP_RECHECK = 5 * 60000;
+let keepCheckedAt = 0;
+export function recheckKeepDue(hasKeep: boolean, checkedAt: number, now = Date.now()): boolean { return !hasKeep && now - checkedAt >= KEEP_RECHECK; }
 /** Ask the Worker whether it holds the secret. Unreachable (offline, or the page isn't served by the Worker): the last answer stands. */
 export async function checkKeep(): Promise<string> {
+  keepCheckedAt = Date.now();
   try {
     const r = await timed(fetch(API, { cache: "no-store", signal: within(WAIT.ready) }), WAIT.ready); if (!r.ok) return keepClient();
     const j = await timed(r.json(), WAIT.ready);
@@ -277,7 +296,7 @@ async function redeem(code: string, flow: "window" | "page", redirect_uri?: stri
   if ((j?.status === "ok" || j?.status === "nokeep") && j.access_token) {
     if (j.scope && !driveAllowed(j)) throw new GoogleError(NO_DRIVE, 403, true);
     if (typeof j.keep === "string" && j.keep) saveKeep(j.keep);
-    else { dropStaleKeep(); noteEvent("kept: Google gave nothing to keep (the hour-long sign-in works as before)"); }
+    else { dropStaleKeep(); noteNoKeep(); noteEvent("kept: Google gave nothing to keep (the hour-long sign-in works as before)"); }
     const t = keepToken(j); renewFails = 0; renewFailedAt = 0; scheduleRenew(); return t;
   }
   if (j?.status === "off") { setKeepClient(""); dropStaleKeep(); } // the secret was taken out: the next tap signs in the old way
@@ -353,11 +372,15 @@ function scheduleRenew() {
   void renewNow(false).then((t) => { if (!t && keepBlob()) again(renewRetryMs(renewFails)); }); // offline or the Worker out of reach: look again in a minute, then less and less often
 }
 let keeping = false;
+/** Told after each look at the Worker (the Settings button's wording follows it). */
+const keepLooked: (() => void)[] = [];
+export function onKeepLooked(fn: () => void) { keepLooked.push(fn); }
 /** Once, at start-up: ask the Worker whether it keeps sign-ins, renew a lapsed one, and keep renewing while the app is open or comes back into view. */
 function startKeeping(clientId: string) {
   if (keeping || typeof window === "undefined" || typeof document === "undefined") return; keeping = true;
-  void checkKeep().then(() => { try { if (keepOn(clientId) && window.google?.accounts?.oauth2 && !(codeClient && codeFor === clientId)) buildCodeClient(clientId); } catch { /* built on the tap instead */ } });
-  const look = () => { if (document.visibilityState !== "hidden") scheduleRenew(); };
+  const ask = () => { void checkKeep().then(() => { try { if (keepOn(clientId) && window.google?.accounts?.oauth2 && !(codeClient && codeFor === clientId)) buildCodeClient(clientId); } catch { /* built on the tap instead */ } for (const fn of keepLooked) { try { fn(); } catch { /* fine */ } } }); };
+  ask();
+  const look = () => { if (document.visibilityState === "hidden") return; scheduleRenew(); if (recheckKeepDue(!!keepBlob(), keepCheckedAt)) ask(); };
   document.addEventListener("visibilitychange", look); window.addEventListener("online", look); window.addEventListener("focus", look);
   scheduleRenew();
 }
