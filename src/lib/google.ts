@@ -63,7 +63,7 @@ function noteEvent(what: string) { try { localStorage.setItem(EVENT_KEY, JSON.st
 //   on a device that had never signed in (the Steam Deck, 18/11/2026).
 // "page": this page goes to Google and comes back with the token in the address. For browsers that block or lose the
 //   window (the Steam Deck's, some installed apps). Chosen by the owner in Settings, or automatically once the window
-//   failed on this device. Needs https://yuzu-cards.github.io/Yuzu/ under "Authorized redirect URIs" of the shared client.
+//   failed on this device. Needs https://yuzu.citrusgrove.dev/ under "Authorized redirect URIs" of the shared client.
 const MODE_KEY = "yuzu-google-mode"; const BACK_KEY = "yuzu-google-back";
 export type SignInMode = "window" | "page";
 export function signInMode(): SignInMode { try { return localStorage.getItem(MODE_KEY) === "page" ? "page" : "window"; } catch { return "window"; } }

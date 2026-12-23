@@ -3,7 +3,7 @@
 Flashcards with spaced repetition (FSRS), for any subject: languages, medicine, story decks that are played line by line. A progressive web app: open it in the browser and install it on Android, iPhone, a tablet or a desktop. It keeps everything on the device and works offline; sync and the two server helpers below are optional.
 
 - `src/` — source (React + TypeScript, no framework beyond that)
-- `docs/` — the built app, plain static files. The owner's copy is served by Cloudflare (Worker citrus-yuzu, settings in `wrangler.jsonc`) at yuzu.citrusgrove.dev on every push to main.
+- `docs/` — the built app, plain static files. The owner's copy is served by Cloudflare (Worker yuzu, settings in `wrangler.jsonc`) at yuzu.citrusgrove.dev on every push to main.
 - `worker/` — two optional server helpers under `/api/` (see "Host it yourself")
 - `test/` — unit tests (`npm test`) and browser tests (`npm run e2e`)
 
@@ -45,7 +45,7 @@ How it works: sign-in uses Google's authorization-code flow; the Worker (`worker
 
 Set it up once:
 1. Google Cloud Console › the project of the "Citrus apps" web client › Clients (Credentials) › open that client and copy its client secret. If the console no longer shows the old secret, add a new one there and copy it (to check: newer consoles show a secret only when it is made).
-2. Cloudflare › Workers › citrus-yuzu › Settings › Variables and Secrets › add a **Secret** named `GOOGLE_CLIENT_SECRET` with that value, then Deploy. (`GOOGLE_CLIENT_ID` in `wrangler.jsonc` is the public id that secret belongs to; change it only if Yuzu signs in with another client.)
+2. Cloudflare › Workers › yuzu › Settings › Variables and Secrets › add a **Secret** named `GOOGLE_CLIENT_SECRET` with that value, then Deploy. (`GOOGLE_CLIENT_ID` in `wrangler.jsonc` is the public id that secret belongs to; change it only if Yuzu signs in with another client.)
 3. In Yuzu on each device, the next time Google asks for a tap, Google shows its consent screen once. From then on that device stays signed in. Settings › Sync says so.
 
 What the client must list in Google Cloud Console:

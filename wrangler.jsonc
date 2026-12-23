@@ -1,4 +1,4 @@
-// Cloudflare deploy settings for Yuzu (Worker "citrus-yuzu", live at yuzu.citrusgrove.dev).
+// Cloudflare deploy settings for Yuzu (Worker "yuzu", live at yuzu.citrusgrove.dev; it was named "citrus-yuzu" until 23/12/2026).
 // Cloudflare's Workers Builds runs `npx wrangler deploy` on every push to main and serves the docs/ folder as it is.
 // docs/ is the built site (npm run build writes it), so Cloudflare needs no build step.
 // The custom domain yuzu.citrusgrove.dev stays as it is set in the Cloudflare dashboard; it is not listed here on purpose.
@@ -7,7 +7,7 @@
 // 2.2: /api/google* keeps Drive signed in (worker/google.ts). It is off until the secret GOOGLE_CLIENT_SECRET is added in the
 // dashboard (never here). GOOGLE_CLIENT_ID below is the public id of the OAuth client that secret belongs to.
 {
-  "name": "citrus-yuzu",
+  "name": "yuzu",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-15",
   "assets": {

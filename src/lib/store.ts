@@ -324,6 +324,11 @@ function chunkRecord(r: ImportRecord): Partial<ImportDiff>[] {
 const DRY_WRITES = new Set(["putOne", "putMany", "putAtomic", "putAnswer", "deleteMany", "clearStore", "clearAll", "setMeta", "foldJournals", "foldSoon"]);
 const DRY_DB = new Proxy({} as typeof rawDb, { get: (_t, k) => (typeof k === "string" && DRY_WRITES.has(k) ? async () => {} : (rawDb as any)[k]) });
 
+/** The 02/11/2026 move of the sync repository from the Amaerys account to Yuzu-cards, done once per device (`done`): afterwards an
+ *  owner typed or set later, "Amaerys" included, stays as it is. */
+export function ownerMoveOnce(owner: string, done: boolean): { owner: string; moved: boolean } {
+  return !done && /^amaerys$/i.test(owner) ? { owner: "Yuzu-cards", moved: true } : { owner, moved: false };
+}
 export class Store {
   notetypes = new RevMap<string, Notetype>();
   /** Bumped when notes or cards are added, removed, edited (notes: fields or tags) or moved (cards: deck, note) — not on
@@ -621,7 +626,7 @@ export class Store {
     const streak = st.streak ?? 0; let ok = 0, all = 0; for (let i = this.reviews.length - 1; i >= 0 && this.reviews[i].ts > now - 30 * DAY; i--) { const r = this.reviews[i]; if (r.state === "review") { all++; if (r.rating > 1) ok++; } }
     const summary = due === 0 ? `All caught up: nothing due${todayRevs.length ? `, ${todayRevs.length} reviews done today` : ""}.` : `${due.toLocaleString()} cards due (about ${needMin} min); ${todayRevs.length} done today${streak ? `; ${streak}-day streak` : ""}.`;
     // ---- contract v2 (Citrus HUB.md): numbers Citrus keeps as history, live progress, proposals that wait for a tap, deep links
-    const base = typeof location !== "undefined" ? location.origin + location.pathname : "https://yuzu-cards.github.io/Yuzu/";
+    const base = typeof location !== "undefined" ? location.origin + location.pathname : "https://yuzu.citrusgrove.dev/";
     const metrics: HubMetric[] = [
       { key: "cards-due", label: "Cards due", value: due, goal: 0, unit: "cards", date: today },
       { key: "reviews", label: "Reviews today", value: todayRevs.length, goal: this.settings.dailyGoal, unit: "reviews", date: today },
@@ -1354,7 +1359,13 @@ export class Store {
     this.gcache = gcache; this.dismissedPairs = new Set(dismissed); this.inbox = inbox; this.undoStack = undoStack; this.hooks = hooks; this.improve = improve; this.mastery = mastery; this.packLog = packLog; this.mergeLog = mergeLog;
     this.settings = sanitizeSettings({ ...DEFAULT_SETTINGS, ...saved, sync: { ...DEFAULT_SETTINGS.sync, ...(saved.sync ?? {}) }, scheduler: { ...DEFAULT_CONFIG, ...(saved.scheduler ?? {}) }, google: { ...DEFAULT_SETTINGS.google, ...(saved.google ?? {}) } }, DEFAULT_SETTINGS);
     // 02/11/2026: the repositories moved from the Amaerys account to the Yuzu-cards organisation (a new token is needed too).
-    if (/^amaerys$/i.test(this.settings.sync.owner)) { this.settings = { ...this.settings, sync: { ...this.settings.sync, owner: "Yuzu-cards" } }; this.syncOwnerMoved = true; await db.setMeta("settings", this.settings); }
+    // 2.4.3: done once per device, not at every start. Run every time, it would undo the owner "Amaerys" the day the repositories
+    // go back to that account. The mark is this device's own (the synced `applied` list is not stamped from here, see below).
+    {
+      const was = await db.getMeta<boolean>("ownerMoved1102", false).catch(() => false); const o = ownerMoveOnce(this.settings.sync.owner, was);
+      if (o.moved) { this.settings = { ...this.settings, sync: { ...this.settings.sync, owner: o.owner } }; this.syncOwnerMoved = true; await db.setMeta("settings", this.settings); }
+      if (!was) await db.setMeta("ownerMoved1102", true).catch(() => {});
+    }
     // FSRS-6 (28/10/2026): 19 saved weights → 21; re-tune on the user's history under FSRS-6 shortly after start.
     if ((this.settings.scheduler.w?.length ?? 0) < 21) { this.settings = { ...this.settings, scheduler: { ...this.settings.scheduler, w: toFsrs6(this.settings.scheduler.w) }, fit: null }; await db.setMeta("settings", this.settings); }
     // 12/11/2026, the user's answers in the Q&A: no "how long?" screen, no streak, retiring only on a tap, leeches to Claude, Citrus only reads numbers.

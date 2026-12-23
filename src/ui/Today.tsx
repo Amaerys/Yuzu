@@ -331,7 +331,7 @@ function Coach({ missed, weakest, bossReady, overdue, newLeft, onStudy, onBoss, 
 }
 
 /** Where ← Citrus goes: the Citrus page that opened Yuzu (remembered from the deep link), else Citrus Maxima's home. */
-function citrusHref() { let u = ""; try { u = sessionStorage.getItem("yuzu-from-url") ?? ""; } catch { /* fine */ } return (u || "https://amaerys.github.io/Citrus-Maxima/") + "?from=yuzu"; }
+function citrusHref() { let u = ""; try { u = sessionStorage.getItem("yuzu-from-url") ?? ""; } catch { /* fine */ } return (u || "https://citrus.citrusgrove.dev/") + "?from=yuzu"; }
 const dmy = (iso: string) => iso.split("-").reverse().join("/");
 /** The new-card line of an exam countdown, from the exam's real share of the daily limit (store.examStatus). */
 function examLine(e: ExamStatus): string {
