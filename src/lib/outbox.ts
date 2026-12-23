@@ -54,3 +54,17 @@ export function outboxStatus(taken: Record<string, OutboxTaken>, base: string, n
   for (const [id, t] of Object.entries(taken)) { if (now - t.at > OUTBOX_KEEP_MS) continue; out[id] = t.s === "done" ? { s: "done", url: base + "?do=open&id=" + encodeURIComponent(OUTBOX_DECK) } : { s: "no", ...(t.why ? { why: t.why } : {}) }; }
   return { contract: OUTBOX_CONTRACT, accepts: [...OUTBOX_ACCEPTS], taken: out };
 }
+
+// 2.10.1: a card that came by link waits for a tap. The address is cleaned as soon as the link is read, so a reload (an update
+// taken meanwhile, or the page thrown out by the phone) would lose it. It is kept for this tab until the answer.
+const WAIT = "yuzu-take";
+export function keepWaiting(card: OutboxCard | null): void {
+  try { if (card) sessionStorage.setItem(WAIT, JSON.stringify(card)); else sessionStorage.removeItem(WAIT); } catch { /* private mode: it waits in memory only */ }
+}
+export function waitingCard(): OutboxCard | null {
+  try {
+    const j = JSON.parse(sessionStorage.getItem(WAIT) || "null");
+    if (!j || typeof j !== "object" || typeof j.id !== "string" || !ID.test(j.id) || typeof j.front !== "string" || !j.front.trim() || j.front.length > 2000 || typeof j.back !== "string" || j.back.length > 4000) return null;
+    return { id: j.id, at: Number.isFinite(j.at) ? j.at : 0, front: j.front, back: j.back, ...(typeof j.lang === "string" && LANG.test(j.lang) ? { lang: j.lang } : {}) };
+  } catch { return null; }
+}

@@ -684,16 +684,16 @@ export class Store {
     for (const d of this.settings.deadlines ?? []) { if (d.date < today) continue; const e = this.examStatus(d, now); if (!e.onTrack) inbox.push({ id: `exam-${d.id}-${week}`, type: "task", title: e.tooLate ? `Yuzu: ${d.name} is ${examWhen(e.daysLeft)}: review the weakest 30` : `Yuzu: ${d.name} needs ${e.needPerDay} new cards a day`, text: e.tooLate ? `${e.unseen} cards are still new: too late to start them, so go over what you'd forget.` : `It gets about ${e.share}${this.settings.newPerDay >= Store.NO_LIMIT ? " new cards a day at your pace" : ` of your ${this.settings.newPerDay} new cards a day`} (they are shared across your decks); at that pace the last come in ${e.finishOn ? `on ${fmtDate(new Date(e.finishOn + "T12:00:00"))}` : "more than a year from now"}.`, minutes: 5, pri: 1, url: base + "?do=exam", expires: this.isoToday(new Date(now + 7 * DAY)) }); }
     // 2.8: each action carries its own link (they all pointed at the start page, so Review and Drill from the hub only opened Yuzu)
     const actions: HubAction[] = [
-      { id: "review", label: due ? `Review ${due.toLocaleString()} cards` : "Study", url: base + "?do=review", icon: "🍋", minutes: needMin },
-      { id: "drill", label: "Mixed drill (30 cards)", url: base + "?do=drill", icon: "🔀", minutes: 10 },
-      { id: "capture", label: "Capture for Yuzu", url: base + "?do=capture", icon: "📝", minutes: 1 },
-      { id: "add", label: "Write a card", url: base + "?do=add", icon: "✏️", minutes: 2 },
-      { id: "practice", label: "Practice with Claude", url: base + "?do=practice", icon: "💬", minutes: 15 },
-      ...((this.settings.deadlines ?? []).some((d) => d.date >= today) ? [{ id: "exam", label: "Exam: weakest 30", url: base + "?do=exam", icon: "🎯", minutes: 10 }] : []),
+      { id: "review", label: due ? `Review ${due.toLocaleString()} cards` : "Study", url: base + "?do=review", icon: "card", minutes: needMin },
+      { id: "drill", label: "Mixed drill (30 cards)", url: base + "?do=drill", icon: "play", minutes: 10 },
+      { id: "capture", label: "Capture for Yuzu", url: base + "?do=capture", icon: "note", minutes: 1 },
+      { id: "add", label: "Write a card", url: base + "?do=add", icon: "write", minutes: 2 },
+      { id: "practice", label: "Practice with Claude", url: base + "?do=practice", icon: "message", minutes: 15 },
+      ...((this.settings.deadlines ?? []).some((d) => d.date >= today) ? [{ id: "exam", label: "Exam: weakest 30", url: base + "?do=exam", icon: "star", minutes: 10 }] : []),
     ];
     return {
       contract: 2, metrics, progress, inbox: inbox.slice(0, 25), actions: actions.slice(0, 6),
-      app: "yuzu", title: "Yuzu", icon: "🍋", color: "#f2d34b", url: typeof location !== "undefined" ? location.origin + location.pathname : "", version: (typeof __VERSION__ !== "undefined" ? __VERSION__ : "dev"), device: this.settings.deviceName || "device", updatedAt: new Date(now).toISOString(), drive: { byTag: true }, summary,
+      app: "yuzu", title: "Yuzu", icon: "card", color: "#f2d34b", url: typeof location !== "undefined" ? location.origin + location.pathname : "", version: (typeof __VERSION__ !== "undefined" ? __VERSION__ : "dev"), device: this.settings.deviceName || "device", updatedAt: new Date(now).toISOString(), drive: { byTag: true }, summary,
       ...(this.settings.citrusPlans ? { estimatedMinutes: needMin } : {}), due, ...(this.settings.showStreak ? { streak } : {}), nextDue: due ? "now" : "",
       today: { date: today, done: todayRevs.length >= Math.min(this.settings.dailyGoal, Math.max(10, due + todayRevs.length)), items: todayRevs.length ? [{ title: "Reviews", minutes, cards: todayRevs.length }] : [] },
       week: { start: (days as any[])[0].date, end: (days as any[])[6].date, done, target, need: Math.max(0, target - done), days: days as any },

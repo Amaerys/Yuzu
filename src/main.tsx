@@ -37,6 +37,8 @@ const remember = (where: string, e: unknown) => {
 window.addEventListener("error", (e) => remember("error", e.error ?? e.message));
 window.addEventListener("unhandledrejection", (e) => remember("promise", e.reason));
 
+// 2.10.1: the start page counts its tries when its own files do not arrive. Half a minute of running without a miss starts the count again.
+setTimeout(() => { try { if (!(window as any).yuzuMiss) sessionStorage.removeItem("yuzu-retry"); } catch { /* private mode */ } }, 30000);
 startFitWindow(); // 2.4.1: a window bigger than its screen (Steam Deck Gaming Mode) is fitted, or made full screen on the next press
 let askedUpdate = false; // this page's own Update button was pressed
 if ("serviceWorker" in navigator && location.protocol !== "file:") {

@@ -69,7 +69,7 @@ test("voice helpers: what is spoken, what is heard", async () => {
 });
 
 test("reminders: the service worker's decision (when it's time, due, goal met, light days, once a day)", async () => {
-  const vm = await import("node:vm"); const src = fs.readFileSync("src/sw.js", "utf8").replace("__VERSION__", "t").replace("__PRECACHE__", "[]");
+  const vm = await import("node:vm"); const src = fs.readFileSync("src/sw.js", "utf8").replace("__VERSION__", "t").replace("__PRECACHE__", "[]").replace("__SHELL__", "[]");
   const ctx: any = { self: { addEventListener() {}, registration: {} }, caches: {}, location: {}, indexedDB: {}, Request: class {}, URL }; vm.createContext(ctx); vm.runInContext(src + "\nthis.shouldNudge = shouldNudge;", ctx);
   const at = (h: number, m = 0) => new Date(2026, 10, 7, h, m); const ymd = "2026-11-07";
   const base = { on: true, at: "19:00", due: 200, goalMet: false, skipLight: true, light: { [ymd]: false }, date: ymd, notifiedOn: "" };

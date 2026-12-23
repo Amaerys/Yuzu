@@ -26,7 +26,7 @@ async function push(cache: Record<string, string>, device: string) {
   const remote = await sync.pullManifest(); const lock = await sync.acquireLock(device, device + "-id"); assert.equal(lock.held, true);
   await sync.push(hashes, make, remote, device, undefined, { notes: 1, cards: 1, reviews: 0 }); await sync.releaseLock(device + "-id").catch(() => {});
 }
-const status = (device: string) => ({ app: "yuzu", title: "Yuzu", icon: "🍋", color: "#f2d34b", url: "", version: "t", device, updatedAt: new Date().toISOString(), drive: { byTag: true } }) as any;
+const status = (device: string) => ({ app: "yuzu", title: "Yuzu", icon: "card", color: "#f2d34b", url: "", version: "t", device, updatedAt: new Date().toISOString(), drive: { byTag: true } }) as any;
 
 test("fresh Drive, nothing tagged: the old paths are made, and Yuzu's own folders are tagged at once", async () => {
   G = fakeGoogle(); newSession(); const cache: Record<string, string> = {};

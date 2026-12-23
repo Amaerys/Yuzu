@@ -10,6 +10,8 @@ export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, __VERSIO
 
 const NOTES: Record<string, [string, string][]> = {
   "2.10": [
+    ["Updates can't leave an empty screen", "A new version is taken only when every file of it has arrived and they belong together. Until then the version you have stays."],
+    ["A card from Citrus waits safely", "A card that came by a link and waits for your tap is still there after a reload."],
     ["Over 100 new things to read", "The Read tab has new German texts from the first day of A1 to C1: Start here, five mysteries in parts, hospital texts, true stories and everyday scenes. The buttons A1 to C1 on top show only your level."],
     ["Classics, told more simply", "Sherlock Holmes, Pride and Prejudice, Kafka's Metamorphosis and The Trial, Jekyll and Hyde, The Sandman, and Crime and Punishment in 20 parts, from A2 to B2."],
     ["Every word explained", "Tap any word in these texts for its base form and meaning. Each sentence has its English, and each part ends with questions."],

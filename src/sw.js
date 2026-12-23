@@ -6,9 +6,24 @@ const VERSION = "__VERSION__";
 const CACHE = `yuzu-${VERSION}`;
 const RUNTIME = "yuzu-runtime";
 const PRECACHE = __PRECACHE__;
+// 2.10.1: the script and the style sheet this release's start page must name. For about a minute after a release the host
+// can still hand out the old start page beside the new files; stored together they would open as an empty screen, every time.
+const SHELL = __SHELL__;
 
+// A release is taken whole or not at all. Every file must arrive (a missing one answers 404, and addAll then fails), and
+// the start page must be this release's own. Otherwise nothing is kept, the version in use stays, and the browser tries
+// again the next time Yuzu is opened.
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE.map((p) => new Request(p, { cache: "reload" })))));
+  event.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    try {
+      await c.addAll(PRECACHE.map((p) => new Request(p, { cache: "reload" })));
+      for (const page of ["./", "./index.html"]) {
+        const hit = await c.match(page), text = hit ? await hit.text() : "";
+        if (!SHELL.every((name) => text.includes(name))) throw new Error("Yuzu: the start page on the server is not this release's yet");
+      }
+    } catch (e) { await caches.delete(CACHE); throw e; }
+  })());
 });
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();

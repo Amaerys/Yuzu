@@ -5,7 +5,7 @@ import { WhatsNew, whatsNewDue } from "./WhatsNew";
 import { copyReport } from "../lib/report";
 import { Component, Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useStudyGate, studyLookWanted } from "./SyncGate";
-import { parseOutboxHash, type OutboxCard } from "../lib/outbox";
+import { keepWaiting, parseOutboxHash, waitingCard, type OutboxCard } from "../lib/outbox";
 import { loadPlace, savePlace, keepScroll, restoreScroll, scrollBusy, clearPlace } from "./place";
 import { store, type View } from "../lib/store";
 import { Today } from "./Today";
@@ -121,7 +121,8 @@ function AppInner() {
   const [update, setUpdate] = useState<(() => void) | null>(null);
   const busyNow = useSyncExternalStore(onBusyChange, isBusy, isBusy); // an import running: the update waits for it
   const [inbox, setInbox] = useState(false);
-  const [take, setTake] = useState<OutboxCard | null>(null);
+  const [take, setTakeNow] = useState<OutboxCard | null>(null);
+  const setTake = (c: OutboxCard | null) => { keepWaiting(c); setTakeNow(c); }; // kept for this tab, so a reload does not lose a card that waits for a tap
   // 2.9: one quiet line when something came in from Citrus, with Undo (a card taken back stays away: it is deleted like any other)
   useEffect(() => { const f = store.fromCitrus; if (!f) return; store.fromCitrus = null; snackbar(`From Citrus: ${f.n === 1 ? "a card" : f.n + " cards"} in the Inbox deck`, f.noteIds.length ? () => { void store.deleteNotes(f.noteIds); } : undefined); });
   // 2.8: each tab keeps how far it was scrolled, across tab changes and a reload. While a session, the Inbox or a sheet covers
@@ -200,6 +201,7 @@ function AppInner() {
       else { sessionStorage.removeItem("yuzu-from"); sessionStorage.removeItem("yuzu-from-url"); }
     } catch { /* fine */ }
     if (!store.loaded) return; // (the lines above run at mount, before Today first shows the chip)
+    if (act !== "take") { const w = waitingCard(); if (w) { if (store.outboxTaken[w.id]) keepWaiting(null); else setTakeNow(w); } } // a card that was waiting for a tap when the page reloaded
     if (!act && !from) return;
     const hash = location.hash; // (read before the address is cleaned: a hand-over link carries its item there)
     try { history.replaceState(history.state, "", location.pathname + (act === "take" ? "" : location.hash)); } catch { /* fine */ }

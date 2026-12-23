@@ -69,6 +69,6 @@ const fonts = fs.existsSync(path.join(dist, "fonts")) ? fs.readdirSync(path.join
 // copy away, so PDFs would not open offline until one had been opened online again.
 const precache = ["./", "./index.html", "./manifest.webmanifest", `./assets/${jsName}`, `./assets/${cssName}`, "./assets/pdf.worker.min.mjs", ...partFiles, ...icons, ...fonts];
 let sw = fs.readFileSync(path.join(root, "src/sw.js"), "utf8")
-  .replace("__VERSION__", version).replace("__PRECACHE__", JSON.stringify(precache));
+  .replace("__VERSION__", version).replace("__PRECACHE__", JSON.stringify(precache)).replace("__SHELL__", JSON.stringify([`assets/${jsName}`, `assets/${cssName}`]));
 fs.writeFileSync(path.join(dist, "sw.js"), sw);
 console.log(`built ${version} → docs/ (${(js.length / 1024).toFixed(0)} KB js first load; parts: ${parts.map((f) => `${path.basename(f.path).replace(/-[A-Z0-9]+\.js$/, "")} ${(f.contents.length / 1024).toFixed(0)} KB`).join(", ") || "none"})`);

@@ -2,13 +2,28 @@
 // App shell is precached and served cache-first so Yuzu opens offline. Updates wait until the
 // user taps "Update" so a session is never interrupted. Third-party modules fetched at runtime
 // (the zstd decoder) are cached on first use.
-const VERSION = "2.10.0-c7fbc65b42";
+const VERSION = "2.10.1-1671539933";
 const CACHE = `yuzu-${VERSION}`;
 const RUNTIME = "yuzu-runtime";
-const PRECACHE = ["./","./index.html","./manifest.webmanifest","./assets/app-91ff1eb4b4.js","./assets/app-37e0648b5d.css","./assets/pdf.worker.min.mjs","./assets/part-Reader-OEGZ6DVV.js","./assets/part-Health-PAWJRVYM.js","./assets/part-Library-YWPVFV26.js","./assets/part-fzstd-EWFKDRUM.js","./assets/part-Settings-4FAPQNUR.js","./assets/part-chunk-DVRSZXS5.js","./assets/part-Progress-JKZHSDF7.js","./assets/part-Inbox-ZIM3R2T2.js","./assets/part-Shortcuts-3WTWMTFH.js","./assets/part-chunk-F4U63XZL.js","./assets/part-chunk-GZSXECTC.js","./assets/part-chunk-2KYPWERE.js","./assets/part-chunk-H7LKJMZ2.js","./assets/part-db-MDZHVPMB.js","./assets/part-tabs-A6CUI3MA.js","./assets/part-chunk-5GGP3LXQ.js","./assets/part-books-DQEJNRSD.js","./assets/part-StoryExtras-EONGTTKD.js","./assets/part-chunk-XCALGUIC.js","./assets/part-Engines-2VQNW327.js","./assets/part-Drills-O47AE6AC.js","./assets/part-chunk-OF2GTSF6.js","./assets/part-chunk-Z2FXH7PR.js","./assets/part-PdfView-K2PLL3ML.js","./assets/part-chunk-DCQSZCYH.js","./assets/part-chunk-3Q5KJIMQ.js","./assets/part-chunk-MNEMJSZB.js","./assets/part-chunk-IJ7PHGKC.js","./assets/part-chunk-YG5DZGIG.js","./assets/part-chunk-4OIRWTDM.js","./assets/part-chunk-3KDLHSEB.js","./assets/part-chunk-ZKZFX2ZG.js","./assets/part-chunk-QNWUQJNK.js","./assets/part-chunk-63POUA5C.js","./assets/part-chunk-VQRUG4OT.js","./assets/part-chunk-2IRCA5E3.js","./assets/part-chunk-Y2YQNIUL.js","./assets/part-chunk-SRRSZ5KG.js","./icons/apple-touch-icon.png","./icons/crest.svg","./icons/favicon-32.png","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./fonts/eb-garamond-latin-400-italic.woff2","./fonts/eb-garamond-latin-400-normal.woff2","./fonts/eb-garamond-latin-600-normal.woff2","./fonts/unifrakturmaguntia-latin-400-normal.woff2","./fonts/yuzu-pixel.woff"];
+const PRECACHE = ["./","./index.html","./manifest.webmanifest","./assets/app-5d463991cb.js","./assets/app-37e0648b5d.css","./assets/pdf.worker.min.mjs","./assets/part-Reader-4ZQ2VOUU.js","./assets/part-Health-XGB6GEKZ.js","./assets/part-Library-NTIALT2A.js","./assets/part-fzstd-EWFKDRUM.js","./assets/part-Settings-XUP5P7EV.js","./assets/part-chunk-DVRSZXS5.js","./assets/part-Progress-AXB6NWNP.js","./assets/part-Inbox-5JXCGC7Z.js","./assets/part-Shortcuts-3WTWMTFH.js","./assets/part-chunk-EJ2Z5QNQ.js","./assets/part-chunk-UCZPLKQD.js","./assets/part-chunk-YMEVQWSA.js","./assets/part-chunk-VQNIBO7V.js","./assets/part-db-MDZHVPMB.js","./assets/part-tabs-A6CUI3MA.js","./assets/part-chunk-5GGP3LXQ.js","./assets/part-books-DQEJNRSD.js","./assets/part-StoryExtras-KY3A37S3.js","./assets/part-chunk-XCALGUIC.js","./assets/part-Engines-IYLUUSHC.js","./assets/part-Drills-IZHG6RKA.js","./assets/part-chunk-FYOOX4IK.js","./assets/part-chunk-Z2FXH7PR.js","./assets/part-PdfView-TATQNGOG.js","./assets/part-chunk-OB63LMG3.js","./assets/part-chunk-3Q5KJIMQ.js","./assets/part-chunk-JAX55FZG.js","./assets/part-chunk-IW5OX4VI.js","./assets/part-chunk-YG5DZGIG.js","./assets/part-chunk-4OIRWTDM.js","./assets/part-chunk-3KDLHSEB.js","./assets/part-chunk-D6D6KHOG.js","./assets/part-chunk-QNWUQJNK.js","./assets/part-chunk-YFIPMHD2.js","./assets/part-chunk-VQRUG4OT.js","./assets/part-chunk-2IRCA5E3.js","./assets/part-chunk-Y2YQNIUL.js","./assets/part-chunk-SRRSZ5KG.js","./icons/apple-touch-icon.png","./icons/crest.svg","./icons/favicon-32.png","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./fonts/eb-garamond-latin-400-italic.woff2","./fonts/eb-garamond-latin-400-normal.woff2","./fonts/eb-garamond-latin-600-normal.woff2","./fonts/unifrakturmaguntia-latin-400-normal.woff2","./fonts/yuzu-pixel.woff"];
+// 2.10.1: the script and the style sheet this release's start page must name. For about a minute after a release the host
+// can still hand out the old start page beside the new files; stored together they would open as an empty screen, every time.
+const SHELL = ["assets/app-5d463991cb.js","assets/app-37e0648b5d.css"];
 
+// A release is taken whole or not at all. Every file must arrive (a missing one answers 404, and addAll then fails), and
+// the start page must be this release's own. Otherwise nothing is kept, the version in use stays, and the browser tries
+// again the next time Yuzu is opened.
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE.map((p) => new Request(p, { cache: "reload" })))));
+  event.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    try {
+      await c.addAll(PRECACHE.map((p) => new Request(p, { cache: "reload" })));
+      for (const page of ["./", "./index.html"]) {
+        const hit = await c.match(page), text = hit ? await hit.text() : "";
+        if (!SHELL.every((name) => text.includes(name))) throw new Error("Yuzu: the start page on the server is not this release's yet");
+      }
+    } catch (e) { await caches.delete(CACHE); throw e; }
+  })());
 });
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
