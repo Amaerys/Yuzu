@@ -1,5 +1,6 @@
 // Story extras (1.16.0), loaded only when opened: listen to a chapter line by line, and who's who so far.
 // Both use only lines you have already seen, so nothing ahead of you in the story is given away.
+import { Art } from "./Art";
 import { htmlText } from "../lib/htmltext";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { store } from "../lib/store";
@@ -83,10 +84,10 @@ function Listen({ root, lines, start }: { root: string; lines: Seen[]; start?: s
         {line && (show ? <p>{line.de}{line.en && <small>{line.en}</small>}</p> : <p className="muted">Listen first. The words show once the line has been read.</p>)}
       </div>
       <div className="row">
-        <button className="btn" onClick={() => go(i - 1)} disabled={i === 0} aria-label="Line before">◀</button>
+        <button className="btn" onClick={() => go(i - 1)} disabled={i === 0} aria-label="Line before"><Art k="prev" size={18} /></button>
         {playing ? <button className="btn primary grow" onClick={pause}>Pause</button> : <button className="btn primary grow" onClick={() => void play(i)} disabled={!canSpeak()}>{i === 0 && heard < 0 ? "Play the chapter" : "Play from here"}</button>}
         <button className="btn" onClick={() => void once()} disabled={!canSpeak()}>Again</button>
-        <button className="btn" onClick={() => go(i + 1)} disabled={i >= ch.length - 1} aria-label="Next line">▶</button>
+        <button className="btn" onClick={() => go(i + 1)} disabled={i >= ch.length - 1} aria-label="Next line"><Art k="next" size={18} /></button>
       </div>
       <label className="small"><input type="checkbox" checked={shadow} onChange={(e) => setShadow(e.target.checked)} /> Pause after each line so I can say it myself</label>
       <label className="small"><input type="checkbox" checked={words} onChange={(e) => setWords(e.target.checked)} /> Show the words before they're read</label>

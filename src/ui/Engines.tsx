@@ -1,6 +1,7 @@
 // Playable cards (1.15): scenes (cases, arrests, stations, simulations), pictures (tap the place, name the part), benches
 // (sliders and practice questions), listening (made sounds) and rhythm strips. Loaded on first use, so a deck without such
 // cards never downloads this part. Every card here is still an ordinary note: flip it without playing and it reads as one.
+import { Art } from "./Art";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { store } from "../lib/store";
 import type { Rating } from "../lib/model";
@@ -223,7 +224,7 @@ export function ListenBar({ payload }: { payload: Payload }) {
     try { const AC = window.AudioContext ?? (window as any).webkitAudioContext; ctx = ctx ?? new AC(); void ctx.resume(); const data = renderSound(l); const buf = ctx.createBuffer(1, data.length, RATE); buf.getChannelData(0).set(data); stopListen();
       const src = ctx.createBufferSource(); src.buffer = buf; const gain = ctx.createGain(); gain.gain.value = 0.9; src.connect(gain).connect(ctx.destination); src.onended = () => { if (node === src) { node = null; setOn(false); } }; src.start(); node = src; onStop = () => setOn(false); setOn(true); } catch { setErr(true); } };
   return <div className="game listen" data-testid="listen" data-kind={l.kind} {...keepInside}>
-    <button className={"btn" + (on ? " primary" : "")} data-testid="listen-play" onClick={play} aria-pressed={on}>{on ? "■ Stop" : "▶ Listen"}</button>
+    <button className={"btn" + (on ? " primary" : "")} data-testid="listen-play" onClick={play} aria-pressed={on}>{on ? "■ Stop" : <><Art k="play" size={18} /> Listen</>}</button>
     <span className="small muted">{l.kind === "heart" ? "Heart" : "Breath sounds"} · {l.piece === "bell" ? "bell" : "diaphragm"} · a made teaching sound, use headphones{err ? " · this device could not play it" : ""}</span>
   </div>;
 }

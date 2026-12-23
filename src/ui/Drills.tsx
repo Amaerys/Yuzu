@@ -1,6 +1,7 @@
 // Drills on a card (2.0): dictation, rewriting, finding the mistake, filling a table, putting pieces in order, telling
 // close sounds apart, writing it yourself and saying it aloud. Loaded on first use, so a deck without drills never
 // downloads this part. The rules and the checks are in lib/engine/drills.ts; this is how they look and feel.
+import { Art } from "./Art";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Payload } from "../lib/engine/payload";
 import type { EngineResult } from "./Engines";
@@ -85,7 +86,7 @@ function DictateDrill({ d, lang, done, onDone, onTyped }: Inner<Dictate>) {
   </div>;
   return <div className="game drill" {...keepInside} data-testid="drill-dictate">
     <Head kind="Dictation" task="Type what you hear" />
-    <div className="dr-row"><button type="button" className="btn primary dr-play" onClick={() => play()} aria-label="Play the sentence"><span aria-hidden="true">▶</span> Play</button><button type="button" className="btn" onClick={() => play(true)}>Slower</button><span className="small muted" aria-live="polite">{plays ? `Played ${plays}×` : ""}</span></div>
+    <div className="dr-row"><button type="button" className="btn primary dr-play" onClick={() => play()} aria-label="Play the sentence"><Art k="play" size={16} /> Play</button><button type="button" className="btn" onClick={() => play(true)}>Slower</button><span className="small muted" aria-live="polite">{plays ? `Played ${plays}×` : ""}</span></div>
     {/* 2.2.1: Enter in the empty box plays it again (R types an r while the cursor is in the box, which is where it starts) */}
     <TypeLine value={typed} onChange={setTyped} onEnter={() => (typed.trim() ? check() : play())} placeholder="Type the sentence, then Enter" lang={lang} label="What you heard" />
     <div className="dr-row"><button type="button" className="btn primary grow" disabled={!typed.trim()} onClick={check}>Check</button><button type="button" className="btn" onClick={giveUp}>I can't</button></div>
@@ -212,7 +213,7 @@ function PairsDrill({ d, lang, done, seed, onDone }: Inner<Pairs>) {
   </div>; }
   return <div className="game drill" {...keepInside} data-testid="drill-pairs">
     <Head kind="Which did you hear?" task={`${at + 1} of ${rounds.length}`} />
-    <div className="dr-row"><button type="button" className="btn dr-play" onClick={() => say()} aria-label="Play the word again"><span aria-hidden="true">▶</span> Again</button><button type="button" className="btn" onClick={() => say(true)}>Slower</button></div>
+    <div className="dr-row"><button type="button" className="btn dr-play" onClick={() => say()} aria-label="Play the word again"><Art k="play" size={16} /> Again</button><button type="button" className="btn" onClick={() => say(true)}>Slower</button></div>
     <div className="dr-pair-opts" lang={lang}>{cur.set.map((w, i) => <button key={w} type="button" className={"btn dr-pair" + (flash === w ? (w === cur.word ? " ok" : " no") : flash && w === cur.word ? " ok" : "")} onClick={() => pick(w)}><span className="mcq-key">{i + 1}</span>{w}</button>)}</div>
     <p className="small muted dr-keys">Number keys pick · R plays it again</p>
   </div>;

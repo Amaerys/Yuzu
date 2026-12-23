@@ -50,3 +50,10 @@ test("the dark looks get the five lighter inks, and Paper the print's own", () =
   assert.match(css, /:root \{ --art-n: #8f4a39; --art-m: #b9415d; --art-b: #c25a38; --art-d: #64945f; --art-t: #4d9f94; \}/);
   assert.match(css, /:root\[data-ui="paper"\] \{ --art-n: #6b2f26; --art-m: #a12b45; --art-b: #a8442a; --art-d: #4c7a4a; --art-t: #3f8f86; \}/);
 });
+
+test("no typed player sign anywhere in Yuzu's own code: phones turn them into colour emoji (the drawings file aside)", () => {
+  const src = path.join(import.meta.dirname, "..", "src"), found: string[] = [];
+  const walk = (dir: string) => { for (const f of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, f.name); if (f.isDirectory()) walk(p); else if (/\.(tsx?|jsx?|html)$/.test(f.name) && f.name !== "seventies.js") fs.readFileSync(p, "utf8").split("\n").forEach((line, i) => { if (/[\u25b6\u25c0\u23e9-\u23fa]/.test(line)) found.push(`${path.relative(src, p)}:${i + 1}`); }); } };
+  walk(src); assert.deepEqual(found, []);
+  for (const k of ["play", "prev", "next"]) assert.ok(Object.hasOwn(PRINT, k), k);
+});
