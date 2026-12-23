@@ -1897,3 +1897,9 @@ summary.set-found { outline-offset: -3px; }
 .art-block { display: flex; margin: 0 auto 12px; }
 .stack > .art-box { margin-right: 0; }
 .level-strip .ls-head > .art-box { margin-right: 2px; }
+
+/* 2.13.3: while studying on a phone, a short message sits over the top bar, where there is nothing to read. It used to
+   sit above the answer buttons, over the last lines of the card or its answer. Taps go through it. */
+@media (max-width: 1099px) {
+  .study .toast { bottom: auto; top: calc(6px + var(--safe-t)); max-width: calc(100vw - 104px); padding: 8px 12px; font-size: 13px; text-align: center; pointer-events: none; }
+}

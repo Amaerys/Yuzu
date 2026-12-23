@@ -1,5 +1,5 @@
 import { Art } from "./Art";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, lazy, Suspense, Component, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, lazy, Suspense, Component, type ReactNode } from "react";
 import { fmtDate, fmtDateTime, fmtTime } from "../lib/dates";
 import { store, type View } from "../lib/store";
 import type { Card, Rating } from "../lib/model";
@@ -348,6 +348,8 @@ export function clearSavedSession() { saveSession(null); }
 /** What is kept of the session's steps: every grade, and what was picked only for the newest ones (the list of past cards shows 150). */
 const leanSteps = (rs: Step[]): Step[] => rs.map((r, i) => (i >= rs.length - 150 || (!r.pick && !r.why) ? r : { id: r.id, g: r.g, ms: r.ms, ...(r.sure ? { sure: true } : {}) }));
 
+/** How long a short message stays: long enough to read (a sentence gets more than a word), never longer than four seconds. */
+export const flashMs = (msg: string): number => Math.min(4000, Math.max(1400, msg.length * 55));
 export function Study({ path, view = "decks", only = "all", preset, title, resume, minutes, practice = false, onExit: exit, onBrowseTag, onSearch }: StudyScope & { onExit: () => void; onBrowseTag?: (tag: string) => void; onSearch?: (q: string) => void }) {
   // Resuming: the same cards in the same order, minus any deleted meanwhile (cards are re-read, so their schedule is current).
   const resumed = useMemo(() => (resume ? resume.ids.map((id) => store.cards.get(id)).filter((c): c is Card => !!c) : null), []);
@@ -442,6 +444,9 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const card = queue[idx] ? (store.cards.get(queue[idx].id) ?? queue[idx]) : undefined;
   /** One showing of a card: its place in the queue and its id (the same card can come up twice in a row in practice). */
   const cardKey = idx + ":" + (card?.id ?? ""); const liveKey = useRef(cardKey); liveKey.current = cardKey;
+  // 2.13.3: every card opens at its top. The page that scrolls is kept from card to card, so after a long case the next
+  // card used to open as far down as the case had been scrolled.
+  useLayoutEffect(() => { const b = bodyRef.current; if (b) b.scrollTop = 0; }, [cardKey]);
   const [keyShown, setKeyShown] = useState("");
   const lastAnswered = useRef<{ k: string; t: number }>({ k: "", t: 0 });
   // Esc / pad B / Android back close the topmost thing first: the card menu, then an open hook editor, then the session.
@@ -932,7 +937,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
     setTagText(""); flash(`Tagged ${tag}`);
   };
   const dropTag = async (tag: string) => { if (note) { await store.updateNote(note.id, note.fields, userTags.filter((t) => t !== tag)); flash(`Removed ${tag}`); } };
-  function flash(msg: string) { setToast(msg); clearTimeout(flashT.current); flashT.current = setTimeout(() => setToast(""), 1400); } // a newer message gets its own full time
+  function flash(msg: string) { setToast(msg); clearTimeout(flashT.current); flashT.current = setTimeout(() => setToast(""), flashMs(msg)); } // a newer message gets its own full time
   /** 2.2 "Later" (key 0, the card menu, RB on a pad): this card goes to the end of the session as it is. Nothing is graded,
    *  logged or scheduled, so Undo still takes back the last real answer. */
   function later() {

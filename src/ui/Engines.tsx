@@ -57,6 +57,13 @@ function SceneGame({ scene: written, seed, done, clock, frontText, onDone }: Pan
   const allow = scene.clock ?? (st.kind === "pick" ? 40 : 75); const [left, setLeft] = useState(allow);
   useEffect(() => { if (!clock || done || told || ended || !real) return; const t0 = Date.now(); setLeft(allow); const t = setInterval(() => { const l = allow - (Date.now() - t0) / 1000; setLeft(Math.max(0, l)); if (l <= 0) { clearInterval(t); setTimedOut(true); setPlay((p) => timeOut(scene, p)); setTold(true); } }, 200); return () => clearInterval(t); }, [clock, done, told, ended, view, seed]);
   const finish = () => { if (ended) return; setEnded(true); onDone({ grade: gradeOf(play), right: !play.died && missed(play).length === 0, log: logOf(play), steps: missed(play).map((id) => { const c = stepCard(scene, id); return c ? { id, ...c } : null; }).filter((x): x is { id: string; front: string; back: string } => !!x) }); };
+  // 2.13.3: the next step of a case opens at its top. A long explanation is read scrolled down; the step after it used to open there too.
+  const box = useRef<HTMLDivElement>(null), firstView = useRef(true);
+  useEffect(() => {
+    if (firstView.current) { firstView.current = false; return; }
+    const el = box.current, body = el?.closest(".study-body") as HTMLElement | null; if (!el || !body) return;
+    const up = el.getBoundingClientRect().top - body.getBoundingClientRect().top; if (up < 0) body.scrollTop += up - 8;
+  }, [view]);
   const cont = () => { if (!told) return; if (play.over) { finish(); return; } setView(play.at); setTold(false); setTicked([]); setListed(false); setTimedOut(false); };
   const pick = (i: number) => { if (told) return; const next = pickOne(scene, play, i); if (next === play) return; setPlay(next); if (next.results.length > play.results.length) setTold(true); };
   const toggle = (i: number) => { if (told) return; setTicked((t) => (t.includes(i) ? t.filter((x) => x !== i) : st.kind === "multi" && st.limit && t.length >= st.limit ? t : [...t, i])); };
@@ -75,7 +82,7 @@ function SceneGame({ scene: written, seed, done, clock, frontText, onDone }: Pan
   if (done || !real) return null; // (after every hook: a card flipped mid-scene must not change their number)
   const total = scene.steps.length;
   return (
-    <div className="game scene" data-testid="scene" data-step={st.id} {...keepInside}>
+    <div ref={box} className="game scene" data-testid="scene" data-step={st.id} {...keepInside}>
       <div className="sc-head"><b>{scene.title}</b><span className="small muted">step {Math.min(idx, total)}{total > 1 ? ` of ${play.results.length >= total ? total : "about " + total}` : ""}{st.title ? ` · ${st.title}` : ""}</span></div>
       {scene.stem && view === scene.start && !told && !told0.stem && <p className="sc-stem">{scene.stem}</p>}
       {!(view === scene.start && !told && told0.vitals && (told0.stem || told0.ask) && !scene.ecg) && <Monitor vitals={vit} bad={bad} ecg={scene.ecg} />}

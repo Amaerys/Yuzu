@@ -10,6 +10,7 @@ export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, __VERSIO
 
 const NOTES: Record<string, [string, string][]> = {
   "2.13": [
+    ["Every card opens at its top", "After a long case the next card, and each next step of a case, used to open scrolled down. The note about missed steps now sits over the top bar and no longer covers the card."],
     ["Play buttons are drawn", "Play, Again and Listen in the drills, and the two line buttons in the story, are drawings now, so no phone turns them into emojis."],
     ["Drawn pictures", "The Seventies print you picked: a picture on Today's tips, on the German level strip, at the end of a session and on two empty screens. One calm picture per row, no emojis."],
   ],
