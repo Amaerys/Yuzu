@@ -19,7 +19,7 @@ export type StudyAct = "hear" | "word+" | "word-";
 /** What a pad button does while a book is open. `page`: one page on or back · `step`: a few lines · `cmd`: something the reader opens. */
 export type ReadAct = { page: 1 | -1 } | { step: 1 | -1 } | { cmd: "toc" | "aloud" | "all" };
 /** What the open book is told (the event "yuzu-read"): a `ReadAct`, `repeat` when a held button turns the page again, or `by` pixels to scroll. */
-export type ReadMsg = { page?: 1 | -1; repeat?: boolean; step?: 1 | -1; by?: number; cmd?: "toc" | "aloud" | "all" };
+export type ReadMsg = { page?: 1 | -1; repeat?: boolean; step?: 1 | -1; by?: number; cmd?: "toc" | "aloud" | "all"; /** 2.6: which button it was, for a text that is walked word by word (left out when a held button repeats) */ b?: number };
 /** The pad button's meaning in an open book; null for the buttons that keep their usual meaning there (B back, View shortcuts). */
 export function readerAct(b: number): ReadAct | null {
   switch (b) {
@@ -131,7 +131,7 @@ function press(b: number) {
   // panel, the find box or a sheet over it the pad works that instead (and the shoulder buttons then do nothing: they neither turn
   // the page behind the panel nor leave the book for another tab).
   if (reading()) {
-    if (!overBook(active)) { const act = readerAct(b); if (act) { tellReader(act); return; } }
+    if (!overBook(active)) { const act = readerAct(b); if (act) { tellReader({ ...act, b }); return; } }
     else if (b === LB || b === RB || b === LT || b === RT) return;
   }
   // Over study, a sheet, the card menu or the hook box being written takes the pad (it moves between their buttons).

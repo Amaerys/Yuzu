@@ -15,17 +15,18 @@ import { epubDoc, htmlDoc, textDoc, type Doc } from "./docs";
 import { listStories, storyDoc, lineBack, spoilerSafe, type StoryInfo } from "./story";
 import { screenStep, turnTarget, type Turn } from "./paging";
 import type { ReadMsg } from "../lib/gamepad";
+import { addReading, today } from "./readtime";
+import TextView from "./TextView";
+import { Shelf, statusOf, useShelf, allItems, type Item } from "./Shelf";
+import { deckText } from "./deckdoc";
+import { keepLibrary, openLibraryText } from "./library";
+import type { RText } from "./rtext";
 
 const PdfView = lazy(() => import("./PdfView"));
-type Open = { kind: "doc"; doc: Doc; hidden?: number; root?: string } | { kind: "pdf"; book: BookInfo; blob: Blob };
-const pctOf = (id: string) => Math.round(loadLocal().places[id]?.pct ?? 0);
-const today = () => new Date().toISOString().slice(0, 10);
+type Open = { kind: "doc"; doc: Doc; hidden?: number; root?: string } | { kind: "pdf"; book: BookInfo; blob: Blob } | { kind: "text"; text: RText; start?: number };
 /** When a page key last turned a page (a held key is throttled). */
 let keyTurnAt = 0;
-/** Seconds spent in the reader per day (this device); Today shows the minutes. */
-export function readingSeconds(day = today()): number { try { return JSON.parse(localStorage.getItem("yuzu-reader-time") || "{}")[day] ?? 0; } catch { return 0; } }
-function addReading(sec: number) { try { const all = JSON.parse(localStorage.getItem("yuzu-reader-time") || "{}"); const d = today(); all[d] = (all[d] ?? 0) + sec; const keep = Object.keys(all).sort().slice(-60); localStorage.setItem("yuzu-reader-time", JSON.stringify(Object.fromEntries(keep.map((k) => [k, all[k]])))); } catch { /* not counted */ } }
-
+const pctOf = (id: string) => Math.round(loadLocal().places[id]?.pct ?? 0);
 export default function Reader({ onStudy }: { onStudy?: (path: string) => void }) {
   const [open, setOpen] = useState<Open | null>(null);
   const [books, setBooks] = useState<BookInfo[] | null>(null);
@@ -33,9 +34,18 @@ export default function Reader({ onStudy }: { onStudy?: (path: string) => void }
   const refresh = useCallback(() => { listBooks().then(setBooks).catch(() => setBooks([])); }, []);
   useEffect(refresh, [refresh]);
   // Today's "Continue reading" door names what to open.
-  useEffect(() => { if (!books) return; let want = ""; try { want = sessionStorage.getItem("yuzu-reader-open") ?? ""; sessionStorage.removeItem("yuzu-reader-open"); } catch { /* nothing asked */ } if (!want) return; if (want.startsWith("s:")) openStory(want.slice(2)); else { const b = books.find((x) => x.id === want); if (b) openBook(b); } }, [books]);
+  useEffect(() => { if (!books) return; let want = ""; try { want = sessionStorage.getItem("yuzu-reader-open") ?? ""; sessionStorage.removeItem("yuzu-reader-open"); } catch { /* nothing asked */ } if (!want) return; const it = allItems(shelves).find((x) => x.id === want); if (it) void openItem(it); else if (want.startsWith("s:")) openStory(want.slice(2)); else { const b = books.find((x) => x.id === want); if (b) openBook(b); } }, [books]);
   const stories = useMemo<StoryInfo[]>(() => (open ? [] : listStories()), [open, store.structureVersion]);
 
+  const shelves = useShelf();
+  // 2.6: the library's texts are fetched once, quietly, so that all of them can be read without a connection
+  useEffect(() => { const t = setTimeout(() => void keepLibrary(), 1500); return () => clearTimeout(t); }, []);
+  const openItem = async (it: Item, part?: number) => {
+    setBusy(`Opening ${it.title}…`);
+    try { const text = it.deck ? deckText(it.deck) : await openLibraryText(it.lib!.id); if (!text.chapters.length) throw new Error("no readable lines were found in this deck"); setOpen({ kind: "text", text, start: part }); }
+    catch (e) { snackbar(`Could not open it: ${(e as Error).message}`); }
+    setBusy("");
+  };
   const openBook = async (b: BookInfo) => {
     setBusy(`Opening ${b.title}…`);
     try {
@@ -67,19 +77,23 @@ export default function Reader({ onStudy }: { onStudy?: (path: string) => void }
   if (open?.kind === "doc") return <FlowView key={open.doc.id} doc={open.doc} hidden={open.hidden ?? 0} syncTick={pulled} onClose={close} onShowAll={open.root ? () => openStory(open.root!, true) : undefined} onStudy={open.root && onStudy ? () => onStudy(open.root!) : undefined} />;
   if (open?.kind === "pdf") return <Suspense fallback={<div className="rd-wait">Loading the PDF part…</div>}><PdfView book={open.book} blob={open.blob} syncTick={pulled} onClose={close} /></Suspense>;
 
+  if (open?.kind === "text") { const root = open.text.root; return <TextView key={open.text.id} text={open.text} start={open.start} syncTick={pulled} onClose={close} onStudy={root && onStudy ? () => onStudy(root) : undefined} />; }
+
   const local = loadLocal(); const groups = new Map<string, StoryInfo[]>(); for (const s of stories) { const a = groups.get(s.group); if (a) a.push(s); else groups.set(s.group, [s]); }
-  const recent = [...(books ?? []).filter((b) => b.opened).map((b) => ({ at: b.opened, run: () => openBook(b), title: b.title, pct: pctOf(b.id) })), ...stories.filter((s) => local.places["s:" + s.root]).map((s) => ({ at: local.places["s:" + s.root].at, run: () => openStory(s.root), title: s.title, pct: pctOf("s:" + s.root) }))].sort((a, b) => b.at - a.at)[0];
+  const recent = [...(books ?? []).filter((b) => b.opened).map((b) => ({ at: b.opened, run: () => openBook(b), title: b.title, pct: pctOf(b.id) })), ...stories.filter((s) => local.places["s:" + s.root]).map((s) => ({ at: local.places["s:" + s.root].at, run: () => openStory(s.root), title: s.title, pct: pctOf("s:" + s.root) })), ...allItems(shelves).filter((i) => local.places[i.id]).map((i) => { const st = statusOf(i, local.places); return { at: st.at, run: () => void openItem(i), title: i.title, pct: st.pct }; })].filter((r) => r.pct < 100).sort((a, b) => b.at - a.at)[0];
   return (
     <div className="screen rd-home" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); add(e.dataTransfer.files); }}>
+      <Shelf shelves={shelves} places={local.places} onOpen={(it, part) => void openItem(it, part)} head={<>
       <div className="rd-head"><h1>Read</h1>
         <label className="btn primary rd-add" data-hint="Add a book|EPUB, PDF, text or a saved web page. It stays on this device."><input type="file" multiple accept=".epub,.pdf,.txt,.md,.html,.htm,.xhtml,application/epub+zip,application/pdf,text/plain,text/html" onChange={(e) => { add(e.target.files); e.target.value = ""; }} hidden />＋ Add</label>
       </div>
       {busy && <p className="small muted" role="status">{busy}</p>}
       {recent && <button className="rd-continue" onClick={recent.run}><span className="small muted">Continue reading</span><b>{recent.title}</b><span className="rd-bar"><i style={{ width: recent.pct + "%" }} /></span></button>}
+      </>}>
       {(() => { let n = 0, fresh = 0; for (const c of store.cards.values()) if (c.source === "Reading" || c.source.startsWith("Reading::")) { n++; if (c.state === "new" && !c.suspended) fresh++; } if (!n) return null;
         return <div className="rd-made" data-testid="rd-made"><span><b>{n}</b> {n === 1 ? "card" : "cards"} made while reading{fresh ? ` · ${fresh} not studied yet` : ""}</span>{onStudy && <button className="btn" onClick={() => onStudy("Reading")}>Study them</button>}</div>; })()}
-      <h2 className="rd-h">Books</h2>
-      {books && !books.length && <p className="small muted">No books yet. Tap <b>＋ Add</b> or drop files here: EPUB, PDF, text, saved web pages. Books stay on this device; your place, highlights and notes are remembered.</p>}
+      <h2 className="rd-h">Your own books</h2>
+      {books && !books.length && <p className="small muted">Tap <b>＋ Add</b> or drop files here: EPUB, PDF, text, saved web pages. Books stay on this device; your place, highlights and notes are remembered.</p>}
       <div className="rd-grid">{(books ?? []).map((b) => (
         <div key={b.id} className="rd-tile">
           <button className="rd-open" onClick={() => openBook(b)}><span className={"rd-kind k-" + b.kind}>{b.kind.toUpperCase()}</span><b>{b.title}</b><span className="rd-bar"><i style={{ width: pctOf(b.id) + "%" }} /></span><span className="small muted">{pctOf(b.id) ? pctOf(b.id) + "% read" : "not started"} · {(b.size / 1048576).toFixed(b.size > 1e6 ? 1 : 2)} MB</span></button>
@@ -92,6 +106,7 @@ export default function Reader({ onStudy }: { onStudy?: (path: string) => void }
             <div key={s.root} className="rd-tile"><button className="rd-open" onClick={() => openStory(s.root)}><span className="rd-kind k-story">{spoilerSafe(s.root) ? "STORY" : "TEXT"}</span><b>{s.title}</b><span className="rd-bar"><i style={{ width: Math.round((s.seen / s.lines) * 100) + "%" }} /></span><span className="small muted">{s.seen} of {s.lines} lines studied</span></button></div>))}</div>
         </details>))}
       {local.words.length > 0 && <SavedWords />}
+      </Shelf>
     </div>
   );
 }

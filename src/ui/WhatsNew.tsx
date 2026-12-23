@@ -9,6 +9,13 @@ export function whatsNewDue(hasCards: boolean): boolean {
 export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, __VERSION__); } catch { /* fine */ } };
 
 const NOTES: Record<string, [string, string][]> = {
+  "2.6": [
+    ["Your short stories are in Read", "Every story and reading text in your German deck now has its own tile in the Read tab, whatever that deck’s options say. Tap one to read it. The box on top finds a single piece by its title."],
+    ["Tap a word", "Its meaning opens at once, with the sentence in English when you want it. From there you can hear it, make a card from it, or highlight it."],
+    ["Three ways to read", "At the bottom of a text: German alone, German with English beside it, or Line by line, one sentence at a time like a visual novel. On the controller, left and right walk through the words and A goes on."],
+    ["Listen, and say it after", "The play button reads the text aloud from where you are and marks the sentence. Under Aa you choose the speed and a pause to repeat each sentence."],
+    ["At the end of a text", "A few questions, the words you looked up, ready to become cards, and the next part. Finished parts get a tick, and your place is kept on every device."],
+  ],
   "2.5": [
     ["Harder as you learn", "After two right answers in a row, a multiple-choice card hides its options until you have said the answer. Tap “Always show the options on this card” under the button to undo it for one card, or switch it off in Settings, Daily study. No card is re-dated."],
     ["A perfect drill counts as Good", "A drill with no mistakes now suggests Good. Easy is still there when you press it yourself. The switch is in Settings, Daily study."],

@@ -7,6 +7,7 @@ import { lineText } from "../lib/line";
 import { deckLang } from "../lib/deckopts";
 import { escapeHtml } from "../lib/render";
 import { MCQ_ID } from "../lib/mcq";
+import { inRoom } from "./deckdoc";
 import { IO_ID } from "../lib/occlusion";
 import type { Doc, Section } from "./docs";
 import type { Card } from "../lib/model";
@@ -24,11 +25,19 @@ export function cardsByNote(): Map<string, Card[]> {
 }
 const studied = (cs: Card[] | undefined) => !!cs && cs.some((c) => c.state !== "new"); // 2.1: a card that was reset is new again
 
+/** 2.6: the stories of the shelf. A deck set as a story that holds a whole course ("German", with its grammar and word decks) is not
+ *  one text: the story shelf inside it is ("…::Geschichte"), and a course that holds reading texts but no story shelf is no story at all. Reading texts (deckdoc.ts) are listed on their own. */
+function shelfStories(): string[] {
+  const out = new Set<string>(); const under = new Map<string, Set<string>>(); const course = new Set<string>(); for (const r of storyRoots()) under.set(r, new Set());
+  const seen = new Set<string>(); for (const c of store.cards.values()) { if (seen.has(c.source)) continue; seen.add(c.source); for (const [r, inner] of under) if (c.source.startsWith(r + "::")) { const m = /^(.*?::(?:Geschichte|Story))(?:::|$)/i.exec(c.source.slice(r.length)); if (m) inner.add(r + m[1]); else if (inRoom(c.source)) course.add(r); } }
+  for (const [r, inner] of under) { if (inner.size && !/(^|::)(Geschichte|Story)$/i.test(r)) for (const i of inner) out.add(i); else if (!course.has(r)) out.add(r); }
+  return [...out].filter((r) => !inRoom(r));
+}
 /** The shelf's texts: every story or course (one entry each, however many chapter packs it came in), then every other
  *  ordered deck that is not inside another one. */
 export function listStories(): StoryInfo[] {
-  const opts = store.settings.deckOpts ?? {}; const stories = storyRoots(); const inStory = (p: string) => stories.some((r) => p === r || p.startsWith(r + "::"));
-  const roots = Object.keys(opts).filter((p) => opts[p]?.ordered && !inStory(p)).sort();
+  const opts = store.settings.deckOpts ?? {}; const stories = shelfStories(); const declared = storyRoots(); const inStory = (p: string) => declared.some((r) => p === r || p.startsWith(r + "::"));
+  const roots = Object.keys(opts).filter((p) => opts[p]?.ordered && !inStory(p) && !inRoom(p)).sort();
   const top = roots.filter((p) => !roots.some((q) => q !== p && p.startsWith(q + "::")));
   const byNote = cardsByNote(); const out: StoryInfo[] = [];
   for (const root of [...stories, ...top]) {
@@ -42,7 +51,7 @@ export function listStories(): StoryInfo[] {
 export const spoilerSafe = (root: string) => storyKind(store.settings.deckOpts ?? {}, root) === "story";
 
 export function storyDoc(root: string, all: boolean): Doc & { hidden: number } {
-  const nids = store.lineOrder(root, storyRoots().includes(root)).nids; const byNote = cardsByNote(); const lang = deckLang(store.settings.deckOpts ?? {}, root);
+  const nids = store.lineOrder(root, storyRoots().includes(root) || storyKind(store.settings.deckOpts ?? {}, root) !== null).nids; const byNote = cardsByNote(); const lang = deckLang(store.settings.deckOpts ?? {}, root);
   const sections: Section[] = []; let cur: Section | null = null; let curDeck = ""; let hidden = 0;
   for (const id of nids) {
     const n = store.notes.get(id); if (!n) continue; const nt = store.notetypes.get(n.ntid); const cs = byNote.get(id);

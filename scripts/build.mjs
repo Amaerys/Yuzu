@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { execSync } from "node:child_process";
+import { buildLibrary } from "./library.mjs";
 
 const root = path.resolve(new URL(".", import.meta.url).pathname, "..");
 const dist = path.join(root, "docs"); // output folder (GitHub Pages serves /docs)
@@ -14,6 +15,9 @@ fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(path.join(dist, "assets"), { recursive: true });
 
 const hash = (buf) => crypto.createHash("sha256").update(buf).digest("hex").slice(0, 10);
+
+// 2.6: the reading library (texts/*.txt → docs/library/, its shelf into the app)
+const lib = buildLibrary(root, path.join(dist, "library")); console.log(`library: ${lib.books} texts in ${lib.chapters} parts, ${lib.words} words, ${(lib.bytes / 1024).toFixed(0)} KB`);
 
 // Type errors never reach the site: refuse to build on them.
 if (!watch) { try { execSync("npx tsc --noEmit -p .", { cwd: root, stdio: "inherit" }); } catch { console.error("build aborted: type errors"); process.exit(1); } }

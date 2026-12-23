@@ -70,7 +70,7 @@ export function currentStory(): StoryNow | null { const all = stories().filter((
 
 /** What the reader (books and stories as text) was last showing on this device, without loading the reader itself. */
 export function lastRead(): { id: string; title: string; pct: number; at: number } | null {
-  try { const v = JSON.parse(localStorage.getItem("yuzu-reader") || "{}"); let best: any = null; for (const [id, p] of Object.entries<any>(v.places ?? {})) if (p?.title && (!best || p.at > best.at)) best = { id, title: p.title, pct: Math.round(p.pct ?? 0), at: p.at }; return best; } catch { return null; }
+  try { const v = JSON.parse(localStorage.getItem("yuzu-reader") || "{}"); let best: any = null; for (const [id, p] of Object.entries<any>(v.places ?? {})) if (p?.title && !id.includes("#") && (!best || p.at > best.at)) best = { id, title: p.title, pct: Math.round(p.pct ?? 0), at: p.at }; return best; } catch { return null; }
 }
 export function readingMinutesToday(): number { try { return Math.round((JSON.parse(localStorage.getItem("yuzu-reader-time") || "{}")[new Date().toISOString().slice(0, 10)] ?? 0) / 60); } catch { return 0; } }
 
@@ -80,5 +80,5 @@ export function readingStats(): { today: number; week: number; month: number; st
   try { t = JSON.parse(localStorage.getItem("yuzu-reader-time") || "{}"); places = JSON.parse(localStorage.getItem("yuzu-reader") || "{}").places ?? {}; } catch { /* nothing read yet */ }
   const day = (back: number) => new Date(Date.now() - back * 86400000).toISOString().slice(0, 10); const min = (from: number, to: number) => { let s = 0; for (let i = from; i < to; i++) s += t[day(i)] ?? 0; return Math.round(s / 60); };
   let streak = 0; for (let i = (t[day(0)] ?? 0) >= 60 ? 0 : 1; (t[day(i)] ?? 0) >= 60; i++) streak++;
-  const ps = Object.values(places); return { today: min(0, 1), week: min(0, 7), month: min(0, 30), streak, finished: ps.filter((p) => p.pct >= 97).length, open: ps.filter((p) => p.pct > 0 && p.pct < 97).length };
+  const ps = Object.entries(places).filter(([id]) => !id.includes("#")).map(([, p]) => p); /* 2.6: a finished chapter has a mark of its own ("…#3"): it is not a book */ return { today: min(0, 1), week: min(0, 7), month: min(0, 30), streak, finished: ps.filter((p) => p.pct >= 97).length, open: ps.filter((p) => p.pct > 0 && p.pct < 97).length };
 }

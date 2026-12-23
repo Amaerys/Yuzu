@@ -6,7 +6,7 @@ import { store } from "../lib/store";
 import { stampOf } from "../lib/settingsync";
 import { loadLocal, saveLocal, type Mark, type Place } from "./books";
 
-const KEEP_PLACES = 80, KEEP_MARKS = 400, KEEP_WORDS = 400;
+const KEEP_PLACES = 600, /* 2.6: was 80; a library of texts and finished chapters needs more, and each is about 100 characters */ KEEP_MARKS = 400, KEEP_WORDS = 400;
 type MarkEntry = { sec: number; text: string; note?: string; at: number };
 type WordEntry = { s: string; from: string; at: number };
 
