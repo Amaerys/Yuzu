@@ -13,6 +13,7 @@ import { store } from "../lib/store";
 import { playSounds, stopSounds } from "./sound";
 import { useKeys, keepInside } from "./panelkit";
 import { CharKeys } from "./CharKeys";
+import { IconMic, IconSound } from "./icons";
 
 export interface DrillProps { payload: Payload; seed: string; done: boolean; mature?: boolean; /** the deck's language, when the card names none */ lang?: string | null; onDone: (r: EngineResult) => void; onNone?: () => void; /** a written answer the card wants sent to Claude (like explain-it) */ onSend?: (text: string) => void; /** 2.4: what was typed and what was wanted (a sentence, or one box of a table), for the endings tracker */ onTyped?: (typed: string, want: string) => void }
 const fine = () => typeof matchMedia === "function" && matchMedia("(pointer: fine)").matches;
@@ -45,7 +46,7 @@ function Head({ kind, task }: { kind: string; task?: string }) {
 }
 /** A line in the card's language with its own small speaker (the same as the card's sentence speakers). */
 function Line({ text, lang, big }: { text: string; lang?: string; big?: boolean }) {
-  return <p className={"dr-line" + (big ? " big" : "")} lang={lang}>{text}{lang && canSpeak() && <button type="button" className="yz-say dr-say" aria-label="Read this aloud" title="Read aloud" onClick={() => void speak(text, lang)}>🔊</button>}</p>;
+  return <p className={"dr-line" + (big ? " big" : "")} lang={lang}>{text}{lang && canSpeak() && <button type="button" className="yz-say dr-say" aria-label="Read this aloud" title="Read aloud" onClick={() => void speak(text, lang)}><IconSound size={16} /></button>}</p>;
 }
 /** The wanted sentence with each word marked: right, left out, one too many, or off (and how). */
 function Marked({ diff, lang }: { diff: WordDiff; lang?: string }) {
@@ -206,7 +207,7 @@ function PairsDrill({ d, lang, done, seed, onDone }: Inner<Pairs>) {
   useKeys(!done && !!cur, (e) => { const n = Number(e.key); if (cur && n >= 1 && n <= cur.set.length) { pick(cur.set[n - 1]); return true; } if (e.key === "r" || e.key === "R") { say(e.key === "R"); return true; } return false; });
   if (done || !cur) { const miss = rounds.filter((r, i) => picks[i] !== r.word).length; return <div className="game drill" {...keepInside} data-testid="drill-pairs">
     <Head kind="Which did you hear?" />
-    <ul className="dr-pairs-res" lang={lang}>{rounds.map((r, i) => <li key={i} className={picks[i] === r.word ? "ok" : "no"}><button type="button" className="yz-say dr-say" aria-label={`Hear ${r.word}`} onClick={() => lang && void speak(r.word, lang)}>🔊</button><b>{r.word}</b>{picks[i] && picks[i] !== r.word ? <span className="small"> · you heard {picks[i]}</span> : null}</li>)}</ul>
+    <ul className="dr-pairs-res" lang={lang}>{rounds.map((r, i) => <li key={i} className={picks[i] === r.word ? "ok" : "no"}><button type="button" className="yz-say dr-say" aria-label={`Hear ${r.word}`} onClick={() => lang && void speak(r.word, lang)}><IconSound size={16} /></button><b>{r.word}</b>{picks[i] && picks[i] !== r.word ? <span className="small"> · you heard {picks[i]}</span> : null}</li>)}</ul>
     {picks.length === rounds.length && <Score grade={gradeFrom(miss, rounds.length)} />}
   </div>; }
   return <div className="game drill" {...keepInside} data-testid="drill-pairs">
@@ -273,7 +274,7 @@ function SayDrill({ d, lang, done, onDone }: Inner<Say>) {
     {d.en && <p className="dr-en">{d.en}</p>}
     {!done && <>
       {canHear && (state === "idle" || state === "listening") && <>
-        <div className="dr-row"><button type="button" className={"btn primary grow" + (state === "listening" ? " rec" : "")} data-testid="say-speak" onClick={state === "listening" ? stopIt : go}>{state === "listening" ? "■ Stop, I'm done" : "🎙 Speak"}</button></div>
+        <div className="dr-row"><button type="button" className={"btn primary grow" + (state === "listening" ? " rec" : "")} data-testid="say-speak" onClick={state === "listening" ? stopIt : go}>{state === "listening" ? "■ Stop, I'm done" : <><IconMic size={16} /> Speak</>}</button></div>
         {state === "listening" ? <p className="small dr-listening" role="status" aria-live="polite" data-testid="say-listening"><span className="dr-dot" aria-hidden="true" /> Listening. Take your time: pauses are fine, and it goes on until you press Stop.{(sofar.settled || sofar.coming) && <span className="dr-sofar" lang={lang}> So far: {sofar.settled} <i>{sofar.coming}</i></span>}</p>
           : <p className="small muted">Press Speak, say it at your own pace, then press Stop.</p>}
       </>}
@@ -281,11 +282,11 @@ function SayDrill({ d, lang, done, onDone }: Inner<Say>) {
         {note && <p className="small muted" data-testid="say-note">{note}</p>}
         <p className="small muted">I heard: “{heard.said}”</p><Marked diff={heard} lang={lang} />
         <p className="small muted">Nothing is marked yet.</p>
-        <div className="dr-row"><button type="button" className="btn grow" data-testid="say-again" onClick={go}>🎙 Try again</button><button type="button" className="btn primary grow" data-testid="say-use" onClick={() => { setState("idle"); finish(heard); }}>That's my answer</button></div>
+        <div className="dr-row"><button type="button" className="btn grow" data-testid="say-again" onClick={go}><IconMic size={16} /> Try again</button><button type="button" className="btn primary grow" data-testid="say-use" onClick={() => { setState("idle"); finish(heard); }}>That's my answer</button></div>
       </>}
       {(!canHear || state === "failed") && <>
         <p className="small muted" data-testid="say-note">{state === "failed" ? note : "Say it aloud, play the model, then judge it yourself."}</p>
-        {canHear && state === "failed" && <div className="dr-row"><button type="button" className="btn grow" data-testid="say-again" onClick={go}>🎙 Try again</button></div>}
+        {canHear && state === "failed" && <div className="dr-row"><button type="button" className="btn grow" data-testid="say-again" onClick={go}><IconMic size={16} /> Try again</button></div>}
         <div className="dr-row"><button type="button" className="btn grow" onClick={() => self(false)}>Not yet</button><button type="button" className="btn primary grow" onClick={() => self(true)}>I said it well</button></div>
       </>}
     </>}

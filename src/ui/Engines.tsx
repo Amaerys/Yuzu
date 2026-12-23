@@ -85,7 +85,7 @@ function SceneGame({ scene: written, seed, done, clock, frontText, onDone }: Pan
           {st.kind === "recall" && !told && <p className="small muted" style={{ margin: "0 0 2px" }}>Tick the ones you had.</p>}
           {st.opts.map((o, i) => <div key={i}>
             <button className={"mcq-opt sc-opt" + state(o, i)} disabled={told || (st.kind === "pick" && tried.includes(o.t))} data-ok={o.ok ? "1" : "0"} onClick={() => (st.kind === "pick" ? pick(i) : toggle(i))}>
-              <span className="mcq-key">{st.kind === "pick" ? (i < 9 ? i + 1 : "·") : ticked.includes(i) ? "☑" : "☐"}</span><span>{o.t}</span>
+              <span className="mcq-key">{st.kind === "pick" ? (i < 9 ? i + 1 : "·") : ticked.includes(i) ? "✓" : "\u00a0"}</span><span>{o.t}</span>
               {told && o.ok && <b className="mcq-mark">✓</b>}{(st.kind === "pick" ? tried.includes(o.t) && !o.ok : told && ticked.includes(i) && (o.harm || o.lethal)) && <b className="mcq-mark">✗</b>}
             </button>
             {showWhy(o, i) && (o.why || o.fx) && <p className="mcq-why small">{o.fx && (st.kind === "pick" ? !o.ok || told : ticked.includes(i)) ? <><i>{o.fx}</i>{o.why ? " " : ""}</> : null}{o.why}</p>}
@@ -194,7 +194,7 @@ function BenchGame({ bench: b, seed, done, onDone }: PanelProps & { bench: Bench
           <input type="range" min={i.min} max={i.max} step={i.step} value={inp[i.key]} data-testid={"bench-in-" + i.key} aria-label={i.label} onChange={(e) => setInp((o) => ({ ...o, [i.key]: Number(e.target.value) }))} /></label>)}</div>
         {b.outputs.some((o) => o.label) && <div className="bn-outs">{b.outputs.filter((o) => o.label).map((o) => { const band = bandOf(o, v); return <div key={o.key} className={"bn-out" + (band ? " " + band.tone : "")} data-testid={"bench-out-" + o.key}><span>{o.label}</span><b>{fmt(v[o.key], o.dp ?? 1)}{o.unit ? " " + o.unit : ""}</b>{band?.say && <small>{band.say}</small>}</div>; })}</div>}
         {b.bars && <div className="bn-bars">{b.bars.map((bar, i) => { const x = calcSafe(bar.expr, v); return <div key={i} className="bn-bar"><span>{bar.label}</span><i><u style={{ width: `${Math.max(0, Math.min(100, (x / bar.max) * 100))}%` }} /></i><b>{fmt(x, x < 10 ? 1 : 0)}{bar.unit ? " " + bar.unit : ""}</b></div>; })}</div>}
-        {b.tasks && !b.gen && !done && <div className="bn-tasks" data-testid="bench-tasks">{b.tasks.map((t, i) => <div key={i} className={"bn-task" + (met[i] ? " met" : "")}><span>{met[i] ? "☑" : "☐"}</span>{t.text}</div>)}
+        {b.tasks && !b.gen && !done && <div className="bn-tasks" data-testid="bench-tasks">{b.tasks.map((t, i) => <div key={i} className={"bn-task" + (met[i] ? " met" : "")}><span>{met[i] ? "✓" : "○"}</span>{t.text}</div>)}
           <button className="btn primary block" data-testid="bench-done" disabled={!allMet} onClick={() => finish(true, "tasks done")}>{allMet ? "Done" : `${met.filter(Boolean).length} of ${b.tasks.length} done`}</button></div>}
         {b.note && <p className="small muted" style={{ margin: "8px 0 0" }}>{b.note}</p>}
       </>}

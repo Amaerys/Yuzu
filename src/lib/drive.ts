@@ -386,6 +386,15 @@ export async function readPlan(cache: Record<string, string>): Promise<CitrusPla
   }
   return null;
 }
+/** 2.9: Citrus's outbox.json, beside its plan.json: what he typed in Citrus for the other apps. Read only, parsed by lib/outbox.ts. null: none. */
+export async function readOutbox(cache: Record<string, string>): Promise<unknown | null> {
+  for (const path of [PATHS.planCitrus, PATHS.plan]) {
+    const parent = await findFolders(path, cache); if (!parent) continue;
+    const f = (await listFiles({ parent, name: "outbox.json" }))[0]; if (!f) continue;
+    const b = await downloadBytes(f); if (!b || b.byteLength > 2_000_000) continue; try { return JSON.parse(toText(b)); } catch { /* try the other */ }
+  }
+  return null;
+}
 /**
  * 2.4.5: Opus's shifts.json (your own shifts, swaps and overtime included), read the way Citrus reads it: the folder tagged
  * citrusApp=mandarin (Opus's id), then the file by name. While nothing carries the tag, a shifts.json anywhere on Drive

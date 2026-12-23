@@ -464,6 +464,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   }, [menu]);
   const keysDown = useRef(new Set<string>()); // keys held since their keydown: a held key never flips and then grades
   const dark = store.settings.nightCards;
+  const barLook = (pref("yuzu-answer-big", false) ? " big" : "") + (pref("yuzu-answer-mirror", false) ? " mirror" : ""); // 2.9: your own answer bar (Settings, Look and sound), per device
   const secs = useMemo(estimateSeconds, []);
 
   // Learning cards from this session that became due again (rated Again/Hard minutes ago) come back
@@ -1316,12 +1317,12 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
       ) : !showAnswer ? (
         <div className="show-bar row">{hintText && !hint && <button className="btn" onClick={() => setHint(true)} title="First letters (h)">Hint</button>}<button className="btn primary grow" onClick={() => setShowAnswer(true)}>{(engine && engineGraded) || drillP ? "Skip to the answer" : "Show answer"}</button></div>
       ) : selfGrade ? (
-        <div className="answer-bar self" data-testid="self-grade">
+        <div className={"answer-bar self" + barLook} data-testid="self-grade">
           <button className={GRADE_CLASS[earned] + " suggest next-btn"} onClick={() => answer(earned)} data-hint={earned === 1 ? `Next|Graded Again: it comes back in ${intervals?.[1] ?? "a minute"}. It moves on only when you press Next (or Space).` : `Next|Graded ${GRADE_NAME[earned]}: next in ${intervals?.[earned] ?? "…"}. Take your time reading; it moves on only when you press Next (or Space).`}><KeyBadge k="space" pad="A" />Next<small>{`${GRADE_NAME[earned]} · ${intervals?.[earned] ?? ""}`}</small></button>
           <button className="other-grade" onClick={() => setGradeOpen(true)} aria-label="Choose another grade" title="Choose Again, Hard, Good or Easy yourself">Other</button>
         </div>
       ) : (
-        <div className="answer-bar">
+        <div className={"answer-bar" + barLook}>
           <button className={"again" + ((engRes ? earned === 1 : played === false || skipped || typedGrade === 1) ? " suggest" : "")} data-hint={`Again|Forgot it. Back in ${intervals?.[1] ?? "a minute"}. Swipe ←. Key 1.`} onClick={() => answer(1)}><KeyBadge k="1" pad="←" />Again<small>{intervals?.[1]}</small></button>
           <button className={"hard" + ((engRes ? earned === 2 : typedGrade === 2) ? " suggest" : "")} data-hint={`Hard|Recalled with real effort. Next in ${intervals?.[2] ?? "…"}. Swipe ↓. Key 2.`} onClick={() => answer(2)}><KeyBadge k="2" pad="↓" />Hard<small>{intervals?.[2]}</small></button>
           <button className={"good" + ((engRes ? earned === 3 : played === true || aiRight || typedOk === true) ? " suggest" : "")} data-hint={`Good|Recalled. Next in ${intervals?.[3] ?? "…"}. Swipe →. Key 3${spaceGrade === 3 ? " or space" : ""}.`} onClick={() => answer(3)}><KeyBadge k="3" pad="→" />Good<small>{intervals?.[3]}</small></button>

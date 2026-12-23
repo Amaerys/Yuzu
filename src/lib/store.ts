@@ -1,6 +1,7 @@
 // In-memory collection + persistence + derived views (category tree, study queue, stats).
 import { holdReloads, whenIdle, isBusy } from "./busywork";
 import type { Card, CardState, Note, Notetype, Rating, Review } from "./model";
+import { parseOutboxFile, outboxPack, outboxStatus, OUTBOX_DECK, OUTBOX_KEEP_MS, type OutboxCard, type OutboxTaken } from "./outbox";
 import { LEVELS, levelsOf, type Level } from "./levels";
 import * as rawDb from "./db";
 import { rate, replay, retrievability, DEFAULT_CONFIG, type SchedulerConfig, DAY, toFsrs6, setActiveWeights } from "../scheduler/fsrs";
@@ -23,7 +24,7 @@ import { writeZip, streamZip, ZipParts } from "./zipwrite";
 import { ZipFile, type Inflate } from "./zipfile";
 import { EVERYTHING_MANIFEST, EVERYTHING_CONTRACT, readmeText, planParts, parseManifest, safeName, type EverythingManifest, type Entry as ZipPlanEntry } from "./everything";
 import { savedToken, tokenValid, signIn, signOut, inTap, prepareSignIn, onLateToken, signInMode, whoAmI, downloadBytes, changesSince, startToken, DEFAULT_CLIENT_ID, GoogleError, folderAppeared, renewSilently, onRenewed, keepsSignedIn, onSignInFailed, keepWanted, onKeepLooked } from "./google";
-import { DriveMedia, DriveSync, writePacket, readReviews, writeStatus, readStatus, statusFingerprint, readPlan, readShifts, newRotaFiles, trashStale, applyMediaChanges, type HubMetric, type HubProgress, type HubProposal, type HubAction, listBackups, pruneBackups, readBackup, todayName, type BackupInfo, PATHS, BUNDLE_BYTES, BUNDLE_FILES, LOOSE_ABOVE, type DriveIndex, type HubStatus, type CitrusPlan } from "./drive";
+import { DriveMedia, DriveSync, writePacket, readReviews, writeStatus, readStatus, statusFingerprint, readPlan, readOutbox, readShifts, newRotaFiles, trashStale, applyMediaChanges, type HubMetric, type HubProgress, type HubProposal, type HubAction, listBackups, pruneBackups, readBackup, todayName, type BackupInfo, PATHS, BUNDLE_BYTES, BUNDLE_FILES, LOOSE_ABOVE, type DriveIndex, type HubStatus, type CitrusPlan } from "./drive";
 import { rotaFromXlsx, shiftInfo } from "./rota.js";
 import { opusDay, opusFacts, type OpusShifts, type ShiftFacts } from "./opusshifts";
 import { buildLexicon, addToLexicon, lookup, type Lexicon, type Entry } from "./lexicon";
@@ -501,7 +502,7 @@ export class Store {
    * device synced), Citrus's plan, the Rotas folders, the inbox, the media folder. Sync and refresh share it, so an app
    * opened or pulled to refresh with nothing new costs one request. Flags stay set until the part that reads them has.
    */
-  private watch = { token: "", at: 0, collection: true, plan: true, rota: true, inbox: true, shifts: true };
+  private watch = { token: "", at: 0, collection: true, plan: true, rota: true, inbox: true, shifts: true, outbox: true };
   private watchP: Promise<void> | null = null; private watchSyncAt = -1;
   async driveWatch(maxAgeMs = 4000): Promise<typeof this.watch> {
     if (this.watch.token && Date.now() - this.watch.at < maxAgeMs) return this.watch;
@@ -509,7 +510,7 @@ export class Store {
     await this.watchP; return this.watch;
   }
   private async watchNow() {
-    const w = this.watch; const all = () => { w.collection = w.plan = w.rota = w.inbox = w.shifts = true; };
+    const w = this.watch; const all = () => { w.collection = w.plan = w.rota = w.inbox = w.shifts = w.outbox = true; };
     if (!w.token) { const saved = await db.getMeta<typeof w | null>("driveWatch", null); if (saved?.token) Object.assign(w, saved); }
     if (!w.token) { w.token = await startToken(); all(); w.at = Date.now(); await db.setMeta("driveWatch", w); return; }
     let r: Awaited<ReturnType<typeof changesSince>>;
@@ -527,12 +528,12 @@ export class Store {
       if (c.removed || !c.parents) { media.push(c); continue; } // a deleted file has no parents left to say where it was
       if (ps.includes(coll)) { if (c.name === "manifest.json" && (c.props?.rev ?? "?") !== myRev) w.collection = true; }
       else if (ps.includes(inbox)) w.inbox = true;
-      else if (ps.some((p) => plans.includes(p))) { if (c.name === "plan.json") w.plan = true; }
+      else if (ps.some((p) => plans.includes(p))) { if (c.name === "plan.json") w.plan = true; if (c.name === "outbox.json") w.outbox = true; }
       else if (ps.some((p) => rotas.includes(p))) w.rota = true;
       if (this.driveIndex && (ps.includes(this.driveIndex.media) || this.driveIndex.files[c.name ?? ""]?.id === c.id || this.driveIndex.bundles?.[c.id])) media.push(c);
     }
     if (this.driveIndex?.complete && media.length && applyMediaChanges(this.driveIndex, media)) { await db.setMeta("driveMedia", this.driveIndex); this.mediaVersion++; }
-    if (appeared) { w.plan = true; w.rota = true; w.shifts = true; await db.setMeta("gcache", this.gcache); }
+    if (appeared) { w.plan = true; w.rota = true; w.shifts = true; w.outbox = true; await db.setMeta("gcache", this.gcache); }
     if (coll === "\u0000") w.collection = true; // folders not known on this device yet: look the slow way
     w.token = r.token; w.at = Date.now(); await db.setMeta("driveWatch", { ...w });
     if (r.more) w.at = 0; // more pages waiting: the next caller reads on
@@ -576,6 +577,8 @@ export class Store {
         }
         // Citrus's plan: its blocks for Yuzu and the shift of each of the next 10 days (swaps included) — read when Citrus wrote a new one.
         if (w.plan || !this.plan || reason === "manual" || reason === "connect") { w.plan = false; try { const plan = await readPlan(this.gcache); if (plan) { this.plan = plan; this.planAt = Date.now(); await db.setMeta("plan", { plan, at: this.planAt }); } } catch { w.plan = true; } }
+        // 2.9: what he typed in Citrus for Yuzu (its outbox.json): read when Citrus wrote it again, and on a sync he asked for
+        if (w.outbox || reason === "manual" || reason === "connect") { w.outbox = false; try { const file = await readOutbox(this.gcache); if (file) await this.takeOutbox(parseOutboxFile(file), true); } catch { w.outbox = true; } }
         this.rebuildShiftWeights();
         await db.setMeta("gcache", this.gcache);
         await this.writeHubStatus(reason === "connect" || reason === "manual");
@@ -696,7 +699,7 @@ export class Store {
       week: { start: (days as any[])[0].date, end: (days as any[])[6].date, done, target, need: Math.max(0, target - done), days: days as any },
       next: due && this.settings.citrusPlans ? { title: `Yuzu: ${due.toLocaleString()} cards`, minutes: needMin } : null,
       asks: this.settings.citrusPlans ? asks : [], pending,
-      extra: { due, minutesNeeded: needMin, overdue: this.overdueCount(), newPerDay: this.settings.newPerDay, noLimits: this.settings.newPerDay >= Store.NO_LIMIT, goal: this.settings.dailyGoal, reviewedToday: todayRevs.length, totalCards: this.cards.size, streak, knownNow: Math.round(this.knowledgeNow(now).known), retention30: all ? Math.round((ok / all) * 100) : null, cards: this.cards.size, rota: Object.keys(this.rota).sort().slice(-1)[0] ?? null, levels: this.levelProgress().map((p) => ({ deck: p.deck, title: p.title, lang: p.lang, current: p.current, line: p.line, lines: p.lines, started: p.started, finished: p.finished, levels: p.levels })), months: this.monthTotals(), exams: (this.settings.deadlines ?? []).filter((d) => d.date >= today).map((d) => { const e = this.examStatus(d, now); return { name: d.name, date: d.date, daysLeft: e.daysLeft, needNewPerDay: e.needPerDay, covered: Math.round(e.coverage * 100), predictedRecall: e.predicted === null ? null : Math.round(e.predicted * 100), onTrack: e.onTrack }; }) },
+      extra: { due, minutesNeeded: needMin, overdue: this.overdueCount(), newPerDay: this.settings.newPerDay, noLimits: this.settings.newPerDay >= Store.NO_LIMIT, goal: this.settings.dailyGoal, reviewedToday: todayRevs.length, totalCards: this.cards.size, streak, knownNow: Math.round(this.knowledgeNow(now).known), retention30: all ? Math.round((ok / all) * 100) : null, cards: this.cards.size, rota: Object.keys(this.rota).sort().slice(-1)[0] ?? null, outbox: outboxStatus(this.outboxTaken, base, now), opens: ["deck"], levels: this.levelProgress().map((p) => ({ deck: p.deck, title: p.title, lang: p.lang, current: p.current, line: p.line, lines: p.lines, started: p.started, finished: p.finished, levels: p.levels })), months: this.monthTotals(), exams: (this.settings.deadlines ?? []).filter((d) => d.date >= today).map((d) => { const e = this.examStatus(d, now); return { name: d.name, date: d.date, daysLeft: e.daysLeft, needNewPerDay: e.needPerDay, covered: Math.round(e.coverage * 100), predictedRecall: e.predicted === null ? null : Math.round(e.predicted * 100), onTrack: e.onTrack }; }) },
     };
   }
   /**
@@ -1395,6 +1398,7 @@ export class Store {
     this.tombstones = tombstones; this.dirty = dirty; this.syncLog = syncLog; this.driveIndex = driveIndex;
     if (rs) { this.rotaSeen = rs.seen; this.rotaCheckedOn = rs.on; }
     if (pl) { this.plan = pl.plan; this.planAt = pl.at; }
+    { const ob = await db.getMeta<{ taken: Record<string, OutboxTaken>; ids: string[] } | null>("outbox", null).catch(() => null); if (ob && ob.taken && typeof ob.taken === "object") { const now = Date.now(); for (const [id, t] of Object.entries(ob.taken)) if (t && (t.s === "done" || t.s === "no") && typeof t.at === "number" && now - t.at < OUTBOX_KEEP_MS) this.outboxTaken[id] = t; for (const id of Array.isArray(ob.ids) ? ob.ids.slice(-400) : []) if (typeof id === "string") this.outboxIds.add(id); } }
     { const os = await db.getMeta<{ shifts: OpusShifts | null; on: string } | null>("opusShifts", null).catch(() => null); if (os) { this.shifts = os.shifts && typeof os.shifts === "object" && os.shifts.days ? os.shifts : null; this.shiftsCheckedOn = String(os.on ?? ""); } }
     { const u = await db.getMeta<ImportUndoInfo | null>(UNDO_KEY, null).catch(() => null); this.importUndo = u && u.at && Array.isArray(u.lines) ? { at: u.at, doneAt: u.doneAt, name: String(u.name ?? ""), lines: u.lines, kept: "disk", chunks: Number(u.chunks) || 0 } : null; /* 2.2 */ }
     this.gcache = gcache; this.dismissedPairs = new Set(dismissed); this.inbox = inbox; this.undoStack = undoStack; this.hooks = hooks; this.improve = improve; this.mastery = mastery; this.packLog = packLog; this.mergeLog = mergeLog;
@@ -3744,6 +3748,29 @@ export class Store {
     if (kind === "random") return shuffle(all).slice(0, n);
     return ordered ? all.sort(line) : shuffle(all);
   }
+  // ---- 2.9: the hand-over from Citrus (lib/outbox.ts). One typed line there is one card in the "Inbox" deck here.
+  /** Each item taken (or refused) in the last 60 days, for the status file: Citrus stops offering what is listed here. Kept on this device. */
+  outboxTaken: Record<string, OutboxTaken> = {};
+  /** The ids seen in Citrus's own file: a link that carries one of these was typed by him in Citrus and needs no second tap. */
+  private outboxIds = new Set<string>();
+  outboxKnows(id: string): boolean { return this.outboxIds.has(id); }
+  /** Make the cards. A card that is already here, or that he deleted, is left alone (the usual import's rule), and counts as
+   *  taken either way. Nothing about limits or dates is touched: the card is new in its deck like any card he writes. */
+  async takeOutbox(cards: OutboxCard[], fromFile: boolean): Promise<{ added: number; noteIds: string[] }> {
+    if (fromFile) for (const c of cards) this.outboxIds.add(c.id);
+    const fresh = cards.filter((c) => !this.outboxTaken[c.id]); let added = 0; let noteIds: string[] = [];
+    if (fresh.length) {
+      try { const r = await this.importPackDetailed(outboxPack(fresh)); added = r.added; noteIds = (r.noteIds ?? []).slice(0, r.added); /* (the new notes come first in that list) */
+        const bad = new Set((r.invalid ?? []).map((x) => x.index)); fresh.forEach((c, i) => { this.outboxTaken[c.id] = bad.has(i) ? { s: "no", at: c.at, why: "Yuzu could not make a card from it" } : { s: "done", at: c.at }; }); }
+      catch (e: any) { this.log(false, `From Citrus: ${e?.message ?? e}`, 0); return { added: 0, noteIds: [] }; }
+    }
+    const now = Date.now(); for (const [id, t] of Object.entries(this.outboxTaken)) if (now - t.at > OUTBOX_KEEP_MS) delete this.outboxTaken[id];
+    if (fresh.length || fromFile) await db.setMeta("outbox", { taken: this.outboxTaken, ids: [...this.outboxIds].slice(-400) }).catch(() => {});
+    if (added) { this.log(true, `From Citrus: ${added} card${added === 1 ? "" : "s"} in ${OUTBOX_DECK}`, 0); this.fromCitrus = { n: added, noteIds, at: now }; this.bump(); }
+    return { added, noteIds };
+  }
+  /** What just came in, for one quiet line with Undo (the screen takes it once). */
+  fromCitrus: { n: number; noteIds: string[]; at: number } | null = null;
   /** 2.7: how far each deck that is played in order has come in its levels (A1 … C2): per level its lines, the lines started
    *  (any card of the line seen) and the lines that have settled (a card in review whose memory holds three weeks or more).
    *  Shown on Today and Progress and written into the status file for the other apps. One pass over the deck's cards, kept

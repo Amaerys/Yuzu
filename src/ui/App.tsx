@@ -5,6 +5,7 @@ import { WhatsNew, whatsNewDue } from "./WhatsNew";
 import { copyReport } from "../lib/report";
 import { Component, Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useStudyGate, studyLookWanted } from "./SyncGate";
+import { parseOutboxHash, type OutboxCard } from "../lib/outbox";
 import { loadPlace, savePlace, keepScroll, restoreScroll, scrollBusy, clearPlace } from "./place";
 import { store, type View } from "../lib/store";
 import { Today } from "./Today";
@@ -27,7 +28,7 @@ function warmScreens() { if (warmed) return; warmed = true; const go = () => { f
 const Wait = () => <div className="screen" aria-busy="true" />;
 /** An open book. */
 const IconRead = () => <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" aria-hidden="true"><path d="M3 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7z" /></svg>;
-import { ConfirmHost, FieldLabels, HintLayer, PickHost, SnackbarHost, TabSwipe, confirmSheet, tellSheet, snackbar } from "./kit";
+import { ConfirmHost, FieldLabels, HintLayer, PickHost, SnackbarHost, TabSwipe, confirmSheet, tellSheet, snackbar, Sheet } from "./kit";
 
 type Tab = "today" | "library" | "read" | "progress" | "settings";
 const TAB_HINTS: Record<Tab, string> = {
@@ -120,6 +121,9 @@ function AppInner() {
   const [update, setUpdate] = useState<(() => void) | null>(null);
   const busyNow = useSyncExternalStore(onBusyChange, isBusy, isBusy); // an import running: the update waits for it
   const [inbox, setInbox] = useState(false);
+  const [take, setTake] = useState<OutboxCard | null>(null);
+  // 2.9: one quiet line when something came in from Citrus, with Undo (a card taken back stays away: it is deleted like any other)
+  useEffect(() => { const f = store.fromCitrus; if (!f) return; store.fromCitrus = null; snackbar(`From Citrus: ${f.n === 1 ? "a card" : f.n + " cards"} in the Inbox deck`, f.noteIds.length ? () => { void store.deleteNotes(f.noteIds); } : undefined); });
   // 2.8: each tab keeps how far it was scrolled, across tab changes and a reload. While a session, the Inbox or a sheet covers
   // the tab, scrolling is not the tab's.
   const where = useRef({ tab, covered: false }); where.current = { tab, covered: study !== null || inbox };
@@ -197,8 +201,13 @@ function AppInner() {
     } catch { /* fine */ }
     if (!store.loaded) return; // (the lines above run at mount, before Today first shows the chip)
     if (!act && !from) return;
-    try { history.replaceState(history.state, "", location.pathname + location.hash); } catch { /* fine */ }
+    const hash = location.hash; // (read before the address is cleaned: a hand-over link carries its item there)
+    try { history.replaceState(history.state, "", location.pathname + (act === "take" ? "" : location.hash)); } catch { /* fine */ }
     const exam = (store.settings.deadlines ?? []).filter((d) => d.date >= store.isoToday()).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
+    // 2.9: one thing handed over from Citrus by link. Its text came in the address, which anyone can write: it is saved at
+    // once only when Citrus's own file on Drive lists the same id; otherwise it is shown and waits for a tap.
+    if (act === "take") { const item = parseOutboxHash(hash); if (!item) snackbar("That link from Citrus carried nothing Yuzu can take"); else if (store.outboxTaken[item.id]) snackbar("Already in Yuzu"); else if (store.outboxKnows(item.id)) void store.takeOutbox([item], false); else setTake(item); return; }
+    if (act === "open") { const id = (q.get("id") ?? "").slice(0, 400); let there = false; try { there = !!id && store.cardsIn(id, "decks").length > 0; } catch { /* not a deck */ } if (there) browse("decks", id); else { setStudy(null); setInbox(false); setTab("library"); if (id) snackbar("That deck is not in Yuzu on this device"); } return; }
     if (act === "review" || act === "study") startStudy("");
     else if (act === "drill") startStudy("", "decks", { preset: store.drillQueue(30), title: "Mixed drill" });
     else if (act === "exam" && exam) startStudy(exam.path, exam.view, { preset: store.examWeakest(exam), title: exam.name + " · weakest" });
@@ -241,6 +250,12 @@ function AppInner() {
       {store.saveError && <div className="toast row" role="alert" style={{ borderColor: "var(--again)" }}>Changes are not being saved ({store.saveError}). <button className="btn" style={{ minHeight: 32, padding: "4px 12px" }} onClick={downloadBackup}>Back up now</button></div>}
       {update && <div className="toast row" role="status">{busyNow ? "New version ready: it installs once the import finishes" : "New version ready"} <button className="btn primary" style={{ minHeight: 32, padding: "4px 12px" }} disabled={busyNow} onClick={() => whenIdle(update)}>Update</button></div>}
       {gate.node}
+      {take && <Sheet title="From Citrus: a card" onClose={() => setTake(null)} testId="take-sheet">
+        <p className="small muted" style={{ marginTop: 0 }}>This came in by a link. Save it only if you sent it from Citrus.</p>
+        <div className="card-box" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }} data-testid="take-front">{take.front}</div>
+        {take.back && <div className="card-box" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", marginTop: 8 }} data-testid="take-back">{take.back}</div>}
+        <div className="row" style={{ marginTop: 12 }}><button className="btn primary grow" data-testid="take-save" onClick={() => { const it = take; setTake(null); void store.takeOutbox([it], false); }}>Save to the Inbox deck</button><button className="btn" data-testid="take-no" onClick={() => setTake(null)}>Not now</button></div>
+      </Sheet>}
       <TabSwipe enabled={!study && !inbox &&(() => { try { return localStorage.getItem("yuzu-tabswipe") !== "0"; } catch { return true; } })()} onSwipe={(d) => { const order: Tab[] = ["today", "library", "read", "progress", "settings"]; const i = order.indexOf(tab) + d; if (i < 0 || i >= order.length || document.querySelector(".sheet-backdrop, [role=dialog]")) return; setTab(order[i]); }} />
       <nav className="tabs" aria-label="Sections">
         {([["today", "Today", <IconToday />], ["library", "Library", <IconLibrary />], ["read", "Read", <IconRead />], ["progress", "Progress", <IconProgress />], ["settings", "Settings", <IconSettings />]] as const).map(([k, label, icon]) => (

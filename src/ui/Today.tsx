@@ -9,7 +9,8 @@ import type { Card } from "../lib/model";
 import { YuzuMark, IconPlay } from "./icons";
 import { DAY } from "../scheduler/fsrs";
 import { systemColor } from "./theme";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { ArrangeToday, loadArr, type TodayArr, type TodayPart } from "./TodayArrange";
 import { ActionSheet, DragHandle, HoldRow, PullToSync, useDragReorder, snackbar, type SheetItem } from "./kit";
 import { Recap } from "./Recap";
 import { CaptureSheet } from "./Capture";
@@ -198,6 +199,7 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
   const newDone = store.reviewedToday(now).newCards; const noLimit = store.newUnlimited(now);
   const mins = queue.length ? store.minutesFor(queue.length) : 0;
   const [moreOpen, setMoreOpen] = useState(() => { try { return localStorage.getItem("yuzu-calm-more") === "open"; } catch { return false; } });
+  const [arr, setArr] = useState<TodayArr>(loadArr); const [arranging, setArranging] = useState(false);
   return (
     <div className="screen">
       <PullToSync enabled={store.syncConfigured()} onSync={() => store.sync()} />
@@ -238,22 +240,27 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
               {action}
             </div>
           </div>
-          <Doors ready={queue.length} mins={mins} onCards={() => onStudy("")} onStory={(root) => onStudy(store.playRoot(root) ?? root) /* 2.4: a story inside a deck that is played in order goes on in that deck's order (the door used to play the story lines alone and skip the exercises between them) */} onRead={(id) => { try { if (id) sessionStorage.setItem("yuzu-reader-open", id); } catch { /* opens the shelf */ } onTab?.("read" as any); }} />
-          <LevelStrips />
-          <div className="rings" data-testid="today-rings">
+          {/* 2.9: these parts come in your order, and the ones you hid are left out (Arrange this page, at the bottom) */}
+          {(() => { const part: Record<TodayPart, React.ReactNode> = {
+            doors: <Doors ready={queue.length} mins={mins} onCards={() => onStudy("")} onStory={(root) => onStudy(store.playRoot(root) ?? root) /* 2.4: a story inside a deck that is played in order goes on in that deck's order (the door used to play the story lines alone and skip the exercises between them) */} onRead={(id) => { try { if (id) sessionStorage.setItem("yuzu-reader-open", id); } catch { /* opens the shelf */ } onTab?.("read" as any); }} />,
+            levels: <LevelStrips />,
+            rings: <div className="rings" data-testid="today-rings">
             <MiniRing value={stats.today} max={stats.goal} label="done today" hint={`Goal|${stats.today} of ${stats.goal} reviews today.`} />
             <MiniRing value={parts.review + parts.learning} max={Math.max(1, queue.length)} label="due" hint={`Due|${parts.review.toLocaleString()} due and ${parts.learning.toLocaleString()} learning in today's session${held ? `; ${held.toLocaleString()} more wait for another day` : ""}.`} />
             <MiniRing value={newDone} max={noLimit ? Math.max(1, newDone) : Math.max(1, store.settings.newPerDay)} label="started today" hint={noLimit ? `Started today|${newDone} new cards started today, with no limit. Cards you have not started yet are counted in the Library and on Progress.` : `Started today|${newDone} of today's ${store.settings.newPerDay} new cards started. Cards you have not started yet are counted in the Library and on Progress.`} />
             {store.settings.showStreak && <MiniRing value={stats.streak} max={7} label="streak" hint="Streak|Days in a row with at least one review." />}
-          </div>
-          <Countdowns onStudy={onStudy} />
-          <Coach calm missed={missed} weakest={weakest} bossReady={bossReady} overdue={overdue} newLeft={newLeft} onStudy={onStudy} onBoss={onBoss} onFilter={onFilter} onRecap={() => setRecap(true)} onTab={onTab} onLoop={setLoop} />
-          {pinned}
+          </div>,
+            countdowns: <Countdowns onStudy={onStudy} />,
+            tips: <Coach calm missed={missed} weakest={weakest} bossReady={bossReady} overdue={overdue} newLeft={newLeft} onStudy={onStudy} onBoss={onBoss} onFilter={onFilter} onRecap={() => setRecap(true)} onTab={onTab} onLoop={setLoop} />,
+            pinned: pinned || null,
+          }; return arr.order.filter((k) => !arr.hide.includes(k)).map((k) => <Fragment key={k}>{part[k]}</Fragment>); })()}
           <details className="more-today calm-more" open={moreOpen} data-testid="calm-more" onToggle={(e) => { const o = (e.target as HTMLDetailsElement).open; setMoreOpen(o); try { localStorage.setItem("yuzu-calm-more", o ? "open" : "closed"); } catch { /* fine */ } }}>
             <summary><span className="grow">More</span><span className="small muted">search · the week ahead · categories · more ways to study</span></summary>
             {moreOpen && <>{search}<div style={{ height: 6 }} />{week}<Coach rest missed={missed} weakest={weakest} bossReady={bossReady} overdue={overdue} newLeft={newLeft} onStudy={onStudy} onBoss={onBoss} onFilter={onFilter} onRecap={() => setRecap(true)} onTab={onTab} onLoop={setLoop} /><MoreForToday onStudy={onStudy} />{cats}</>}
           </details>
           {!moreOpen && <MoreForToday onStudy={onStudy} hidden />}
+          <p className="small" style={{ textAlign: "center", margin: "14px 0 0" }}><button className="link-btn" data-testid="today-arrange" onClick={() => setArranging(true)}>Arrange this page</button></p>
+          {arranging && <ArrangeToday value={arr} onChange={setArr} onClose={() => setArranging(false)} />}
         </div></div>
         ) : (
         <div className="today-cols"><div className="col-main">

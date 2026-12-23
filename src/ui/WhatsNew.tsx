@@ -9,6 +9,12 @@ export function whatsNewDue(hasCards: boolean): boolean {
 export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, __VERSION__); } catch { /* fine */ } };
 
 const NOTES: Record<string, [string, string][]> = {
+  "2.9": [
+    ["Your own Today", "At the bottom of Today, Arrange this page lets you put its parts in your order and hide the ones you don't use. Kept on this device."],
+    ["Your own answer buttons", "Settings, Look and sound: bigger answer buttons, and the buttons the other way round, with Easy on the left."],
+    ["A card from Citrus", "A card you type in Citrus arrives in a deck called Inbox. One that comes only by a link is shown first and waits for your tap."],
+    ["No emojis", "The few emojis on Yuzu's own screens are now drawn icons or words."],
+  ],
   "2.8": [
     ["Your place is kept", "After a refresh or an update, Yuzu opens on the tab you were on, scrolled where you were, and the Library is in the same deck with the same search. After six hours away it opens on Today."],
     ["A ⋯ on every row", "Deck and card rows have a ⋯ at the end that opens what a hold or a right click opens. An open deck has one beside Study, with Practice, Timed round and the rest."],

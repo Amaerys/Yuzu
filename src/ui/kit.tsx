@@ -5,7 +5,7 @@ import { latinDigits } from "../lib/num";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useBack } from "./useBack";
-import { IconClose } from "./icons";
+import { IconClose, IconCalendar } from "./icons";
 
 const buzz = (ms: number | number[]) => { try { if (localStorage.getItem("yuzu-haptics") !== "off") navigator.vibrate?.(ms); } catch { /* no haptics */ } };
 export { buzz };
@@ -442,10 +442,11 @@ export function PullToSync({ enabled, onSync }: { enabled: boolean; onSync: () =
 type Snack = { id: number; text: string; undo?: () => void | Promise<void> };
 let pushSnack: ((s: Snack) => void) | null = null; let snackId = 0;
 /** Show a message with an optional Undo, for a few seconds (anywhere in the app). */
-export function snackbar(text: string, undo?: () => void | Promise<void>) { pushSnack?.({ id: ++snackId, text, undo }); }
+export function snackbar(text: string, undo?: () => void | Promise<void>) { const x = { id: ++snackId, text, undo }; if (pushSnack) pushSnack(x); else waiting = x; /* 2.9: said before the bar is up (a link handled as the app opens): shown as soon as it is */ }
+let waiting: Snack | null = null;
 export function SnackbarHost() {
   const [s, setS] = useState<Snack | null>(null);
-  useEffect(() => { let t: ReturnType<typeof setTimeout>; pushSnack = (x) => { clearTimeout(t); setS(x); t = setTimeout(() => setS(null), x.undo ? 6000 : 2600); }; return () => { pushSnack = null; clearTimeout(t); }; }, []);
+  useEffect(() => { let t: ReturnType<typeof setTimeout>; pushSnack = (x) => { clearTimeout(t); setS(x); t = setTimeout(() => setS(null), x.undo ? 6000 : 2600); }; if (waiting) { const w = waiting; waiting = null; pushSnack(w); } return () => { pushSnack = null; clearTimeout(t); }; }, []);
   if (!s) return null;
   return createPortal(
     <div className="kit-snack" role="status"><span className="grow">{s.text}</span>{s.undo && <button className="btn" onClick={async () => { const u = s.undo!; setS(null); await u(); }}>Undo</button>}</div>, document.body);
@@ -454,7 +455,7 @@ export function SnackbarHost() {
 // ---------------------------------------------------------------- dd/mm/yyyy date field
 const dmyOf = (iso: string) => (/^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "");
 const isoOf = (t0: string) => { const t = latinDigits(t0); const m = /^(\d{1,2})[\/.\-\s]?(\d{1,2})[\/.\-\s]?(\d{4})$/.exec(t.trim()) || /^(\d{2})(\d{2})(\d{4})$/.exec(t.trim()); if (!m) return null; const d = new Date(+m[3], +m[2] - 1, +m[1]); return d.getDate() === +m[1] && d.getMonth() === +m[2] - 1 ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : null; };
-/** A date typed as dd/mm/yyyy (or 03112026), with the phone's own calendar behind the 📅 button. Value is ISO yyyy-mm-dd or "". */
+/** A date typed as dd/mm/yyyy (or 03112026), with the phone's own calendar behind the calendar button. Value is ISO yyyy-mm-dd or "". */
 export function DateField({ value, onChange, min, label, placeholder = "dd/mm/yyyy" }: { value: string; onChange: (iso: string) => void; min?: string; label?: string; placeholder?: string }) {
   const [text, setText] = useState(dmyOf(value)); const [bad, setBad] = useState<"" | "form" | "min">("");
   useEffect(() => { setText(dmyOf(value)); setBad(""); }, [value]);
@@ -465,7 +466,7 @@ export function DateField({ value, onChange, min, label, placeholder = "dd/mm/yy
   return (
     <span className="kit-date" role="group" aria-label={label}>
       <input type="text" aria-label={label ?? "Date (dd/mm/yyyy)"} inputMode="numeric" placeholder={placeholder} maxLength={10} value={text} aria-invalid={!!bad || undefined} onChange={(e) => setText(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === "Enter") commit(); }} />
-      <button type="button" className="chip" aria-label="Choose from a calendar" onClick={() => { const n = native.current; if (!n) return; if ((n as any).showPicker) try { (n as any).showPicker(); return; } catch { /* falls through */ } n.click(); }}>📅</button>
+      <button type="button" className="chip" aria-label="Choose from a calendar" onClick={() => { const n = native.current; if (!n) return; if ((n as any).showPicker) try { (n as any).showPicker(); return; } catch { /* falls through */ } n.click(); }}><IconCalendar size={16} /></button>
       <input ref={native} type="date" tabIndex={-1} aria-hidden="true" value={value} min={min} onChange={(e) => { if (e.target.value) { setText(dmyOf(e.target.value)); take(e.target.value); } else onChange(""); }} style={{ position: "absolute", width: 1, height: 1, opacity: 0, pointerEvents: "none" }} />
       {bad && <span className="small" role="alert" style={{ color: "var(--again)" }}>{bad === "min" && min ? `Must be on or after ${dmyOf(min)}` : "Use dd/mm/yyyy"}</span>}
     </span>

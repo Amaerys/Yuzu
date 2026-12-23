@@ -1876,3 +1876,13 @@ summary.set-found { outline-offset: -3px; }
 .help-q:focus-visible { outline: 2px solid var(--yuzu); outline-offset: 2px; }
 .help-text { display: block; margin-top: 4px; line-height: 1.4; font-weight: 400; }
 .help-text[hidden] { display: none; }
+/* ---- 2.9 ---- */
+/* Arrange Today: one row per part, a tick to show it, two buttons to move it. */
+.arr-list { list-style: none; margin: 6px 0 0; padding: 0; }
+.arr-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line-soft); }
+.arr-row.off .grow { color: var(--muted); }
+.arr-btn { min-width: 44px; min-height: 40px; padding: 4px 8px; }
+/* Your own answer bar: taller buttons, or the other way round (the buttons' own text keeps its direction). */
+.answer-bar.big button { min-height: 88px; }
+.answer-bar.mirror { direction: rtl; }
+.answer-bar.mirror button { direction: ltr; }

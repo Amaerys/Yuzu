@@ -1,6 +1,7 @@
 // Record yourself and compare (1.10.0, after AnkiDroid's "check pronunciation"): on the back of a language card, say the
 // line, then hear yourself and the model one after the other. The recording lives in memory only and is gone on the next
 // card; nothing is saved or sent anywhere.
+import { IconMic } from "./icons";
 import { useEffect, useRef, useState } from "react";
 import { IconSound } from "./icons";
 
@@ -29,7 +30,7 @@ export function SayIt({ model }: { /** plays the model (the card's own recording
   async function compare() { await playMine(); await new Promise((r) => setTimeout(r, 350)); await model(); }
   return (
     <div className="say-it" onClick={(e) => e.stopPropagation()} data-testid="say-it">
-      {state !== "rec" ? <button className="btn" onClick={start} title="Say the line, then compare it with the model">🎙 {state === "ready" ? "Again" : "Say it"}</button>
+      {state !== "rec" ? <button className="btn" onClick={start} title="Say the line, then compare it with the model"><IconMic size={16} /> {state === "ready" ? "Again" : "Say it"}</button>
         : <><button className="btn primary rec" onClick={stop}>■ Stop</button><span className="small muted" role="status" data-testid="say-rec">Recording {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, "0")} · take your time, it goes on until you press Stop</span></>}
       {state === "ready" && <><button className="btn" onClick={() => void playMine()}>Mine</button><button className="btn" onClick={() => void compare()} data-testid="say-compare"><IconSound size={16} /> Mine, then model</button></>}
       {msg && <span className="small muted">{msg}</span>}

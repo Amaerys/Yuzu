@@ -56,7 +56,7 @@ function Review({ sha, onDone }: { sha: string; onDone: (result?: string) => voi
       </div>
       {cards.map((c, i) => (
         <button key={i} className="list-row" style={{ width: "100%", textAlign: "left", opacity: dropped.has(i) ? 0.4 : 1, flexDirection: "column", alignItems: "stretch", gap: 2 }} onClick={() => { const d = new Set(dropped); d.has(i) ? d.delete(i) : d.add(i); setDropped(d); }}>
-          <span style={{ whiteSpace: "normal" }}>{dropped.has(i) ? "✗ " : ""}{brokenAt.has(i) ? "⚠ broken · " : ""}{clean(c?.text ?? c?.front ?? c?.question ?? (Array.isArray(c?.masks) ? `${str(c.front) || "Image"} (image occlusion, ${countOf(c.masks.length, "box", "boxes")})` : ""))}</span>
+          <span style={{ whiteSpace: "normal" }}>{dropped.has(i) ? "✗ " : ""}{brokenAt.has(i) ? "broken · " : ""}{clean(c?.text ?? c?.front ?? c?.question ?? (Array.isArray(c?.masks) ? `${str(c.front) || "Image"} (image occlusion, ${countOf(c.masks.length, "box", "boxes")})` : ""))}</span>
           {(c?.back || c?.extra || Array.isArray(c?.options) || Array.isArray(c?.masks)) && <span className="small muted" style={{ whiteSpace: "normal" }}>{clean(c.back ?? c.extra ?? (Array.isArray(c.options) ? c.options.map((o: any, i: number) => (typeof o === "string" ? (i === c.answer || String.fromCharCode(65 + i) === c.answer ? "✓ " : "") + o : (o?.correct ? "✓ " : "") + str(o?.text))).join(" · ") : (Array.isArray(c.masks) ? c.masks : []).map((m: any) => str(m?.label)).filter(Boolean).join(" · "))).slice(0, 160)}</span>}
         </button>
       ))}
