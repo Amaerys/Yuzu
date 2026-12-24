@@ -62,7 +62,7 @@ export function HealthCheck({ path, onClose }: { path: string; onClose: () => vo
           <h2>Missing pictures and sounds <span className="chip">{r.media.length.toLocaleString()}</span></h2>
           {r.media.length ? <>
             <p className="small muted">Files these cards use that aren't on this device. Settings › Media brings them in from Anki or Drive.</p>
-            <ul className="small health-list" style={{ wordBreak: "break-all" }}>{r.media.slice(0, 40).map((m) => <li key={m.name}><b>{m.name}</b> <span className="muted">· {m.notes.length} card{m.notes.length === 1 ? "" : "s"}, e.g. {titleOf(m.notes[0])}</span></li>)}{r.media.length > 40 && <li className="muted">and {r.media.length - 40} more</li>}</ul>
+            <ul className="small health-list">{r.media.slice(0, 40).map((m) => <li key={m.name}><b className="health-file" data-testid="health-file">{m.name}</b> <span className="muted">· {m.notes.length} card{m.notes.length === 1 ? "" : "s"}, e.g. {titleOf(m.notes[0])}</span></li>)}{r.media.length > 40 && <li className="muted">and {r.media.length - 40} more</li>}</ul>
           </> : <p className="small muted">None.</p>}
         </section>
         <button className="btn ghost block" onClick={() => setRun((x) => x + 1)}>Check again</button>

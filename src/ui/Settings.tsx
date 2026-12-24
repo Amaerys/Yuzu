@@ -647,7 +647,7 @@ function MissingMedia() {
         <button className="btn" onClick={saveCsv}>Save the list (CSV)</button>
         {byDeck.map(([deck, xs]) => (
           <details key={deck} className="how" style={{ marginTop: 6 }}><summary className="small"><b>{xs.length}</b> · {deck}</summary>
-            <ul className="small muted" style={{ wordBreak: "break-all" }}>{xs.slice(0, 150).map((x) => <li key={x.name}><b>{x.name}</b>{x.example ? <> — “{x.example}”</> : null}{x.notes > 1 ? ` (${x.notes} notes)` : ""}</li>)}{xs.length > 150 ? <li>… {xs.length - 150} more in the CSV</li> : null}</ul>
+            <ul className="small muted health-list" style={{ maxHeight: "none" }}>{xs.slice(0, 150).map((x) => <li key={x.name}><b className="health-file">{x.name}</b>{x.example ? <> — “{x.example}”</> : null}{x.notes > 1 ? ` (${x.notes} notes)` : ""}</li>)}{xs.length > 150 ? <li>… {xs.length - 150} more in the CSV</li> : null}</ul>
           </details>))}
       </>)}
     </details>

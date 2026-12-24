@@ -38,5 +38,8 @@
 .health-part { margin-top: 12px; }
 .health-part h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 17px; }
 .health-list { max-height: 260px; overflow: auto; margin: 6px 0 10px; padding-left: 18px; }
+/* 2.19.3: a file name has no spaces, so it alone may break anywhere; the card text beside it wraps at words (it broke in mid-word) */
+.health-list li { overflow-wrap: break-word; }
+.health-list .health-file { overflow-wrap: anywhere; word-break: break-all; }
 .whats-new { padding-left: 18px; margin: 6px 0 14px; line-height: 1.45; }
 .whats-new li { margin: 6px 0; }

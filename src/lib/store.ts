@@ -4324,8 +4324,9 @@ export class Store {
       const load = new Map<number, number>(r.load);
       for (const u of j.used) { const from = u[1], to = u[2]; if (typeof from === "number") load.set(from, Math.max(0, (load.get(from) ?? 0) - 1)); if (typeof to === "number") load.set(to, (load.get(to) ?? 0) + 1); }
       const bury = s.burySiblings;
+      const ntKnown = new Set<string>(nts.map((n) => n.id)); // 2.19.3: a card whose card type is not on the device would open as an empty card; it waits for the whole library
       const list = ids.filter((id) => {
-        const c = cards.get(id); if (!c || used.has(id) || c.suspended || !notes.has(c.nid)) return false;
+        const c = cards.get(id); if (!c || used.has(id) || c.suspended || !notes.has(c.nid) || !ntKnown.has(notes.get(c.nid)!.ntid)) return false;
         if (c.state !== "new" && c.due > now) return false;
         // one card per note a day, as the queue has it; a deck played in order shows a note's cards one after the other
         if (bury && usedNotes.has(c.nid) && (c.state === "new" || c.state === "review") && this.playRoot(c.source) === null) return false;
