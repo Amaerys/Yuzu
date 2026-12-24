@@ -10,6 +10,8 @@ export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, __VERSIO
 
 const NOTES: Record<string, [string, string][]> = {
   "2.14": [
+    ["Read aloud as it is written", "The speaker beside a sentence read lines and word boxes glued together when a deck set them apart with its layout. Now what stands apart is read apart, hidden parts are not read, and the speaker stays on the line of its sentence."],
+    ["Easier to read on a light card", "After a wrong pick, the note now stands under the option you picked, not under the right one. Say it, the option letters and the small speakers are clearly readable on light paper. The session list shows the article and the word apart and no longer shows what a card hides."],
     ["The logo plays", "Tap the Yuzu logo at the top of Today: it turns into cards that are answered one after the other, and now and then a whole hand of cards. Tap the name Yuzu to go to the top of the page. With Animations off, the logo only dims for a moment."],
   ],
   "2.13": [

@@ -62,3 +62,14 @@
 @media (max-width: 1099px) {
   .study .toast { bottom: auto; top: calc(6px + var(--safe-t)); max-width: calc(100vw - 104px); padding: 8px 12px; font-size: 13px; text-align: center; pointer-events: none; }
 }
+
+/* 2.14.1: what was hard to read on a light card in the dark interface.
+   "Say it" under the card took the dark button of the interface and the card's dark ink: dark on dark. */
+.paper:not(.slate) .say-it .btn:not(.primary) { background: var(--paper-2); border-color: var(--paper-edge); color: var(--paper-ink); }
+/* option letters and numbers: full ink, and der / die / das in shades that read on paper (they were about 1.5 to 1) */
+.mcq-key { opacity: .88; }
+.mcq-opt.idle { opacity: .7; }
+.paper:not(.slate) .mcq-opt.g-der .mcq-key { color: #17407A; } .paper:not(.slate) .mcq-opt.g-die .mcq-key { color: #8C1335; } .paper:not(.slate) .mcq-opt.g-das .mcq-key { color: #0F5230; }
+.paper:not(.slate) .mcq-opt:is(.g-der, .g-die, .g-das) .mcq-key { opacity: 1; }
+/* the verdict under the option you picked */
+.mcq-verdict { margin: 4px 0 0 34px; font-weight: 600; }

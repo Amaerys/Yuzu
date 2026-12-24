@@ -1,7 +1,8 @@
 // The cards of this session, beside the card on wide screens (1.16): a path from the first card to the one before this
 // one. Each stop shows how it went (and, on a story choice, what you chose); a click opens its back to read again.
 // Read-only: nothing here grades, and undo stays the way to take an answer back.
-import { htmlText } from "../lib/htmltext";
+import { htmlText, hiddenClasses } from "../lib/htmltext";
+import { flagTest } from "../lib/engine/flags";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { store } from "../lib/store";
 import type { Rating } from "../lib/model";
@@ -22,7 +23,17 @@ function render(id: string) {
 
 function title(id: string): string {
   const x = render(id); if (!x) return "(card deleted)";
-  const t = htmlText(x.r.front, { skipLabels: true }) || htmlText(x.r.front);
+  // 2.14.1: a part the card keeps out of sight (a closed hint, a story part the save file hides, a class the deck's styles
+  // hide) is not printed here either: the list must not give away what the card asks.
+  const src = x.card.source; const flags = src !== undefined && x.r.front.includes("data-yuzu-if") ? store.deckFlags(src) : null;
+  const hid = hiddenClasses(x.r.css + "\n" + (src !== undefined ? store.lookFor(src).css : ""));
+  const attr = (attrs: string, name: string) => { const m = new RegExp(`\\s${name}=(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i").exec(attrs); return m ? (m[1] ?? m[2] ?? m[3] ?? "") : null; };
+  const drop = (_tag: string, attrs: string) => {
+    if (flags && attrs.includes("data-yuzu-if")) { const v = attr(attrs, "data-yuzu-if"); if (v !== null && !flagTest(v, flags)) return true; }
+    if (hid.size && attrs.includes("class")) { const v = attr(attrs, "class"); if (v && v.split(/\s+/).some((c) => hid.has(c))) return true; }
+    return false;
+  };
+  const t = htmlText(x.r.front, { skipLabels: true, closed: true, drop }) || htmlText(x.r.front, { closed: true, drop });
   return t.length > 90 ? t.slice(0, 88) + "…" : t || "(picture card)";
 }
 

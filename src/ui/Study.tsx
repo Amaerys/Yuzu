@@ -20,7 +20,7 @@ import { useBack } from "./useBack";
 import { ImproveSheet } from "./Improve";
 import { useHold, Slider, buzz, confirmSheet, Sheet, pref } from "./kit";
 import { dictationMode, genderColours, colourGenders, sayButtons } from "../lib/langprefs";
-import { addSayButtons } from "../lib/saybuttons";
+import { addSayButtons, respaceSay } from "../lib/saybuttons";
 import { normWord, ownGloss, cardGloss, ownGlossFrom } from "../lib/lexicon";
 import { findSlips, recordSlips } from "../lib/endings";
 import { verbForms } from "../lib/forms";
@@ -54,7 +54,7 @@ const GRADE_NAME: Record<number, string> = { 1: "Again", 2: "Hard", 3: "Good", 4
 const GRADE_CLASS: Record<number, string> = { 1: "again", 2: "hard", 3: "good", 4: "easy" };
 
 export const BASE_CSS = `
-.yz-say{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin:-4px 0 -4px 2px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;opacity:.4;cursor:pointer;vertical-align:middle;font:inherit;-webkit-tap-highlight-color:transparent}.yz-say:hover,.yz-say:focus-visible{opacity:.9}.yz-say.on{opacity:1;color:#e8620c}.yz-line.yz-reading{background:rgba(232,98,12,.2);border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .15s}@media print{.yz-say{display:none}}.yz-g-m{color:#3d8be0}.yz-g-f{color:#e0484f}.yz-g-n{color:#2f9e62}.yz-g{font-weight:600}
+.yz-say{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin:-4px 0 -4px 2px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;opacity:.62;cursor:pointer;vertical-align:middle;font:inherit;-webkit-tap-highlight-color:transparent}.yz-say:hover,.yz-say:focus-visible{opacity:.9}.yz-say.on{opacity:1;color:#e8620c}.yz-line.yz-reading{background:rgba(232,98,12,.2);border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .15s}@media print{.yz-say{display:none}}.yz-g-m{color:#3d8be0}.yz-g-f{color:#e0484f}.yz-g-n{color:#2f9e62}.yz-g{font-weight:600}
 :host { display:block; contain: layout paint; }
 details.yz-hint { display:inline-block; vertical-align:top; margin:4px 6px 4px 0; }
 details.yz-hint[open] { display:block; }
@@ -87,7 +87,7 @@ function sayOne(root: ShadowRoot, b: HTMLElement, lang: string) {
   const text = b.dataset.say ?? ""; if (!text) return;
   const slow = sayNow?.b === b && Date.now() - sayNow.at < 5000; const me = { b, at: Date.now() }; sayNow = me;
   stopSounds(); for (const el of root.querySelectorAll(".yz-reading, .yz-say.on")) el.classList.remove("yz-reading", "on");
-  const line = b.previousElementSibling?.classList.contains("yz-line") ? b.previousElementSibling : null;
+  const line = b.previousElementSibling?.classList.contains("yz-line") ? b.previousElementSibling : b.closest(".yz-line"); // 2.14.1: in a row of boxes, or moved to the end of a block, the speaker stands inside its line
   line?.classList.add("yz-reading"); b.classList.add("on");
   void speak(text, lang, slow).then(() => { if (sayNow === me) { line?.classList.remove("yz-reading"); b.classList.remove("on"); sayNow = null; } else if (sayNow?.b !== b) { line?.classList.remove("yz-reading"); b.classList.remove("on"); } });
 }
@@ -111,6 +111,7 @@ export function CardView({ html, css, dark, side = "front", autoplay = false, qu
     if (sayLang) addSayButtons(frag, sayLang); // a speaker beside each sentence (1.16.1)
     root.querySelector(".card")!.append(frag);
     host.scrollTop = 0;
+    if (sayLang) { try { respaceSay(root); } catch { /* the speakers stay as they were set */ } } // 2.14.1: what the page really shows decides what is read
     const own = wireSounds(root, side);
     const onSay = (e: Event) => { const b = (e.target as Element | null)?.closest?.(".yz-say") as HTMLElement | null; if (!b || !sayLang) return; e.stopPropagation(); e.preventDefault(); if (e.type === "click") sayOne(root, b, sayLang); };
     if (sayLang) for (const t of ["click", "pointerdown", "pointerup", "mousedown", "touchstart"]) root.addEventListener(t, onSay);
@@ -1279,12 +1280,11 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
           {mcq && mcq.length > 0 && !ladderHide && <div className={"mcq" + (duel ? " duel" : "")} onClick={(e) => e.stopPropagation()}>
             {mcq.map((o, i) => { const done = showAnswer; const cls = "mcq-opt" + optionClass(o.text) + (done ? (choice ? (picked === i ? " right chosen" : " idle") : o.correct ? " right" : picked === i ? " wrong" : " idle") : ""); return <div key={i}>
               <button className={cls} disabled={done} onClick={(e) => { if (holdPaper.wasHeld()) return; /* 2.8: a long press that opened the card menu does not also pick this option */ e.currentTarget.blur(); /* 2.4: a picked option is disabled next: left with the focus it swallowed the pad's A and Space */ setPicked(i); setShowAnswer(true); }}><span className="mcq-key" aria-hidden={inputMode === "pad" && !duel ? true : undefined}>{duel ? (i === 0 ? "←" : "→") : inputMode === "keys" && i < 9 ? i + 1 : inputMode === "pad" ? "•" /* 2.4: no A B C D with a controller: its B leaves the session, its A confirms */ : String.fromCharCode(65 + i)}</span><span>{o.text}</span>{done && o.correct && (!choice || picked === i) && <b className="mcq-mark">✓</b>}{done && !o.correct && picked === i && <b className="mcq-mark">✗</b>}</button>
+              {done && !choice && picked === i && <p className="small muted mcq-verdict" data-testid="mcq-verdict">{selfGrade ? (mcqRight ? "Correct." : "Not this one.") : mcqRight ? "Correct — Good is suggested." : "Not this one — Again is suggested."}</p>}
               {done && o.why && (choice ? picked === i || picked === null : o.correct || picked === i) && <p className="mcq-why small">{o.why}</p>}
             </div>; })}
             {showAnswer && picked === null && <p className="small muted">You flipped the card without choosing.</p>}
-            {showAnswer && picked !== null && (choice
-              ? <p className="small muted" style={{ margin: "8px 0 0" }}>Your choice. <button className="link-btn" data-testid="choose-again" onClick={() => { setPicked(null); setShowAnswer(false); }}>Choose again</button></p>
-              : <p className="small muted" style={{ margin: "8px 0 0" }}>{selfGrade ? (mcqRight ? "Correct." : "Not this one.") : mcqRight ? "Correct — Good is suggested." : "Not this one — Again is suggested."}</p>)}
+            {showAnswer && picked !== null && choice && <p className="small muted" style={{ margin: "8px 0 0" }}>Your choice. <button className="link-btn" data-testid="choose-again" onClick={() => { setPicked(null); setShowAnswer(false); }}>Choose again</button></p>}
           </div>}
           {(mcq || order || pairs) && showAnswer && rendered.mcqTail && <CardView html={rendered.mcqTail} css={rendered.css} dark={dark} side="back" quiet deck={card.source} />}
           {typing && !showAnswer && <div style={{ marginTop: 12 }} onClick={(e) => e.stopPropagation()}><input className="typeans" aria-label={dictation ? "What you heard" : "Your answer"} autoFocus={typeof matchMedia === "function" && matchMedia("(pointer: fine)").matches} placeholder={dictation ? "Type what you hear, then Enter" : "Type the answer, then Enter"} value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="none" autoCorrect="off" /><CharKeys lang={lang} from="parent" /></div>}

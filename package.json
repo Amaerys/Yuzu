@@ -1,6 +1,6 @@
 {
   "name": "yuzu",
-  "version": "2.14.0",
+  "version": "2.14.1",
   "description": "Yuzu — spaced-repetition flashcards for medicine and German, offline-first PWA with GitHub sync",
   "scripts": {
     "build": "node scripts/build.mjs",
