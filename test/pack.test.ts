@@ -80,13 +80,6 @@ test("reminders: the service worker's decision (when it's time, due, goal met, l
   assert.equal(ctx.shouldNudge({ ...base, notifiedOn: ymd }, at(21)), false, "once a day"); assert.equal(ctx.shouldNudge({ ...base, notifiedOn: "2026-11-06" }, at(21)), true);
 });
 
-test("roleplay prompt: facts, style, the way back into Yuzu", async () => {
-  const { buildRoleplayPrompt, STYLES } = await import("../src/lib/roleplay.ts");
-  const p = buildRoleplayPrompt({ style: "case", goal: "Step 1", facts: [{ q: "Antidote for digoxin toxicity?", a: "Fab fragments" }, { q: "Peaked T waves", a: "" }] });
-  assert.match(p, /1\. Antidote for digoxin toxicity\? → Fab fragments\n2\. Peaked T waves\n/); assert.match(p, /revising for Step 1/); assert.ok(p.includes(STYLES.case.role)); assert.match(p, /yuzu_pack/); assert.match(p, /current guidelines/);
-  assert.doesNotMatch(buildRoleplayPrompt({ style: "oral", facts: [] }), /revising for/);
-});
-
 test("workload diagnosis: ranked causes with evidence and fixes", async () => {
   const { diagnoseWorkload, extraShare } = await import("../src/lib/diagnose.ts");
   const DAY = 86400000; const now = Date.UTC(2026, 10, 12, 12); const dayOf = (t: number) => new Date(t).toISOString().slice(0, 10);

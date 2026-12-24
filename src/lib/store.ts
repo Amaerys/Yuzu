@@ -703,7 +703,6 @@ export class Store {
       { id: "drill", label: "Mixed drill (30 cards)", url: base + "?do=drill", icon: "play", minutes: 10 },
       { id: "capture", label: "Capture for Yuzu", url: base + "?do=capture", icon: "note", minutes: 1 },
       { id: "add", label: "Write a card", url: base + "?do=add", icon: "write", minutes: 2 },
-      { id: "practice", label: "Practice with Claude", url: base + "?do=practice", icon: "message", minutes: 15 },
       ...((this.settings.deadlines ?? []).some((d) => d.date >= today) ? [{ id: "exam", label: "Exam: weakest 30", url: base + "?do=exam", icon: "star", minutes: 10 }] : []),
     ];
     return {
@@ -2685,7 +2684,7 @@ export class Store {
     } catch { /* best effort */ }
   }
   /**
-   * The facts behind cards (a question and its answer as plain text, and the topic), for the "Practice with Claude" prompt.
+   * The facts behind cards (a question and its answer as plain text, and the topic), as plain text.
    * Source/reference fields are left out, vocabulary is always asked word → meaning (never the reversed card), an MCQ
    * explanation that only repeats the question and answer is dropped, and the facts come grouped by topic. Image-only cards are left out.
    */

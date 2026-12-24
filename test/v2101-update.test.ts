@@ -91,6 +91,6 @@ test("the start page says so and tries again when its own files did not arrive",
 
 test("what Yuzu writes for the other apps carries icon names, not emoji", () => {
   const store = fs.readFileSync(path.join(import.meta.dirname, "..", "src", "lib", "store.ts"), "utf8");
-  const icons = [...store.matchAll(/icon: "([^"]*)"/g)].map((m) => m[1]); assert.ok(icons.length >= 7);
+  const icons = [...store.matchAll(/icon: "([^"]*)"/g)].map((m) => m[1]); assert.ok(icons.length >= 6); /* 2.19: the practice button is gone, six are left */
   for (const i of icons) assert.match(i, /^[a-z]+$/, i);
 });

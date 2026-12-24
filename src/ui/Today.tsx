@@ -17,7 +17,6 @@ import { ArrangeToday, loadArr, type TodayArr, type TodayPart } from "./TodayArr
 import { ActionSheet, DragHandle, HoldRow, PullToSync, useDragReorder, snackbar, type SheetItem } from "./kit";
 import { Recap } from "./Recap";
 import { CaptureSheet } from "./Capture";
-import { PracticeSheet } from "./Practice";
 import { DiagnoseSheet } from "./Diagnose";
 import { NewerYuzuLine } from "./NewerYuzu";
 import { CardEditor } from "./CardEditor";
@@ -419,19 +418,16 @@ function Countdowns({ onStudy }: { onStudy: OnStudy }) {
 }
 
 /** "More for today" (Citrus 2.x: the home screen stays short): the extra ways to study, folded under one line. */
-function MoreForToday({ onStudy, hidden }: { onStudy: OnStudy; /** only the sheet a deep link asked for (the calm Today's More is closed) */ hidden?: boolean }) {
-  const [practice, setPractice] = useState(false); const today = store.isoToday();
-  useEffect(() => { if (store.takePendingOpen("practice")) setPractice(true); });
+function MoreForToday({ onStudy, hidden }: { onStudy: OnStudy; /** the calm Today keeps this fold closed */ hidden?: boolean }) {
+  const today = store.isoToday();
   const [open, setOpen] = useState(() => { try { return localStorage.getItem("yuzu-more-today") === "open"; } catch { return false; } });
   const drill = useMemo(() => (hidden ? [] : store.drillQueue(30)), [store.cards.size, store.reviews.length, today, hidden]); const systems = store.drillSystems(drill);
-  // the fold hides when there is little to drill, but a sheet asked for (Citrus's do=practice) still opens
-  if (hidden || (systems < 2 && drill.length < 5)) return practice ? <PracticeSheet onClose={() => setPractice(false)} /> : null;
-  return (<>
-    {practice && <PracticeSheet onClose={() => setPractice(false)} />}
+  // 2.19: "Practice with Claude" is gone (no Claude inside Yuzu), so the fold holds the mixed drill alone and hides without one
+  if (hidden || systems < 2) return null;
+  return (
     <details className="more-today" open={open} onToggle={(e) => { const o = (e.target as HTMLDetailsElement).open; setOpen(o); try { localStorage.setItem("yuzu-more-today", o ? "open" : "closed"); } catch { /* fine */ } }}>
-      <summary><span className="grow">More for today</span><span className="small muted">{systems >= 2 ? "mixed drill · " : ""}practice with Claude</span></summary>
-      {systems >= 2 && <button className="card-box row" style={{ width: "100%", textAlign: "left", marginTop: 10 }} onClick={() => onStudy("", "decks", { preset: drill, title: "Mixed drill" })}><span className="grow"><b>Mixed drill</b><br /><span className="small muted">{drill.length} cards from {systems} systems, taken in turns — due and shakiest first. Switching topics is harder and sticks better.</span></span><IconPlay /></button>}
-      {drill.length >= 5 && <button className="card-box row" style={{ width: "100%", textAlign: "left", marginTop: 10 }} onClick={() => setPractice(true)}><span className="grow"><b>Practice with Claude</b><br /><span className="small muted">An oral exam, a patient case or a teach-back built from the cards you're weakest on.</span></span></button>}
+      <summary><span className="grow">More for today</span><span className="small muted">mixed drill</span></summary>
+      <button className="card-box row" style={{ width: "100%", textAlign: "left", marginTop: 10 }} onClick={() => onStudy("", "decks", { preset: drill, title: "Mixed drill" })}><span className="grow"><b>Mixed drill</b><br /><span className="small muted">{drill.length} cards from {systems} systems, taken in turns — due and shakiest first. Switching topics is harder and sticks better.</span></span><IconPlay /></button>
     </details>
-  </>);
+  );
 }

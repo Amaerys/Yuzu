@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { heatWeeks } from "../src/lib/heat.ts";
-import { buildRoleplayPrompt, factList } from "../src/lib/roleplay.ts";
 
 const DAY = 86400000;
 process.env.TZ = process.env.TZ ?? "Asia/Riyadh";
@@ -26,14 +25,3 @@ test("heatmap: week columns start on Sunday, today is the last filled cell, lege
   assert.deepEqual(big.legend, [[0, "0"], [1, "1–33"], [2, "34–66"], [3, "67–100"]]);
 });
 
-test("practice prompt: facts grouped by topic, German talk is its own mode (01-11)", () => {
-  const facts = [{ q: "Tricuspid valve in IVDU", a: "", topic: "Cardiovascular" }, { q: "PERC rule items?", a: "Age ≥ 50 …", topic: "Cardiovascular" }, { q: "Reed–Sternberg cells", a: "Hodgkin lymphoma", topic: "Pathology" }];
-  const list = factList(facts);
-  assert.equal(list, "Cardiovascular:\n1. Tricuspid valve in IVDU\n2. PERC rule items? → Age ≥ 50 …\n\nPathology:\n3. Reed–Sternberg cells → Hodgkin lymphoma");
-  assert.equal(factList([{ q: "a", a: "b" }]), "1. a → b", "no heading when there are no topics");
-  const viva = buildRoleplayPrompt({ style: "oral", facts });
-  assert.match(viva, /senior examiner/); assert.match(viva, /\n1\. /);
-  const de = buildRoleplayPrompt({ style: "german", facts: [{ q: "die Blutabnahme", a: "blood draw. Plural: die Blutabnahmen", topic: "Klinik" }] });
-  assert.match(de, /Oberarzt/); assert.match(de, /Speak German only/); assert.match(de, /"type":"vocab"/); assert.match(de, /German::Inbox/);
-  assert.doesNotMatch(de, /senior examiner/);
-});

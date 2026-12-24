@@ -1,5 +1,6 @@
 import { keepsSignedIn, lastSignInEvent, setSignInMode, signInMode, type SignInMode } from "../lib/google";
 import { Waiting } from "./Waiting";
+import { fixRow } from "../lib/fix";
 import { htmlText } from "../lib/htmltext";
 import { LoopSettings } from "./LoopReview";
 import { readErrors, clearErrors } from "../lib/errlog";
@@ -588,6 +589,7 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
       </details>
       </Chapter>
       </div>
+      <FixEntry />
       <p className="small muted" style={{ textAlign: "center", marginTop: 24 }}>Yuzu {__VERSION__}</p>
       </div>
     </div>
@@ -1056,6 +1058,12 @@ function SignInWay() {
  * repeated on every group inside it, so Look, Studying, Google/sync, Cards and Help read as different places. */
 /** Fewer things on the Settings page: the rarely needed sections stay folded away until asked for (this device only).
  *  A hidden section that something opens (a link from a tip, a search) shows itself: only closed ones are hidden. */
+/** 2.19: "Needs a fix or an idea": a line about Yuzu itself, kept on the owner's own Drive for Claude to read when asked. */
+function FixEntry() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { const row = fixRow(); if (row && ref.current) { row.setAttribute("data-testid", "fix-open"); ref.current.replaceChildren(row); } }, []);
+  return <div ref={ref} className="own-only" data-testid="fix-row" />;
+}
 const ADV = ["s-media", "s-remind", "s-diag"];
 function AdvancedToggle() {
   const [on, setOn] = useState(() => { try { const v = localStorage.getItem("yuzu-adv"); return v ? v === "1" : !!navigator.webdriver; /* the test browser sees everything unless told otherwise */ } catch { return false; } });

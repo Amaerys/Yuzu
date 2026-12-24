@@ -11,6 +11,7 @@ import { store, type View } from "../lib/store";
 import { Today, loadTodayLast } from "./Today";
 import { Study, loadSession, clearSavedSession, type StudyScope } from "./Study";
 import { Waiting } from "./Waiting";
+import { startFeedback } from "../lib/fix";
 import { IconToday, IconLibrary, IconProgress, IconSettings, YuzuMark } from "./icons";
 import { Boss } from "./Boss";
 import { startGamepad } from "../lib/gamepad";
@@ -154,6 +155,9 @@ function AppInner() {
     return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("pagehide", onHide); document.removeEventListener("visibilitychange", onVis); };
   }, []);
   const [libraryTarget, setLibraryTarget] = useState<{ view: View; path: string; query?: string; only?: "flagged" | "improve" | "suspended" | "leech" | "overfilled"; n: number } | null>(null);
+  // 2.19: "Needs a fix or an idea" (the last thing in Settings) sends the open page along, in plain words
+  const fixScreen = useRef(""); fixScreen.current = study ? "Study" : inbox ? "Inbox" : tab === "today" ? "Today" : tab === "library" ? "Library" : tab === "read" ? "Read" : tab === "progress" ? "Progress" : "Settings";
+  useEffect(() => { if (store.loaded) startFeedback(() => fixScreen.current); });
   const browse = (view: View, path: string, query?: string, only?: "flagged" | "improve" | "suspended" | "leech" | "overfilled") => { setStudy(null); setInbox(false); setTab("library"); setLibraryTarget({ view, path, query, only, n: Date.now() }); };
   const browseTag = (tag: string) => {
     if (tag.startsWith("auto::System::")) browse("systems", tag.slice(14));
@@ -237,7 +241,8 @@ function AppInner() {
     else if (act === "drill") startStudy("", "decks", { preset: store.drillQueue(30), title: "Mixed drill" });
     else if (act === "exam" && exam) startStudy(exam.path, exam.view, { preset: store.examWeakest(exam), title: exam.name + " · weakest" });
     else if (act === "leeches") browse("decks", "", undefined, "leech");
-    else if (act === "capture" || act === "practice" || act === "workload" || act === "add") { setStudy(null); setInbox(false); setTab("today"); store.openOnToday(act); }
+    else if (act === "practice") { setStudy(null); setInbox(false); setTab("today"); /* 2.19: an old link from Citrus; the sheet is gone */ }
+    else if (act === "capture" || act === "workload" || act === "add") { setStudy(null); setInbox(false); setTab("today"); store.openOnToday(act); }
     else if (act === "settings") { setStudy(null); setTab("settings"); }
     else if (act === "exam") snackbar("No exam date set yet (Settings → Exam countdown)");
     else if (act) snackbar(`This link asks for “${act.slice(0, 40)}”, which Yuzu doesn't know — opened Today`);
