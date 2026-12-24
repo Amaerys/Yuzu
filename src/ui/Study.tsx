@@ -41,6 +41,8 @@ import { applyFlags, flagsToSet, faceFor } from "../lib/engine/flags";
 import type { EngineResult } from "./Engines";
 import { timeToPaint } from "../lib/perfmon";
 import { CharKeys } from "./CharKeys";
+import { readDraft, writeDraft, clearDraft } from "../lib/draft";
+import { useDraft } from "./useDraft";
 import { levelsOf, levelBarAt } from "../lib/levels";
 import { History, type Step } from "./History";
 import { aiCheckOn, askAi, aiLine, type AiResult } from "../lib/aicheck";
@@ -274,8 +276,15 @@ export function CardInfo({ card, onClose, onSaved, onTag }: { card: Card; onClos
   const note = store.noteFor(card)!;
   const nt = store.notetypeFor(note)!;
   const [editing, setEditing] = useState(false);
-  const [fields, setFields] = useState(note.fields);
-  const [tags, setTags] = useState(note.tags.filter((t) => !t.startsWith("auto::")).join(" "));
+  // 2.14.3: as in the card editor: only what is changed here is saved (an edit from another device to another field stays), and what was typed comes back after a reload.
+  const dkey = "note:" + note.id;
+  const [d0] = useState(() => { const d = readDraft<{ base: string[]; baseTags: string[]; fields: string[]; tags: string }>(dkey); const str = (a: unknown, n: number) => Array.isArray(a) && a.length === n && a.every((x) => typeof x === "string"); return d && str(d.base, note.fields.length) && str(d.fields, note.fields.length) && Array.isArray(d.baseTags) && d.baseTags.every((x) => typeof x === "string") && typeof d.tags === "string" ? d : null; });
+  const [was] = useState(() => ({ fields: d0?.base ?? note.fields.slice(), tags: d0?.baseTags ?? note.tags.filter((t) => !t.startsWith("auto::")) }));
+  const [fields, setFields] = useState(d0?.fields ?? note.fields);
+  const [tags, setTags] = useState(d0?.tags ?? was.tags.join(" "));
+  // (only while the edit form is open: looking at a card's numbers never touches a draft)
+  useDraft(editing ? dkey : null, { base: was.fields, baseTags: was.tags, fields, tags }, fields.some((f, i) => f !== was.fields[i]) || tags.trim() !== was.tags.join(" "));
+  useEffect(() => { if (d0) setEditing(true); }, []); // what was typed before a reload is shown again, in its form
   const history = store.reviews.filter((r) => r.cid === card.id).slice(-12).reverse();
   const now = Date.now();
   const r = card.lastReview ? retrievability((now - card.lastReview) / DAY, card.stability) : null;
@@ -313,8 +322,8 @@ export function CardInfo({ card, onClose, onSaved, onTag }: { card: Card; onClos
               <div className="field" key={name}><label>{name}</label><textarea rows={i === 0 ? 5 : 3} value={fields[i] ?? ""} onChange={(e) => { const f = [...fields]; f[i] = e.target.value; setFields(f); }} /></div>
             ))}
             <div className="field"><label>Tags (space separated)</label><input value={tags} onChange={(e) => setTags(e.target.value)} /></div>
-            <div className="row"><button className="btn grow" onClick={() => setEditing(false)}>Cancel</button>
-              <button className="btn primary grow" onClick={async () => { await store.updateNote(note.id, fields, tags.split(/\s+/).filter(Boolean)); setEditing(false); onSaved(); }}>Save</button></div>
+            <div className="row"><button className="btn grow" onClick={() => { clearDraft(dkey); setEditing(false); }}>Cancel</button>
+              <button className="btn primary grow" onClick={async () => { await store.updateNote(note.id, fields, tags.split(/\s+/).filter(Boolean), was); clearDraft(dkey); setEditing(false); onSaved(); }}>Save</button></div>
           </>
         )}
       </div>
@@ -451,13 +460,23 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const card = queue[idx] ? (store.cards.get(queue[idx].id) ?? queue[idx]) : undefined;
   /** One showing of a card: its place in the queue and its id (the same card can come up twice in a row in practice). */
   const cardKey = idx + ":" + (card?.id ?? ""); const liveKey = useRef(cardKey); liveKey.current = cardKey;
+  // 2.14.3: one showing keeps one order. The seed was read from the card each time, so a sync that brought another device's review
+  // of the card on screen shuffled the options again under a pick that is kept as a place in the list: right became wrong.
+  const seedOf = useRef({ key: "\u0000", seed: "" }); if (card && seedOf.current.key !== cardKey) seedOf.current = { key: cardKey, seed: card.id + ":" + card.reps }; const showSeed = seedOf.current.seed;
   // 2.13.3: every card opens at its top. The page that scrolls is kept from card to card, so after a long case the next
   // card used to open as far down as the case had been scrolled.
   useLayoutEffect(() => { const b = bodyRef.current; if (b) b.scrollTop = 0; }, [cardKey]);
   const [keyShown, setKeyShown] = useState("");
   const lastAnswered = useRef<{ k: string; t: number }>({ k: "", t: 0 });
   // Esc / pad B / Android back close the topmost thing first: the card menu, then an open hook editor, then the session.
-  const cancelHook = () => { setHookOpen(false); setHookText(card ? store.hookFor(card.nid) : ""); };
+  const cancelHook = () => { if (card) clearDraft("hook:" + card.nid); setHookOpen(false); setHookText(card ? store.hookFor(card.nid) : ""); };
+  // 2.14.3: a half-typed answer or hook survives a reload, a closed app and "Use Yuzu here" in another tab. The answer comes back
+  // when the same card is next shown unanswered (within six hours); the hook when its box is opened again.
+  const typedFor = useRef<string | null>(null);
+  const typedDraft = (c: Card) => { const d = readDraft<{ reps: number; text: string }>("typed:" + c.id, 6 * 3600e3); return d && d.reps === c.reps && typeof d.text === "string" ? d.text : ""; };
+  useEffect(() => { if (!card || keyShown !== cardKey) return; if (typed) writeDraft("typed:" + card.id, { reps: card.reps, text: typed }); else clearDraft("typed:" + card.id); }, [typed, keyShown, cardKey]);
+  useEffect(() => { if (!card || !hookOpen) return; const d = readDraft<string>("hook:" + card.nid); if (typeof d === "string" && d !== hookText) setHookText(d); }, [hookOpen]);
+  useEffect(() => { if (!card || !hookOpen || keyShown !== cardKey) return; if (hookText !== store.hookFor(card.nid)) writeDraft("hook:" + card.nid, hookText); else clearDraft("hook:" + card.nid); }, [hookText, hookOpen, keyShown, cardKey]);
   // (Not useBack: opening the hook box or a sheet from the menu in the same tap would race the history entries.)
   // The listener itself never changes (it calls the latest handler through a ref): one that is taken off and put back
   // while a key is being handled misses that key, and the first key after a touch re-renders this screen (input mode).
@@ -583,7 +602,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
     const face = pOf("faces") ? faceFor(pOf("faces")!.data, card.stability) : null; return face ? { ...r, front: face } : r; }, [card?.id, rev, mediaRev]);
   const intervals = useMemo(() => (card && !practice ? previewIntervals(card, Date.now(), store.settings.scheduler) : card ? (["", "again soon", "practice", "practice", "practice"] as any) : null), [card?.id, rev]);
   // Typed answers for language cards: the answer is whatever the back shows that the front did not.
-  const mcq = useMemo(() => { if (!(card && note && nt && nt.id === MCQ_ID)) return null; const o = parseOptions(note.fields[1] ?? ""); return duelOrder(shuffled(o, card.id + ":" + card.reps), o); }, [card?.id, card?.reps, rev]);
+  const mcq = useMemo(() => { if (!(card && note && nt && nt.id === MCQ_ID)) return null; const o = parseOptions(note.fields[1] ?? ""); return duelOrder(shuffled(o, showSeed), o); }, [card?.id, card?.reps, rev, showSeed]);
   const mcqRight = picked !== null && !!mcq && !!mcq[picked]?.correct;
   /** A story choice: every option is right, each leads somewhere else. Only the chosen one and its reaction are shown. */
   const choice = !!mcq && mcq.length > 1 && mcq.every((o) => o.correct);
@@ -663,7 +682,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const alsoRight = useMemo(() => (note && nt && card ? acceptFor(note, nt, card.ord) : []), [card?.id, rev]);
   const hintText = useMemo(() => (card ? hintFor(note ?? undefined, card.ord) : null), [card?.id]);
 
-  async function saveHook() { if (!card) return; await store.setHook(card.nid, hookText); setHookOpen(false); flash(hookText.trim() ? "Hook saved" : "Hook removed"); }
+  async function saveHook() { if (!card) return; await store.setHook(card.nid, hookText); clearDraft("hook:" + card.nid); setHookOpen(false); flash(hookText.trim() ? "Hook saved" : "Hook removed"); }
   // Per-deck: the line's place in an ordered deck and the line before it; reading the line aloud; tapping words.
   const deckOpts = store.settings.deckOpts;
   const lineInfo = useMemo(() => (card ? store.lineOf(card) : null), [card?.id, rev, deckOpts]);
@@ -1035,7 +1054,8 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
     else {
       const ro = card && reopen.current?.id === card.id ? reopen.current : null; // undone a picked card: it opens as it was answered
       setKeyShown(cardKey); setShowAnswer(!!ro); setPicked(ro ? ro.picked : null); setGameRes(null); setEngRes(null); setEngOff(false); setOptsShown(false); setGradeOpen(false); setAutoHold(!!ro);
-      setInfo(false); setTyped(""); setAi("idle"); setHint(false); setHookOpen(false); setHookText(card ? store.hookFor(card.nid) : ""); setTextShown(false); setTagOpen(false); setTagText("");
+      if (typedFor.current && typedFor.current !== card?.id) clearDraft("typed:" + typedFor.current); typedFor.current = card?.id ?? null;
+      setInfo(false); setTyped(card && !ro ? typedDraft(card) : ""); setAi("idle"); setHint(false); setHookOpen(false); setHookText(card ? store.hookFor(card.nid) : ""); setTextShown(false); setTagOpen(false); setTagText("");
     }
   }
   const rewardEl = reward && (<div className="chapter-card reward-card" data-testid="reward-card" role="dialog" aria-label={reward.over} style={rewardTint ? { background: rewardTint.bg, color: rewardTint.fg, ["--ch-accent" as any]: rewardTint.accent } : undefined}>
@@ -1275,12 +1295,12 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
           <Suspense fallback={null}>
             {listenP && <ListenBar payload={listenP} />}
             {ecgP && <EcgCard payload={ecgP} back={showAnswer} />}
-            {engine && <EnginePanel key={cardKey} payload={engine} seed={card.id + ":" + card.reps} done={showAnswer} clock={dOpts.clock === true} mature={card.state === "review" && card.stability >= 21} frontText={frontText} onDone={(r) => { if (liveKey.current !== cardKey) return; setEngRes(r); setShowAnswer(true); }} onNone={() => { if (liveKey.current === cardKey) setEngOff(true); }} />}
-            {drillP && <DrillPanel key={cardKey} payload={drillP} seed={card.id + ":" + card.reps} done={showAnswer} mature={card.state === "review" && card.stability >= 21} lang={lang} onTyped={(typed, want) => { if (liveKey.current === cardKey) drillTyped.current.push({ typed, want }); }} onDone={(r) => { if (liveKey.current !== cardKey) return; setEngRes(r); setShowAnswer(true); }} onNone={() => { if (liveKey.current === cardKey) setEngOff(true); }} onSend={(t) => { if (note && !practice) void store.setExplain(note.id, t); }} />}
+            {engine && <EnginePanel key={cardKey} payload={engine} seed={showSeed} done={showAnswer} clock={dOpts.clock === true} mature={card.state === "review" && card.stability >= 21} frontText={frontText} onDone={(r) => { if (liveKey.current !== cardKey) return; setEngRes(r); setShowAnswer(true); }} onNone={() => { if (liveKey.current === cardKey) setEngOff(true); }} />}
+            {drillP && <DrillPanel key={cardKey} payload={drillP} seed={showSeed} done={showAnswer} mature={card.state === "review" && card.stability >= 21} lang={lang} onTyped={(typed, want) => { if (liveKey.current === cardKey) drillTyped.current.push({ typed, want }); }} onDone={(r) => { if (liveKey.current !== cardKey) return; setEngRes(r); setShowAnswer(true); }} onNone={() => { if (liveKey.current === cardKey) setEngOff(true); }} onSend={(t) => { if (note && !practice) void store.setExplain(note.id, t); }} />}
             {explainP && note && <ExplainBox value={store.explainFor(note.id)} back={showAnswer} onChange={(t) => { explainDraft.current = t; }} />}
           </Suspense>
-          {order && <OrderGame key={cardKey} answers={order.answers} decoys={order.decoys} seed={card.id + ":" + card.reps} done={showAnswer} onDone={(ok) => { if (liveKey.current !== cardKey) return; setGameRes(ok); setShowAnswer(true); }} />}
-          {pairs && <MatchGame key={cardKey} pairs={pairs} seed={card.id + ":" + card.reps} done={showAnswer} onDone={(ok) => { if (liveKey.current !== cardKey) return; setGameRes(ok); setShowAnswer(true); }} />}
+          {order && <OrderGame key={cardKey} answers={order.answers} decoys={order.decoys} seed={showSeed} done={showAnswer} onDone={(ok) => { if (liveKey.current !== cardKey) return; setGameRes(ok); setShowAnswer(true); }} />}
+          {pairs && <MatchGame key={cardKey} pairs={pairs} seed={showSeed} done={showAnswer} onDone={(ok) => { if (liveKey.current !== cardKey) return; setGameRes(ok); setShowAnswer(true); }} />}
           </PanelGuard>}
           {mcq && mcq.length > 0 && ladderHide && <div className="mcq" onClick={(e) => e.stopPropagation()}><button className="btn block" data-testid="ladder-show" onClick={() => setOptsShown(true)}>Say the answer first, then show the options</button><button className="link-btn small" data-testid="ladder-pin" onClick={() => { void store.setOptsShown(card.id, true); flash("This card always shows its options now. The card menu takes that back."); }}>Always show the options on this card</button></div>}
           {mcq && mcq.length > 0 && !ladderHide && <div className={"mcq" + (duel ? " duel" : "")} onClick={(e) => e.stopPropagation()}>

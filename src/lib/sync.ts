@@ -41,7 +41,7 @@ export const isNewerFormat = (x: unknown): boolean => formatOf(x) > DATA_FORMAT;
 export function knownFile(p: string): boolean {
   return /^(notetypes|settings|media|mastery|improve|hooks|tombstones)\.json$/.test(p) || p === "media/index.json" || /^wants\/[^/]+\.json$/.test(p) || /^(notes|cards)\/\d+\.json$/.test(p) || /^reviews\/\d{4}-\d{2}\.json$/.test(p);
 }
-const MANIFEST_KEYS = new Set(["version", "format", "files", "updatedAt", "device", "stored", "counts", "commits", "rev"]);
+const MANIFEST_KEYS = new Set(["version", "format", "files", "updatedAt", "device", "stored", "counts", "commits", "rev", "by"]);
 /** What a push carries over from the manifest it replaces: the fields this Yuzu has no name for, and the files it does not write. */
 export function carriedOver(remote: Manifest | null): { extra: Record<string, unknown>; files: Record<string, string>; stored: Record<string, string> } {
   const extra: Record<string, unknown> = {}, files: Record<string, string> = {}, stored: Record<string, string> = {};
@@ -52,6 +52,9 @@ export function carriedOver(remote: Manifest | null): { extra: Record<string, un
 }
 export interface Manifest {
   version: 1; files: Record<string, string>; updatedAt: number; device?: string;
+  /** 2.14.3: who wrote it, as "<device id>:<updatedAt>". A name can be shared by two devices; and an older Yuzu carries this field over
+   *  unchanged while it sets a new updatedAt, so the pair only matches a manifest this very device wrote. */
+  by?: string;
   /** 2.4: the data format the writer knew (see DATA_FORMAT). */
   format?: number;
   /** logical path → stored path, for gzip-compressed files */
@@ -147,6 +150,8 @@ export function sameDevice(info: { device?: string; id?: string }, device: strin
 
 export class GitHubSync {
   fetchImpl: typeof fetch = (...a) => fetch(...a);
+  /** 2.14.3: this device's id, written into the manifest it uploads (see Manifest.by). */
+  writer = "";
   constructor(private cfg: SyncConfig) {}
   private get base() { return `https://api.github.com/repos/${this.cfg.owner}/${this.cfg.repo}`; }
   private get branch() { return this.cfg.branch ?? "main"; }
@@ -160,7 +165,7 @@ export class GitHubSync {
     for (let attempt = 0; attempt < 3; attempt++) {
       if (attempt) await new Promise((r) => setTimeout(r, 800 * 2 ** attempt));
       try {
-        const res = await this.fetchImpl(url, init);
+        const res = await this.fetchImpl(url, { cache: "no-store", ...init }); // 2.14.3: a second sync within a minute read the manifest from the browser's cache and failed
         if (res.status >= 500) { lastErr = new SyncError(`GitHub is having trouble (${res.status}); will retry`, "network"); continue; }
         // Rate limit: short waits are slept through, long ones are reported with the time sync resumes.
         if ((res.status === 403 || res.status === 429) && (res.headers.get("x-ratelimit-remaining") === "0" || res.headers.get("retry-after"))) {
@@ -412,7 +417,8 @@ export class GitHubSync {
     for (const p of Object.keys(stored)) if (!(p in hashes) && !(p in over.files)) delete stored[p];
     const realOf = (p: string) => stored[p] ?? p;
     const toDelete = remote ? Object.keys(remote.files).filter((p) => !(p in hashes) && knownFile(p)).map((p) => remote.stored?.[p] ?? p) : [];
-    const manifest: Manifest = { ...over.extra, version: 1, format: DATA_FORMAT, files: { ...over.files, ...hashes }, updatedAt: Date.now(), device, stored, counts, commits: (remote?.commits ?? 0) + 1 };
+    const at = Date.now();
+    const manifest: Manifest = { ...over.extra, version: 1, format: DATA_FORMAT, files: { ...over.files, ...hashes }, updatedAt: at, device, ...(this.writer ? { by: this.writer + ":" + at } : {}), stored, counts, commits: (remote?.commits ?? 0) + 1 };
     if (!toWrite.length && !toDelete.length && !blobs.length) return { manifest: remote ?? manifest, commit: null, pushed: 0, bytes: 0 };
     const baseCommit = await this.head();
     if (this.seenHead !== undefined && this.seenHead !== null && baseCommit !== this.seenHead) throw new SyncError("Another device synced in the meantime", "conflict");

@@ -1,7 +1,9 @@
 // Write cards in Yuzu: a quick sheet (Today → ＋ Card) and the full editor (Library → ＋ Card) with a picture and a live preview.
 // Types: cloze, basic, multiple choice, vocabulary (German by default, with a recording or the device's voice).
 // A saved card goes in as a one-card pack ("Written in Yuzu", one pack per day), so it gets the same ids, sync and history as any pack.
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { readDraft, clearDraft } from "../lib/draft";
+import { useDraft } from "./useDraft";
 import { store } from "../lib/store";
 import type { Card } from "../lib/model";
 import { useBack } from "./useBack";
@@ -26,19 +28,29 @@ const clozeCount = (t: string) => clozeNumbers(t).length;
 const readFile = (f: Blob) => new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(r.error); r.readAsDataURL(f); });
 
 export function CardEditor({ full = false, onClose, onSimilar }: { full?: boolean; onClose: () => void; /** open the similar-cards review */ onSimilar?: () => void }) {
-  const [kind, setKind] = useState<Kind>(() => (remember("yuzu-edit-kind") as Kind) || "cloze");
-  const [deck, setDeck] = useState(() => remember("yuzu-edit-deck") || "Medicine::Inbox");
-  const [tags, setTags] = useState(""); const [source, setSource] = useState("");
-  const [text, setText] = useState(""); const [extra, setExtra] = useState("");
-  const [front, setFront] = useState(""); const [back, setBack] = useState("");
-  const [question, setQuestion] = useState(""); const [opts, setOpts] = useState<Opt[]>([{ text: "", why: "" }, { text: "", why: "" }, { text: "", why: "" }]); const [right, setRight] = useState(0); const [expl, setExpl] = useState("");
-  const [word, setWord] = useState(""); const [article, setArticle] = useState(""); const [plural, setPlural] = useState(""); const [meaning, setMeaning] = useState(""); const [example, setExample] = useState(""); const [audio, setAudio] = useState("");
+  // 2.14.3: what was being typed when Yuzu was reloaded, closed or taken over by another tab is put back (text only; a picture or a recording is not kept).
+  const dkey = full ? "new-card" : "quick-add";
+  const [d0] = useState(() => { const d = readDraft<Record<string, unknown>>(dkey); return d && typeof d === "object" ? d : null; });
+  const ds = (k: string, def = "") => (d0 && typeof d0[k] === "string" ? (d0[k] as string) : def);
+  useEffect(() => { if (d0) snackbar("Brought back what you were typing"); }, []);
+  const [kind, setKind] = useState<Kind>(() => (["cloze", "basic", "mcq", "vocab"].includes(ds("kind")) ? (ds("kind") as Kind) : (remember("yuzu-edit-kind") as Kind) || "cloze"));
+  const [deck, setDeck] = useState(() => ds("deck") || remember("yuzu-edit-deck") || "Medicine::Inbox");
+  const [tags, setTags] = useState(() => ds("tags")); const [source, setSource] = useState(() => ds("source"));
+  const [text, setText] = useState(() => ds("text")); const [extra, setExtra] = useState(() => ds("extra"));
+  const [front, setFront] = useState(() => ds("front")); const [back, setBack] = useState(() => ds("back"));
+  const [question, setQuestion] = useState(() => ds("question")); const [opts, setOpts] = useState<Opt[]>(() => { const o = d0?.opts; return Array.isArray(o) && o.length >= 2 && o.length <= 12 && o.every((x) => x && typeof x.text === "string" && typeof x.why === "string") ? o.map((x) => ({ text: x.text, why: x.why })) : [{ text: "", why: "" }, { text: "", why: "" }, { text: "", why: "" }]; }); const [right, setRight] = useState(() => (typeof d0?.right === "number" && d0.right >= 0 && d0.right < 12 ? Math.floor(d0.right) : 0)); const [expl, setExpl] = useState(() => ds("expl"));
+  const [word, setWord] = useState(() => ds("word")); const [article, setArticle] = useState(() => ds("article")); const [plural, setPlural] = useState(() => ds("plural")); const [meaning, setMeaning] = useState(() => ds("meaning")); const [example, setExample] = useState(() => ds("example")); const [audio, setAudio] = useState("");
   const [image, setImage] = useState(""); const [busy, setBusy] = useState(false); const [side, setSide] = useState<"front" | "back">("front"); const [ord, setOrd] = useState(0);
   const area = useRef<HTMLTextAreaElement>(null);
   const [gapHint, setGapHint] = useState(false); const [similar, setSimilar] = useState(false);
   // Keep the extra text and the picture for the next card too (Anki's sticky fields), remembered on this device
   const [keep, setKeep] = useState(() => remember("yuzu-edit-keep") === "1");
   const decks = useMemo(() => store.tree("decks").children.flatMap((c) => [c.path, ...c.children.map((g) => g.path)]), []);
+  const typedNew = !!(text.trim() || front.trim() || back.trim() || question.trim() || opts.some((o) => o.text.trim() || o.why.trim()) || word.trim() || meaning.trim() || plural.trim() || example.trim());
+  const typedAny = typedNew || !!(extra.trim() || expl.trim());
+  // (text kept for the next card on purpose is not a draft by itself)
+  useDraft(dkey, { kind, deck, tags, source, text, extra, front, back, question, opts, right, expl, word, article, plural, meaning, example }, keep ? typedNew : typedAny);
+  const close = () => { clearDraft(dkey); onClose(); };
 
   const card = (): any => {
     const base = { id: "w" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), source: source.trim() || undefined, image: full && image ? image : undefined };
@@ -79,8 +91,8 @@ export function CardEditor({ full = false, onClose, onSimilar }: { full?: boolea
     <div className="field"><label>{label}</label>{opts2.area ? <textarea className="typeans" rows={3} aria-label={opts2.aria ?? label} placeholder={opts2.ph} value={value} onChange={(e) => set(e.target.value)} /> : <input aria-label={opts2.aria ?? label} placeholder={opts2.ph} value={value} onChange={(e) => set(e.target.value)} />}</div>
   );
   return (
-    <Sheet title={full ? "New card" : "Quick add"} label={full ? "Card editor" : "Quick add"} closeLabel="Close editor" wide={full} onClose={onClose} discard="Discard this card?" style={{ maxHeight: "94vh", overflow: "auto" }}
-      dirty={!!(text.trim() || extra.trim() || front.trim() || back.trim() || question.trim() || expl.trim() || opts.some((o) => o.text.trim() || o.why.trim()) || word.trim() || meaning.trim() || plural.trim() || example.trim() || audio || image)}>
+    <Sheet title={full ? "New card" : "Quick add"} label={full ? "Card editor" : "Quick add"} closeLabel="Close editor" wide={full} onClose={close} discard="Discard this card?" style={{ maxHeight: "94vh", overflow: "auto" }}
+      dirty={typedAny || !!audio || !!image}>
       <div className="seg" role="radiogroup" aria-label="Card type" style={{ marginTop: 8 }}>{([["cloze", "Cloze"], ["basic", "Basic"], ["mcq", "MCQ"], ["vocab", "Vocab"]] as const).map(([k, l]) => <button key={k} role="radio" aria-checked={kind === k} className={kind === k ? "on" : ""} onClick={() => { if ((k === "vocab") !== (kind === "vocab")) { setTags(""); setSource(""); } /* medical tags and sources don't carry over to German words, or back */ setKind(k); setOrd(0); const de = () => { const g = store.tree("decks").children.find((c) => c.name === "German"); const big = g?.children.slice().sort((a, b) => b.total - a.total)[0]; return big?.path ?? (g ? g.path : "German::Vocab"); }; /* vocab goes to your biggest German deck (German::Klinik), not a new branch */ if (k === "vocab" && /^Medicine::Inbox$/.test(deck)) setDeck(de()); else if (k !== "vocab" && deck === de()) setDeck("Medicine::Inbox"); }}>{l}</button>)}</div>
       <div className={full ? "editor-cols" : ""}><div>
         {kind === "cloze" && <>
@@ -142,10 +154,22 @@ export function NoteEditor({ card, onClose, onTag }: { card: Card; onClose: () =
   const note0 = store.noteFor(card); const nt = note0 && store.notetypeFor(note0);
   // 2.1: the editor is a Sheet now (it asks before Esc, back or a tap outside throws away what was typed); only a card whose note is gone still needs its own back step.
   useBack(!note0 || !nt, onClose);
-  const [fields, setFields] = useState(() => note0?.fields ?? []);
-  const [tags, setTags] = useState(() => (note0?.tags ?? []).filter((t) => !t.startsWith("auto::")).join(" "));
+  // 2.14.3: the editor remembers what it first showed (`base`). Only what is changed here is saved, so an edit that another device
+  // made to another field while this sheet was open stays; a field not touched here shows the note as it is now. What was typed
+  // and not saved comes back after a reload, with the text it was typed over as its base.
+  const dkey = note0 ? "note:" + note0.id : null;
+  const [d0] = useState(() => { const d = dkey ? readDraft<{ base: string[]; baseTags: string[]; fields: string[]; tags: string }>(dkey) : null; const str = (a: unknown, n: number) => Array.isArray(a) && a.length === n && a.every((x) => typeof x === "string"); return d && note0 && str(d.base, note0.fields.length) && str(d.fields, note0.fields.length) && Array.isArray(d.baseTags) && d.baseTags.every((x) => typeof x === "string") && typeof d.tags === "string" ? d : null; });
+  useEffect(() => { if (d0) snackbar("Brought back what you were typing"); }, []);
+  const [base] = useState(() => d0?.base ?? (note0?.fields ?? []).slice());
+  const [baseTags] = useState(() => d0?.baseTags ?? (note0?.tags ?? []).filter((t) => !t.startsWith("auto::")));
+  const [own, setFields] = useState(() => d0?.fields ?? note0?.fields ?? []);
+  const fields = note0 ? own.map((f, i) => (f === base[i] ? note0.fields[i] ?? f : f)) : own;
+  const [tags, setTags] = useState(() => d0?.tags ?? baseTags.join(" "));
   const [deck, setDeck] = useState(card.source);
   const [side, setSide] = useState<"front" | "back">("back"); const [ord, setOrd] = useState(card.ord); const [busy, setBusy] = useState(false); const [gapHint, setGapHint] = useState(-1);
+  const typedHere = own.some((f, i) => f !== base[i]) || tags.trim() !== baseTags.join(" ");
+  useDraft(dkey, { base, baseTags, fields: own, tags }, typedHere);
+  const close = () => { if (dkey) clearDraft(dkey); onClose(); };
   const areas = useRef<(HTMLTextAreaElement | null)[]>([]);
   const decks = useMemo(() => store.tree("decks").children.flatMap((c) => [c.path, ...c.children.map((g) => g.path)]), []);
   const cloze = nt?.kind === "cloze";
@@ -160,25 +184,25 @@ export function NoteEditor({ card, onClose, onTag }: { card: Card; onClose: () =
   const gap = (i: number) => {
     const el = areas.current[i]; if (!el) return; const r = wrapGap(fields[i] ?? "", el.selectionStart, el.selectionEnd);
     if (!r) { setGapHint(i); el.focus(); return; }
-    setGapHint(-1); setFields(fields.map((f, j) => (j === i ? r.text : f))); requestAnimationFrame(() => { el.focus(); el.setSelectionRange(r.a, r.b); });
+    setGapHint(-1); setFields((prev) => prev.map((f, j) => (j === i ? r.text : f))); requestAnimationFrame(() => { el.focus(); el.setSelectionRange(r.a, r.b); });
   };
-  const changed = fields.some((f, i) => f !== note0.fields[i]) || tags.trim() !== note0.tags.filter((t) => !t.startsWith("auto::")).join(" ") || deck.trim() !== card.source;
+  const changed = typedHere || deck.trim() !== card.source;
   const save = async () => {
     setBusy(true);
     try {
-      await store.updateNote(note0.id, fields, tags.split(/[,\s]+/).map((t) => t.trim()).filter(Boolean));
+      await store.updateNote(note0.id, own, tags.split(/[,\s]+/).map((t) => t.trim()).filter(Boolean), { fields: base, tags: baseTags });
       const added = cloze ? await store.addClozeCards(note0.id) : 0;
       const to = deck.trim().replace(/\s*::\s*/g, "::"); if (to && to !== card.source) await store.bulk(store.cardsOfNote(note0.id).map((c) => c.id), { source: to });
-      snackbar(added ? `Saved — ${added} new card${added === 1 ? "" : "s"} for the new gap${added === 1 ? "" : "s"}` : "Saved"); onClose();
+      snackbar(added ? `Saved — ${added} new card${added === 1 ? "" : "s"} for the new gap${added === 1 ? "" : "s"}` : "Saved"); close();
     } catch (e: any) { snackbar(e?.message ?? String(e)); } finally { setBusy(false); }
   };
   const userTags = tags.split(/[,\s]+/).filter(Boolean);
   return (
-    <Sheet title="Edit card" closeLabel="Close editor" wide onClose={onClose} dirty={changed && !busy} discard="Discard your changes to this card?" head={<span className="chip">{nt.name}</span>} style={{ maxHeight: "94vh", overflow: "auto" }}>
+    <Sheet title="Edit card" closeLabel="Close editor" wide onClose={close} dirty={changed && !busy} discard="Discard your changes to this card?" head={<span className="chip">{nt.name}</span>} style={{ maxHeight: "94vh", overflow: "auto" }}>
       <p className="small muted" style={{ margin: "4px 0 0" }}>Changes keep the review history{cloze ? "; a new gap number becomes a new card" : ""}.</p>
       <div className="editor-cols"><div>
         {nt.fields.map((name, i) => <div key={name + i}>
-          <div className="field"><label>{name}</label><textarea ref={(el) => { areas.current[i] = el; }} className="typeans" rows={i === 0 ? 4 : 2} aria-label={name} value={fields[i] ?? ""} onChange={(e) => { const f = [...fields]; f[i] = e.target.value; setFields(f); if (gapHint === i) setGapHint(-1); }} /></div>
+          <div className="field"><label>{name}</label><textarea ref={(el) => { areas.current[i] = el; }} className="typeans" rows={i === 0 ? 4 : 2} aria-label={name} value={fields[i] ?? ""} onChange={(e) => { const v = e.target.value; setFields((prev) => prev.map((f, j) => (j === i ? v : f))); if (gapHint === i) setGapHint(-1); }} /></div>
           {cloze && i === 0 && <div className="row" style={{ gap: 8, margin: "-4px 0 8px" }}><button className="btn" onMouseDown={(e) => e.preventDefault()} onClick={() => gap(i)}>Make gap</button><span className={"small" + (gapHint === i ? " ed-hint" : " muted")} role="status">{gapHint === i ? "Select the words to hide first, then tap Make gap" : `${clozeCount(fields[i] ?? "")} gap${clozeCount(fields[i] ?? "") === 1 ? "" : "s"}`}</span></div>}
         </div>)}
         <div className="field"><label>Deck (all cards of this note)</label><input list="yuzu-decks-edit" aria-label="Deck" autoCapitalize="none" value={deck} onChange={(e) => setDeck(e.target.value)} /><datalist id="yuzu-decks-edit">{decks.map((d) => <option key={d} value={d} />)}</datalist></div>
@@ -193,7 +217,7 @@ export function NoteEditor({ card, onClose, onTag }: { card: Card; onClose: () =
       </div>
       </div>
       <div className="row" style={{ gap: 8, marginTop: 10 }}>
-        <button className="btn" onClick={onClose}>Cancel</button>
+        <button className="btn" onClick={close}>Cancel</button>
         <button className="btn primary grow" disabled={!changed || busy || !fields[0]?.trim()} onClick={save}>{busy ? "Saving…" : "Save changes"}</button>
       </div>
     </Sheet>

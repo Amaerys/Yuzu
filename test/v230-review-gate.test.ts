@@ -82,8 +82,9 @@ test("E3 the device's own sync lands while the look is on its way", async () => 
   await on(B, async () => { await B.s.importPack(pack); await B.s.sync("manual"); B.behind.forgetLooks(); });
   await on(B, () => B.s.answer(firstCard(B).id, 3, 900));
   // the look's one request is slow; the auto sync (8 s after the last answer) runs meanwhile
-  const realFetch = g.fetch; let release: () => void = () => {}; const gate = new Promise<void>((r) => { release = r; });
-  g.fetch = async (url: string, init?: RequestInit) => { if (String(url).includes("/contents/manifest.json") && (init as any)?.cache === "no-store") await gate; return realFetch(url, init); };
+  // (2.14.3: every request to GitHub is no-store now, so the look's request is told apart as the first read of the manifest, not by that mark)
+  const realFetch = g.fetch; let release: () => void = () => {}; const gate = new Promise<void>((r) => { release = r; }); let first = true;
+  g.fetch = async (url: string, init?: RequestInit) => { if (String(url).includes("/contents/manifest.json") && (init as any)?.cache === "no-store" && first) { first = false; await gate; } return realFetch(url, init); };
   const lookP = on(B, () => B.behind.lookBehind(B.s, { now: Date.now() + 3 * MIN, timeoutMs: 5000 }));
   await new Promise((r) => realSetTimeout(r, 30));
   await on(B, () => B.s.sync("auto")); say("   own sync:", B.s.syncStatus.state, B.s.syncStatus.message);

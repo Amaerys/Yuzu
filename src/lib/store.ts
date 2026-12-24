@@ -40,6 +40,7 @@ import { markTime } from "./perfmon";
 import { cleanCodex } from "./codex";
 import { splitParts, deckFileName } from "./deckexport";
 import { addError, buildPacket, loopWeek, packetFingerprint, parseReview, reviewRank, actionLabel, type LoopAction, type LoopError, type LoopReview } from "./claudeloop";
+import { htmlText } from "./htmltext";
 import { GitHubSync, SyncError, COMPACT_EVERY, MEDIA_BATCH_BYTES, type MediaIndex, type MediaWant, type MasteredEntry, type ImproveMark, wantPath, mergeCards, mergeNotes, mergeReviews, mergeTombstones, stampCard, stampNote, type NoteConflict, type ShardCache, type SyncConfig, DATA_FORMAT, NEWER_YUZU, NEWER_BACKUP, formatOf, isNewerFormat, mergeStamped } from "./sync";
 import { clozeNumbers, hasCloze, mapClozes } from "./cloze";
 
@@ -397,7 +398,7 @@ export class Store {
   }
   private dirty = false;
   private syncTimer: ReturnType<typeof setTimeout> | null = null;
-  private syncAgain = false;
+  private syncAgain: false | "auto" | "manual" = false;
   private shardCache: ShardCache = new Map();
   syncLog: SyncLogEntry[] = [];
   private mediaCapWarned = false;
@@ -527,6 +528,7 @@ export class Store {
       const ps = c.parents ?? [];
       if (!c.removed && folderAppeared(this.gcache, ps[0], c.name)) appeared = true; // a folder looked for and missing has been made (e.g. Citrus's hub/citrus)
       if (c.name === "shifts.json") w.shifts = true; // 2.4.5: Opus wrote your shifts again (or the file went: the look finds out)
+      if (c.removed || !c.parents || c.trashed) { if (this.inbox.some((x) => x.sha === c.id) || this.inboxBad.some((x) => x.sha === c.id)) w.inbox = true; } // 2.14.3: a pack that waits here was taken or removed on another device
       if (c.removed || !c.parents) { media.push(c); continue; } // a deleted file has no parents left to say where it was
       if (ps.includes(coll)) { if (c.name === "manifest.json" && (c.props?.rev ?? "?") !== myRev) w.collection = true; }
       else if (ps.includes(inbox)) w.inbox = true;
@@ -836,6 +838,7 @@ export class Store {
     // 2.1: an import in progress is left alone; the sync follows once it has finished, with the whole import in one go.
     this.syncTimer = setTimeout(() => { this.syncTimer = null; if (isBusy()) { whenIdle(() => this.scheduleSync(4000)); return; } this.sync("auto").catch(() => {}); }, delay);
   }
+  private againAfter(reason: string) { if (reason === "manual" || !this.syncAgain) this.syncAgain = reason === "manual" ? "manual" : "auto"; }
   private setSync(state: SyncStatus["state"], message: string) { this.syncStatus = { state, message, at: Date.now() }; this.uiBump(); }
   /**
    * 2.3: one cheap look at what the other devices left, for the question before a study session (behind.ts decides when to look).
@@ -891,20 +894,21 @@ export class Store {
     if (reason === "manual" && savedToken() && !tokenValid()) { if (await this.renewOnTap()) this.googleRefresh("tap").catch(() => {}); }
     const locks = (typeof navigator !== "undefined" ? (navigator as any).locks : null) as LockManager | null;
     if (!locks) await this.syncNow(reason);
-    else await locks.request("yuzu-sync", { ifAvailable: true }, async (lock) => { if (!lock) { this.syncAgain = true; return; } await this.syncNow(reason); });
+    else await locks.request("yuzu-sync", { ifAvailable: true }, async (lock) => { if (!lock) { this.againAfter(reason); return; } await this.syncNow(reason); });
     // Pulled down / Sync now: Citrus's plan, the rota and the media come along (the same look at Drive's changes, so it costs nothing when nothing moved).
     if (reason === "manual" && this.syncBackend() === "drive" && tokenValid()) this.googleRefresh("pull").catch(() => {});
   }
   private async syncNow(reason: string): Promise<void> {
     if (!this.syncConfigured()) { this.setSync("off", "Not set up"); return; }
     await this.mediaReady;
-    if (this.syncStatus.state === "syncing") { this.syncAgain = true; return; }
+    if (this.syncStatus.state === "syncing") { this.againAfter(reason); return; }
     if (typeof navigator !== "undefined" && !navigator.onLine) { this.setSync("error", "Offline — will sync when back online"); return; }
     const drive = this.syncBackend() === "drive";
     if (drive && !tokenValid() && !(await renewSilently())) { if (reason !== "manual" && savedToken()) this.needTap(); this.setSync(reason === "manual" ? "error" : "idle", this.dirty ? "Waiting for a tap: press Sync now (or pull down on Today) — changes are kept" : "Waiting for a tap: press Sync now (or pull down on Today)"); return; }
     if (drive && !Object.keys(this.gcache).length) this.gcache = await db.getMeta<Record<string, string>>("gcache", {});
     const cfg: SyncConfig = { owner: this.settings.sync.owner, repo: this.settings.sync.repo, token: this.settings.sync.token };
     const gh: GitHubSync | DriveSync = drive ? new DriveSync(this.gcache, this.settings.deviceName || "device", this.manifestMemo) : new GitHubSync(cfg);
+    gh.writer = await this.deviceId();
     const t0 = Date.now();
     // 2.4: the data there was last seen written by a newer Yuzu. Nothing is sent, merged or deleted until this device is updated.
     // One look at the manifest alone (no lock, no inbox work): a tap looks at once, a sync that runs by itself at most every half hour.
@@ -975,7 +979,7 @@ export class Store {
           if (got.notes) got.notes = got.notes.map((n) => cleanNote(n).note); // a wrongly typed value from another device must not crash this one
           // Notes merge per field and tag; an edit made here since the last sync that lost to another device's is kept as a copy.
           const revived: string[] = [];
-          if (got.notes) { const changed: Note[] = [], conflicts: NoteConflict[] = []; pulledN = mergeNotes(this.notes, got.notes, this.tombstones, { changed, revived, conflicts, since: await db.getMeta<number>("syncDoneAt", 0), from: remote.device || "another device" }); await db.putMany("notes", changed); if (conflicts.length) await this.keepConflicts(conflicts); }
+          if (got.notes) { const changed: Note[] = [], conflicts: NoteConflict[] = []; pulledN = mergeNotes(this.notes, got.notes, this.tombstones, { changed, revived, conflicts, since: remote.by && remote.by === (await this.deviceId()) + ":" + remote.updatedAt ? Number.MAX_SAFE_INTEGER : await db.getMeta<number>("syncDoneAt", 0), from: remote.device || "another device" }); /* 2.14.3: what this device uploaded itself (the answer got lost on the way) replaces no one's edit */ await db.putMany("notes", changed); if (conflicts.length) await this.keepConflicts(conflicts); }
           // Cards: a note that came back (edited elsewhere after it was deleted here) brings its cards back too.
           if (got.cards) { const changed: Card[] = []; pulledC = mergeCards(this.cards, got.cards, this.tombstones, { notes: this.notes, changed }); await db.putMany("cards", changed); }
           if (revived.length) pulledC += await this.reviveCards(revived, gh, remote, got.files, progress);
@@ -1127,7 +1131,7 @@ export class Store {
       // Whatever happened — a failed download, a dropped connection — never leave the lock behind for 12 minutes.
       await gh.releaseLock().catch(() => {});
       if (drive) await db.setMeta("driveLockMine", (gh as DriveSync).lockLeft() || staleLock).catch(() => {});
-      if (this.syncAgain) { this.syncAgain = false; this.scheduleSync(1000); }
+      if (this.syncAgain) { const again = this.syncAgain; this.syncAgain = false; if (this.settings.sync.auto) this.scheduleSync(1000); else if (again === "manual") setTimeout(() => { this.sync("manual").catch(() => {}); }, 1000); } // 2.14.3: with automatic sync off a press made during a sync was dropped
     }
   }
   /** Notes brought back by an edit on another device after this device deleted them: put their cards back — from the deletion's undo
@@ -1162,6 +1166,8 @@ export class Store {
     await this.updateNote(n.id, fields, n.tags.filter((t) => !t.startsWith("auto::")));
     await this.dismissConflict(i); return true;
   }
+  /** 2.14.3: the entries whose card still exists, each with its place in the stored list (an entry of a deleted card can not be put back, so it is not shown). */
+  liveConflicts(): { c: NoteConflict; i: number }[] { return this.editConflicts.map((c, i) => ({ c, i })).filter((x) => this.notes.has(x.c.nid)); }
   async dismissConflict(i: number) { this.editConflicts = this.editConflicts.filter((_, k) => k !== i); await db.setMeta("editConflicts", this.editConflicts); this.bump(); }
   /** Forget the known remote hashes and the shard cache so the next sync compares everything again. */
   async resetSyncState() { await db.setMeta("syncKnown", {}); await db.setMeta("syncSeenAt", 0); await db.setMeta("shardCache", []); this.shardCache.clear(); this.dirty = true; await db.setMeta("syncDirty", true); }
@@ -2846,7 +2852,7 @@ export class Store {
   /** What a card asks and answers, as plain text (cloze: this card's gap shown as […], the answer separately). */
   cardText(c: Card): { front: string; back: string } {
     const n = this.notes.get(c.nid); if (!n) return { front: "", back: "" };
-    const plain = (h: string) => h.replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<br\s*\/?>|<\/(div|p|li)>/gi, " ").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\[sound:[^\]]+\]/g, "").replace(/\s+/g, " ").trim();
+    const plain = (h: string) => htmlText(h).replace(/\s+/g, " ").trim(); // 2.14.3: the shared reader, so a heading or a table cell no longer runs into the next word
     const all = n.fields.join(" ");
     if (hasCloze(all)) {
       const k = c.ord + 1; const answers: string[] = []; const txt = n.fields.find((f) => clozeNumbers(f).includes(k)) ?? n.fields[0];
@@ -4809,13 +4815,22 @@ export class Store {
     return { notes: n, cards: c, reviews: m.added, settings };
   }
 
-  async updateNote(noteId: string, fields: string[], userTags: string[]) {
+  /** `was` (2.14.3): the fields and tags as the editor first showed them. With it only what was changed in the editor is written,
+   *  so an edit another device made meanwhile to another field or tag stays; an edit of the same field that this save replaces is kept under Replaced edits. */
+  async updateNote(noteId: string, fields: string[], userTags: string[], was?: { fields: string[]; tags?: string[] }) {
     const n = this.notes.get(noteId); if (!n) return;
+    const lost: NoteConflict[] = [];
+    if (was && was.fields.length === n.fields.length && fields.length === n.fields.length) {
+      const at = Date.now();
+      fields = fields.map((f, i) => { if (f === was.fields[i]) return n.fields[i]; if (n.fields[i] !== was.fields[i] && n.fields[i] !== f) lost.push({ nid: n.id, field: i, kept: f, lost: n.fields[i], lostOn: "another device", keptOn: "this device", at, seen: at }); return f; });
+      if (was.tags) { const before = new Set(was.tags), now = new Set(userTags); const cur = n.tags.filter((t) => !t.startsWith("auto::")); userTags = [...cur.filter((t) => !before.has(t) || now.has(t)), ...userTags.filter((t) => !before.has(t) && !cur.includes(t))]; }
+    }
     const auto = n.tags.filter((t) => t.startsWith("auto::"));
     const t = stamp(); const fieldsChanged = fields.join("\x1f") !== n.fields.join("\x1f");
     // 2.1: the first hand edit remembers what the text was before it, so importing the same pack again leaves the edit alone (pack.ts).
     const next = stampNote(n, { ...n, fields, tags: [...new Set([...userTags, ...auto])], modified: t, ...(fieldsChanged ? { edited: t, ...(n.editBase === undefined ? { editBase: fieldsBase(n.fields) } : {}) } : {}) }, t);
     this.notes.set(noteId, next); await this.persist("editing the card", db.putOne("notes", next)); this.bump(); this.touch();
+    if (lost.length) await this.keepConflicts(lost);
   }
   /** After editing a cloze note: a new gap number gets its own new card (a removed one keeps its card and history). */
   async addClozeCards(noteId: string): Promise<number> {

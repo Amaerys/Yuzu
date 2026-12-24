@@ -148,6 +148,8 @@ export class DriveMedia {
 type Listing = Map<string, DriveFile>; // name → file
 const toText = (b: Uint8Array) => new TextDecoder().decode(b);
 export class DriveSync {
+  /** 2.14.3: this device's id, written into the manifest it uploads (see Manifest.by in sync.ts). */
+  writer = "";
   /** A short lease, renewed while the sync runs: a device that stops mid-sync (a lapsed token, a phone that killed the page) blocks the others for a minute and a half, not 12 minutes. */
   static LOCK_MS = 90000; static BEAT_MS = 60000;
   private folder = ""; private listing: Listing | null = null; private seenRev: string | null | undefined = undefined; private holdsLock = false; private inboxId = "";
@@ -270,7 +272,8 @@ export class DriveSync {
     const stored: Record<string, string> = { ...(remote?.stored ?? {}) }; for (const p of Object.keys(stored)) if (!(p in hashes) && !(p in over.files)) delete stored[p];
     const toDelete = remote ? Object.keys(remote.files).filter((p) => !(p in hashes) && knownFile(p)).map((p) => remote.stored?.[p] ?? p) : [];
     const rev = `${Date.now().toString(36)}.${Math.random().toString(36).slice(2, 8)}`;
-    const manifest: Manifest & { rev: string } = { ...over.extra, version: 1, format: DATA_FORMAT, files: { ...over.files, ...hashes }, updatedAt: Date.now(), device, stored, counts, commits: 0, rev };
+    const at = Date.now();
+    const manifest: Manifest & { rev: string } = { ...over.extra, version: 1, format: DATA_FORMAT, files: { ...over.files, ...hashes }, updatedAt: at, device, ...(this.writer ? { by: this.writer + ":" + at } : {}), stored, counts, commits: 0, rev };
     if (!toWrite.length && !toDelete.length) return { manifest: remote ?? manifest, commit: null, pushed: 0, bytes: 0 };
     // Another device synced since our pull? Its manifest carries a different revision.
     // (one metadata read: the manifest's modified time is what was seen at the pull, else its revision is re-read)

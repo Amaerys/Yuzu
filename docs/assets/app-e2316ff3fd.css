@@ -1923,6 +1923,18 @@ summary.set-found { outline-offset: -3px; }
 .paper:not(.slate) .chip { background: var(--paper-2); border-color: var(--paper-edge); color: var(--paper-ink); }
 .paper:not(.slate) .link-btn { color: inherit; }
 .paper:not(.slate) .btn.dr-pair.ok { border-color: #4f8a2b; box-shadow: inset 0 0 0 2px #4f8a2b; } .paper:not(.slate) .btn.dr-pair.no { border-color: #c2412d; box-shadow: inset 0 0 0 2px #c2412d; }
+/* ---- 2.14.3: places where the text took one palette and the ground another ---- */
+/* The reader's end-of-part answers ("Did you get it?"): the page has its own paper (Sepia, White, Night), the buttons kept the
+   interface's ground, so dark ink stood on a dark button. They take the page's own colours; with no page colour chosen nothing changes. */
+.rd-view .rt-end .btn:not(.primary) { background: color-mix(in srgb, var(--rd-fg, transparent) 7%, var(--rd-bg, var(--ink-3))); border-color: color-mix(in srgb, var(--rd-fg, var(--line)) 50%, var(--rd-bg, var(--line))); color: var(--rd-fg, inherit); }
+.rd-view .rt-end .rt-quiz .btn.right { border-color: #4f9d58; color: color-mix(in srgb, #2f8a3c 60%, var(--rd-fg, var(--text))); }
+.rd-view .rt-end .rt-quiz .btn.wrong { border-color: #d0564f; color: color-mix(in srgb, #c23a32 60%, var(--rd-fg, var(--text))); }
+/* The shift key beside ä ö ü took the interface's grey: grey on paper on a light card in a dark interface. In a card it takes the card's ink, dimmed. */
+.paper .char-key.shift { color: inherit; opacity: .74; } .paper .char-key.shift.on { opacity: 1; }
+/* A hint on a dark card in the Paper interface kept the brown meant for light paper. */
+:root[data-ui="paper"] .slate .hint-line { color: var(--orange-2); }
+/* The level chips of the reading list in the Paper interface. */
+:root[data-ui="paper"] .rt-lv.l-A1 { color: #2e7a2a; } :root[data-ui="paper"] .rt-lv.l-A2 { color: #1f7568; } :root[data-ui="paper"] .rt-lv.l-B1 { color: #2463b8; } :root[data-ui="paper"] .rt-lv.l-B2 { color: #6a45b8; } :root[data-ui="paper"] .rt-lv.l-C1 { color: #b03a66; }
 
 /* ---- zz-v28-logo.css */
 /* The moving logo (src/lib/logoplay.js) and the way home: two buttons in the brand. Each is 44px high to press, and the bar stays as high as it was. */

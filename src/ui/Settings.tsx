@@ -940,7 +940,7 @@ function ReminderSettings() {
 const GROUPS: [string, string][] = [["s-look", "Look"], ["s-study", "Studying"], ["s-lang", "Language and voice"], ["s-exam", "Exams"], ["s-remind", "Reminders"], ["s-import", "Import"], ["s-claude", "Claude"], ["s-media", "Media"], ["s-google", "Sync"], ["s-data", "Backups"], ["s-diag", "Diagnostics"]];
 function JumpRow({ hide = [] }: { hide?: string[] }) {
   const go = (id: string) => { const d = document.getElementById(id) as HTMLDetailsElement | null; if (!d) return; d.open = true; d.scrollIntoView({ block: "start", behavior: "smooth" }); };
-  return <nav className="jump-row" aria-label="Settings groups">{GROUPS.filter(([id]) => !hide.includes(id)).map(([id, l]) => <button key={id} className="chip" data-to={id} onClick={() => go(id)}>{l}</button>)}<button className="chip" data-set="Keyboard and gamepad controls|controller gamepad pad joystick steam deck keys keyboard shortcuts buttons mouse" data-hint="Controls|Every keyboard key, mouse action and gamepad button (also ? or View on a pad)." onClick={() => window.dispatchEvent(new CustomEvent("yuzu-keys"))}>Controls ⌨</button></nav>;
+  return <nav className="jump-row" aria-label="Settings groups">{GROUPS.filter(([id]) => !hide.includes(id)).map(([id, l]) => <button key={id} className="chip" data-to={id} onClick={() => go(id)}>{l}</button>)}<button className="chip" data-set="Keyboard and gamepad controls|controller gamepad pad joystick steam deck keys keyboard shortcuts buttons mouse" data-hint="Controls|Every keyboard key, mouse action and gamepad button (also ? or View on a pad)." onClick={() => window.dispatchEvent(new CustomEvent("yuzu-keys"))}>Controls</button></nav>;
 }
 
 /** Sketchy fields and tags: removed on the user's call (12/11/2026); a copy stays on this device to put them back. */
@@ -975,13 +975,13 @@ function SketchyRow() {
 
 /** Edits that lost to a newer edit of the same field on another device: what was kept, what was replaced, and a way to put it back. */
 function ReplacedEdits() {
-  const list = store.editConflicts; if (!list.length) return null;
+  const list = store.liveConflicts(); if (!list.length) return null; // 2.14.3: an entry whose card has been deleted is not listed (it could only be dismissed)
   return (
     <details className="replaced-edits" style={{ marginTop: 8 }}>
       <summary className="small">Replaced edits ({list.length})</summary>
       <p className="small muted" style={{ margin: "6px 0" }}>The same field was edited on two devices before they synced. The newer edit was kept; the other is here so nothing is lost.</p>
       <ul className="small" style={{ margin: 0, paddingLeft: 0, listStyle: "none" }}>
-        {list.map((c, i) => { const n = store.notes.get(c.nid); const nt = n && store.notetypes.get(n.ntid); return (
+        {list.map(({ c, i }) => { const n = store.notes.get(c.nid); const nt = n && store.notetypes.get(n.ntid); return (
           <li key={c.nid + c.field + c.at} style={{ padding: "8px 0", borderTop: "1px solid var(--line)" }}>
             <div><b>{n ? noteTitle(n).slice(0, 60) : "Deleted card"}</b> · {nt?.fields[c.field] ?? `field ${c.field + 1}`} · {fmtDateTime(c.at)}</div>
             <div className="muted" style={{ overflowWrap: "anywhere" }}>Kept ({c.keptOn}): {stripTags(c.kept).slice(0, 160) || "(empty)"}</div>
