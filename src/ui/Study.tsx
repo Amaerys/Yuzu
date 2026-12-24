@@ -1035,10 +1035,14 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   // Hold the paper: a word under the finger opens the word sheet; anywhere else, the card menu. In "System" hold mode the
   // phone's own text selection takes the gesture instead (Settings → Look and sound).
   const menuOpenedAt = useRef(0); // the finger that held the card open lifts over the backdrop: that click must not close the menu
+  // 2.19.1: nor may that lift press a button of the menu, which opens right under the finger. After a hold, a press counts only once it
+  // began on the menu or its backdrop (a key or the controller sends a click without a press, detail 0, and always counts).
+  const menuArmed = useRef(true);
   const wheelPref = (() => { try { return localStorage.getItem("yuzu-wheel") === "1"; } catch { return false; } })(); // Settings → Look and sound; off: a hold opens the card menu
+  useEffect(() => { if (!menu) menuArmed.current = true; }, [menu]);
   const holdPaper = useHold(holdMode === "system" ? null : (p) => {
     const root = (p.target as Element).closest?.(".card-host")?.shadowRoot; const hit = root ? wordAt(root, p.x, p.y) : null;
-    if (hit) setWord(hit); else if (p.touch && wheelPref) { setDrag(null); wheelOn.current = true; setWheel({ x: p.x, y: p.y }); } else { menuOpenedAt.current = Date.now(); setMenu(true); }
+    if (hit) setWord(hit); else if (p.touch && wheelPref) { setDrag(null); wheelOn.current = true; setWheel({ x: p.x, y: p.y }); } else { menuOpenedAt.current = Date.now(); menuArmed.current = false; setMenu(true); }
   }, 550);
   // A finger held on the card (not on a word): the quick action wheel. A mouse hold or right-click gets the full menu.
   const [wheel, setWheelState] = useState<{ x: number; y: number } | null>(null); const wheelOn = useRef(false);
@@ -1233,8 +1237,8 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
       ]} />}
       {word && <WordSheet hit={word} deckPath={card.source} noteId={card.nid} onClose={() => setWord(null)} onSearch={onSearch} onMenu={() => setMenu(true)} />}
       {menu && (<>
-        <div style={{ position: "fixed", inset: 0, zIndex: 34 }} onClick={() => { if (Date.now() - menuOpenedAt.current > 450) setMenu(false); }} />
-        <div className="menu" style={menuAt ? { position: "fixed", right: "auto", left: Math.max(8, Math.min(menuAt.x, innerWidth - 380)), top: Math.max(8, Math.min(menuAt.y, innerHeight - 440)) } : undefined} role="menu" aria-label="Card menu" ref={menuRef} onKeyDown={(e) => {
+        <div style={{ position: "fixed", inset: 0, zIndex: 34 }} onPointerDown={() => { menuArmed.current = true; }} onClick={(e) => { if (menuArmed.current || e.detail === 0) setMenu(false); }} />
+        <div className="menu" style={menuAt ? { position: "fixed", right: "auto", left: Math.max(8, Math.min(menuAt.x, innerWidth - 380)), top: Math.max(8, Math.min(menuAt.y, innerHeight - 440)) } : undefined} role="menu" aria-label="Card menu" ref={menuRef} onPointerDownCapture={() => { menuArmed.current = true; }} onClickCapture={(e) => { if (!menuArmed.current && e.detail !== 0) e.stopPropagation(); }} onKeyDown={(e) => {
           if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "Home" && e.key !== "End" && e.key !== "Tab") return;
           const items = [...e.currentTarget.querySelectorAll<HTMLElement>("button:not([disabled])")]; if (!items.length) return;
           e.preventDefault(); const i = items.indexOf(document.activeElement as HTMLElement); const n = items.length;

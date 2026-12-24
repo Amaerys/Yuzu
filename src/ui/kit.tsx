@@ -117,8 +117,12 @@ export interface SheetItem { label: string; onClick: () => void; danger?: boolea
 export function ActionSheet({ title, sub, items, onClose, children }: { title: string; sub?: string; items: (SheetItem | false | null | undefined)[]; onClose: () => void; children?: ReactNode }) {
   const ref = useDialog(onClose); useBack(true, onClose);
   const drag = useRef<{ y0: number; dy: number } | null>(null); const [dy, setDy] = useState(0);
+  // 2.19.1: the sheet opens while the finger of the hold is still down. On some phones the lift then counts as a tap on whatever
+  // now lies under it: the sheet closed at once, or one of its buttons was pressed. A press counts only when it began on the
+  // sheet (a key or the controller sends a click without a press, detail 0, and always counts).
+  const armed = useRef(false); const live = (e: { detail: number }) => armed.current || e.detail === 0;
   return createPortal(
-    <div className="sheet-backdrop kit-backdrop" onClick={onClose}>
+    <div className="sheet-backdrop kit-backdrop" onPointerDown={() => { armed.current = true; }} onClick={(e) => { if (live(e)) onClose(); }}>
       <div ref={ref} role="dialog" aria-modal="true" tabIndex={-1} aria-label={title} className="sheet kit-sheet" onClick={(e) => e.stopPropagation()} style={dy ? { transform: `translateY(${dy}px)`, transition: "none" } : undefined}
         onTouchStart={(e) => { if ((e.currentTarget.scrollTop ?? 0) <= 0) drag.current = { y0: e.touches[0].clientY, dy: 0 }; }}
         onTouchMove={(e) => { if (!drag.current) return; const d = e.touches[0].clientY - drag.current.y0; drag.current.dy = d; setDy(Math.max(0, d)); }}
@@ -126,10 +130,10 @@ export function ActionSheet({ title, sub, items, onClose, children }: { title: s
         <div className="kit-sheet-head"><b>{title}</b>{sub && <span className="small muted">{sub}</span>}</div>
         {children}
         {items.filter(Boolean).map((it) => { const i = it as SheetItem; return (
-          <button key={i.label} className={"kit-item" + (i.danger ? " danger" : "")} disabled={i.disabled} onClick={() => { onClose(); i.onClick(); }}>
+          <button key={i.label} className={"kit-item" + (i.danger ? " danger" : "")} disabled={i.disabled} onClick={(e) => { if (!live(e)) return; onClose(); i.onClick(); }}>
             {i.icon}<span className="grow">{i.label}</span>{i.hint && <span className="small muted">{i.hint}</span>}
           </button>); })}
-        <button className="kit-cancel" onClick={onClose}>Cancel</button>
+        <button className="kit-cancel" onClick={(e) => { if (live(e)) onClose(); }}>Cancel</button>
       </div>
     </div>, document.body);
 }

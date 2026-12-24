@@ -12,6 +12,7 @@ const NOTES: Record<string, [string, string][]> = {
   "2.19": [
     ["Needs a fix or an idea", "The last thing in Settings. Type a line about Yuzu itself, add a picture if it helps, and it goes to a folder on your own Drive with the page you were on and the version. Claude reads it there only when you ask, and marks what it read or did. Lines typed while signed out or offline wait on this device and go by themselves."],
     ["Practice with Claude is gone", "The prompt page under More for today is taken out. Nothing in Yuzu opens or calls Claude now. Marking a card as Needs improving and sending the marked cards to Drive work as before."],
+    ["Small fixes", "After a long hold, lifting your finger can no longer press a button of the menu that has just opened, or close it. On the start screen the number of ready cards can be seen again, and the loading bar fills as the library is read."],
   ],
   "2.18": [
     ["Study while the library loads", "Yuzu now keeps the next cards of the deck you last studied ready on the device. When you open the app, the start screen shows Study now at once: the session opens on those cards while the rest of your library loads behind it, and the rest of the queue joins as soon as it is in."],
