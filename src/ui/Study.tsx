@@ -350,7 +350,7 @@ class PanelGuard extends Component<{ onFail: () => void; children: ReactNode }, 
   render() { return this.state.failed ? null : this.props.children; }
 }
 
-export type StudyScope = { path: string; view?: View; only?: "all" | "due" | "new"; preset?: Card[]; title?: string; /** 2.15: a read-through of a deck's story (with practice: nothing is saved) */ story?: boolean; resume?: SavedSession; /** a suggested session length (the plan screen starts there) */ minutes?: number; /** practice: answers change nothing (no rescheduling, no review log); Again brings the card back a few cards later */ practice?: boolean };
+export type StudyScope = { path: string; view?: View; only?: "all" | "due" | "new"; preset?: Card[]; title?: string; /** 2.15: a read-through of a deck's story (with practice: nothing is saved) */ story?: boolean; resume?: SavedSession; /** a suggested session length (the plan screen starts there) */ minutes?: number; /** practice: answers change nothing (no rescheduling, no review log); Again brings the card back a few cards later */ practice?: boolean; /** 2.18: opened on the ready cards while the library is still being read; the rest of the deck's stream joins once it is in */ quick?: boolean };
 
 /** A study session saved as it goes, so a refresh (or Android reloading the app in the background) picks it up again. */
 export interface SavedSession { scope: { path: string; view?: View; only?: "all" | "due" | "new"; title?: string }; ids: string[]; idx: number; plan: number | null; done: number; results: Step[]; startedAt: number; savedAt: number; /** 2.4: its length was picked on the "how long?" screen: it ends there, also in a deck played in order */ asked?: boolean; /** a fixed list (a drill, an exam round): nothing is added to it after a reload either */ fixed?: boolean; /** 2.2: the "Go on / Stop here" question that was on screen (it comes back after a reload) */ stopAsk?: { src: string; title: string; sub: string } }
@@ -369,7 +369,7 @@ const leanSteps = (rs: Step[]): Step[] => rs.map((r, i) => (i >= rs.length - 150
 
 /** How long a short message stays: long enough to read (a sentence gets more than a word), never longer than four seconds. */
 export const flashMs = (msg: string): number => Math.min(4000, Math.max(1400, msg.length * 55));
-export function Study({ path, view = "decks", only = "all", preset, title, resume, minutes, practice = false, story = false, onExit: exit, onBrowseTag, onSearch }: StudyScope & { onExit: () => void; onBrowseTag?: (tag: string) => void; onSearch?: (q: string) => void }) {
+export function Study({ path, view = "decks", only = "all", preset, title, resume, minutes, practice = false, story = false, quick = false, onExit: exit, onBrowseTag, onSearch }: StudyScope & { onExit: () => void; onBrowseTag?: (tag: string) => void; onSearch?: (q: string) => void }) {
   // Resuming: the same cards in the same order, minus any deleted meanwhile (cards are re-read, so their schedule is current).
   const resumed = useMemo(() => (resume ? resume.ids.map((id) => store.cards.get(id)).filter((c): c is Card => !!c) : null), []);
   const fullQueue = useMemo(() => resumed ?? preset ?? store.queue(path, Date.now(), view, only), [path, view, only]);
@@ -412,12 +412,21 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   }, [queue, idx, plan, doneCount, results, stopAsk]);
   // 2.0.7 Play in order: when a batch of the deck's stream runs out, the next one follows straight on (no summary, no limit).
   useEffect(() => {
-    if (plan === null || practice || fixed || ended || askedLen.current || only === "due" || idx < queue.length - 1 || !store.anyPlay()) return;
+    if (!store.loaded || plan === null || practice || fixed || ended || askedLen.current || only === "due" || idx < queue.length - 1 || !store.anyPlay()) return;
     const have = new Set(queue.map((c) => c.id)); const ahead = new Set(queue.slice(idx).map((c) => c.id)); // 2.1: nothing that is still ahead in this batch is added a second time
     const q = store.queue(path, Date.now(), view, only).filter((c) => !ahead.has(c.id) && !rested.current.has(c.nid) && (!have.has(c.id) || store.cards.get(c.id)?.state !== "new"));
     if (!q.some((c) => c.state === "new" && store.playRoot(c.source) !== null)) return;
     setQueue((prev) => [...prev, ...q]); setPlan((p) => (p ?? 0) + q.length);
-  }, [idx, queue.length, plan, ended]);
+  }, [idx, queue.length, plan, ended, store.loaded]);
+  // 2.18: the ready cards follow the deck last studied, and no ready cards are written under a session.
+  useEffect(() => { if (!preset && !practice && !story) store.noteScope(path, view, only); store.sessionOpen(true); return () => store.sessionOpen(false); }, []);
+  // 2.18: a session opened on the ready cards becomes the ordinary session once the library is in: the rest of the queue joins it.
+  const grown = useRef(false);
+  useEffect(() => {
+    if (!quick || grown.current || !store.loaded || practice || fixed) return; grown.current = true; if (ended) return;
+    const have = new Set(queue.map((c) => c.id)); const q = store.queue(path, Date.now(), view, only).filter((c) => !have.has(c.id) && !answeredHere.current.has(c.id) && !rested.current.has(c.nid));
+    if (q.length) { setQueue((prev) => [...prev, ...q]); setPlan((p) => (p === null ? p : p + q.length)); }
+  }, [store.loaded, ended]);
   const [toast, setToast] = useState("");
   const inputMode = useInputMode();
   // What happened this session that a toast announced, kept for the summary (a toast on the last card is gone in 1.4 s).
@@ -689,9 +698,9 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   async function saveHook() { if (!card) return; await store.setHook(card.nid, hookText); clearDraft("hook:" + card.nid); setHookOpen(false); flash(hookText.trim() ? "Hook saved" : "Hook removed"); }
   // Per-deck: the line's place in an ordered deck and the line before it; reading the line aloud; tapping words.
   const deckOpts = store.settings.deckOpts;
-  const lineInfo = useMemo(() => (card ? store.lineOf(card) : null), [card?.id, rev, deckOpts]);
+  const lineInfo = useMemo(() => (card ? store.lineOf(card) : null), [card?.id, rev, deckOpts, store.loaded]);
   // 2.2: in a deck played in order, where this line sits between A1 and C1 (lib/levels.ts reads the sequence once and keeps it)
-  const levelBar = useMemo(() => { if (!card) return null; const pr = store.playRoot(card.source); if (!pr) return null; const order = store.lineOrder(pr); const pos = store.playLine(card) ?? undefined; /* 2.3: the line the card is played at (a note's second card comes a few lines on) */ const m = pos === undefined ? null : levelsOf(order, (id) => store.notes.get(id)); return m ? levelBarAt(m, pos!) : null; }, [card?.id, rev, deckOpts]);
+  const levelBar = useMemo(() => { if (!card) return null; const pr = store.playRoot(card.source); if (!pr) return null; const order = store.lineOrder(pr); const pos = store.playLine(card) ?? undefined; /* 2.3: the line the card is played at (a note's second card comes a few lines on) */ const m = pos === undefined ? null : levelsOf(order, (id) => store.notes.get(id)); return m ? levelBarAt(m, pos!) : null; }, [card?.id, rev, deckOpts, store.loaded]);
   const deckDone = useMemo(() => { if (!card || !flowing) return null; let total = 0, begun = 0; for (const c of store.cardsIn(card.source)) { if (c.suspended) continue; total++; if (c.state !== "new") begun++; } return total ? { name: card.source.split("::").pop() ?? "", total, begun } : null; }, [card?.source, flowing, doneCount]);
   const lang = card ? store.langFor(card.source) : null;
   const dOpts = card ? store.optsFor(card.source).opts : {};
@@ -1159,7 +1168,8 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
               </div>
             )}
             {slow.length > 0 && <p className="muted small">Slowest: {slow.map((r) => `${Math.round(r.ms / 1000)} s`).join(", ")} — correct but slow is a card worth reading twice.</p>}
-            {left > 0 && <p className="muted small">{left.toLocaleString()} more ready. <button className="btn" style={{ marginLeft: 6 }} data-pad-first="" data-testid="keep-going" onClick={() => { askedLen.current = false; setEnded(false); setQueue(store.queue(path, Date.now(), view, only)); setIdx(0); setPlan(left); setResults([]); setDoneCount(0); setEvents({ goal: false, matured: 0, leeches: [] }); startedAt.current = Date.now(); }}>Keep going</button></p>}
+            {!store.loaded && <p className="muted small" data-testid="still-loading">The rest of your library is still loading. More cards follow in a moment.</p>}
+            {store.loaded && left > 0 && <p className="muted small">{left.toLocaleString()} more ready. <button className="btn" style={{ marginLeft: 6 }} data-pad-first="" data-testid="keep-going" onClick={() => { askedLen.current = false; setEnded(false); setQueue(store.queue(path, Date.now(), view, only)); setIdx(0); setPlan(left); setResults([]); setDoneCount(0); setEvents({ goal: false, matured: 0, leeches: [] }); startedAt.current = Date.now(); }}>Keep going</button></p>}
             {left === 0 && !fixed && only !== "due" && !store.newUnlimited() && store.newWaiting(path, view) && <p className="muted small">More new cards are waiting. <button className="btn primary" style={{ marginLeft: 6 }} data-pad-first="" data-testid="keep-going-study" onClick={() => { askedLen.current = false; setEnded(false); store.keepGoing(); const q = store.queue(path, Date.now(), view, only); setQueue(q); setIdx(0); setPlan(q.length); setResults([]); setDoneCount(0); setEvents({ goal: false, matured: 0, leeches: [] }); startedAt.current = Date.now(); }}>Keep going</button></p>}
             {ahead.length > 0 && <p className="muted small">{ahead.length} learning card{ahead.length > 1 ? "s" : ""} will come back later today.</p>}
             {(events.goal || events.matured > 0 || events.leeches.length > 0) && (
@@ -1268,8 +1278,8 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
         <button className={"btn meta-btn star-btn" + (card.flag ? " on" : "")} data-testid="star" aria-pressed={!!card.flag} aria-label={card.flag ? "Starred. Remove the star" : "Star this card"} title={card.flag ? "Starred: press to remove (F). Starred cards are under Library › Starred" : "Star this card (F)"} onClick={toggleStar}><IconStar size={18} /></button>
         <button className={"btn meta-btn tag-btn" + (tagOpen ? " on" : "")} data-testid="quick-tag" aria-expanded={tagOpen} aria-label={userTags.length ? `Tags: ${userTags.join(", ")}. Add or remove` : "Tag this card"} title="Tag this card (T)" onClick={() => setTagOpen((o) => !o)}><IconTag size={18} />{userTags.length > 0 && <span className="num small">{userTags.length}</span>}</button>
         {stat && stat.seen > 0 && <span className="chip run-chip small num" data-testid="run-chip" title={`Right answers in a row in this deck. Best run: ${stat.best}. ${stat.right} of ${stat.seen} right so far.`}>run {stat.run} · best {stat.best}</span>}
-        {lineInfo?.showNo && <span className="line-no small muted num" title="This line's place in its deck" data-testid="line-no">line {lineInfo.n.toLocaleString()} of {lineInfo.total.toLocaleString()}</span>}
-        {lineInfo?.showNo && levelBar && <span className="level-bar" data-testid="level-bar" role="img" aria-label={levelBar.label} title={levelBar.label}>
+        {store.loaded && lineInfo?.showNo && <span className="line-no small muted num" title="This line's place in its deck" data-testid="line-no">line {lineInfo.n.toLocaleString()} of {lineInfo.total.toLocaleString()}</span>}
+        {store.loaded && lineInfo?.showNo && levelBar && <span className="level-bar" data-testid="level-bar" role="img" aria-label={levelBar.label} title={levelBar.label}>
           <span className="lv-track" aria-hidden="true">{levelBar.parts.map((p) => <span key={p.level} className={"lv" + (p.current ? " cur" : "")} style={{ flexGrow: Math.max(p.share, 0.04) }}><i style={{ width: `${Math.round(p.done * 100)}%` }} /></span>)}</span>
           <b className="lv-name small num" aria-hidden="true">{levelBar.level}</b>
         </span>}

@@ -10,6 +10,7 @@ import { loadPlace, savePlace, keepScroll, restoreScroll, scrollBusy, clearPlace
 import { store, type View } from "../lib/store";
 import { Today, loadTodayLast } from "./Today";
 import { Study, loadSession, clearSavedSession, type StudyScope } from "./Study";
+import { Waiting } from "./Waiting";
 import { IconToday, IconLibrary, IconProgress, IconSettings, YuzuMark } from "./icons";
 import { Boss } from "./Boss";
 import { startGamepad } from "../lib/gamepad";
@@ -117,6 +118,9 @@ function Recovery({ error }: { error: string }) {
 
 export function App() { return <ErrorBoundary><AppInner /><HintLayer /><SnackbarHost /><ConfirmHost /><PickHost /><FieldLabels /></ErrorBoundary>; }
 
+/** A deck's own name for the start screen (the last part of its path, without a leading number). */
+const quickName = (p: string) => (p.split("::").pop() || p).replace(/^\d+\s*·\s*/, "");
+
 function AppInner() {
   useSyncExternalStore(store.subscribe, store.getVersion, store.getVersion);
   // 2.8: the tab you were on comes back after a reload (a link that asks for something still starts on Today)
@@ -129,7 +133,7 @@ function AppInner() {
   const startStudy = (path: string, view: View = "decks", extra: Partial<StudyScope> = {}) => { const scope: StudyScope = { path, view, ...extra }; if (scope.preset || scope.practice) { gate.cancel(); setStudy(scope); } else gate.start(scope); };
   // (a session a reload brought back with nothing answered in it yet is a start like any other)
   const resumeSeen = useRef(false); const resumeWaits = useRef<StudyScope | null>(null);
-  if (store.loaded && !resumeSeen.current) { resumeSeen.current = true; const r = study?.resume; if (study && study.boss === undefined && r && !r.fixed && !r.done && !r.results.length && studyLookWanted()) { resumeWaits.current = study; setStudy(null); } }
+  if (store.loaded && !resumeSeen.current) { resumeSeen.current = true; const r = study?.resume; if (study && !study.quick && study.boss === undefined && r && !r.fixed && !r.done && !r.results.length && studyLookWanted()) { resumeWaits.current = study; setStudy(null); } }
   useEffect(() => { const s = resumeWaits.current; if (s) { resumeWaits.current = null; gate.start(s); } });
   const startBoss = (path: string, view: View, name: string) => { gate.cancel(); setStudy({ path, view, boss: name }); };
   const [update, setUpdate] = useState<(() => void) | null>(null);
@@ -255,8 +259,13 @@ function AppInner() {
   useEffect(() => { const t = setTimeout(() => setSlow(true), 8000); return () => clearTimeout(t); }, []);
   if (store.tabBusy || store.movedAway) return <div className="screen" style={{ display: "flex", flexDirection: "column", gap: 14, alignItems: "center", justifyContent: "center", minHeight: "80dvh", textAlign: "center" }}><YuzuMark size={56} /><h1 style={{ margin: 0 }}>Open in another tab</h1><p className="muted" style={{ maxWidth: 340, margin: 0 }}>Yuzu is already open in another tab or window on this device. One copy at a time keeps your reviews and edits from overwriting each other.</p><button className="btn primary" disabled={store.movedAway} onClick={() => store.useHere()}>Use Yuzu here</button></div>;
   if (store.loadError) return <Recovery error={store.loadError} />;
-  if (!store.loaded) {
-    return <div className="screen" style={{ display: "flex", flexDirection: "column", gap: 16, alignItems: "center", justifyContent: "center", minHeight: "80dvh" }}><YuzuMark size={64} /><div className="px muted" style={{ fontSize: 10, lineHeight: "10px" }}>loading…{store.loadProgress > 0 && ` ${Math.round(store.loadProgress * 100)}%`}</div>{store.loadProgress > 0 && <div className="load-bar" role="progressbar" aria-label="Loading your cards" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(store.loadProgress * 100)}><i style={{ width: `${Math.round(store.loadProgress * 100)}%` }} /></div>}{lastToday && <div className="small muted" data-testid="start-last" style={{ textAlign: "center", lineHeight: 1.5 }}><b style={{ fontSize: 22, color: "var(--ink, inherit)" }}>{lastToday.ready.toLocaleString()}</b> ready when you last looked<br />{lastToday.review.toLocaleString()} due · {lastToday.learning.toLocaleString()} learning · {lastToday.fresh.toLocaleString()} new · {lastToday.done.toLocaleString()} done that day</div>}{slow && <div className="small muted" style={{ textAlign: "center" }}>Still loading… a large collection can take a few seconds.<br /><button className="btn" style={{ marginTop: 10 }} onClick={repairApp}>Repair app</button></div>}</div>;
+  // 2.18: a session on the ready cards runs while the library is still being read (the same Study stays up when it is in).
+  const quickOpen = !store.loaded && !!store.quick && study !== null && study.quick === true && study.boss === undefined;
+  /** The ready cards still to study: one answered meanwhile (a session opened and left before the library was in) is not offered twice. */
+  const quickIds = (now = Date.now()) => (store.quick ? store.quick.ids.filter((id) => { const c = store.cards.get(id); return !!c && !c.suspended && (c.state === "new" || c.due <= now); }) : []);
+  const startQuick = () => { const q = store.quick; if (!q) return; const now = Date.now(); const ids = quickIds(now); if (!ids.length) return; const scope = { path: q.path, view: q.view, only: q.only }; gate.start({ ...scope, quick: true, resume: { scope, ids, idx: 0, plan: ids.length, done: 0, results: [], startedAt: now, savedAt: now } }); };
+  if (!store.loaded && !quickOpen) {
+    return <div className="screen" style={{ display: "flex", flexDirection: "column", gap: 16, alignItems: "center", justifyContent: "center", minHeight: "80dvh" }}><YuzuMark size={64} /><div className="px muted" style={{ fontSize: 10, lineHeight: "10px" }}>loading…{store.loadProgress > 0 && ` ${Math.round(store.loadProgress * 100)}%`}</div>{store.loadProgress > 0 && <div className="load-bar" role="progressbar" aria-label="Loading your cards" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(store.loadProgress * 100)}><i style={{ width: `${Math.round(store.loadProgress * 100)}%` }} /></div>}<Waiting progress={store.loadProgress} />{lastToday && <div className="small muted" data-testid="start-last" style={{ textAlign: "center", lineHeight: 1.5 }}><b style={{ fontSize: 22, color: "var(--ink, inherit)" }}>{lastToday.ready.toLocaleString()}</b> ready when you last looked<br />{lastToday.review.toLocaleString()} due · {lastToday.learning.toLocaleString()} learning · {lastToday.fresh.toLocaleString()} new · {lastToday.done.toLocaleString()} done that day</div>}{store.quick && study === null && (() => { const n = quickIds().length; return n > 0 && <div style={{ textAlign: "center" }} data-testid="quick"><button className="btn primary" data-testid="quick-study" data-pad-first="" disabled={gate.busy} onClick={startQuick}>Study now</button><div className="small muted" style={{ marginTop: 8, maxWidth: 300 }}>{n.toLocaleString()} card{n === 1 ? " is" : "s are"} ready{store.quick!.path ? ` in ${quickName(store.quick!.path)}` : ""}. The rest of your library loads meanwhile.</div></div>; })()}{gate.node}{slow && !store.quick && <div className="small muted" style={{ textAlign: "center" }}>Still loading… a large collection can take a few seconds.<br /><button className="btn" style={{ marginTop: 10 }} onClick={repairApp}>Repair app</button></div>}</div>;
   }
   // 2.16: which tabs stay built. A session or a boss fight takes the whole page, as before, so nothing is kept across one.
   // A tab left with a sheet or a dialog open is not kept either: its sheet must not stay on the page behind the next tab.

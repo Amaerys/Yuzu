@@ -24,7 +24,9 @@ const start = () => store.load().then(() => { keepStorage(); applyTheme(store.se
 store.startAfterTakeover = start; store.lostTab = lost;
 claimTab(lost).then((r) => { if (r === "mine") start(); else store.setTabBusy(true); });
 try { document.documentElement.dataset.effects = localStorage.getItem("yuzu-effects") === "off" ? "off" : "on"; } catch { /* fine */ }
-store.subscribe(() => { if (store.loaded) soloClass(); if (store.loaded) setHiddenFields(store.settings.hiddenFields ?? []); if (store.loaded && document.documentElement.dataset.theme !== store.settings.theme) applyTheme(store.settings.theme); });
+let quickThemed = false; // 2.18: a session may open on the ready cards before the library is in: the theme and the hidden fields are set for it
+store.subscribe(() => { if (!store.loaded && store.quick && !quickThemed) { quickThemed = true; applyTheme(store.settings.theme); setHiddenFields(store.settings.hiddenFields ?? []); }
+  if (store.loaded) soloClass(); if (store.loaded) setHiddenFields(store.settings.hiddenFields ?? []); if (store.loaded && document.documentElement.dataset.theme !== store.settings.theme) applyTheme(store.settings.theme); });
 createRoot(document.getElementById("root")!).render(<App />);
 (window as any).yuzu = store; (store as any)._db = db; (store as any)._fsrs = fsrs; // for debugging from the console and the tests
 

@@ -112,17 +112,27 @@ async function putBuckets(db: IDBDatabase, bstore: string, puts: { id: string }[
   }
 }
 
-export async function getAll<T>(store: StoreName, onChunk?: (frac: number) => void): Promise<T[]> {
+/** A turn for the page between two slices of a long read (a tap, a frame), then on. */
+const turn = () => new Promise<void>((r) => {
+  // the browser's own scheduler where there is one (a tap and a frame go first); it is not slowed down in a hidden tab, as a timer would be
+  const sch = (globalThis as any).scheduler; if (sch && typeof sch.postTask === "function") { try { sch.postTask(() => r(), { priority: "user-visible" }); return; } catch { /* older shape: fall through */ } }
+  if (typeof (globalThis as any).setImmediate === "function") { (globalThis as any).setImmediate(r); return; } // (the tests)
+  if (typeof MessageChannel === "undefined") { setTimeout(r, 0); return; } const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0);
+});
+/** `gentle` (2.18, while a session runs on the ready cards): a quarter of the usual slice, and the page gets a turn after each. */
+export async function getAll<T>(store: StoreName, onChunk?: (frac: number) => void, gentle = false): Promise<T[]> {
   const db = await openDb();
   if (BUCKETED[store]) {
     // The journal first: a fold running meanwhile only moves rows from it into the buckets, so nothing can be missed.
     const jstore = JOURNAL[store]; const journal = jstore ? (await req(tx(db, jstore, "readonly").getAll()) as { id: string }[]) : [];
     // Buckets a few at a time: one request per chunk, so reading (and decoding) 150k records is many short tasks, not one long freeze.
     const out: { id: string }[] = [];
-    for (let b = 0; b < BUCKETS; b += READ_CHUNK) {
-      const bs = await req(tx(db, BUCKETED[store]!, "readonly").getAll(IDBKeyRange.bound(b, b + READ_CHUNK - 1))) as Bucket[];
+    const step = gentle ? Math.max(1, READ_CHUNK >> 2) : READ_CHUNK;
+    for (let b = 0; b < BUCKETS; b += step) {
+      const bs = await req(tx(db, BUCKETED[store]!, "readonly").getAll(IDBKeyRange.bound(b, b + step - 1))) as Bucket[];
       for (const x of bs) for (const r of x.rows) out.push(r);
-      onChunk?.(Math.min(1, (b + READ_CHUNK) / BUCKETS));
+      onChunk?.(Math.min(1, (b + step) / BUCKETS));
+      if (gentle) await turn();
     }
     if (journal.length) {
       const j = new Map(journal.map((r) => [r.id, r]));
@@ -247,10 +257,10 @@ export async function clearAll(): Promise<void> { for (const s of STORES) await 
 
 export interface Snapshot { notetypes: Notetype[]; notes: Note[]; cards: Card[]; reviews: Review[] }
 /** Everything, read a chunk at a time; `onProgress` gets 0…1 (cards, then notes, then the review log). */
-export async function loadSnapshot(onProgress?: (frac: number) => void): Promise<Snapshot> {
+export async function loadSnapshot(onProgress?: (frac: number) => void, gentle = false): Promise<Snapshot> {
   const notetypes = await getAll<Notetype>("notetypes");
-  const cards = await getAll<Card>("cards", (f) => onProgress?.(f * 0.45));
-  const notes = await getAll<Note>("notes", (f) => onProgress?.(0.45 + f * 0.5));
+  const cards = await getAll<Card>("cards", (f) => onProgress?.(f * 0.45), gentle);
+  const notes = await getAll<Note>("notes", (f) => onProgress?.(0.45 + f * 0.5), gentle);
   const reviews = await getAll<Review>("reviews"); onProgress?.(1);
   return { notetypes, notes, cards, reviews };
 }

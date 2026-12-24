@@ -1,4 +1,5 @@
 import { keepsSignedIn, lastSignInEvent, setSignInMode, signInMode, type SignInMode } from "../lib/google";
+import { Waiting } from "./Waiting";
 import { htmlText } from "../lib/htmltext";
 import { LoopSettings } from "./LoopReview";
 import { readErrors, clearErrors } from "../lib/errlog";
@@ -437,7 +438,7 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
         <label className="row small own-only" style={{ marginBottom: 10 }}><input type="checkbox" checked={skipLanguages} onChange={(e) => setSkipLanguages(e.target.checked)} /> Skip the Languages decks</label>
         <input ref={fileRef} type="file" multiple accept=".colpkg,.apkg,.zip,.json" style={{ display: "none" }} onChange={(e) => e.target.files?.length && onFiles([...e.target.files])} />
         <button className="btn primary block" disabled={busy} onClick={() => fileRef.current?.click()}>{busy ? "Importing…" : "Choose files"}</button>
-        {busy && (<><div className="bar"><i style={{ width: `${frac * 100}%` }} /></div><div className="small muted">{msg} — keep this tab open</div></>)}
+        {busy && (<><div style={{ display: "flex", justifyContent: "center", margin: "6px 0" }}><Waiting progress={frac} /></div><div className="bar"><i style={{ width: `${frac * 100}%` }} /></div><div className="small muted">{msg} — keep this tab open</div></>)}
         {preview && !busy && <ImportLook p={preview} onGo={() => runImport(preview)} onCancel={() => setJob({ preview: null })} onExact={countExactly} />}
         {result && <p className="small" style={{ marginBottom: 0, whiteSpace: "pre-line" }} data-testid="import-result">{result}</p>}
         {store.importUndo && !busy && !preview && <ImportUndo onDone={(m) => setResult(m)} />}

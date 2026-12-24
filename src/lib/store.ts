@@ -352,6 +352,14 @@ export function ownerBackOnce(owner: string, done: boolean): { owner: string; mo
 /** 2.7: where a deck that is played in order stands in its levels (store.levelProgress). */
 export interface LevelProgress { deck: string; title: string; lang: string | null; /** the level of the next line not started yet */ current: Level; /** that line, 1-based */ line: number; lines: number; started: number; finished: boolean; levels: { level: Level; lines: number; started: number; settled: number }[] }
 
+// ---- 2.18: ready to go. The next cards of the deck last studied are kept whole in one small record, so that a session can start
+// before the library has been read. `today` is the queue as it stood when the record was written, `next` the queue as it will
+// stand at the start of the following study day. `load` is the balancer's count of reviews per day (see Store.loadMap), so a card
+// answered on the ready cards alone gets the same date it would get with the whole library in memory.
+export interface ReadyRecord { v: 1; id: string; at: number; day: number; nextDay: number; path: string; view: View; only: "all" | "due" | "new"; today: string[]; next: string[]; cards: Card[]; notes: Note[]; load: [number, number][]; reviews: Review[]; /** the edit clock when it was written (see clock.ts) */ clock: number }
+/** Kept beside the record in localStorage, written at once (no waiting): whether the record is out of date, and the cards answered since. */
+interface ReadyJournal { id: string; day: number; stale: 0 | 1; used: [string, number | null, number | null][] }
+const READY_KEY = "yuzu-ready"; const SCOPE_KEY = "yuzu-last-scope"; const READY_N = 60;
 export class Store {
   notetypes = new RevMap<string, Notetype>();
   /** Bumped when notes or cards are added, removed, edited (notes: fields or tags) or moved (cards: deck, note) — not on
@@ -424,7 +432,7 @@ export class Store {
   /** Changes only when the collection itself changes (cards, notes, reviews, note types, settings): what derived numbers are cached on. */
   getDataVersion = () => this.dataVersion;
   /** The collection changed: redraw, and drop everything derived from it. */
-  private bump() { this.version++; this.dataVersion++; this.treeCache.clear(); for (const l of this.listeners) l(); }
+  private bump() { this.version++; this.dataVersion++; this.treeCache.clear(); if (!this.readyHold && (this.loaded || this.quick) && this.readyMoved()) this.readyStale(); for (const l of this.listeners) l(); }
   /** Only display state changed (sync or Google status, progress messages, a media file, a sheet to open): redraw, keep the derived numbers. */
   uiBump() { this.version++; for (const l of this.listeners) l(); }
   private edits = 0; // bumps on every local change, so a sync can tell whether something happened while it uploaded
@@ -890,6 +898,8 @@ export class Store {
   }
   /** One sync at a time even with several tabs open (Web Locks), then the real work. */
   async sync(reason = "manual"): Promise<void> {
+    // 2.18: never from a half-loaded library. A press waits for the load; the automatic ones follow by themselves once it is in.
+    if (!this.loaded) { if (reason !== "manual") return; await this.whenLoaded(); }
     // 2.2: while an import is being recorded for "Undo import" no sync runs (what it pulls is not the import's work); it follows right after
     if (this.recDepth) { this.syncAfterRec = true; if (reason === "manual") this.setSync(this.syncStatus.state === "off" ? "off" : "idle", "Sync follows as soon as the import has finished"); return; }
     if (reason !== "manual" && Date.now() < this.pausedUntil) return; // waiting out a rate limit
@@ -1257,13 +1267,15 @@ export class Store {
    */
   private async repairLoaded() {
     const now = stamp(); const notesOut: Note[] = []; const cardsOut: Card[] = [];
-    for (const n of this.notes.values()) { const r = cleanNote(n); if (r.changed) { const m = { ...r.note, modified: now }; this.notes.set(n.id, m); notesOut.push(m); } }
+    let k = 0, t0 = tick(); // 2.18: these passes over the whole library give the page a turn every few ms (a session may be open on the ready cards)
+    for (const n of this.notes.values()) { if ((++k & 2047) === 0 && tick() - t0 > 10) { await breath(); t0 = tick(); } const r = cleanNote(n); if (r.changed) { const m = { ...r.note, modified: now }; this.notes.set(n.id, m); notesOut.push(m); } }
     const withCards = new Set<string>(); let badSource = 0;
-    for (const c of this.cards.values()) { withCards.add(c.nid); if (typeof c.source !== "string") { const m = { ...cleanCardSource(c), mod: now }; this.cards.set(c.id, m); cardsOut.push(m); badSource++; } }
+    for (const c of this.cards.values()) { if ((++k & 2047) === 0 && tick() - t0 > 10) { await breath(); t0 = tick(); } withCards.add(c.nid); if (typeof c.source !== "string") { const m = { ...cleanCardSource(c), mod: now }; this.cards.set(c.id, m); cardsOut.push(m); badSource++; } }
     // 2.1: a page that was read is parked far away (readonce.ts). Before 2.1 a re-tune of the scheduler could bring such pages
     // back as ordinary reviews; they are parked again here (not one reset to new, and not one given a date by hand).
     let reparked = 0;
     for (const c of this.cards.values()) {
+      if ((++k & 2047) === 0 && tick() - t0 > 10) { await breath(); t0 = tick(); } 
       if (c.state === "new" || !c.lastReview || handScheduled(c)) continue; const read = this.notes.get(c.nid)?.read; if (!read) continue;
       if (c.reps > (read === "once" ? 1 : 2)) continue; // studied as an ordinary card before it became a page: its next reading parks it
       const want = readThrough(c, read, c.lastReview);
@@ -1273,6 +1285,7 @@ export class Store {
     const kinds: Record<string, string> = { "yuzu-cloze": "cloze", "yuzu-basic": "basic", "yuzu-mcq": "mcq", "yuzu-io": "occlusion", "yuzu-vocab": "vocab" };
     let rebuilt = 0;
     for (const n of this.notes.values()) {
+      if ((++k & 2047) === 0 && tick() - t0 > 10) { await breath(); t0 = tick(); } 
       const kind = n.ntid === IO_ID ? "occlusion" : kinds[n.ntid]; if (!kind || withCards.has(n.id)) continue;
       const ords = packOrds(kind, n.fields[0], kind === "occlusion" ? parseMasks(n.fields[1] ?? "").length : 0);
       let any = false;
@@ -1371,28 +1384,7 @@ export class Store {
     const mark = (n: string) => { try { performance.mark("yuzu:" + n); } catch { /* fine */ } };
     // Short pauses between the big steps let the loading screen paint (the read itself comes in chunks, see db.getAll).
     const pause = () => new Promise<void>((r) => { if (typeof MessageChannel === "undefined") { setTimeout(r, 0); return; } const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
-    let shown = 0; const progress = (f: number) => { this.loadProgress = f; const t = Date.now(); if (t - shown > 150) { shown = t; this.bump(); } };
-    mark("load"); const snap = await db.loadSnapshot((f) => progress(f * 0.9)); mark("snapshot"); await pause();
-    this.notetypes = new RevMap(snap.notetypes.map((n) => [n.id, n]));
-    this.notes = new RevMap(snap.notes.map((n) => [n.id, n])); snap.notes = []; progress(0.93); await pause();
-    // Validate: drop cards whose note is gone, repair impossible numbers so the scheduler can never choke on them.
-    const cards = new Map<string, Card>(); let orphans = 0, repaired = 0; let i = 0;
-    for (const c of snap.cards) {
-      if (++i % 40000 === 0) await pause();
-      if (!this.notes.has(c.nid)) { orphans++; continue; }
-      let x = c;
-      if (!Number.isFinite(x.due) || !Number.isFinite(x.stability) || !Number.isFinite(x.difficulty) || !Number.isFinite(x.mod ?? 0)) { x = { ...x, due: Number.isFinite(x.due) ? x.due : Date.now(), stability: Number.isFinite(x.stability) ? x.stability : 0, difficulty: Number.isFinite(x.difficulty) ? x.difficulty : 5, mod: Number.isFinite(x.mod ?? 0) ? x.mod : x.lastReview }; repaired++; }
-      cards.set(x.id, x);
-    }
-    this.cards = cards;
-    // 2.1: the edit clock starts from the newest change already stored here. A device whose clock runs behind (a wrong time zone,
-    // a flat battery) used to stamp new edits earlier than the cards it had, and the sync then kept the older copy.
-    { let newest = 0; const lim = Date.now() + DAY; /* one card stamped far in the future does not count, and does not hide the rest */ for (const c of cards.values()) { const m = c.mod ?? 0; if (m > newest && m < lim) newest = m; } for (const n of this.notes.values()) if (n.modified > newest && n.modified < lim) newest = n.modified; observe(newest); }
-    if (orphans) this.loadNotes.push(`${orphans} cards without a note were ignored`);
-    if (repaired) this.loadNotes.push(`${repaired} cards had invalid scheduling values and were repaired`);
-    { const withCards = new Set<string>(); for (const c of cards.values()) withCards.add(c.nid); let empty = 0; for (const id of this.notes.keys()) if (!withCards.has(id)) empty++; if (empty) this.loadNotes.push(`${empty} notes have no cards (nothing to study; Library can delete them)`); }
-    snap.cards = []; progress(0.97); await pause();
-    this.reviews = snap.reviews.filter((r) => Number.isFinite(r.ts)).sort((a, b) => a.ts - b.ts); mark("maps"); progress(1);
+    let shown = 0; const progress = (f: number) => { this.loadProgress = f; const t = Date.now(); if (t - shown > 150) { shown = t; this.uiBump(); } };
     // Media (tens of thousands of files) is read after the screen is up, a chunk at a time; see loadMedia.
     // The small records are read together rather than one after another.
     const [saved, tombstones, dirty, syncLog, driveIndex, rs, pl, gcache, dismissed, inbox, undoStack, hooks, improve, mastery, packLog, mergeLog] = await Promise.all([
@@ -1434,9 +1426,43 @@ export class Store {
     if (!(this.settings.applied ?? []).includes("qa-2026-11-12")) { this.settings = { ...this.settings, planScreen: false, showStreak: false, retireAutoYears: 0, leechAction: "claude", citrusPlans: false, applied: [...(this.settings.applied ?? []), "qa-2026-11-12"] }; await db.setMeta("settings", this.settings); }
     setActiveWeights(this.settings.scheduler.w);
     this.rota = this.settings.google?.rota ?? {}; this.rebuildShiftWeights();
+    // 2.18: with the small records in, the ready cards (if any, and not out of date) make Today's Study usable at once.
+    await this.quickStart();
+    { const gate = (globalThis as any).__YUZU_LOAD_GATE; if (typeof gate === "function") await gate(this); /* the tests hold the library back here */ }
+    mark("load"); const snap = await db.loadSnapshot((f) => progress(f * 0.9), !!this.quick); mark("snapshot"); await pause();
+    // 2.18: the maps are built beside the ones in use and swapped in together (a session may be running on the ready cards).
+    const notesNew = new WatchedMap<Note>(); { let k = 0; for (const n of snap.notes) { notesNew.set(n.id, n); if (++k % 5000 === 0) await pause(); } } snap.notes = []; progress(0.93); await pause();
+    // Validate: drop cards whose note is gone, repair impossible numbers so the scheduler can never choke on them.
+    const cards = new WatchedMap<Card>(); let orphans = 0, repaired = 0; let i = 0; // (watched maps from the start: they are taken as they are, not copied once more)
+    for (const c of snap.cards) {
+      if (++i % 5000 === 0) await pause();
+      if (!notesNew.has(c.nid)) { orphans++; continue; }
+      let x = c;
+      if (!Number.isFinite(x.due) || !Number.isFinite(x.stability) || !Number.isFinite(x.difficulty) || !Number.isFinite(x.mod ?? 0)) { x = { ...x, due: Number.isFinite(x.due) ? x.due : Date.now(), stability: Number.isFinite(x.stability) ? x.stability : 0, difficulty: Number.isFinite(x.difficulty) ? x.difficulty : 5, mod: Number.isFinite(x.mod ?? 0) ? x.mod : x.lastReview }; repaired++; }
+      cards.set(x.id, x);
+    }
+    {
+      // One step, nothing awaited inside it: what was answered or changed on the ready cards meanwhile goes on top of what was read.
+      let revs = snap.reviews.filter((r) => Number.isFinite(r.ts));
+      if (this.quick) revs = this.quickMerge(notesNew, cards, revs); else this.notetypes = new RevMap(snap.notetypes.map((n) => [n.id, n]));
+      this.notes = notesNew; this.cards = cards; this.reviews = revs.sort((a, b) => a.ts - b.ts); this.dueByDay = null;
+      if (this.quick) this.quick.merged = true;
+      this.readySig = this.sigNow(); // the same collection in new maps: not a change
+    }
+    // 2.1: the edit clock starts from the newest change already stored here. A device whose clock runs behind (a wrong time zone,
+    // a flat battery) used to stamp new edits earlier than the cards it had, and the sync then kept the older copy.
+    { let newest = 0; const lim = Date.now() + DAY; /* one card stamped far in the future does not count, and does not hide the rest */ for (const c of cards.values()) { const m = c.mod ?? 0; if (m > newest && m < lim) newest = m; } for (const n of this.notes.values()) if (n.modified > newest && n.modified < lim) newest = n.modified; observe(newest); }
+    await pause();
+    if (orphans) this.loadNotes.push(`${orphans} cards without a note were ignored`);
+    if (repaired) this.loadNotes.push(`${repaired} cards had invalid scheduling values and were repaired`);
+    { const withCards = new Set<string>(); for (const c of cards.values()) withCards.add(c.nid); let empty = 0; for (const id of this.notes.keys()) if (!withCards.has(id)) empty++; if (empty) this.loadNotes.push(`${empty} notes have no cards (nothing to study; Library can delete them)`); }
+    await pause(); snap.cards = []; progress(0.97); await pause();
+    mark("maps"); progress(1);
+    const dv0 = this.dataVersion;
     await this.repairLoaded();
     await this.migrations(); mark("meta");
     this.loaded = true;
+    { const ran = !!this.quick; this.quick = null; this.quickBase = null; this.dueByDay = null; for (const w of this.loadWaiters.splice(0)) w(); for (const f of this.afterLoad.splice(0)) { try { f(); } catch { /* a put-off job */ } } this.readyAfterLoad(this.dataVersion !== dv0, ran); }
     this.watchDayTurn();
     this.copyBeforeUpdate().catch(() => {});
     // Ask the browser to keep Yuzu's storage when the device runs low (granted to installed apps); without it a full phone may clear it.
@@ -1444,7 +1470,7 @@ export class Store {
     if (this.syncConfigured()) this.syncStatus = { state: "idle", message: "Ready", at: 0 };
     // 2.4: a newer Yuzu's data was met before this start: the line stays up until a look finds otherwise.
     try { const nw = await db.getMeta<{ format: number; at: number } | null>("newerYuzu", null); if (nw && formatOf(nw) > DATA_FORMAT && this.syncConfigured()) { this.newerYuzu = nw; this.syncStatus = { state: "error", message: NEWER_YUZU, at: 0 }; } } catch { /* fine */ }
-    this.bump();
+    this.readyHold++; this.bump(); this.readyHold--;
     if (typeof window !== "undefined") {
       for (const ev of ["pointerdown", "keydown"]) window.addEventListener(ev, () => { this.lastInput = performance.now(); }, { capture: true, passive: true });
       // The media library (tens of thousands of files) is read once the first screen is up and the user pauses;
@@ -1475,7 +1501,7 @@ export class Store {
       setTimeout(() => this.warmLibrary(), 8000); // Library tree shapes + search index, in idle slices
       db.getMeta<{ key: string; names: string[] } | null>("mediaRefs", null).then((r) => { if (r && !this.savedRefs) this.savedRefs = r; }).catch(() => {});
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "hidden") { if (this.dirty && this.syncConfigured()) { if (this.syncTimer) clearTimeout(this.syncTimer); this.syncTimer = null; this.sync("hidden").catch(() => {}); } }
+        if (document.visibilityState === "hidden") { this.readyOnHide(); if (this.dirty && this.syncConfigured()) { if (this.syncTimer) clearTimeout(this.syncTimer); this.syncTimer = null; this.sync("hidden").catch(() => {}); } }
         else { this.scheduleSync(this.dirty ? 500 : 2000); this.resumeMedia(); }
       });
       window.addEventListener("online", () => this.resumeMedia());
@@ -2650,6 +2676,7 @@ export class Store {
   }
   /** Leave the numbers the service worker needs. Called when the app goes to the background and after a sync. */
   async updateNudge(): Promise<void> {
+    if (!this.loaded) return;
     try {
       const r = this.reminders; const now = Date.now(); const today = this.isoToday(); const s = this.hubStatus(); const st = this.stats(now);
       const light: Record<string, boolean> = {}; for (let i = 0; i < 3; i++) { const iso = this.isoToday(new Date(now + i * DAY)); light[iso] = (this.shiftWeights[iso] ?? 1) < 1; }
@@ -3392,6 +3419,7 @@ export class Store {
   /** A scene's missed steps come back alone: each becomes a small card in the same deck (made once; missed again → Again on it).
    *  Notes the scene's card links to are brought forward too. Returns how many step cards were made or re-armed. */
   async sceneMisses(cardId: string, steps: { id: string; front: string; back: string }[]): Promise<number> {
+    if (!this.loaded) { this.afterLoad.push(() => { void this.sceneMisses(cardId, steps).catch(() => {}); }); return 0; } // 2.18: these cards are looked up in the whole library
     const card = this.cards.get(cardId); const note = card && this.notes.get(card.nid); if (!card || !note || !steps.length) return 0; let n = 0; const fresh: { id: string; type: "basic"; front: string; back: string; tags: string[]; links: string[] }[] = [];
     for (const st of steps.slice(0, 12)) { const cid = `${note.id}~${st.id}`; const nid = Store.packNoteId(Store.STEP_PACK, cid); const have = this.cardsByNote().get(nid)?.[0];
       if (have && this.notes.has(nid)) { if (!have.suspended && have.state !== "new" && have.state !== "learning") { await this.answer(have.id, 1, 0, stamp(), { a: "missed again in the case" }); n++; } }
@@ -4030,6 +4058,7 @@ export class Store {
   private dayIndex(ts: number) { return Math.floor((ts - this.settings.rollover * 3600000 - new Date(ts).getTimezoneOffset() * 60000) / DAY); }
   /** How many review cards fall due each day (built once per data version; kept up to date by balance()). */
   private loadMap() {
+    if (this.quick && !this.quick.merged) return this.quick.load; // 2.18: on the ready cards alone the counts would be wrong, so the saved ones are used
     if (!this.dueByDay || this.dueByDayAt !== this.cards.size) { const m = new Map<number, number>(); for (const c of this.cards.values()) if (!c.suspended && c.state === "review") { const d = this.dayIndex(c.due); m.set(d, (m.get(d) ?? 0) + 1); } this.dueByDay = m; this.dueByDayAt = this.cards.size; }
     return this.dueByDay;
   }
@@ -4156,6 +4185,7 @@ export class Store {
     this.lastMatured = matured ? cardId : null;
     this.cards.set(cardId, next);
     this.reviews.push(review);
+    this.readyUse(card, next);
     // Leech: every `leechThreshold` lapses, mark the note and let the UI ask what went wrong.
     let leech = false;
     const note = this.notes.get(card.nid);
@@ -4172,11 +4202,159 @@ export class Store {
     // made, and a failed save still raises the red banner). `flushWrites()` waits for it where that matters.
     this.pendingWrite = this.persist("saving the review", db.putAnswer(next, review, this.undoStack).catch((e) => { this.keepForRetry(next.id, review.id); throw e; })); // 2.1: one transaction; a failed one is kept and retried
     const mbsFresh = this.mbsCache?.v === this.dataVersion;
-    this.bump(); this.touch();
+    this.readyHold++; try { this.bump(); } finally { this.readyHold--; } this.readyMoved(); this.touch();
     if (mbsFresh && this.mbsCache) { this.masteryAfterAnswer(card, next, review, now); this.mbsCache.v = this.dataVersion; }
     return next;
   }
   lastAnswer: { cardId: string; leech: boolean; lapses: number } | null = null;
+  // ---------------------------------------------------------------------------------------------- 2.18: ready to go
+  /** Set while a session can run on the ready cards and the library is still being read. `ids`: the cards to study, in order. */
+  quick: { path: string; view: View; only: "all" | "due" | "new"; ids: string[]; load: Map<number, number>; at: number; merged: boolean } | null = null;
+  private quickBase: { cards: Map<string, Card>; notes: Map<string, Note> } | null = null;
+  private afterLoad: (() => void)[] = []; private loadWaiters: (() => void)[] = [];
+  /** Resolves once the whole library is in memory. */
+  whenLoaded(): Promise<void> { return this.loaded ? Promise.resolve() : new Promise<void>((r) => { this.loadWaiters.push(r); }); }
+  private readyJ: ReadyJournal | null = null; private readyHold = 0; private readyTimer: ReturnType<typeof setTimeout> | null = null; private readySaving = false; private sessions = 0;
+  /** How often the ready cards were marked out of date and written (for the tests and Diagnostics). */
+  readyCounts = { stale: 0, saved: 0, quick: 0 };
+  /** What the ready cards were worked out from: the card and note maps as they stand (every set or delete moves their count), the answers, the settings.
+   *  A redraw, a finished sync that brought nothing, a status line: none of these moves it, so none of them marks the record out of date. */
+  private readySig: { c: string; r: Review[]; n: number; s: Settings } | null = null;
+  private sigNow() { const c = this._cards as unknown as RevMap<string, Card>; return { c: `${c.id}.${c.rev}|${this._notes.id}.${this._notes.rev}`, r: this.reviews, n: this.reviews.length, s: this.settings }; }
+  private sameSig(a: { c: string; r: Review[]; n: number; s: Settings } | null, b: { c: string; r: Review[]; n: number; s: Settings }) { return !!a && a.c === b.c && a.r === b.r && a.n === b.n && a.s === b.s; }
+  private readyMoved(): boolean { const now = this.sigNow(); if (this.sameSig(this.readySig, now)) return false; this.readySig = now; return true; }
+  private readJournal(): ReadyJournal | null { try { const j = JSON.parse(localStorage.getItem(READY_KEY) ?? "null"); return j && typeof j.id === "string" && Array.isArray(j.used) && typeof j.day === "number" ? { id: j.id, day: j.day, stale: j.stale ? 1 : 0, used: j.used.filter((u: unknown) => Array.isArray(u) && typeof u[0] === "string") } : null; } catch { return null; } }
+  private writeJournal() { try { if (this.readyJ) localStorage.setItem(READY_KEY, JSON.stringify(this.readyJ)); else localStorage.removeItem(READY_KEY); } catch { /* storage full or off: the next start reads the library as before */ } }
+  /** Something other than an answer changed the collection: the ready cards no longer match it. They are written again soon. */
+  private readyStale() { if (typeof localStorage === "undefined") return; const j = this.readyJ; if (j && !j.stale) { j.stale = 1; j.used = []; this.writeJournal(); this.readyCounts.stale++; } this.readySoon(8000); }
+  /** An answer: the card is noted (it is not offered again from the record), with the days it left and entered for the balancer. */
+  private readyUse(prev: Card, next: Card) {
+    const j = this.readyJ; if (!j || j.stale) return; const d = (c: Card) => (!c.suspended && c.state === "review" ? this.dayIndex(c.due) : null);
+    j.used.push([prev.id, d(prev), d(next)]); if (j.used.length > 500) { j.stale = 1; j.used = []; } this.writeJournal();
+  }
+  private readyUnuse(id: string) { const j = this.readyJ; if (!j || j.stale) return; let k = -1; for (let i = j.used.length - 1; i >= 0; i--) if (j.used[i][0] === id) { k = i; break; } if (k < 0) { this.readyStale(); return; } j.used.splice(k, 1); this.writeJournal(); }
+  /** The session scope the ready cards are kept for: the one last studied (all decks when none was). */
+  private lastScope(): { path: string; view: View; only: "all" | "due" | "new" } {
+    try { const x = JSON.parse(localStorage.getItem(SCOPE_KEY) ?? "null"); if (x && typeof x.path === "string") return { path: x.path, view: (typeof x.view === "string" ? x.view : "decks") as View, only: x.only === "due" || x.only === "new" ? x.only : "all" }; } catch { /* none kept */ }
+    return { path: "", view: "decks", only: "all" };
+  }
+  /** A session of the deck's own stream was opened (not a fixed list, not practice): the ready cards follow it. */
+  noteScope(path: string, view: View = "decks", only: "all" | "due" | "new" = "all") {
+    if (typeof localStorage === "undefined") return;
+    const cur = this.lastScope(); const same = cur.path === path && cur.view === view && cur.only === only;
+    try { const next = JSON.stringify({ path, view, only }); if (localStorage.getItem(SCOPE_KEY) !== next) localStorage.setItem(SCOPE_KEY, next); } catch { return; }
+    if (same) return;
+    const j = this.readyJ; if (j && !j.stale) { j.stale = 1; j.used = []; this.writeJournal(); }
+  }
+  /** A study session opened or closed. The ready cards are written after it, never under it (the work would be felt). */
+  sessionOpen(on: boolean) { this.sessions = Math.max(0, this.sessions + (on ? 1 : -1)); if (!on && this.sessions === 0) this.readySoon(2500); }
+  private readyNeeded(): boolean { const j = this.readyJ; return !j || !!j.stale || j.used.length > 0 || j.day !== this.dayStart(); }
+  readySoon(ms = 4000) {
+    if (typeof localStorage === "undefined") return;
+    if (this.readyTimer) clearTimeout(this.readyTimer);
+    this.readyTimer = setTimeout(() => {
+      this.readyTimer = null; if (!this.readyNeeded()) return;
+      if (!this.loaded || this.sessions > 0 || isBusy()) { this.readySoon(5000); return; }
+      const quiet = this.lastInput ? (typeof performance !== "undefined" ? performance.now() : Date.now()) - this.lastInput : Infinity; if (quiet < 1500) { this.readySoon(1600); return; }
+      void this.saveReady();
+    }, ms); (this.readyTimer as any)?.unref?.();
+  }
+  private readyOnHide() { if (this.loaded && !isBusy() && this.readyNeeded()) { if (this.readyTimer) { clearTimeout(this.readyTimer); this.readyTimer = null; } void this.saveReady(); } }
+  private readyAfterLoad(changedByRepair: boolean, ranQuick: boolean) {
+    if (typeof localStorage === "undefined") return;
+    if (!ranQuick) this.readyJ = this.readJournal();
+    this.readySig = this.sigNow();
+    if (changedByRepair && this.readyJ && !this.readyJ.stale) { this.readyJ.stale = 1; this.readyJ.used = []; this.writeJournal(); }
+    if (this.readyNeeded()) this.readySoon(9000);
+  }
+  /** Write the ready cards: two passes of the session queue (today, and the start of the next study day), one small record. */
+  async saveReady(): Promise<boolean> {
+    if (!this.loaded || this.readySaving || typeof localStorage === "undefined") return false; this.readySaving = true;
+    try {
+      const pause = () => new Promise<void>((r) => setTimeout(r, 0));
+      const now = Date.now(); const day = this.dayStart(now); const nextDay = this.dayStart(day + 36 * 3600000); const g0 = this.sigNow(); const moved = () => !this.sameSig(g0, this.sigNow()); const sc = this.lastScope();
+      const today = this.queue(sc.path, now, sc.view, sc.only).slice(0, READY_N); await pause();
+      if (moved()) { this.readySoon(3000); return false; }
+      const next = this.queue(sc.path, nextDay + 1000, sc.view, sc.only).slice(0, READY_N); await pause();
+      if (moved()) { this.readySoon(3000); return false; }
+      const nids = new Set<string>(); for (const c of today) nids.add(c.nid); for (const c of next) nids.add(c.nid);
+      const cards: Card[] = []; const load = new Map<number, number>();
+      for (const c of this.cards.values()) { if (nids.has(c.nid)) cards.push(c); if (!c.suspended && c.state === "review") { const d = this.dayIndex(c.due); load.set(d, (load.get(d) ?? 0) + 1); } }
+      const notes: Note[] = []; for (const id of nids) { const n = this.notes.get(id); if (n) notes.push(n); }
+      const reviews: Review[] = []; for (let i = this.reviews.length - 1; i >= 0 && this.reviews[i].ts >= day && reviews.length < 3000; i--) reviews.push(this.reviews[i]); reviews.reverse();
+      const id = Math.random().toString(36).slice(2) + now.toString(36);
+      const rec: ReadyRecord = { v: 1, id, at: now, day, nextDay, path: sc.path, view: sc.view, only: sc.only, today: today.map((c) => c.id), next: next.map((c) => c.id), cards, notes, load: [...load], reviews, clock: stamp() };
+      await db.setMeta("ready", rec);
+      this.saveWaitWords(day);
+      const same = !moved(); this.readyJ = { id, day, stale: same ? 0 : 1, used: [] }; this.writeJournal(); this.readyCounts.saved++; this.readySig = this.sigNow();
+      if (!same) this.readySoon(3000);
+      return same;
+    } catch (e) { console.warn("ready cards not written", e); return false; }
+    finally { this.readySaving = false; }
+  }
+  /** Nouns from the cards of the last sessions, with their article and meaning, for the waiting scenes (ui/Waiting.tsx). Only when the word
+   *  list of the decks is already worked out (nothing is computed for this), and only words: no sentence, nothing of a story. */
+  private saveWaitWords(day: number) {
+    try {
+      const lx = this.lex; if (!lx || lx.key !== `${this.notesRev()}|${this.structureVersion}`) return;
+      const nids = new Set<string>(); for (let i = this.reviews.length - 1; i >= 0 && nids.size < 80 && this.reviews[i].ts >= day - 2 * DAY; i--) { const c = this.cards.get(this.reviews[i].cid); if (c) nids.add(c.nid); }
+      if (!nids.size) return; const out: [string, string, string][] = []; const seen = new Set<string>();
+      for (const es of lx.lex.values()) { if (out.length >= 16) break; for (const e of es) { if (!nids.has(e.nid)) continue; const m = /^(der|die|das)\s+([A-ZÄÖÜ][A-Za-zÄÖÜäöüß-]{1,24})$/.exec(String(e.word ?? "").trim()); if (!m || seen.has(m[2])) continue; const mean = String(e.meaning ?? "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim(); if (!mean || mean.length > 40) continue; seen.add(m[2]); out.push([m[2], m[1], mean]); if (out.length >= 16) break; } }
+      if (out.length >= 3) localStorage.setItem("yuzu-wait-words", JSON.stringify(out));
+    } catch { /* the scenes have their own words */ }
+  }
+  /** At the start, with settings and the other small records in: put the ready cards into memory when the record still matches the device. */
+  private async quickStart(): Promise<void> {
+    try {
+      if (typeof localStorage === "undefined") return;
+      const j = this.readJournal(); this.readyJ = j; if (!j || j.stale) return;
+      const s = this.settings; const capped = s.newPerDay < Store.NO_LIMIT || s.maxReviewsPerDay > 0;
+      if (capped && j.used.length) return; // a daily cap may have been used up by those answers: the whole library decides
+      const r = await db.getMeta<ReadyRecord | null>("ready", null);
+      if (!r || r.v !== 1 || r.id !== j.id || !Array.isArray(r.cards) || !Array.isArray(r.notes) || !Array.isArray(r.today) || !Array.isArray(r.next) || !Array.isArray(r.load)) return;
+      const now = Date.now(); const day = this.dayStart(now); if (now < r.at) return; // the clock went back
+      const ids = r.day === day ? r.today : r.nextDay === day ? r.next : null; if (!ids || !ids.length) return;
+      observe(r.clock); // edits made on the ready cards are stamped after everything the device already held
+      const nts = await db.getAll<Notetype>("notetypes");
+      const cards = new Map<string, Card>(r.cards.map((c) => [c.id, c])); const notes = new Map<string, Note>(r.notes.map((n) => [n.id, n]));
+      // Cards answered since the record was written are read as they are now (the record holds them as they were before).
+      const usedIds = [...new Set(j.used.map((u) => u[0]))].filter((id) => cards.has(id));
+      const fresh = await Promise.all(usedIds.map((id) => db.getOne<Card>("cards", id)));
+      const used = new Set<string>(j.used.map((u) => u[0])); const usedNotes = new Set<string>();
+      for (let i = 0; i < usedIds.length; i++) { const c = fresh[i]; if (c && notes.has(c.nid)) { cards.set(c.id, c); usedNotes.add(c.nid); } else cards.delete(usedIds[i]); }
+      const load = new Map<number, number>(r.load);
+      for (const u of j.used) { const from = u[1], to = u[2]; if (typeof from === "number") load.set(from, Math.max(0, (load.get(from) ?? 0) - 1)); if (typeof to === "number") load.set(to, (load.get(to) ?? 0) + 1); }
+      const bury = s.burySiblings;
+      const list = ids.filter((id) => {
+        const c = cards.get(id); if (!c || used.has(id) || c.suspended || !notes.has(c.nid)) return false;
+        if (c.state !== "new" && c.due > now) return false;
+        // one card per note a day, as the queue has it; a deck played in order shows a note's cards one after the other
+        if (bury && usedNotes.has(c.nid) && (c.state === "new" || c.state === "review") && this.playRoot(c.source) === null) return false;
+        return true;
+      });
+      if (!list.length) return;
+      this.notetypes = new RevMap(nts.map((n) => [n.id, n]));
+      this.notes = new RevMap(notes); this.cards = cards;
+      this.reviews = r.day === day ? r.reviews.filter((x) => x && Number.isFinite(x.ts)) : [];
+      this.quickBase = { cards: new Map(this.cards), notes: new Map(this.notes) };
+      this.quick = { path: r.path, view: r.view, only: r.only, ids: list, load, at: stamp(), merged: false };
+      this.dueByDay = null; this.readyCounts.quick++; this.readySig = this.sigNow();
+      this.uiBump();
+    } catch (e) { console.warn("ready cards not used", e); this.quick = null; this.quickBase = null; }
+  }
+  /** The library has been read while a session ran on the ready cards: what that session changed goes on top of what was read. */
+  private quickMerge(notes: Map<string, Note>, cards: Map<string, Card>, reviews: Review[]): Review[] {
+    const b = this.quickBase; const q = this.quick; if (!b || !q) return reviews;
+    for (const [id, n] of this.notes) if (b.notes.get(id) !== n || !notes.has(id)) notes.set(id, n);
+    for (const id of b.notes.keys()) if (!this.notes.has(id)) notes.delete(id);
+    for (const [id, c] of this.cards) if ((b.cards.get(id) !== c || !cards.has(id)) && notes.has(c.nid)) cards.set(id, c);
+    for (const id of b.cards.keys()) if (!this.cards.has(id)) cards.delete(id);
+    for (const [id, c] of cards) if (!notes.has(c.nid)) cards.delete(id);
+    const have = new Set<string>(); for (const r of reviews) have.add(r.id);
+    for (const r of this.reviews) if (!have.has(r.id)) { reviews.push(r); have.add(r.id); }
+    // an answer taken back meanwhile may still have been read from the device
+    return reviews.filter((r) => !((this.tombstones["r:" + r.id] ?? 0) >= q.at));
+  }
   private pendingWrite: Promise<unknown> = Promise.resolve();
   /** Wait until the last answer is on disk (before a reload, an export, leaving the app). */
   // ---------------------------------------------------------------------------------------------- the weekly Claude loop
@@ -4595,7 +4773,7 @@ export class Store {
     this.reviews.pop(); this.undoStack = this.undoStack.slice(0, -1);
     this.tombstones["r:" + last.id] = now;
     await this.persist("undoing the review", Promise.all([db.putOne("cards", prev), db.deleteMany("reviews", [last.id]), db.setMeta("undoStack", this.undoStack), db.setMeta("tombstones", this.tombstones)]));
-    this.bump(); this.touch();
+    this.readyUnuse(prev.id); this.readyHold++; try { this.bump(); } finally { this.readyHold--; } this.readyMoved(); this.touch();
     return prev;
   }
 

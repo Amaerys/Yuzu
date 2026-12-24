@@ -1,0 +1,30 @@
+/* 2.18: the waiting scenes (ui/Waiting.tsx). Motion is CSS only; what follows the real progress is set inline by the component. */
+.wait { display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(320px, 86vw); text-align: center; animation: wait-in .3s ease-out both; }
+.wait-stage { position: relative; width: 100%; height: 112px; overflow: hidden; border-radius: 14px; }
+.wait-line { margin: 0; min-height: 3.1em; line-height: 1.45; max-width: 300px; }
+.wait-en { opacity: .8; }
+/* sunrise: the sun climbs with the progress, its rays turn slowly, three printed bands of hill in front */
+.wait-sun { position: absolute; left: calc(50% - 42px); top: 10px; transition: transform .4s ease-out; }
+.wait-turn { display: block; animation: wait-spin 24s linear infinite; }
+.wait-hills { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; border-radius: 60% 60% 0 0 / 34px 34px 0 0; background: linear-gradient(to bottom, var(--art-k, #d96f1c) 0 12px, var(--art-p, #c93c55) 12px 24px, var(--art-m, #a12b45) 24px 34px, var(--art-n, #6b2f26) 34px); }
+/* the fruit rolls along its line as far as the work has come */
+.wait-roll { position: absolute; top: 34px; transition: left .4s ease-out; } .wait-roll > span { transition: transform .4s ease-out; }
+.wait-track { position: absolute; left: 0; right: 0; top: 92px; height: 6px; border-radius: 3px; background: repeating-linear-gradient(90deg, var(--art-g, #7fa650) 0 18px, var(--art-d, #4c7a4a) 18px 36px); opacity: .9; }
+/* the paper plane flies as far as the work has come and leaves its trail */
+.wait-fly { position: absolute; top: 22px; transition: left .4s ease-out; animation: wait-float 3.2s ease-in-out infinite; }
+.wait-trail { position: absolute; left: 0; top: 66px; height: 0; border-top: 4px dashed var(--art-l, #9cc7b4); transition: width .4s ease-out; max-width: calc(100% - 40px); }
+/* the three that ask */
+.wait-q { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 112px; width: 100%; }
+.wait-word { font-size: 30px; font-weight: 700; line-height: 1.1; letter-spacing: .01em; overflow-wrap: anywhere; }
+.wait-chips { display: flex; gap: 8px; }
+.wait-chip { font-weight: 600; font-size: 15px; padding: 3px 12px; border-radius: 999px; border: 2px solid var(--line, rgba(127,127,127,.4)); transition: opacity .25s, border-color .25s; }
+.wait-chip.on { border-color: currentColor; } .wait-chip.off { opacity: .35; }
+.wait-bob { animation: wait-float 3.2s ease-in-out infinite; }
+.wait-ecg { width: 100%; height: 84px; border-radius: 10px; background: color-mix(in srgb, var(--art-w, #ffd994) 16%, transparent); }
+.wait-ecg path { fill: none; stroke: var(--art-p, #c93c55); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; animation: wait-draw 2.2s ease-out forwards; }
+@keyframes wait-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes wait-spin { to { transform: rotate(360deg); } }
+@keyframes wait-float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-7px) rotate(2deg); } }
+@keyframes wait-draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .wait, .wait-turn, .wait-fly, .wait-bob { animation: none; } .wait-ecg path { animation: none; stroke-dashoffset: 0; } .wait-sun, .wait-roll, .wait-roll > span, .wait-fly, .wait-trail { transition: none; } }
+:root[data-effects="off"] .wait, :root[data-effects="off"] .wait-turn, :root[data-effects="off"] .wait-fly, :root[data-effects="off"] .wait-bob { animation: none; } :root[data-effects="off"] .wait-ecg path { animation: none; stroke-dashoffset: 0; }

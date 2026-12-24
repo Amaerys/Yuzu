@@ -9,6 +9,11 @@ export function whatsNewDue(hasCards: boolean): boolean {
 export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, __VERSION__); } catch { /* fine */ } };
 
 const NOTES: Record<string, [string, string][]> = {
+  "2.18": [
+    ["Study while the library loads", "Yuzu now keeps the next cards of the deck you last studied ready on the device. When you open the app, the start screen shows Study now at once: the session opens on those cards while the rest of your library loads behind it, and the rest of the queue joins as soon as it is in."],
+    ["Nothing is lost or dated differently", "An answer given in those first seconds is saved at once and gets exactly the date it would get with the whole library loaded. Undo works. Nothing is synced before the library is in. If a card was changed, a deck imported or another device synced since the cards were put ready, they are set aside and the app starts as before."],
+    ["Something to look at while it loads", "When loading or a big import takes longer than half a second, Yuzu shows one of six small drawn scenes, a different one each time. Three of them ask something: der, die or das for a noun from your last cards, what a word means, which rhythm a strip shows. The bar still shows the real progress, and nothing is kept on screen once the work is done."],
+  ],
   "2.17": [
     ["The word help in Read teaches", "Press a word in a text: under its meaning Yuzu now says why it has this form here. For a verb who it goes with and the tense, for a noun its article, plural and the case in this sentence with the reason, for an adjective its ending. A verb that splits is shown whole from either part. Where Yuzu cannot be sure it says nothing."],
     ["What the sentence means", "The sentence's translation is the first button. Words that only mean something together (es gibt, zum Beispiel, Das Licht ist an) get their own line, and a real trap gets a warning. More holds the verb's table, one more sentence with the word, and the other buttons."],
