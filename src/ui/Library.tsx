@@ -355,7 +355,7 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
 
   return (
     <div className={"screen" + (wide && preview ? " lib-docked" : "")}>
-      <div className="row"><h1 className="grow" style={{ margin: 0 }}>Library</h1>{similarCount > 0 && <button className="chip orange" onClick={() => setTool("dupes")}>{similarCount} similar pair{similarCount === 1 ? "" : "s"}</button>}<button className="chip" style={{ marginLeft: 6 }} onClick={() => setTool("card")}>＋ Card</button><button className="chip" style={{ marginLeft: 6 }} onClick={() => setTool("occlusion")}>＋ Image</button><button className="chip" style={{ marginLeft: 6 }} onClick={() => setTool("read")} title="Paste a text, tap the words to learn">＋ Text</button></div>
+      <div className="row lib-top"><h1 className="grow" style={{ margin: 0 }}>Library</h1>{similarCount > 0 && <button className="chip orange" onClick={() => setTool("dupes")}>{similarCount} similar pair{similarCount === 1 ? "" : "s"}</button>}<div className="lib-top-acts" data-testid="lib-add"><button className="chip" onClick={() => setTool("card")}>＋ Card</button><button className="chip" onClick={() => setTool("occlusion")}>＋ Image</button><button className="chip" onClick={() => setTool("read")} title="Paste a text, tap the words to learn">＋ Text</button></div></div>
       {tool === "occlusion" && <OcclusionEditor onClose={() => setTool(null)} />}
       {tool === "read" && <ReadMake onClose={() => setTool(null)} initialDeck={view === "decks" && path ? path : ""} />}
       {tool === "card" && <CardEditor full onClose={() => setTool(null)} onSimilar={() => setTool("dupes")} />}
@@ -388,11 +388,13 @@ export function Library({ onStudy, onBoss, initial }: { onStudy: (path: string, 
                 <div style={{ fontWeight: 700, fontSize: 18 }}>{title}</div>
                 <div className="small muted">{counts.total.toLocaleString()} cards · {counts.susp.toLocaleString()} paused · {counts.studied.toLocaleString()} studied</div>
               </div>
+              <div className="lib-node-acts" data-testid="node-acts">
               {view === "decks" && path && <button className={"icon-btn" + (store.settings.deckOpts?.[path] ? " on" : "")} aria-label="Deck options" title="Deck options: order, new cards a day, look, language" onClick={() => setDeckOpts(path)}><IconSettings /></button>}
               {view === "decks" && path && <button className="icon-btn" aria-label="Rename or move" title="Rename or move this category" onClick={() => openRename(path)}><IconEdit /></button>}
               {path && <button className="icon-btn" aria-label="More for this deck" title="Practice, timed round, move, send and more" data-testid="node-more" onClick={() => nodeSheet({ name: title, path, due: counts.due, learning: counts.learning, newCount: counts.fresh })}><b aria-hidden="true">⋯</b></button>}
               <button className={"icon-btn" + (pinned ? " on" : "")} aria-label="Pin" onClick={() => store.saveSettings({ pins: pinned ? store.settings.pins.filter((p) => !(p.view === view && p.path === path)) : [...store.settings.pins, { view, path }] })}><IconPin /></button>
               <button className="btn primary" onClick={() => onStudy(path, view)} disabled={counts.due + counts.fresh + counts.learning === 0}><IconPlay /> Study</button>
+              </div>
             </div>
             {playRoot && <div className="small muted" data-testid="plays-in-order" style={{ marginTop: 6, textAlign: "right" }}>Study plays this deck in order{nextLine ? `: next is line ${nextLine.n.toLocaleString()} of ${nextLine.total.toLocaleString()}` : ""}</div>}
             <div className="row small" style={{ marginTop: 10, gap: 14 }}>
