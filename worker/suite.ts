@@ -54,11 +54,20 @@ function tooMany(kind: keyof typeof LIMITS, now = Date.now()): boolean {
 }
 export function resetSuiteLimits() { for (const k of Object.keys(calls)) delete calls[k]; }
 
-const enc = new TextEncoder(), dec = new TextDecoder(), V = "s1.";
+export const enc = new TextEncoder(), dec = new TextDecoder(); const V = "s1.";
 /** Its own key, so a blob of Yuzu's own sign-in (which Yuzu's page can read) never opens here. */
 async function key(env: GoogleEnv): Promise<CryptoKey> {
   const base = await crypto.subtle.importKey("raw", enc.encode(env.GOOGLE_KEEP_KEY || env.GOOGLE_CLIENT_SECRET || ""), "HKDF", false, ["deriveKey"]);
   return crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: enc.encode("citrus-suite-v1"), info: enc.encode(clientId(env)) }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+/** The same kind of lock for a neighbour (guest.ts), with its own mark and key: a blob of one never opens as the other. */
+export function sealer(mark: string, salt: string) {
+  const k = async (env: GoogleEnv) => crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: enc.encode(salt), info: enc.encode(clientId(env)) }, await crypto.subtle.importKey("raw", enc.encode(env.GOOGLE_KEEP_KEY || env.GOOGLE_CLIENT_SECRET || ""), "HKDF", false, ["deriveKey"]), { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  const ad = (env: GoogleEnv) => enc.encode(mark + clientId(env));
+  return {
+    async seal(env: GoogleEnv, v: unknown): Promise<string> { const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: ad(env) }, await k(env), enc.encode(JSON.stringify(v)))), all = new Uint8Array(12 + ct.length); all.set(iv); all.set(ct, 12); return mark + b64u(all); },
+    async open(env: GoogleEnv, blob: string): Promise<unknown> { if (!blob.startsWith(mark) || blob.length > 3800) return null; try { const all = unb64u(blob.slice(mark.length)); if (all.length < 29) return null; return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: all.slice(0, 12), additionalData: ad(env) }, await k(env), all.slice(12)))); } catch { return null; } },
+  };
 }
 export async function seal(env: GoogleEnv, k: Kept): Promise<string> {
   const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -80,7 +89,7 @@ const setBoth = (blob: string, id: string) => [`${COOKIE}=${blob}; Path=/; Secur
 const DROP = [`${COOKIE}=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0`, `${MARK}=; Domain=${DOMAIN}; Path=/; Secure; SameSite=Lax; Max-Age=0`];
 const named = (req: Request, name: string) => (req.headers.get("cookie") ?? "").split(/;\s*/).filter((c) => c.startsWith(name + "=")).map((c) => c.slice(name.length + 1));
 /** The shared sign-in of this browser. `why` says what was wrong with it; `dead`: it can never work again, so clear it. */
-async function kept(req: Request, env: GoogleEnv): Promise<{ k: Kept | null; why: string; dead: boolean }> {
+export async function kept(req: Request, env: GoogleEnv): Promise<{ k: Kept | null; why: string; dead: boolean }> {
   const all = named(req, COOKIE);
   if (!all.length) return { k: null, why: "none", dead: false };
   if (all.length > 1) return { k: null, why: "twice", dead: true };
@@ -99,15 +108,15 @@ function out(app: string, a: SuiteAnswer, status = 200, cookies: string[] = []):
   return new Response(r.body, { status, headers: h });
 }
 /** The asking app's origin when it is on the list and this really is the suite's own address, else "". */
-function appOf(req: Request): string {
+export function appOf(req: Request): string {
   const o = req.headers.get("origin") ?? ""; if (!Object.hasOwn(APPS, o)) return "";
   try { const u = new URL(req.url); if (u.protocol !== "https:" || u.host !== HOST) return ""; } catch { return ""; }
   const site = req.headers.get("sec-fetch-site"); return site && site !== "same-site" && site !== "same-origin" ? "" : o;
 }
 const words = (s: unknown) => String(s ?? "").split(/\s+/).filter(Boolean);
 /** Enough for this app, and nothing that was never asked for. (Google may answer with the whole sign-in instead of the app's part.) */
-const enough = (scope: unknown, app: string) => { const got = words(scope); return got.every((x) => HARMLESS.has(x) && !(app === NARROW && /auth\/(drive|drive\.appdata|calendar)$/.test(x))) && APPS[app].every((x) => got.includes(x) || (x === EMAIL && got.includes("email"))); };
-const whyOf = (j: any) => (typeof j?.error === "string" ? j.error.replace(/[^\w.-]/g, "").slice(0, 60) : "");
+export const enough = (scope: unknown, app: string) => { const got = words(scope); return got.every((x) => HARMLESS.has(x) && !(app === NARROW && /auth\/(drive|drive\.appdata|calendar)$/.test(x))) && APPS[app].every((x) => got.includes(x) || (x === EMAIL && got.includes("email"))); };
+export const whyOf = (j: any) => (typeof j?.error === "string" ? j.error.replace(/[^\w.-]/g, "").slice(0, 60) : "");
 /** Whose account: from the id_token that came straight from Google over TLS in this very answer (so its signature needs no check). */
 function whose(idToken: unknown, env: GoogleEnv): { sub: string; email: string } | null {
   try { const j = JSON.parse(dec.decode(unb64u(String(idToken).split(".")[1]))); return j.aud === clientId(env) && typeof j.sub === "string" && j.sub ? { sub: j.sub, email: typeof j.email === "string" ? j.email : "" } : null; } catch { return null; }
