@@ -99,6 +99,18 @@ const bossCounts = new Map<string, { at: number; n: number }>();
 function bossCount(name: string, now: number) { const c = bossCounts.get(name); if (c && Math.abs(now - c.at) < 60000) return c.n; const n = bossPool(name, "systems").length; bossCounts.set(name, { at: now, n }); return n; }
 // Today's numbers survive leaving the screen (a study session, another tab): coming back with nothing changed costs nothing.
 let lastDerived: { key: string; d: ReturnType<typeof derive> } | null = null;
+/** 2.17: Today's last numbers, for the start screen (ui/App.tsx). Numbers only: nothing of a card is kept here. */
+export interface TodayLast { at: number; ready: number; review: number; learning: number; fresh: number; done: number }
+const TODAY_LAST = "yuzu-today-last";
+export function saveTodayLast(v: TodayLast): void { try { localStorage.setItem(TODAY_LAST, JSON.stringify(v)); } catch { /* no storage: the start screen shows the bar alone */ } }
+export function loadTodayLast(now = Date.now()): TodayLast | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(TODAY_LAST) ?? "null"); if (!v || typeof v !== "object") return null;
+    const n = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x) && x >= 0 && x < 1e7;
+    if (typeof v.at !== "number" || now - v.at < 0 || now - v.at > 7 * 86400e3) return null; // older than a week says nothing about today
+    return n(v.ready) && n(v.review) && n(v.learning) && n(v.fresh) && n(v.done) ? { at: v.at, ready: v.ready, review: v.review, learning: v.learning, fresh: v.fresh, done: v.done } : null;
+  } catch { return null; }
+}
 function derived(key: string) { if (lastDerived?.key !== key) lastDerived = { key, d: derive() }; return lastDerived.d; }
 /** 2.16: with a large library the count takes a moment (one pass over every card). Today then shows the numbers it last had at
  *  once and counts again right after; `done` redraws with the new ones. A small library is counted on the spot, as before. */
@@ -153,6 +165,8 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
   // the headline counts what the session holds, so its parts add up to the number in the ring
   const parts = { review: 0, learning: 0, fresh: 0 }; for (const c of queue) { if (c.state === "new") parts.fresh++; else if (c.state === "review") parts.review++; else parts.learning++; }
   const held = Math.max(0, reviewNow + learnNow - parts.review - parts.learning); // due now (reviews + learning steps) but not in the session
+  // 2.17: these few numbers are kept on the device, so the next start can show them while a large library is still being read
+  useEffect(() => { saveTodayLast({ at: Date.now(), ready: queue.length, review: parts.review, learning: parts.learning, fresh: parts.fresh, done: stats.today }); }, [queue.length, parts.review, parts.learning, parts.fresh, stats.today]);
   const [q, setQ] = useState("");
   const [sheet, setSheet] = useState<{ title: string; sub?: string; items: SheetItem[] } | null>(null);
   const [loop, setLoop] = useState<LoopReview | null>(null); const [recap, setRecap] = useState(false); const [capture, setCapture] = useState(false); const [work, setWork] = useState(false); const [quick, setQuick] = useState(false);

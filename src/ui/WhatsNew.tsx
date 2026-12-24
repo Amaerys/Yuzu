@@ -9,6 +9,12 @@ export function whatsNewDue(hasCards: boolean): boolean {
 export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, __VERSION__); } catch { /* fine */ } };
 
 const NOTES: Record<string, [string, string][]> = {
+  "2.17": [
+    ["The word help in Read teaches", "Press a word in a text: under its meaning Yuzu now says why it has this form here. For a verb who it goes with and the tense, for a noun its article, plural and the case in this sentence with the reason, for an adjective its ending. A verb that splits is shown whole from either part. Where Yuzu cannot be sure it says nothing."],
+    ["What the sentence means", "The sentence's translation is the first button. Words that only mean something together (es gibt, zum Beispiel, Das Licht ist an) get their own line, and a real trap gets a warning. More holds the verb's table, one more sentence with the word, and the other buttons."],
+    ["Looked up twice", "A word you press in a second sentence is offered as a card; nothing is made without your press. Long nouns are taken apart where that is certain. The panel closes when you scroll past its sentence."],
+    ["While the library loads", "The start screen shows the numbers Today had when you last looked."],
+  ],
   "2.16": [
     ["Quicker with a large library", "A tab you have opened stays ready, so going back to it no longer builds the screen and counts every card again. Today shows the numbers it last had at once and counts again right after. A tab you press is marked straight away."],
     ["A calmer Today", "The tip about overfilled cards is gone from Today: it counted the long answers of imported decks. The Library's Overfilled filter still lists them."],

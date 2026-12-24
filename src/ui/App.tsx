@@ -8,7 +8,7 @@ import { useStudyGate, studyLookWanted } from "./SyncGate";
 import { keepWaiting, parseOutboxHash, waitingCard, type OutboxCard } from "../lib/outbox";
 import { loadPlace, savePlace, keepScroll, restoreScroll, scrollBusy, clearPlace } from "./place";
 import { store, type View } from "../lib/store";
-import { Today } from "./Today";
+import { Today, loadTodayLast } from "./Today";
 import { Study, loadSession, clearSavedSession, type StudyScope } from "./Study";
 import { IconToday, IconLibrary, IconProgress, IconSettings, YuzuMark } from "./icons";
 import { Boss } from "./Boss";
@@ -249,12 +249,14 @@ function AppInner() {
   // 2.16: the tab that was pressed is marked in the bar at once; its screen follows (a first visit builds it, which can take a moment)
   const [wish, setWish] = useState<Tab | null>(null); useEffect(() => { setWish(null); }, [tab]);
   const pressTab = (k: Tab) => { if (k === tab) { setTab(k); return; } setWish(k); startTransition(() => setTab(k)); };
+  // 2.17: while a large library is being read, the start screen shows the numbers Today last had (kept on this device)
+  const [lastToday] = useState(() => loadTodayLast());
   const [slow, setSlow] = useState(false);
   useEffect(() => { const t = setTimeout(() => setSlow(true), 8000); return () => clearTimeout(t); }, []);
   if (store.tabBusy || store.movedAway) return <div className="screen" style={{ display: "flex", flexDirection: "column", gap: 14, alignItems: "center", justifyContent: "center", minHeight: "80dvh", textAlign: "center" }}><YuzuMark size={56} /><h1 style={{ margin: 0 }}>Open in another tab</h1><p className="muted" style={{ maxWidth: 340, margin: 0 }}>Yuzu is already open in another tab or window on this device. One copy at a time keeps your reviews and edits from overwriting each other.</p><button className="btn primary" disabled={store.movedAway} onClick={() => store.useHere()}>Use Yuzu here</button></div>;
   if (store.loadError) return <Recovery error={store.loadError} />;
   if (!store.loaded) {
-    return <div className="screen" style={{ display: "flex", flexDirection: "column", gap: 16, alignItems: "center", justifyContent: "center", minHeight: "80dvh" }}><YuzuMark size={64} /><div className="px muted" style={{ fontSize: 10, lineHeight: "10px" }}>loading…{store.loadProgress > 0 && ` ${Math.round(store.loadProgress * 100)}%`}</div>{store.loadProgress > 0 && <div className="load-bar" role="progressbar" aria-label="Loading your cards" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(store.loadProgress * 100)}><i style={{ width: `${Math.round(store.loadProgress * 100)}%` }} /></div>}{slow && <div className="small muted" style={{ textAlign: "center" }}>Still loading… a large collection can take a few seconds.<br /><button className="btn" style={{ marginTop: 10 }} onClick={repairApp}>Repair app</button></div>}</div>;
+    return <div className="screen" style={{ display: "flex", flexDirection: "column", gap: 16, alignItems: "center", justifyContent: "center", minHeight: "80dvh" }}><YuzuMark size={64} /><div className="px muted" style={{ fontSize: 10, lineHeight: "10px" }}>loading…{store.loadProgress > 0 && ` ${Math.round(store.loadProgress * 100)}%`}</div>{store.loadProgress > 0 && <div className="load-bar" role="progressbar" aria-label="Loading your cards" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(store.loadProgress * 100)}><i style={{ width: `${Math.round(store.loadProgress * 100)}%` }} /></div>}{lastToday && <div className="small muted" data-testid="start-last" style={{ textAlign: "center", lineHeight: 1.5 }}><b style={{ fontSize: 22, color: "var(--ink, inherit)" }}>{lastToday.ready.toLocaleString()}</b> ready when you last looked<br />{lastToday.review.toLocaleString()} due · {lastToday.learning.toLocaleString()} learning · {lastToday.fresh.toLocaleString()} new · {lastToday.done.toLocaleString()} done that day</div>}{slow && <div className="small muted" style={{ textAlign: "center" }}>Still loading… a large collection can take a few seconds.<br /><button className="btn" style={{ marginTop: 10 }} onClick={repairApp}>Repair app</button></div>}</div>;
   }
   // 2.16: which tabs stay built. A session or a boss fight takes the whole page, as before, so nothing is kept across one.
   // A tab left with a sheet or a dialog open is not kept either: its sheet must not stay on the page behind the next tab.

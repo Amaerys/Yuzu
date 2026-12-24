@@ -13,8 +13,10 @@ import { saveFile } from "../ui/solo";
 import { useBack } from "../ui/useBack";
 import { wordAt } from "../ui/Word";
 import { addMarkFor, hashId, loadLocal, removeMarkFor, saveLocal, type Mark, type Prefs } from "./books";
-import { dictionaryEntry, warmDictionary } from "./dictionary";
+import { dictionaryEntry, exampleFor, exampleKey, warmDictionary } from "./dictionary";
+import { compoundOf, whyForm, type Part, type Why } from "./grammar";
 import { meanings, type Meaning } from "./meaning";
+import { phraseAt, trapFor, type Phrase } from "./phrases";
 import { screenStep, turnTarget, type Turn } from "./paging";
 import { today, useReadingTime } from "./readtime";
 import { flat, placeOf, spotOf, words as wordCount, wordsIn, type Chapter, type Para, type Quiz, type RText, type Sent } from "./rtext";
@@ -87,11 +89,12 @@ export default function TextView({ text, start, syncTick = 0, onClose, onStudy }
     if (d > 0 && at >= n - 1) { stopListening(); finish(); return; } if (d < 0 && at <= 0) { if (ch > 0) goTo(ch - 1, text.chapters[ch - 1].count - 1); return; }
     const i = at + d; setAt(i); if (prefs.voice && playingRef.current === null) void say(i);
   };
-  const raf = useRef(0); const lastY = useRef(0);
+  const raf = useRef(0); const lastY = useRef(0); const pickedAt = useRef(0); const byTap = useRef(false); const wideNow = useRef(false); wideNow.current = wide && !line;
   const onScroll = () => {
     const sc = scroller.current; if (!sc || line) return; const y = sc.scrollTop; if (Math.abs(y - lastY.current) > 24) { if (Date.now() > quiet.current) setBar(y < lastY.current || y < 60); lastY.current = y; }
     cancelAnimationFrame(raf.current); raf.current = requestAnimationFrame(() => {
       const atEnd = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 12; const tail = sc.querySelector<HTMLElement>(".rt-end"); if (atEnd || (tail && tail.getBoundingClientRect().top < sc.getBoundingClientRect().bottom - 60)) finish();
+      if (pick && !wideNow.current && Date.now() - pickedAt.current > 900) { const el = sc.querySelector<HTMLElement>(`[data-i="${pick.at}"]`); const box = sc.getBoundingClientRect(); const sheet = document.querySelector<HTMLElement>(".rt-sheet"); const floor = sheet ? Math.min(box.bottom, sheet.getBoundingClientRect().top) : box.bottom; if (el) { const r = el.getBoundingClientRect(); if (r.bottom < box.top + 4 || r.top > floor - 4) setPick(null); } }
       if (Date.now() < quiet.current) return; const i = firstSeen(); if (i >= 0) setAt(i);
     });
   };
@@ -109,14 +112,29 @@ export default function TextView({ text, start, syncTick = 0, onClose, onStudy }
   const [dictV, setDictV] = useState(0); useEffect(() => { let live = true; void warmDictionary().then(() => { if (live) setDictV((v) => v + 1); }); return () => { live = false; }; }, []);
   const near = text.root ?? "German"; const picked = pick ? list[pick.at] : null; const pickedWord = picked && pick ? wordsIn(picked.de)[pick.w] ?? "" : "";
   const means = useMemo<Meaning[]>(() => { if (!picked || !pickedWord) return []; try { return meanings(text, ch, pickedWord, picked.de, { cards: (w) => (cardsReady && store.genders() !== null ? store.meaningOf(w, near) : []), dictionary: dictionaryEntry }); } catch { return []; } }, [text, ch, picked, pickedWord, dictV, cardsReady]);
-  useEffect(() => { if (picked && pickedWord && means.length && !looked.current.has(means[0].word)) { looked.current.set(means[0].word, { word: pickedWord, meaning: means[0].meaning, s: picked }); setLookedN(looked.current.size); } }, [means]);
-  const choose = (i: number, w: number) => { alive.current = Date.now(); const count = wordsIn(list[i]?.de ?? "").length; if (!count) return; setPick({ at: i, w: Math.max(0, Math.min(count - 1, w)) }); if (!line && i !== at) setAt(i); if (prefs.tapEn) setOpen((o) => new Set(o).add(i)); requestAnimationFrame(() => { if (!line) bringUp(i); }); };
+  // 2.17: the panel teaches the word: why it has this form here, a fixed phrase it is part of, a trap, one more sentence with it
+  const teach = useMemo(() => {
+    const none = { why: null as Why | null, phrase: null as Phrase | null, trap: null as string | null, example: null as [string, string] | null, parts: null as Part[] | null, whole: null as Meaning | null, key: "" };
+    if (!picked || !pick || !pickedWord) return none; const m = means[0]?.from === "parts" ? undefined : means[0];
+    try {
+      const src = { cards: (w: string) => (cardsReady && store.genders() !== null ? store.meaningOf(w, near) : []), dictionary: dictionaryEntry };
+      const look = (w: string) => { const x = meanings(text, ch, w, picked.de, src)[0]; return x && x.from !== "parts" ? { head: x.word, meaning: x.meaning } : null; };
+      const why = m ? whyForm(picked.de, pick.w, m.word, m.meaning, look, text.level) : null; const wholeE = why?.whole ? look(why.whole) : null; const head = why?.whole ?? m?.word ?? "";
+      return { why, phrase: phraseAt(picked.de, pick.w), trap: trapFor(head || pickedWord, pickedWord), example: head ? exampleFor(exampleKey(head), picked.de) : null, parts: m ? compoundOf(m.word, look) : null, whole: wholeE && why?.whole ? { word: wholeE.head, meaning: wholeE.meaning, from: "dictionary" as const } : null, key: head ? exampleKey(head) : "" };
+    } catch { return none; }
+  }, [means, picked, pick, pickedWord, dictV]);
+  // a word looked up a second time is offered as a card; a word that has a card steps back (kept on this device, numbers only)
+  const [looks, setLooks] = useState<Record<string, number>>(loadLooks); const lookedNow = useRef(new Set<string>());
+  const known = !!teach.key && (looks[teach.key] === -1 || means[0]?.from === "cards"); const again = !known && (looks[teach.key] ?? 0) >= 2;
+  useEffect(() => { if (!picked || !teach.key || known || !byTap.current || teach.why?.kind === "det" || teach.why?.kind === "pron" || SMALL_WORDS.has(teach.key)) return; /* (walking through a text with the keys is not looking a word up) */ const once = teach.key + "\u0001" + picked.de; if (lookedNow.current.has(once)) return; lookedNow.current.add(once); setLooks((l) => { const n = { ...l, [teach.key]: Math.min(99, (l[teach.key] ?? 0) + 1) }; saveLooks(n); return n; }); }, [teach.key, picked]);
+  useEffect(() => { if (picked && pickedWord && means.length && !known && !looked.current.has(means[0].word)) { looked.current.set(means[0].word, { word: pickedWord, meaning: means[0].meaning, s: picked }); setLookedN(looked.current.size); } }, [means]);
+  const choose = (i: number, w: number, tap = false) => { alive.current = Date.now(); pickedAt.current = Date.now(); byTap.current = tap; const count = wordsIn(list[i]?.de ?? "").length; if (!count) return; setPick({ at: i, w: Math.max(0, Math.min(count - 1, w)) }); if (!line && i !== at) setAt(i); if (prefs.tapEn) setOpen((o) => new Set(o).add(i)); requestAnimationFrame(() => { if (!line) bringUp(i); }); };
   const stepWord = (d: 1 | -1) => { if (!pick) { const i = line ? at : Math.max(0, firstSeen()); choose(i, d > 0 ? 0 : 999); return; } const c = wordsIn(list[pick.at].de).length; const w = pick.w + d; if (w >= 0 && w < c) choose(pick.at, w); else if (!line && list[pick.at + d]) choose(pick.at + d, d > 0 ? 0 : 999); };
   const english = (i: number) => { alive.current = Date.now(); setOpen((o) => { const s = new Set(o); if (s.has(i)) s.delete(i); else s.add(i); return s; }); };
   const onClick = (e: React.MouseEvent) => {
     const t = e.target as HTMLElement; if (t.closest("button, a, summary, input, .rt-panelbox, .rt-end")) return; if ((window.getSelection()?.toString() ?? "").trim()) return;
-    const s = t.closest<HTMLElement>("[data-i]"); if (s) { const i = +s.dataset.i!; const own = t.closest<HTMLElement>("[data-w]"); if (own) { const w = +own.dataset.w!; if (pick && pick.at === i && pick.w === w) setPick(null); else choose(i, w); return; }
-      const hit = wordAt(document, e.clientX, e.clientY); if (hit) { const upTo = (s.textContent ?? "").slice(0, offsetIn(s, hit.range)); choose(i, (upTo.match(WORD) ?? []).length); return; } }
+    const s = t.closest<HTMLElement>("[data-i]"); if (s) { const i = +s.dataset.i!; const own = t.closest<HTMLElement>("[data-w]"); if (own) { const w = +own.dataset.w!; if (pick && pick.at === i && pick.w === w) setPick(null); else choose(i, w, true); return; }
+      const hit = wordAt(document, e.clientX, e.clientY); if (hit) { const upTo = (s.textContent ?? "").slice(0, offsetIn(s, hit.range)); choose(i, (upTo.match(WORD) ?? []).length, true); return; } }
     if (pick) { setPick(null); return; }
     if (line) { const r = root.current!.getBoundingClientRect(); move((e.clientX - r.left) / r.width < 0.25 ? -1 : 1); return; } setBar((b) => !b);
   };
@@ -135,11 +153,11 @@ export default function TextView({ text, start, syncTick = 0, onClose, onStudy }
 
   // ---- cards and highlights ------------------------------------------------------------------------------------------------------
   const deckName = `Reading::${text.title.replace(/::/g, " ")}`;
-  const cardOf = (w: string, meaning: string, s: Sent) => { const hint = meaning.split(/[;(]/)[0].trim().replace(/[{}:]/g, "").slice(0, 40); const at0 = s.de.search(new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "u")); if (at0 < 0) return null; const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-    return { id: hashId(s.de + "\u0001" + w), type: "cloze" as const, text: `${esc(s.de.slice(0, at0))}{{c1::${esc(w)}${hint ? "::" + esc(hint) : ""}}}${esc(s.de.slice(at0 + w.length))}`, extra: `${s.en ? `<span class="en" lang="en">${esc(s.en)}</span><br>` : ""}<small>${esc(text.title)}${text.chapters.length > 1 ? " · " + esc(chapter.title) : ""}</small>`, source: `${text.title} · ${chapter.title}` }; };
-  const makeCards = async (items: { word: string; meaning: string; s: Sent }[]) => {
-    const cards = items.map((x) => cardOf(x.word, x.meaning, x.s)).filter((c) => !!c); if (!cards.length) { snackbar("No card could be made from that"); return; }
-    try { const msg = await store.importPack({ yuzu_pack: 1, id: "reader-" + text.id, name: `From reading · ${text.title}`, category: deckName, lang: text.lang, cards }); snackbar(/added|updated/i.test(msg) ? `${cards.length === 1 ? `Card made: “${items[0].word}”` : cards.length + " cards made"}. Study them from the Read tab.` : /nothing/i.test(msg) ? "You already have this card" : msg); } catch (e) { snackbar(`No card was made: ${(e as Error).message}`); }
+  const cardOf = (w: string, meaning: string, s: Sent, info?: { base?: string; form?: string[]; example?: [string, string] | null }) => { const hint = meaning.split(/[;(]/)[0].trim().replace(/[{}:]/g, "").slice(0, 40); const at0 = s.de.search(new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "u")); if (at0 < 0) return null; const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    return { id: hashId(s.de + "\u0001" + w), type: "cloze" as const, text: `${esc(s.de.slice(0, at0))}{{c1::${esc(w)}${hint ? "::" + esc(hint) : ""}}}${esc(s.de.slice(at0 + w.length))}`, extra: `${info?.base ? `<b lang="de">${esc(info.base)}</b>${meaning ? " · " + esc(meaning.slice(0, 120)) : ""}<br>` : ""}${(info?.form ?? []).map((l) => `<small>${esc(l.replace(/[«»]/g, ""))}</small><br>`).join("")}${info?.example ? `<span lang="de">${esc(info.example[0])}</span> <small lang="en">${esc(info.example[1])}</small><br>` : ""}${s.en ? `<span class="en" lang="en">${esc(s.en)}</span><br>` : ""}<small>${esc(text.title)}${text.chapters.length > 1 ? " · " + esc(chapter.title) : ""}</small>`, source: `${text.title} · ${chapter.title}` }; };
+  const makeCards = async (items: { word: string; meaning: string; s: Sent; info?: Parameters<typeof cardOf>[3]; key?: string }[]) => {
+    const cards = items.map((x) => cardOf(x.word, x.meaning, x.s, x.info)).filter((c) => !!c); if (!cards.length) { snackbar("No card could be made from that"); return; }
+    try { const msg = await store.importPack({ yuzu_pack: 1, id: "reader-" + text.id, name: `From reading · ${text.title}`, category: deckName, lang: text.lang, cards }); snackbar(/added|updated/i.test(msg) ? `${cards.length === 1 ? `Card made: “${items[0].word}”` : cards.length + " cards made"}. Study them from the Read tab.` : /nothing/i.test(msg) ? "You already have this card" : msg); if (/added|updated|nothing/i.test(msg)) { const keys = items.map((x) => x.key).filter((k): k is string => !!k); if (keys.length) setLooks((l) => { const n = { ...l }; for (const k of keys) n[k] = -1; saveLooks(n); return n; }); } } catch (e) { snackbar(`No card was made: ${(e as Error).message}`); }
   };
   const isMarked = (s: Sent) => marks.some((m) => m.sec === ch && m.text === s.de);
   const mark = (s: Sent) => { const old = marks.find((m) => m.sec === ch && m.text === s.de); setMarks(old ? removeMarkFor(text.id, old.id) : addMarkFor(text.id, { id: hashId(s.de + Date.now()), sec: ch, text: s.de.slice(0, 600), at: Date.now() })); };
@@ -184,7 +202,7 @@ export default function TextView({ text, start, syncTick = 0, onClose, onStudy }
   const paper = PAPER[prefs.paper]; const style = { "--rd-size": prefs.size + "px", "--rd-lead": String(prefs.lead), "--rd-width": prefs.width + "px", "--rd-font": FONT[prefs.font], ...(prefs.bg || paper ? { "--rd-bg": prefs.bg ?? paper![0] } : {}), ...(prefs.fg || paper ? { "--rd-fg": prefs.fg ?? paper![1] } : {}) } as React.CSSProperties;
   const pct = placeOf(text, { ch, at: Math.min(at, n - 1) }).pct; const hasEn = chapter.paras.some((p) => p.en || p.s.some((s) => s.en)); const places = useMemo(() => loadLocal().places, [doneV, panel, ch]); const minutes = Math.max(1, Math.round(wordCount(chapter) / 90));
   const wordBox = pick && picked ? <WordBox key={pick.at + ":" + pick.w} word={pickedWord} means={means} looking={!cardsReady} s={picked} en={open.has(pick.at)} marked={isMarked(picked)} lang={text.lang}
-    onEn={() => english(pick.at)} onSay={() => void say(pick.at)} onCard={() => void makeCards([{ word: pickedWord, meaning: means[0]?.meaning ?? "", s: picked }])} onMark={() => mark(picked)} onStep={stepWord} onClose={() => setPick(null)} paraEn={paraEnglish(chapter, pick.at)} onListen={() => void listen(pick.at)} /> : null;
+    onEn={() => english(pick.at)} onSay={() => void say(pick.at)} onCard={() => void makeCards([{ word: pickedWord, meaning: (teach.whole ?? means[0])?.meaning ?? "", s: picked, key: teach.key, info: { base: teach.why?.whole ?? teach.why?.base ?? means[0]?.word, form: teach.why?.lines, example: teach.example } }])} teach={teach} again={again} known={known} onMark={() => mark(picked)} onStep={stepWord} onClose={() => setPick(null)} paraEn={paraEnglish(chapter, pick.at)} onListen={() => void listen(pick.at)} /> : null;
   const end = <EndBox key={ch} chapter={chapter} last={ch + 1 >= text.chapters.length} next={text.chapters[ch + 1]?.title} looked={[...looked.current.values()]} onCards={() => void makeCards([...looked.current.values()])} onNext={() => { finish(); nextChapter(); }} onDone={finish} onStudy={onStudy} about={text.about} n={lookedN} />;
   return (
     <div ref={root} className={"rd-view rt-view v-" + prefs.view + (bar || line ? " rd-bar-on" : "") + (wordBox ? " has-word" : "") + (wide ? " wide" : "")} style={style}>
@@ -254,13 +272,32 @@ const Paragraph = memo(function Paragraph({ p, from, both, open, at, w, playing,
     {both ? <p className="rt-en" lang="en">{p.en ?? p.s.map((s) => s.en).filter(Boolean).join(" ")}</p> : paraEn ? <p className="rt-en" lang="en">{p.en}</p> : null}</div>;
 });
 
-function WordBox({ word, means, looking, s, en, paraEn, marked, lang, onEn, onSay, onCard, onMark, onStep, onClose, onListen }: { word: string; means: Meaning[]; looking: boolean; s: Sent; en: boolean; paraEn?: string; marked: boolean; lang: string; onEn: () => void; onSay: () => void; onCard: () => void; onMark: () => void; onStep: (d: 1 | -1) => void; onClose: () => void; onListen: () => void }) {
-  const m = means[0]; const plain = (m?.word ?? word).replace(/\([^)]*\)|,.*$/g, "").replace(/^(der|die|das|sich)\s+/i, "").trim() || word; const english = s.en ?? paraEn;
+const LOOKS = "yuzu-read-looks"; const SMALL_WORDS = new Set(["der", "die", "das", "ein", "eine", "und", "oder", "aber", "nicht", "ich", "du", "er", "sie", "es", "wir", "ihr", "in", "an", "auf", "zu", "mit", "von", "für", "ist", "sein", "haben", "ja", "nein"]);
+function loadLooks(): Record<string, number> { try { const v = JSON.parse(localStorage.getItem(LOOKS) ?? "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch { return {}; } }
+function saveLooks(l: Record<string, number>) { try { let keys = Object.keys(l); if (keys.length > 3000) { for (const k of keys) if (l[k] === 1) delete l[k]; keys = Object.keys(l); } localStorage.setItem(LOOKS, JSON.stringify(l)); } catch { /* full or private: the offer is simply not made */ } }
+/** «Haus» in a line of the word help → the German word set apart. */
+const G = (s: string, lang: string) => s.split(/«([^»]*)»/).map((x, i) => (i % 2 ? <b key={i} lang={lang}>{x}</b> : x));
+type Teach = { why: Why | null; phrase: Phrase | null; trap: string | null; example: [string, string] | null; parts: Part[] | null; whole: Meaning | null };
+function WordBox({ word, means, looking, s, en, paraEn, marked, lang, teach, again, known, onEn, onSay, onCard, onMark, onStep, onClose, onListen }: { word: string; means: Meaning[]; looking: boolean; s: Sent; en: boolean; paraEn?: string; marked: boolean; lang: string; teach: Teach; again: boolean; known: boolean; onEn: () => void; onSay: () => void; onCard: () => void; onMark: () => void; onStep: (d: 1 | -1) => void; onClose: () => void; onListen: () => void }) {
+  const [more, setMore] = useState(false); const { why, phrase, trap, example, parts, whole } = teach; const shown = whole ? [whole] : means;
+  const m = shown[0]; const plain = (m?.word ?? word).replace(/\([^)]*\)|,.*$/g, "").replace(/^(der|die|das|sich)\s+/i, "").trim() || word; const english = s.en ?? paraEn;
   return (<div className="rt-word" role="region" aria-live="polite" aria-label={word}>
     <div className="rt-word-top"><button className="rd-ib" onClick={() => onStep(-1)} aria-label="Word before">‹</button><b lang={lang}>{m && m.from !== "parts" ? m.word : word}</b><button className="rd-ib" onClick={() => void speak(word, lang)} aria-label={`Hear ${word}`}><Art k="play" size={18} /></button><button className="rd-ib" onClick={() => onStep(1)} aria-label="Next word">›</button><button className="rd-ib" onClick={onClose} aria-label="Close">✕</button></div>
-    {m?.parts ? <p className="rt-mean">{m.parts.map((p, i) => <span key={i}>{i ? " + " : ""}<b lang={lang}>{p.word}</b> {p.meaning.split(/[;(]/)[0].trim()}</span>)}</p> : means.length ? means.map((x, i) => <p key={i} className="rt-mean">{means.length > 1 && <b lang={lang}>{x.word}: </b>}{x.meaning}{x.from === "cards" && i === 0 && <span className="small muted"> · from your cards</span>}</p>) : looking ? <p className="rt-mean muted">Looking in your cards…</p> : /^\d/.test(plain) ? <p className="rt-mean muted">A number. Press the play button to hear it.</p> : <p className="rt-mean muted">Not in your word lists. <a href={`https://de.wiktionary.org/wiki/${encodeURIComponent(plain)}`} target="_blank" rel="noopener noreferrer">Look it up online</a></p>}
+    {phrase && <p className="rt-phrase" data-testid="rt-phrase"><b lang={lang}>{phrase.de}</b> = {phrase.en}{phrase.note ? <span className="small muted"> · {G(phrase.note, lang)}</span> : null}</p>}
+    {m?.parts ? <p className="rt-mean">{m.parts.map((p, i) => <span key={i}>{i ? " + " : ""}<b lang={lang}>{p.word}</b> {p.meaning.split(/[;(]/)[0].trim()}</span>)}</p> : shown.length ? shown.map((x, i) => <p key={i} className="rt-mean">{shown.length > 1 && <b lang={lang}>{x.word}: </b>}{x.meaning}{x.from === "cards" && i === 0 && <span className="small muted"> · from your cards</span>}</p>) : looking ? <p className="rt-mean muted">Looking in your cards…</p> : /^\d/.test(plain) ? <p className="rt-mean muted">A number. Press the play button to hear it.</p> : <p className="rt-mean muted">Not in your word lists. <a href={`https://de.wiktionary.org/wiki/${encodeURIComponent(plain)}`} target="_blank" rel="noopener noreferrer">Look it up online</a></p>}
+    {why && why.lines.map((l, i) => <p key={i} className={"rt-why" + (i === 0 && why.gender ? " yz-g-" + why.gender : "")} data-testid="rt-why">{G(l, lang)}</p>)}
+    {!m?.parts && parts && <p className="rt-why" data-testid="rt-parts">Built from {parts.map((p, i) => <span key={i}>{i ? " + " : ""}<b lang={lang}>{p.word}</b> ({p.meaning})</span>)}</p>}
+    {trap && <p className="rt-trap" data-testid="rt-trap"><b>Watch out.</b> {G(trap, lang)}</p>}
+    {example && !more && <p className="rt-ex" data-testid="rt-ex"><span className="muted">Also: </span><span lang={lang}>{example[0]}</span></p>}
+    {again && <p className="rt-again" data-testid="rt-again">You have looked this word up before. A card would keep it.</p>}
+    {known && <p className="rt-again muted" data-testid="rt-known">This word is in your cards.</p>}
     {en && english && <p className="rt-word-en" lang="en">{english}</p>}
-    <div className="rt-acts">{english && <button className={"btn" + (en ? " on" : "")} aria-pressed={en} onClick={onEn}>{en ? "Hide English" : "Sentence in English"}</button>}<button className="btn" onClick={onSay}>Hear sentence</button><button className="btn" onClick={onCard}>Make card</button><button className={"btn" + (marked ? " on" : "")} aria-pressed={marked} onClick={onMark}>{marked ? "Highlighted" : "Highlight"}</button><button className="btn" onClick={onListen}>Listen from here</button></div>
+    {more && <div className="rt-more" data-testid="rt-more">
+      {why?.more.map(([k, v]) => <p key={k}><span className="small muted">{k}</span><br /><span lang={lang}>{v}</span></p>)}
+      {example && <p><span className="small muted">Also used like this</span><br /><span lang={lang}>{example[0]}</span><br /><span lang="en" className="muted">{example[1]}</span></p>}
+      <div className="rt-acts"><button className="btn" onClick={onSay}>Hear sentence</button><button className={"btn" + (marked ? " on" : "")} aria-pressed={marked} onClick={onMark}>{marked ? "Highlighted" : "Highlight"}</button><button className="btn" onClick={onListen}>Listen from here</button></div>
+    </div>}
+    <div className="rt-acts one">{english && <button className={"btn" + (en ? " on" : "")} aria-pressed={en} onClick={onEn}>{en ? "Hide the meaning" : "What the sentence means"}</button>}<button className={"btn" + (again ? " primary" : "")} onClick={onCard}>Make card</button><button className={"btn" + (more ? " on" : "")} aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Less" : "More"}</button></div>
   </div>);
 }
 

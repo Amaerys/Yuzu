@@ -112,18 +112,18 @@ function SceneGame({ scene: written, seed, done, clock, frontText, onDone }: Pan
 // ---------------------------------------------------------------- picture
 const SVG = "http://www.w3.org/2000/svg";
 /** The card's own picture: the largest drawing with a viewBox inside the card that holds this panel. */
-function pictureOf(panel: HTMLElement | null): SVGSVGElement | null {
+export function pictureOf(panel: HTMLElement | null): SVGSVGElement | null {
   const root = panel?.closest(".paper")?.querySelector<HTMLElement>(".card-host")?.shadowRoot; if (!root) return null; let best: SVGSVGElement | null = null, area = 0;
   for (const s of root.querySelectorAll<SVGSVGElement>("svg[viewBox]")) { const vb = s.viewBox.baseVal; const a = vb.width * vb.height; if (a > area && vb.width >= 100) { area = a; best = s; } }
   return best;
 }
-function ring(svg: SVGSVGElement, x: number, y: number, r: number, tone: "ask" | "right" | "wrong", label?: string) {
+export function ring(svg: SVGSVGElement, x: number, y: number, r: number, tone: "ask" | "right" | "wrong", label?: string) {
   let g = svg.querySelector<SVGGElement>("g[data-yz-spot]"); if (!g) { g = document.createElementNS(SVG, "g"); g.setAttribute("data-yz-spot", "1"); g.setAttribute("pointer-events", "none"); svg.append(g); }
   const col = tone === "right" ? "#4DB37E" : tone === "wrong" ? "#E0694A" : "#E8620C"; const c = document.createElementNS(SVG, "circle"); c.setAttribute("cx", String(x)); c.setAttribute("cy", String(y)); c.setAttribute("r", String(r)); c.setAttribute("fill", tone === "ask" ? "rgba(232,98,12,.18)" : "none"); c.setAttribute("stroke", col); c.setAttribute("stroke-width", "2.5"); c.setAttribute("data-tone", tone); g.append(c);
   if (tone === "ask") { const a = document.createElementNS(SVG, "animate"); a.setAttribute("attributeName", "stroke-opacity"); a.setAttribute("values", "1;.35;1"); a.setAttribute("dur", "1.2s"); a.setAttribute("repeatCount", "indefinite"); c.append(a); }
   if (label) { const vb = svg.viewBox.baseVal; const t = document.createElementNS(SVG, "text"); const below = y - r - 6 < vb.y + 12; t.setAttribute("x", String(Math.max(vb.x + 4, Math.min(vb.x + vb.width - 4, x)))); t.setAttribute("y", String(below ? y + r + 13 : y - r - 5)); t.setAttribute("text-anchor", x < vb.x + vb.width * 0.25 ? "start" : x > vb.x + vb.width * 0.75 ? "end" : "middle"); t.setAttribute("font-size", String(Math.max(9, vb.width / 28))); t.setAttribute("font-weight", "700"); t.setAttribute("fill", col); t.setAttribute("stroke", "#000"); t.setAttribute("stroke-width", "2.4"); t.setAttribute("paint-order", "stroke"); t.textContent = label; g.append(t); }
 }
-const clearRings = (svg: SVGSVGElement | null) => svg?.querySelector("g[data-yz-spot]")?.remove();
+export const clearRings = (svg: SVGSVGElement | null) => svg?.querySelector("g[data-yz-spot]")?.remove();
 function SpotGame({ spot, seed, done, mature, onDone }: PanelProps & { spot: Spot }) {
   const mode = spot.mode ?? (mature ? "name" : "tap"); const round = useMemo(() => roundOf(spot, seed, 4), [seed]);
   const [i, setI] = useState(0); const [misses, setMisses] = useState(0); const [state, setState] = useState<"ask" | "right" | "wrong">("ask"); const [log, setLog] = useState<string[]>([]); const [started, setStarted] = useState(false); const [noPic, setNoPic] = useState(false);

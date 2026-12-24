@@ -39,5 +39,7 @@ export async function keepLibrary(): Promise<{ have: number; all: number }> {
     return { have, all: all.length };
   } catch { return { have: 0, all: all.length }; }
 }
+/** 2.17: short example sentences by base form (dictionary.ts); empty when the library has none. */
+export async function loadExamples(): Promise<Record<string, [string, string][]>> { if (!(INDEX.files as Record<string, string>).examples) return {}; return (await fetchPack("examples")) as unknown as Record<string, [string, string][]>; }
 /** The word forms file (dictionary.ts); empty when the library has none. */
 export async function loadDictionary(): Promise<Record<string, string>> { if (!INDEX.files.words) return {}; return (await fetchPack("words")) as unknown as Record<string, string>; }

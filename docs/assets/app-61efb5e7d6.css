@@ -1936,6 +1936,24 @@ summary.set-found { outline-offset: -3px; }
 /* The level chips of the reading list in the Paper interface. */
 :root[data-ui="paper"] .rt-lv.l-A1 { color: #2e7a2a; } :root[data-ui="paper"] .rt-lv.l-A2 { color: #1f7568; } :root[data-ui="paper"] .rt-lv.l-B1 { color: #2463b8; } :root[data-ui="paper"] .rt-lv.l-B2 { color: #6a45b8; } :root[data-ui="paper"] .rt-lv.l-C1 { color: #b03a66; }
 
+/* ---- zz-v27b-read.css */
+/* 2.17: the word help in the Read tab teaches. One row of buttons, short lines, the rest behind "More". */
+.rt-why { font-size: 15px; line-height: 1.4; margin: 0 0 5px; } .rt-why b { font-weight: 600; } .rt-why.yz-g-m, .rt-why.yz-g-f, .rt-why.yz-g-n { color: inherit; font-weight: inherit; }
+.rt-why.yz-g-m b:first-child { color: #3d8be0; } .rt-why.yz-g-f b:first-child { color: #e0484f; } .rt-why.yz-g-n b:first-child { color: #2f9e62; }
+.rt-phrase, .rt-trap { margin: 2px 0 7px; padding: 6px 10px; border-left: 3px solid var(--accent); background: var(--ink-2); font-size: 15px; line-height: 1.4; }
+.rt-trap { border-left-color: #c98a1b; }
+.rt-ex { margin: 0 0 6px; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rt-again { margin: 0 0 6px; font-size: 14px; }
+.rt-more { margin: 2px 0 8px; padding-top: 6px; border-top: 1px solid var(--line, rgba(128, 128, 128, .3)); font-size: 15px; line-height: 1.45; } .rt-more p { margin: 0 0 8px; }
+.rt-acts.one { flex-wrap: nowrap; } .rt-acts.one .btn { flex: 0 1 auto; min-width: 0; padding: 9px 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rt-acts.one .btn:first-child { flex: 1 1 auto; }
+.rt-sheet { max-height: 46vh; }
+/* 2.17: while the library is read at the start, the numbers of the last look */
+[data-testid="start-last"] { margin-top: 10px; line-height: 1.5; }
+/* 2.17: matching game: one long word in a tile (Schaufensterkrankheit) pushed both columns past the card's edge on a phone */
+.mg-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .mg-col { min-width: 0; } .mg-col > button { min-width: 0; max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
+.mg-pair { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); } .mg-pair > * { min-width: 0; overflow-wrap: anywhere; }
+.tile.pair { white-space: normal; min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+
 /* ---- zz-v28-logo.css */
 /* The moving logo (src/lib/logoplay.js) and the way home: two buttons in the brand. Each is 44px high to press, and the bar stays as high as it was. */
 button[data-lp][data-lp][data-lp][data-lp] { all: unset; position: relative; display: inline-flex; align-items: center; flex: none; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }

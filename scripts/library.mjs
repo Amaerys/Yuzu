@@ -17,6 +17,7 @@ export function parseText(raw, name) {
 /** "die Tür, Türen" → "tur": the form a tapped word is looked up by (the same rule as normWord in src/lib/lexicon.ts); "" for a phrase. */
 const key = (w) => { const t = w.replace(/[(,;/].*$/s, "").trim().toLowerCase().replace(/^(der|die|das|ein|eine|sich) /, "").replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss").replace(/[^\p{L}\p{N}\s'-]/gu, "").trim(); return /\s/.test(t) ? "" : t; };
 const count = (paras) => paras.reduce((n, p) => n + p.reduce((k, s) => k + (s[0].match(/[\p{L}\p{N}][\p{L}\p{N}'’\-]*/gu) ?? []).length, 0), 0);
+const SPLIT_END = new Set(["ab", "an", "auf", "aus", "bei", "ein", "fest", "fort", "her", "hin", "los", "mit", "nach", "vor", "weg", "weiter", "zu", "zurück", "zusammen", "vorbei", "herein", "heraus", "hinein", "hinaus", "herunter", "hinunter", "herauf", "hinauf", "herum", "um", "durch", "unter", "über", "wieder", "fern", "teil", "statt", "kennen", "raus", "rein", "rauf", "runter"]);
 export function buildLibrary(root, outDir) {
   const dir = path.join(root, "texts"); const books = new Map();
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".txt")).sort()) {
@@ -29,6 +30,14 @@ export function buildLibrary(root, outDir) {
   // the word help: texts/words.tsv (form → base|meaning), then the single words of the texts' own lists that it does not have
   const tsv = path.join(dir, "words.tsv"); if (fs.existsSync(tsv)) { const help = {}; for (const [i, l] of fs.readFileSync(tsv, "utf8").split("\n").entries()) { if (!l) continue; const c = l.split("\t"); if (c.length !== 2 || c[1].split("|").length !== 2) throw new Error(`words.tsv line ${i + 1}: ${l}`); help[c[0]] = c[1]; }
     for (const b of books.values()) for (const { c } of b.chapters) for (const [w, m] of c.w) { const k = key(w); if (k && !Object.hasOwn(help, k)) help[k] = `${w}|${m}`; } packs.set("words", help); }
+  // 2.17: the word help's examples: for each base form up to two short sentences from the A0 to B1 texts with their English (src/reader/dictionary.ts)
+  const help = packs.get("words"); if (help) { const ex = {}; const fold = (w) => w.toLowerCase().replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss"); const rank = { A0: 0, A1: 1, A2: 2, B1: 3 };
+    for (const b of [...books.values()].filter((x) => rank[x.level] !== undefined).sort((p, q) => rank[p.level] - rank[q.level])) for (const { c } of b.chapters) for (const p of c.p) for (const [de, en] of p) {
+      const ws = de.match(/[\p{L}][\p{L}'’\-]*/gu) ?? []; if (!en || ws.length < 3 || ws.length > 10 || de.length > 70 || /[„“"»«]/.test(de) && !/^„[^„“]*“$/.test(de.trim())) continue;
+      for (const w of new Set(ws)) { const v = help[fold(w)]; if (!v) continue; const [head, mean] = v.split("|"); if (!head || / \/ |\balso\b/.test(head + " " + mean)) continue; const k = head.replace(/\([^)]*\)/g, " ").split(/[,;/]/)[0].trim().replace(/^(der|die|das|sich) /i, "").toLowerCase(); if (!k || /\s/.test(k)) continue;
+        if (/^to /.test(mean) && de.split(/[,.!?;:]| und | oder | aber /).some((cl) => SPLIT_END.has((cl.trim().split(/\s+/).pop() ?? "").toLowerCase()))) continue; // (a split verb is another verb: "geht auf")
+        const have = (ex[k] ??= []); if (have.length < 2 && !have.some((x) => x[2] === b.id)) have.push([de.trim().replace(/^„|“$/g, ""), en.trim().replace(/^["“]|["”]$/g, ""), b.id]); } }
+    for (const k of Object.keys(ex)) ex[k] = ex[k].map((x) => [x[0], x[1]]); packs.set("examples", ex); }
   fs.rmSync(outDir, { recursive: true, force: true }); fs.mkdirSync(outDir, { recursive: true }); const files = {}; let bytes = 0;
   for (const [name, body] of packs) { const s = JSON.stringify(body); const file = `${name}-${crypto.createHash("sha256").update(s).digest("hex").slice(0, 10)}.json`; fs.writeFileSync(path.join(outDir, file), s); files[name] = file; bytes += s.length; }
   for (const b of books.values()) index.push(JSON.parse(JSON.stringify({ id: b.id, title: b.title, en: b.en, level: b.level, kind: b.kind, author: b.author, year: b.year, adapted: b.adapted, by: b.by, source: b.source, pack: b.pack, intro: b.intro, words: b.chapters.reduce((n, c) => n + c.words, 0), parts: b.chapters.map((c) => [c.c.t, c.c.e, c.words]) })));
