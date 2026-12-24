@@ -137,7 +137,7 @@ function HuntDrill({ d, lang, done, onDone }: Inner<Hunt>) {
       <button type="button" className="btn primary block" onClick={checkFixes}>Check the fixes</button></div>}
     {show && <>{phase === "end" && <Score grade={gradeFrom(wrongTaps.length + missedFind + (fixRes?.filter((x) => !x).length ?? 0), Math.max(1, d.errors.length * 2))} />}
       {!d.errors.length && <p className="dr-why">There was no mistake in it.</p>}
-      {d.errors.map((e, k) => <p key={k} className="dr-why"><b>{e.at.split("#")[0]} → {e.fix.join(" / ")}</b>{fixRes && !fixRes[k] && fixes[k] ? <span className="small"> (you wrote “{fixes[k]}”)</span> : null}{e.why ? ". " + e.why : ""}</p>)}
+      {d.errors.map((e, k) => <p key={k} className="dr-why"><b>{e.at.split("#")[0]} → {e.fix[0] ?? ""}</b>{fixRes && !fixRes[k] && fixes[k] ? <span className="small"> (you wrote “{fixes[k]}”)</span> : null}{e.why ? ". " + e.why : ""}</p>)}
       {d.en && <p className="dr-en">{d.en}</p>}</>}
   </div>;
 }

@@ -91,6 +91,12 @@ function sayOne(root: ShadowRoot, b: HTMLElement, lang: string) {
   line?.classList.add("yz-reading"); b.classList.add("on");
   void speak(text, lang, slow).then(() => { if (sayNow === me) { line?.classList.remove("yz-reading"); b.classList.remove("on"); sayNow = null; } else if (sayNow?.b !== b) { line?.classList.remove("yz-reading"); b.classList.remove("on"); } });
 }
+/** 2.14.2: the back of a card cut into what is shown first and its closing source line (<div class=src>, written by Yuzu's own
+ *  card types as the last thing of the back). Only when an exercise follows the card; otherwise the back stays whole. */
+export function splitSource(back: string, exerciseFollows: boolean): [string, string] {
+  if (!exerciseFollows) return [back, ""]; const i = back.lastIndexOf("<div class=src>");
+  return i > 0 && /<\/div>\s*$/.test(back) ? [back.slice(0, i), back.slice(i)] : [back, ""];
+}
 export function CardView({ html, css, dark, side = "front", autoplay = false, quiet = false, deck, theme }: { html: string; css: string; dark: boolean; side?: "front" | "back"; autoplay?: boolean; /** a second piece of the same card (MCQ explanation): wires its buttons but never starts or stops sounds */ quiet?: boolean; /** the card's deck: its look (Deck options) decides the style */ deck?: string; /** a deck design's type and colours (German, Mephisto: ui/subjectart.ts) on top of the Yuzu style */ theme?: string | null }) {
   const ref = useRef<HTMLDivElement>(null);
   // The deck's look: its own (the note type's CSS plus the deck's shared CSS and fonts) or the Yuzu reading style on top.
@@ -1263,7 +1269,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
           <button className="btn" onClick={() => setTextShown(true)}>Show the text</button>
           <div className="small muted">Understand it by ear first. Tap the card to flip.</div></>}
         </div>}
-        {rendered && <Paper card={card} html={showAnswer || readOnce ? ((mcq || order || pairs) && rendered.mcqBack !== undefined ? rendered.mcqBack : rendered.back) : rendered.front} side={showAnswer || readOnce ? "back" : "front"} css={rendered.css} dark={dark}>
+        {rendered && <Paper card={card} html={showAnswer || readOnce ? ((mcq || order || pairs) && rendered.mcqBack !== undefined ? rendered.mcqBack : splitSource(rendered.back, !!(drillP || engine))[0]) : rendered.front} side={showAnswer || readOnce ? "back" : "front"} css={rendered.css} dark={dark}>
           {/* 2.2: nothing of the card underneath starts (a drill reading its sentence aloud) while the "Go on / Stop here" question is up */}
           {!stopAsk && <PanelGuard key={cardKey} onFail={() => { setEngOff(true); flash("This card's exercise couldn't load, so it shows as a plain card"); }}>
           <Suspense fallback={null}>
@@ -1287,6 +1293,8 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
             {showAnswer && picked !== null && choice && <p className="small muted" style={{ margin: "8px 0 0" }}>Your choice. <button className="link-btn" data-testid="choose-again" onClick={() => { setPicked(null); setShowAnswer(false); }}>Choose again</button></p>}
           </div>}
           {(mcq || order || pairs) && showAnswer && rendered.mcqTail && <CardView html={rendered.mcqTail} css={rendered.css} dark={dark} side="back" quiet deck={card.source} />}
+          {/* 2.14.2: on a card with an exercise, the source line stood between the card and the solved exercise under it. It comes last now. */}
+          {!(mcq || order || pairs) && (showAnswer || readOnce) && splitSource(rendered.back, !!(drillP || engine))[1] && <CardView html={splitSource(rendered.back, !!(drillP || engine))[1]} css={rendered.css} dark={dark} side="back" quiet deck={card.source} />}
           {typing && !showAnswer && <div style={{ marginTop: 12 }} onClick={(e) => e.stopPropagation()}><input className="typeans" aria-label={dictation ? "What you heard" : "Your answer"} autoFocus={typeof matchMedia === "function" && matchMedia("(pointer: fine)").matches} placeholder={dictation ? "Type what you hear, then Enter" : "Type the answer, then Enter"} value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="none" autoCorrect="off" /><CharKeys lang={lang} from="parent" /></div>}
           {!showAnswer && hint && hintText && <div className="hint-line" onClick={(e) => e.stopPropagation()}>{hintText}</div>}
           {showAnswer && (hookOpen || hookText) && (
