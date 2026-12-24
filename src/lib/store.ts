@@ -41,6 +41,7 @@ import { cleanCodex } from "./codex";
 import { splitParts, deckFileName } from "./deckexport";
 import { addError, buildPacket, loopWeek, packetFingerprint, parseReview, reviewRank, actionLabel, type LoopAction, type LoopError, type LoopReview } from "./claudeloop";
 import { htmlText } from "./htmltext";
+import { markedPart, guessedPart, secondLevel, type StoryPart } from "./storymode";
 import { GitHubSync, SyncError, COMPACT_EVERY, MEDIA_BATCH_BYTES, type MediaIndex, type MediaWant, type MasteredEntry, type ImproveMark, wantPath, mergeCards, mergeNotes, mergeReviews, mergeTombstones, stampCard, stampNote, type NoteConflict, type ShardCache, type SyncConfig, DATA_FORMAT, NEWER_YUZU, NEWER_BACKUP, formatOf, isNewerFormat, mergeStamped } from "./sync";
 import { clozeNumbers, hasCloze, mapClozes } from "./cloze";
 
@@ -200,6 +201,8 @@ const normPath = (p: string) => p.trim().replace(/\s*::\s*/g, "::").replace(/^::
 export interface SmartDeck { id: string; name: string; systems: string[]; specialties: string[]; decks: string[]; tags: string[]; states: CardState[] }
 export interface Capture { id: string; at: number; text: string; image?: string; source: string; sent: boolean }
 export interface SyncStatus { state: "idle" | "syncing" | "ok" | "error" | "off"; message: string; at: number; pending?: boolean }
+/** 2.15: a deck with story cards. `story` and `check` are card ids; `marked`: the deck carries the tags itself. */
+export interface StoryDeck { home: string; story: string[]; check: string[]; marked: boolean; total: number; /** cards of the deck not yet seen (paused ones aside) */ newLeft: number; mode: "all" | "learning"; /** the offer was answered */ asked: boolean }
 export interface SyncLogEntry { at: number; ok: boolean; message: string; ms: number }
 
 export type View = "decks" | "systems" | "specialties" | "exams" | "tags" | "smart";
@@ -3594,6 +3597,68 @@ export class Store {
   playRoot(source: string): string | null { const r = this.optsFor(source); return r.opts.playInOrder === true ? (r.at.playInOrder ?? null) : null; }
   /** Some deck is set to Play in order. */
   anyPlay(): boolean { for (const o of Object.values(this.settings.deckOpts ?? {})) if (o?.playInOrder) return true; return false; }
+  // ---- 2.15: the story switch (lib/storymode.ts says which cards are story) ----
+  private storyMemo: { v: number; map: unknown; out: Map<string, StoryDeck> } | null = null;
+  /** The deck a card's story switch belongs to: the deck played in order, else the deck set as a story, else the second level of its path. */
+  storyHome(source: string): string { return this.playRoot(source) ?? this.storyRoot(source) ?? secondLevel(source); }
+  /** Every deck that holds story cards, with its cards by part. A deck that carries the tags is read by its tags alone. */
+  storyDecks(): Map<string, StoryDeck> {
+    const map = this.settings.deckOpts ?? {};
+    if (this.storyMemo && this.storyMemo.v === this.version && this.storyMemo.map === map) return this.storyMemo.out;
+    const raw = new Map<string, { story: string[]; check: string[]; gStory: string[]; gCheck: string[] }>();
+    const under = new Map<string, boolean>(); const homeOf = new Map<string, string>(); const partOf = new Map<string, StoryPart | null | 0>(); // 0: no mark, guess not made yet
+    for (const c of this.cards.values()) {
+      const n = this.notes.get(c.nid); if (!n) continue;
+      let marked = partOf.get(n.id); if (marked === undefined) { marked = markedPart(n.tags) ?? 0; partOf.set(n.id, marked); }
+      let guess: StoryPart | null = null;
+      if (marked === 0) { let u = under.get(c.source); if (u === undefined) { u = this.storyKindOf(c.source) === "story"; under.set(c.source, u); } if (!u) continue; guess = guessedPart(n, n.ntid === MCQ_ID); if (!guess) continue; }
+      let h = homeOf.get(c.source); if (h === undefined) { h = this.storyHome(c.source); homeOf.set(c.source, h); }
+      let e = raw.get(h); if (!e) { e = { story: [], check: [], gStory: [], gCheck: [] }; raw.set(h, e); }
+      if (marked) (marked === "story" ? e.story : e.check).push(c.id); else (guess === "story" ? e.gStory : e.gCheck).push(c.id);
+    }
+    const out = new Map<string, StoryDeck>();
+    for (const [home, e] of raw) {
+      const marked = e.story.length + e.check.length > 0; const story = marked ? e.story : e.gStory, check = marked ? e.check : e.gCheck; if (!story.length && !check.length) continue;
+      const own = (map[home] ?? {}) as DeckOpts; let total = 0, newLeft = 0; for (const c of this.cardsIn(home)) { total++; if (c.state === "new" && !c.suspended) newLeft++; }
+      out.set(home, { home, story, check, marked, total, newLeft, mode: own.storyMode === "learning" ? "learning" : "all", asked: own.storyAsked === true });
+    }
+    this.storyMemo = { v: this.version, map, out }; return out;
+  }
+  /** Learning only: the deck's story cards and plot questions are paused (the Library's own pause: nothing is deleted, no date
+   *  changes, and an unlock rule that waited on one of them opens, see lockOf). Everything: exactly those are un-paused; a card
+   *  that was paused before the switch stays paused. Returns how many cards changed. */
+  async setStoryMode(home: string, mode: "all" | "learning"): Promise<number> {
+    const d = this.storyDecks().get(home); if (!d) return 0; const own = (this.settings.deckOpts?.[home] ?? {}) as DeckOpts; const ids = [...d.story, ...d.check];
+    const keptBefore = Array.isArray(own.storyKept) ? own.storyKept.filter((x): x is string => typeof x === "string") : [];
+    let n = 0;
+    if (mode === "learning") {
+      const kept = own.storyMode === "learning" ? keptBefore : ids.filter((id) => this.cards.get(id)?.suspended);
+      const todo = ids.filter((id) => { const c = this.cards.get(id); return !!c && !c.suspended; });
+      if (todo.length) { n = await this.bulk(todo, { suspended: true }); this.lastBulkEdit = null; }
+      await this.setDeckOpts(home, { storyMode: "learning", storyKept: kept.length ? kept.slice(0, 20000) : undefined, storyAsked: true });
+    } else {
+      const keep = new Set(keptBefore);
+      const todo = own.storyMode === "learning" ? ids.filter((id) => { const c = this.cards.get(id); return !!c && !!c.suspended && !keep.has(id); }) : [];
+      if (todo.length) { n = await this.bulk(todo, { suspended: false }); this.lastBulkEdit = null; }
+      await this.setDeckOpts(home, { storyMode: undefined, storyKept: undefined, storyAsked: true });
+    }
+    return n;
+  }
+  /** The offer was seen and the story stays. */
+  async keepStory(home: string): Promise<void> { await this.setDeckOpts(home, { storyAsked: true }); }
+  /** After an import: a deck set to learning only pauses the story cards the import brought. */
+  async storyAfterImport(): Promise<void> {
+    try { for (const d of this.storyDecks().values()) if (d.mode === "learning" && [...d.story, ...d.check].some((id) => { const c = this.cards.get(id); return !!c && !c.suspended && c.state === "new"; })) {
+      const todo = [...d.story, ...d.check].filter((id) => { const c = this.cards.get(id); return !!c && !c.suspended && c.state === "new"; }); await this.bulk(todo, { suspended: true }); this.lastBulkEdit = null; } } catch { /* the import itself is done */ }
+  }
+  /** The story itself in deck order (pages, titles, decisions; not the plot questions), paused or not: what "Read the story" plays. */
+  storyCards(home: string): Card[] {
+    const d = this.storyDecks().get(home); if (!d) return [];
+    const o = this.optsFor(home).opts; const playing = o.playInOrder === true; const nc = playing ? compareLines : this.noteOrder(home); const bySub = !playing && o.orderBy === "subdeck";
+    const rows = d.story.map((id) => this.cards.get(id)).filter((c): c is Card => !!c).map((c) => ({ c, note: this.notes.get(c.nid) }));
+    rows.sort((a, b) => (bySub ? comparePaths(a.c.source, b.c.source) : 0) || nc(a.note, b.note) || a.c.ord - b.c.ord);
+    return rows.map((r) => r.c);
+  }
   /** New cards from here don't count against the overall limit or the caps: a no-limit deck, or a deck played in order. */
   private uncounted(source: string): boolean { return this.noLimitDeck(source) || this.playRoot(source) !== null; }
   /** Decks set to "no limit" in their options. */

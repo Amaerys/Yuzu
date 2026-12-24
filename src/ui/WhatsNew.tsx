@@ -9,6 +9,11 @@ export function whatsNewDue(hasCards: boolean): boolean {
 export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, __VERSION__); } catch { /* fine */ } };
 
 const NOTES: Record<string, [string, string][]> = {
+  "2.15": [
+    ["Story on or off, per deck", "Once you have seen every card of a story deck, Today asks how to go on: Everything, or Learning only, which sets the story pages, decisions and plot questions aside and keeps every learning card. The same choice is in the deck's options at any time, and Everything brings the story back. Nothing is deleted and no card's date changes."],
+    ["Read the story", "In a story deck's options, Read the story plays its pages and decisions in order, by themselves. It saves no answer, and it remembers on this device where you stopped."],
+    ["For deck makers", "A card now carries the class yz-still when animations are off, so a deck can show its finished picture instead."],
+  ],
   "2.14": [
     ["What you type is kept", "A half-typed answer, hook, new card, card edit or capture is still there after a reload, a closed app or Use Yuzu here in another tab. An answer comes back when its card is next shown, a hook when you open its box again."],
     ["Two devices, one card", "Saving a card edit now writes only what you changed, so an edit made on your other device to another part of the card stays. If both changed the same part, yours is saved and the other is kept under Replaced edits. A choice card no longer shuffles again when a sync arrives, which could mark a right pick wrong."],

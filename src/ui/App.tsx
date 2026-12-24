@@ -180,8 +180,13 @@ function AppInner() {
       else if (k === "g") { e.preventDefault(); startStudy(""); }
       else if (e.key === "Enter" && tab === "today" && (!t || t === document.body || !!t.closest('nav.tabs [aria-current="page"]'))) { e.preventDefault(); startStudy(""); } // 2.1: Enter on another tab's button opens that tab
     };
+    // 2.15: "Read the story" (ui/StorySwitch.tsx): the deck's story cards in order, as a run that saves nothing
+    const onStory = (e: Event) => { const d = (e as CustomEvent).detail ?? {}; const home = String(d.home ?? ""); if (!home || study) return; let cards = store.storyCards(home); if (!cards.length) return;
+      if (!d.fresh) { let at = ""; try { at = localStorage.getItem("yuzu-story-at:" + home) ?? ""; } catch { at = ""; } const i = cards.findIndex((c) => c.id === at); if (i > 0) cards = cards.slice(i); }
+      startStudy(home, "decks", { preset: cards, practice: true, story: true, title: "The story of " + (home.split("::").pop() ?? home) }); };
+    window.addEventListener("yuzu-story-read", onStory);
     window.addEventListener("keydown", onKey); window.addEventListener("yuzu-tab", onTab); window.addEventListener("yuzu-study", onStudy); window.addEventListener("yuzu-keys", onKeys);
-    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("yuzu-tab", onTab); window.removeEventListener("yuzu-study", onStudy); window.removeEventListener("yuzu-keys", onKeys); };
+    return () => { window.removeEventListener("yuzu-story-read", onStory); window.removeEventListener("keydown", onKey); window.removeEventListener("yuzu-tab", onTab); window.removeEventListener("yuzu-study", onStudy); window.removeEventListener("yuzu-keys", onKeys); };
   });
 
   // Sketchy out, once (the user's call, 12/11/2026): after start-up settles, with Undo while the app is open.

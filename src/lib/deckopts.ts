@@ -5,6 +5,12 @@
 import type { Note } from "./model";
 
 export interface DeckOpts {
+  /** 2.15 (on the deck a story's switch belongs to; not inherited): "learning" = its story cards are paused. */
+  storyMode?: "learning";
+  /** 2.15: the offer "every card seen: keep the story?" was answered. */
+  storyAsked?: boolean;
+  /** 2.15: story cards that were paused before the switch (they stay paused when the story comes back). */
+  storyKept?: string[];
   /** New cards come strictly in the deck's own order (line by line), never round-robin between its subdecks. */
   ordered?: boolean;
   /** At most this many new cards a day from this deck (inside the overall new-card limit). */

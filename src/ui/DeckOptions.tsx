@@ -7,6 +7,7 @@ import { langFromPath, type DeckOpts, type OptKey } from "../lib/deckopts";
 import { fmtDate } from "../lib/dates";
 import { canSpeak } from "../lib/voice";
 import { Sheet, snackbar, Help } from "./kit";
+import { StoryRow } from "./StorySwitch";
 
 const LANGS: [string, string][] = [["de-DE", "German"], ["en-GB", "English"], ["fr-FR", "French"], ["es-ES", "Spanish"], ["it-IT", "Italian"], ["ar-SA", "Arabic"], ["nl-NL", "Dutch"], ["pt-PT", "Portuguese"], ["tr-TR", "Turkish"]];
 const langName = (tag: string | null | undefined) => (tag ? LANGS.find(([t]) => t === tag)?.[1] ?? tag : "none");
@@ -51,6 +52,7 @@ export function DeckOptions({ path, onClose }: { path: string; onClose: () => vo
         <span className="grow"><b>Space out a note's cards</b>{from("spaceCards")}<Help>When a note has two cards (a word both ways, a sentence with two gaps), the second comes about five lines after the first, so its answer has not just been on screen. Off: one straight after the other.</Help></span></label>}
       <label className="opt-row"><input type="checkbox" checked={!!opts.ordered} onChange={(e) => set({ ordered: e.target.checked })} data-testid="opt-ordered" />
         <span className="grow"><b>Strict order for new cards</b>{from("ordered")}<Help>New cards come line by line in the deck's own order (a pack's line numbers, else the order the author made them), never taking turns between its subdecks. Reviews are unchanged.</Help></span></label>
+      <StoryRow path={path} onClose={onClose} />
       <div className="opt-row"><span className="grow"><b>Story or course</b>{from("story")}<Help>{kindOf(path) === "story" ? "A story: a map of chapters, a recap before each session, a title screen for each new chapter, and the reader shows only the lines you have studied." : kindOf(path) === "course" ? "A course: the same map and chapters, nothing hidden. Good for a textbook or a medical deck." : "An ordinary deck."} Choosing one also turns on strict order.</Help></span>
         <div className="seg" role="radiogroup" aria-label="Story or course">{([["off", "No"], ["story", "Story"], ["course", "Course"]] as const).map(([k, l]) => <button key={k} role="radio" aria-checked={(kindOf(path) ?? "off") === k} className={(kindOf(path) ?? "off") === k ? "on" : ""} onClick={() => set(k === "off" ? { story: opts.story || kindOf(path) ? "off" : undefined } : { story: k, ...(opts.ordered ? {} : { ordered: true }) })} data-testid={"opt-story-" + k}>{l}</button>)}</div></div>
       {opts.ordered && <>

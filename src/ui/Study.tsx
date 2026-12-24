@@ -55,6 +55,9 @@ const ExplainBox = lazy(() => import("./Engines").then((m) => ({ default: m.Expl
 const GRADE_NAME: Record<number, string> = { 1: "Again", 2: "Hard", 3: "Good", 4: "Easy" };
 const GRADE_CLASS: Record<number, string> = { 1: "again", 2: "hard", 3: "good", 4: "easy" };
 
+/** 2.15: the phone asks for reduced motion, or Animations is off in Settings. A card then carries the class yz-still, so a deck
+ *  can still its own animations with one selector. Yuzu stops nothing inside a card itself: what a deck hides at rest must not vanish. */
+export const stillCards = (): boolean => { try { return document.documentElement.dataset.effects === "off" || (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches); } catch { return false; } };
 export const BASE_CSS = `
 .yz-say{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin:-4px 0 -4px 2px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;opacity:.62;cursor:pointer;vertical-align:middle;font:inherit;-webkit-tap-highlight-color:transparent}.yz-say:hover,.yz-say:focus-visible{opacity:.9}.yz-say.on{opacity:1;color:#e8620c}.yz-line.yz-reading{background:rgba(232,98,12,.2);border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .15s}@media print{.yz-say{display:none}}.yz-g-m{color:#3d8be0}.yz-g-f{color:#e0484f}.yz-g-n{color:#2f9e62}.yz-g{font-weight:600}
 :host { display:block; contain: layout paint; }
@@ -110,7 +113,7 @@ export function CardView({ html, css, dark, side = "front", autoplay = false, qu
     const cls = dark ? "night_mode nightMode" : "";
     const skin = !look.own; host.dataset.look = skin ? "yuzu" : "own";
     const themed = skin && theme && THEME_CSS[theme] ? THEME_CSS[theme] : "";
-    root.innerHTML = `<style></style><style></style>${skin ? "<style></style>" : ""}${themed ? "<style></style>" : ""}<div class="${cls}"><div dir="auto" class="card ${cls}${skin && isShortCard(html) ? " yz-short" : ""}"></div></div>`;
+    root.innerHTML = `<style></style><style></style>${skin ? "<style></style>" : ""}${themed ? "<style></style>" : ""}<div class="${cls}"><div dir="auto" class="card ${cls}${skin && isShortCard(html) ? " yz-short" : ""}${stillCards() ? " yz-still" : ""}"></div></div>`;
     // Deck CSS and HTML are set as text / cleaned nodes, never spliced into markup (no </style> breakout, no handlers).
     const sheets = root.querySelectorAll("style"); sheets[0].textContent = BASE_CSS; sheets[1].textContent = sanitizeCss(deckCss ? css + "\n" + deckCss : css); if (skin) sheets[2].textContent = SKIN_CSS; if (themed) sheets[3].textContent = themed; host.dataset.theme = themed ? theme! : "";
     const frag = sanitizeFragment(html); if (deck !== undefined && html.includes("data-yuzu-if")) applyFlags(frag, store.deckFlags(deck)); // a story deck's save file decides which parts show
@@ -347,7 +350,7 @@ class PanelGuard extends Component<{ onFail: () => void; children: ReactNode }, 
   render() { return this.state.failed ? null : this.props.children; }
 }
 
-export type StudyScope = { path: string; view?: View; only?: "all" | "due" | "new"; preset?: Card[]; title?: string; resume?: SavedSession; /** a suggested session length (the plan screen starts there) */ minutes?: number; /** practice: answers change nothing (no rescheduling, no review log); Again brings the card back a few cards later */ practice?: boolean };
+export type StudyScope = { path: string; view?: View; only?: "all" | "due" | "new"; preset?: Card[]; title?: string; /** 2.15: a read-through of a deck's story (with practice: nothing is saved) */ story?: boolean; resume?: SavedSession; /** a suggested session length (the plan screen starts there) */ minutes?: number; /** practice: answers change nothing (no rescheduling, no review log); Again brings the card back a few cards later */ practice?: boolean };
 
 /** A study session saved as it goes, so a refresh (or Android reloading the app in the background) picks it up again. */
 export interface SavedSession { scope: { path: string; view?: View; only?: "all" | "due" | "new"; title?: string }; ids: string[]; idx: number; plan: number | null; done: number; results: Step[]; startedAt: number; savedAt: number; /** 2.4: its length was picked on the "how long?" screen: it ends there, also in a deck played in order */ asked?: boolean; /** a fixed list (a drill, an exam round): nothing is added to it after a reload either */ fixed?: boolean; /** 2.2: the "Go on / Stop here" question that was on screen (it comes back after a reload) */ stopAsk?: { src: string; title: string; sub: string } }
@@ -366,7 +369,7 @@ const leanSteps = (rs: Step[]): Step[] => rs.map((r, i) => (i >= rs.length - 150
 
 /** How long a short message stays: long enough to read (a sentence gets more than a word), never longer than four seconds. */
 export const flashMs = (msg: string): number => Math.min(4000, Math.max(1400, msg.length * 55));
-export function Study({ path, view = "decks", only = "all", preset, title, resume, minutes, practice = false, onExit: exit, onBrowseTag, onSearch }: StudyScope & { onExit: () => void; onBrowseTag?: (tag: string) => void; onSearch?: (q: string) => void }) {
+export function Study({ path, view = "decks", only = "all", preset, title, resume, minutes, practice = false, story = false, onExit: exit, onBrowseTag, onSearch }: StudyScope & { onExit: () => void; onBrowseTag?: (tag: string) => void; onSearch?: (q: string) => void }) {
   // Resuming: the same cards in the same order, minus any deleted meanwhile (cards are re-read, so their schedule is current).
   const resumed = useMemo(() => (resume ? resume.ids.map((id) => store.cards.get(id)).filter((c): c is Card => !!c) : null), []);
   const fullQueue = useMemo(() => resumed ?? preset ?? store.queue(path, Date.now(), view, only), [path, view, only]);
@@ -588,7 +591,8 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const engine = engOff ? undefined : payloads.find((p) => p.kind === "scene" || p.kind === "spot" || p.kind === "bench"); const listenP = pOf("listen"), ecgP = pOf("ecg"), explainP = pOf("explain");
   // 2.0: a drill on the card (dictation, rewrite, find the mistake, table, order, sound pairs, write it, say it), and read-once pages
   const drillP = engOff ? undefined : payloads.find((p) => DRILL_KINDS.includes(p.kind));
-  const readOnce = !!note?.read && !practice;
+  const readOnce = !!note?.read && (!practice || story); // 2.15: "Read the story" is a practice run (nothing is saved) whose pages are still pages
+  useEffect(() => { if (!story) return; try { if (ended || !card) localStorage.removeItem("yuzu-story-at:" + path); else localStorage.setItem("yuzu-story-at:" + path, card.id); } catch { /* the place is a nicety */ } }, [story, card?.id, ended]);
   /** A bench with no task and no question is a model to play with: it is not graded. */
   const engineGraded = !!engine && (engine.kind !== "bench" || !!(engine.data as any)?.gen || !!(engine.data as any)?.tasks || !!(engine.data as any)?.task);
   const rendered = useMemo(() => { if (!(card && note && nt)) return null;
