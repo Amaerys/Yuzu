@@ -3,7 +3,7 @@ import { isBusy, onBusyChange, whenIdle } from "../lib/busywork";
 import { logError } from "../lib/errlog";
 import { WhatsNew, whatsNewDue } from "./WhatsNew";
 import { copyReport } from "../lib/report";
-import { Component, Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Activity, Component, Suspense, lazy, startTransition, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useStudyGate, studyLookWanted } from "./SyncGate";
 import { keepWaiting, parseOutboxHash, waitingCard, type OutboxCard } from "../lib/outbox";
 import { loadPlace, savePlace, keepScroll, restoreScroll, scrollBusy, clearPlace } from "./place";
@@ -26,6 +26,20 @@ let warmed = false;
 /** Fetch and parse the other screens once the first one is up and the browser is idle. */
 function warmScreens() { if (warmed) return; warmed = true; const go = () => { for (const f of [loadLibrary, loadSettings, loadProgress, loadInbox, loadKeys]) f().catch(() => {}); }; const ric = (globalThis as any).requestIdleCallback; if (ric) ric(go, { timeout: 4000 }); else setTimeout(go, 1500); }
 const Wait = () => <div className="screen" aria-busy="true" />;
+/** Not inside a tab that is kept but hidden (React hides it with display: none on its outermost elements). */
+const shownEl = (el: Element) => { for (let e: Element | null = el; e; e = e.parentElement) if ((e as HTMLElement).style?.display === "none") return false; return true; };
+/**
+ * 2.16: a tab that was opened stays built while another one shows. With a large library every tab press used to build its
+ * screen from nothing and count over all cards again; now the screen is only hidden, and coming back shows it at once.
+ * While hidden it is frozen: it gets the element it last showed, so nothing in it is drawn again, and React takes its
+ * effects down (its key handlers, its timers, its reading of the store), which come back when it shows.
+ */
+function Kept({ on, children }: { on: boolean; children: ReactNode }) {
+  const last = useRef(children); if (on) last.current = children;
+  return <Activity mode={on ? "visible" : "hidden"}>{last.current}</Activity>;
+}
+/** The tabs that stay built. Not Read: an open book is looked for on the whole page (the pad, the keys), and it holds a lot. */
+const KEPT_TABS: readonly string[] = ["today", "library", "progress", "settings"];
 /** An open book. */
 const IconRead = () => <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" aria-hidden="true"><path d="M3 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7z" /></svg>;
 import { ConfirmHost, FieldLabels, HintLayer, PickHost, SnackbarHost, TabSwipe, confirmSheet, tellSheet, snackbar, Sheet } from "./kit";
@@ -175,7 +189,7 @@ function AppInner() {
       if (study || document.querySelector(".sheet-backdrop, [role=dialog], .rd-view")) return; // 2.1: an open book keeps its own keys (S, G, L and W used to act behind it)
       const k = e.key.toLowerCase(); const go = (x: Tab) => { e.preventDefault(); setInbox(false); setTab(x); };
       if (k === "t") go("today"); else if (k === "l") go("library"); else if (k === "r") go("read"); else if (k === "p") go("progress"); else if (k === "s") go("settings"); // 2.4: R opens Read (free outside a study session and an open book, which keep their own R)
-      else if (k === "/") { e.preventDefault(); const q = document.querySelector<HTMLInputElement>('input[type=search], input[placeholder^="Search"]'); if (q) q.focus(); else { setTab("library"); setTimeout(() => document.querySelector<HTMLInputElement>('input[type=search], input[placeholder^="Search"]')?.focus(), 80); } }
+      else if (k === "/") { e.preventDefault(); const q = [...document.querySelectorAll<HTMLInputElement>('input[type=search], input[placeholder^="Search"]')].find(shownEl); if (q) q.focus(); else { setTab("library"); setTimeout(() => document.querySelector<HTMLInputElement>('input[type=search], input[placeholder^="Search"]')?.focus(), 80); } }
       else if (k === "n" || k === "c" || k === "w") { e.preventDefault(); setTab("today"); store.openOnToday(k === "n" ? "add" : k === "c" ? "capture" : "workload"); }
       else if (k === "g") { e.preventDefault(); startStudy(""); }
       else if (e.key === "Enter" && tab === "today" && (!t || t === document.body || !!t.closest('nav.tabs [aria-current="page"]'))) { e.preventDefault(); startStudy(""); } // 2.1: Enter on another tab's button opens that tab
@@ -231,6 +245,10 @@ function AppInner() {
     return () => window.removeEventListener("yuzu:update", onUpdate);
   }, []);
 
+  const kept = useRef<Set<Tab>>(new Set()); const lastTab = useRef<Tab | null>(null);
+  // 2.16: the tab that was pressed is marked in the bar at once; its screen follows (a first visit builds it, which can take a moment)
+  const [wish, setWish] = useState<Tab | null>(null); useEffect(() => { setWish(null); }, [tab]);
+  const pressTab = (k: Tab) => { if (k === tab) { setTab(k); return; } setWish(k); startTransition(() => setTab(k)); };
   const [slow, setSlow] = useState(false);
   useEffect(() => { const t = setTimeout(() => setSlow(true), 8000); return () => clearTimeout(t); }, []);
   if (store.tabBusy || store.movedAway) return <div className="screen" style={{ display: "flex", flexDirection: "column", gap: 14, alignItems: "center", justifyContent: "center", minHeight: "80dvh", textAlign: "center" }}><YuzuMark size={56} /><h1 style={{ margin: 0 }}>Open in another tab</h1><p className="muted" style={{ maxWidth: 340, margin: 0 }}>Yuzu is already open in another tab or window on this device. One copy at a time keeps your reviews and edits from overwriting each other.</p><button className="btn primary" disabled={store.movedAway} onClick={() => store.useHere()}>Use Yuzu here</button></div>;
@@ -238,21 +256,30 @@ function AppInner() {
   if (!store.loaded) {
     return <div className="screen" style={{ display: "flex", flexDirection: "column", gap: 16, alignItems: "center", justifyContent: "center", minHeight: "80dvh" }}><YuzuMark size={64} /><div className="px muted" style={{ fontSize: 10, lineHeight: "10px" }}>loading…{store.loadProgress > 0 && ` ${Math.round(store.loadProgress * 100)}%`}</div>{store.loadProgress > 0 && <div className="load-bar" role="progressbar" aria-label="Loading your cards" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(store.loadProgress * 100)}><i style={{ width: `${Math.round(store.loadProgress * 100)}%` }} /></div>}{slow && <div className="small muted" style={{ textAlign: "center" }}>Still loading… a large collection can take a few seconds.<br /><button className="btn" style={{ marginTop: 10 }} onClick={repairApp}>Repair app</button></div>}</div>;
   }
+  // 2.16: which tabs stay built. A session or a boss fight takes the whole page, as before, so nothing is kept across one.
+  // A tab left with a sheet or a dialog open is not kept either: its sheet must not stay on the page behind the next tab.
+  if (study !== null) { kept.current.clear(); lastTab.current = null; }
+  else {
+    if (lastTab.current && lastTab.current !== tab && document.querySelector(".sheet-backdrop, [role=dialog]")) kept.current.delete(lastTab.current);
+    if (!inbox && KEPT_TABS.includes(tab)) kept.current.add(tab);
+    lastTab.current = tab;
+  }
+  const has = (k: Tab) => kept.current.has(k), on = (k: Tab) => !inbox && tab === k;
   if (study !== null && study.boss !== undefined) return <Boss path={study.path} view={study.view ?? "decks"} name={study.boss} onExit={() => setStudy(null)} />;
   if (study !== null) return <><Study {...study} onExit={() => setStudy(null)} onBrowseTag={browseTag} onSearch={(q) => browse("decks", "", q)} />{keysOpen && <Suspense fallback={null}><ShortcutsSheet onClose={() => setKeysOpen(false)} /></Suspense>}</>;
 
   return (
     <div className="app">
       <main id="main" className="app-main">
-      <Suspense fallback={<Wait />}>{inbox ? <Inbox onClose={() => setInbox(false)} /> : <>
-      {tab === "today" && <Today onStudy={startStudy} onInbox={() => setInbox(true)} onSearch={(q) => browse("decks", "", q)} onBoss={startBoss} onFilter={(f) => browse("decks", "", undefined, f)} onTab={setTab} onBrowse={(v, p) => browse(v, p)} />}
-      {tab === "library" && <Library onStudy={startStudy} onBoss={startBoss} initial={libraryTarget} />}
-      {tab === "read" && <Suspense fallback={<div className="screen"><p className="small muted">Opening the reader…</p></div>}><Reader onStudy={(path) => startStudy(path)} /></Suspense>}
-      {tab === "progress" && <Progress onBoss={startBoss} />}
-      {keysOpen && <Suspense fallback={null}><ShortcutsSheet onClose={() => setKeysOpen(false)} /></Suspense>}
-      {news && !keysOpen && <WhatsNew onClose={() => setNews(false)} />}
-      {tab === "settings" && <Settings onInbox={() => setInbox(true)} />}
-      </>}</Suspense>
+      <Suspense fallback={<Wait />}>{inbox && <Inbox onClose={() => setInbox(false)} />}
+      {has("today") && <Kept on={on("today")}><Today onStudy={startStudy} onInbox={() => setInbox(true)} onSearch={(q) => browse("decks", "", q)} onBoss={startBoss} onFilter={(f) => browse("decks", "", undefined, f)} onTab={setTab} onBrowse={(v, p) => browse(v, p)} /></Kept>}
+      {has("library") && <Kept on={on("library")}><Library key={libraryTarget?.n ?? 0} onStudy={startStudy} onBoss={startBoss} initial={libraryTarget} /></Kept>}
+      {!inbox && tab === "read" && <Suspense fallback={<div className="screen"><p className="small muted">Opening the reader…</p></div>}><Reader onStudy={(path) => startStudy(path)} /></Suspense>}
+      {has("progress") && <Kept on={on("progress")}><Progress onBoss={startBoss} /></Kept>}
+      {!inbox && keysOpen && <Suspense fallback={null}><ShortcutsSheet onClose={() => setKeysOpen(false)} /></Suspense>}
+      {!inbox && news && !keysOpen && <WhatsNew onClose={() => setNews(false)} />}
+      {has("settings") && <Kept on={on("settings")}><Settings onInbox={() => setInbox(true)} /></Kept>}
+      </Suspense>
       </main>
       {store.saveError && <div className="toast row" role="alert" style={{ borderColor: "var(--again)" }}>Changes are not being saved ({store.saveError}). <button className="btn" style={{ minHeight: 32, padding: "4px 12px" }} onClick={downloadBackup}>Back up now</button></div>}
       {update && <div className="toast row" role="status">{busyNow ? "New version ready: it installs once the import finishes" : "New version ready"} <button className="btn primary" style={{ minHeight: 32, padding: "4px 12px" }} disabled={busyNow} onClick={() => whenIdle(update)}>Update</button></div>}
@@ -266,7 +293,7 @@ function AppInner() {
       <TabSwipe enabled={!study && !inbox &&(() => { try { return localStorage.getItem("yuzu-tabswipe") !== "0"; } catch { return true; } })()} onSwipe={(d) => { const order: Tab[] = ["today", "library", "read", "progress", "settings"]; const i = order.indexOf(tab) + d; if (i < 0 || i >= order.length || document.querySelector(".sheet-backdrop, [role=dialog]")) return; setTab(order[i]); }} />
       <nav className="tabs" aria-label="Sections">
         {([["today", "Today", <IconToday />], ["library", "Library", <IconLibrary />], ["read", "Read", <IconRead />], ["progress", "Progress", <IconProgress />], ["settings", "Settings", <IconSettings />]] as const).map(([k, label, icon]) => (
-          <button key={k} className={"tab" + (tab === k ? " active" : "")} aria-current={tab === k ? "page" : undefined} data-hint={TAB_HINTS[k]} onClick={() => { if (tab === k && !inbox) { keepScroll(k, 0); window.scrollTo(0, 0); } /* 2.8: the tab you are on, pressed again, goes to its top; another tab opens where you left it */ setTab(k); setInbox(false); }}>{icon}{label}</button>
+          <button key={k} className={"tab" + ((wish ?? tab) === k ? " active" : "")} aria-current={(wish ?? tab) === k ? "page" : undefined} data-hint={TAB_HINTS[k]} onClick={() => { if (tab === k && !inbox) { keepScroll(k, 0); window.scrollTo(0, 0); } /* 2.8: the tab you are on, pressed again, goes to its top; another tab opens where you left it */ if (inbox) { setTab(k); setInbox(false); } else pressTab(k); }}>{icon}{label}</button>
         ))}
       <button className="tab rail-only" aria-label="Keyboard and gamepad" data-hint="Controls|Keyboard, mouse and gamepad all work at once. Press ? (or View on a pad) any time." onClick={() => setKeysOpen(true)}><b style={{ fontSize: 20, lineHeight: "20px" }}>?</b><span>Keys</span></button></nav>
     </div>

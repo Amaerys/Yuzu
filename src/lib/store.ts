@@ -2473,6 +2473,13 @@ export class Store {
   /** Notes that still have a card never shown (1.15, for "waits until that note has been started"); worked out once per change. */
   private newNotes(): Set<string> { const m = this.newMemo; if (m && m.v === this.version && m.n === this.reviews.length && m.size === this.cards.size) return m.set; const set = new Set<string>(); for (const c of this.cards.values()) if (c.state === "new" && !c.suspended) set.add(c.nid); this.newMemo = { v: this.version, n: this.reviews.length, size: this.cards.size, set }; return set; }
   /** A new card whose note waits for another note that has not been started yet. */
+  /** 2.16: does any note wait for another one ("after")? Few libraries have one; asked once per change to the notes, not per card. */
+  private afterMemo: { rev: string; any: boolean } | null = null;
+  private anyAfter(): boolean {
+    const rev = this.notesRev(); if (rev && this.afterMemo?.rev === rev) return this.afterMemo.any;
+    let any = false; for (const n of this.notes.values()) if (n.after) { any = true; break; }
+    if (rev) this.afterMemo = { rev, any }; return any;
+  }
   waitsFor(c: Card): string | null { const a = this.notes.get(c.nid)?.after; return a && a !== c.nid && this.newNotes().has(a) ? a : null; }
   /** Forget review-undo entries for cards that no longer exist (↶ must never resurrect a deleted card). */
   private dropUndo(cardIds: Set<string>): { reviewId: string; card: Card }[] { const out = this.undoStack.filter((u) => cardIds.has(u.card.id)); if (out.length) { this.undoStack = this.undoStack.filter((u) => !cardIds.has(u.card.id)); db.setMeta("undoStack", this.undoStack).catch(() => {}); } return out; }
@@ -3451,10 +3458,20 @@ export class Store {
     // for it and everything under it, inside the overall budget.
     const caps = canNew && !allFree ? this.capsLeft(now) : null;
     // 2.2.1: cards of one deck come in runs, so the deck's play root (and its list) is looked up once per run, not once per card
-    let runSrc: unknown = NO_RUN; let runRoot: string | null = null; let runList: Card[] | null = null;
+    let runSrc: unknown = NO_RUN; let runRoot: string | null = null; let runList: Card[] | null = null; let runKey: string | null | undefined = undefined; const anyAfter = this.anyAfter();
     for (const c of path || view === "smart" ? this.cardsIn(path, view) : this.cards.values()) {
       if (c.suspended) continue;
-      if (c.state === "new") { if (only !== "due" && c.source !== runSrc) { runSrc = c.source; runRoot = this.playRoot(c.source); runList = runRoot ? (play.get(runRoot) ?? play.set(runRoot, []).get(runRoot)!) : null; } const pr = only !== "due" ? runRoot : null; if (pr) runList!.push(c); else if (canNew && !this.lockedDeck(c.source) && !this.waitsFor(c)) { const o = this.optsFor(c.source); const side = o.opts.side === true ? o.at.side : undefined; const sr = side ? null : this.storyRoot(c.source); const k = side ? "§~" + side : sr ? "§§" + sr : o.opts.ordered ? "§" + o.at.ordered : this.catOf(c.source); (byCat.get(k) ?? byCat.set(k, []).get(k)!).push(c); } }
+      if (c.state === "new") {
+        if (only === "due") continue;
+        // 2.16: whether a deck is locked and which turn-taking group its new cards belong to hang on the deck alone, so they are
+        // worked out once per run of cards from one deck (they were worked out for every new card: 190,000 times a pass)
+        if (c.source !== runSrc) { runSrc = c.source; runRoot = this.playRoot(c.source); runList = runRoot ? (play.get(runRoot) ?? play.set(runRoot, []).get(runRoot)!) : null; runKey = undefined; }
+        if (runRoot) runList!.push(c);
+        else if (canNew) {
+          if (runKey === undefined) { if (this.lockedDeck(c.source)) runKey = null; else { const o = this.optsFor(c.source); const side = o.opts.side === true ? o.at.side : undefined; const sr = side ? null : this.storyRoot(c.source); runKey = side ? "§~" + side : sr ? "§§" + sr : o.opts.ordered ? "§" + o.at.ordered : this.catOf(c.source); } }
+          if (runKey !== null && !(anyAfter && this.waitsFor(c))) (byCat.get(runKey) ?? byCat.set(runKey, []).get(runKey)!).push(c);
+        }
+      }
       else if (only === "new" || c.due > now) continue;
       else if (c.state === "review") review.push(c);
       else learning.push(c);
@@ -3599,12 +3616,17 @@ export class Store {
   anyPlay(): boolean { for (const o of Object.values(this.settings.deckOpts ?? {})) if (o?.playInOrder) return true; return false; }
   // ---- 2.15: the story switch (lib/storymode.ts says which cards are story) ----
   private storyMemo: { v: number; map: unknown; out: Map<string, StoryDeck> } | null = null;
+  /** 2.16: which cards are story is kept until a note or a card is added, edited or moved (not per answer: with 190,000 cards
+   *  the walk over all of them ran each time Today was drawn after an answer). Only the counts follow the answers. */
+  private storyParts: { sv: number; map: unknown; raw: Map<string, { story: string[]; check: string[]; marked: boolean }> } | null = null;
   /** The deck a card's story switch belongs to: the deck played in order, else the deck set as a story, else the second level of its path. */
   storyHome(source: string): string { return this.playRoot(source) ?? this.storyRoot(source) ?? secondLevel(source); }
   /** Every deck that holds story cards, with its cards by part. A deck that carries the tags is read by its tags alone. */
   storyDecks(): Map<string, StoryDeck> {
     const map = this.settings.deckOpts ?? {};
-    if (this.storyMemo && this.storyMemo.v === this.version && this.storyMemo.map === map) return this.storyMemo.out;
+    if (this.storyMemo && this.storyMemo.v === this.dataVersion && this.storyMemo.map === map) return this.storyMemo.out;
+    let parts = this.storyParts;
+    if (!parts || parts.sv !== this.structureVersion || parts.map !== map) {
     const raw = new Map<string, { story: string[]; check: string[]; gStory: string[]; gCheck: string[] }>();
     const under = new Map<string, boolean>(); const homeOf = new Map<string, string>(); const partOf = new Map<string, StoryPart | null | 0>(); // 0: no mark, guess not made yet
     for (const c of this.cards.values()) {
@@ -3616,13 +3638,17 @@ export class Store {
       let e = raw.get(h); if (!e) { e = { story: [], check: [], gStory: [], gCheck: [] }; raw.set(h, e); }
       if (marked) (marked === "story" ? e.story : e.check).push(c.id); else (guess === "story" ? e.gStory : e.gCheck).push(c.id);
     }
+    const kept = new Map<string, { story: string[]; check: string[]; marked: boolean }>();
+    for (const [home, e] of raw) { const marked = e.story.length + e.check.length > 0; const story = marked ? e.story : e.gStory, check = marked ? e.check : e.gCheck; if (story.length || check.length) kept.set(home, { story, check, marked }); }
+    parts = this.storyParts = { sv: this.structureVersion, map, raw: kept };
+    }
     const out = new Map<string, StoryDeck>();
-    for (const [home, e] of raw) {
-      const marked = e.story.length + e.check.length > 0; const story = marked ? e.story : e.gStory, check = marked ? e.check : e.gCheck; if (!story.length && !check.length) continue;
+    for (const [home, e] of parts.raw) {
+      const { marked, story, check } = e;
       const own = (map[home] ?? {}) as DeckOpts; let total = 0, newLeft = 0; for (const c of this.cardsIn(home)) { total++; if (c.state === "new" && !c.suspended) newLeft++; }
       out.set(home, { home, story, check, marked, total, newLeft, mode: own.storyMode === "learning" ? "learning" : "all", asked: own.storyAsked === true });
     }
-    this.storyMemo = { v: this.version, map, out }; return out;
+    this.storyMemo = { v: this.dataVersion, map, out }; return out;
   }
   /** Learning only: the deck's story cards and plot questions are paused (the Library's own pause: nothing is deleted, no date
    *  changes, and an unlock rule that waited on one of them opens, see lockOf). Everything: exactly those are un-paused; a card

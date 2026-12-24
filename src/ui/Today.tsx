@@ -86,7 +86,8 @@ export function Today({ onStudy, onInbox, onSearch, onBoss, onFilter, onTab, onB
   store.getVersion(); // redraws on display changes too (sync chip, a sheet to open), but the numbers below only on data changes
   const [tick, setTick] = useState(0);
   const key = `${store.getDataVersion()}:${store.dayStart()}:${tick}:${Math.floor(Date.now() / 300000)}`; // and every 5 min: learning cards fall due
-  const d = useMemo(() => derived(key), [key]);
+  const [fresh, setFresh] = useState(0);
+  const d = useMemo(() => derivedSoon(key, () => setFresh((x) => x + 1)), [key, fresh]);
   // A learning step (or a review) falling due later today: one timer to the soonest, so "ready" and Study wake up by themselves.
   useEffect(() => { if (!d.nextDue) return; const t = setTimeout(() => setTick((x) => x + 1), Math.min(2 ** 31 - 1, Math.max(250, d.nextDue - Date.now() + 500))); return () => clearTimeout(t); }, [d.nextDue, tick]);
   useEffect(() => { const on = () => { if (document.visibilityState === "visible") setTick((x) => x + 1); }; document.addEventListener("visibilitychange", on); return () => document.removeEventListener("visibilitychange", on); }, []);
@@ -99,6 +100,16 @@ function bossCount(name: string, now: number) { const c = bossCounts.get(name); 
 // Today's numbers survive leaving the screen (a study session, another tab): coming back with nothing changed costs nothing.
 let lastDerived: { key: string; d: ReturnType<typeof derive> } | null = null;
 function derived(key: string) { if (lastDerived?.key !== key) lastDerived = { key, d: derive() }; return lastDerived.d; }
+/** 2.16: with a large library the count takes a moment (one pass over every card). Today then shows the numbers it last had at
+ *  once and counts again right after; `done` redraws with the new ones. A small library is counted on the spot, as before. */
+export const DERIVE_LATER_FROM = 20000;
+let deriveTimer: ReturnType<typeof setTimeout> | undefined;
+function derivedSoon(key: string, done: () => void) {
+  if (lastDerived?.key === key) return lastDerived.d;
+  if (!lastDerived || store.cards.size < DERIVE_LATER_FROM) return derived(key);
+  clearTimeout(deriveTimer); deriveTimer = setTimeout(() => { deriveTimer = undefined; lastDerived = { key, d: derive() }; done(); }, 40);
+  return lastDerived.d;
+}
 
 function derive() {
   const pins = store.settings.pins.map((p) => {
@@ -307,7 +318,8 @@ function Coach({ missed, weakest, bossReady, overdue, newLeft, onStudy, onBoss, 
   const [saved, setSaved] = useState<{ day: string; ids: string[] }>(() => { try { const x = JSON.parse(localStorage.getItem("yuzu-coach") ?? "{}"); return { day: String(x.day ?? ""), ids: Array.isArray(x.ids) ? x.ids : [] }; } catch { return { day: "", ids: [] }; } });
   const gone = saved.day === today ? saved.ids : []; // a new study day brings the tips back, even with Today left open
   const dismiss = (id: string) => { const next = { day: today, ids: [...gone, id] }; setSaved(next); try { localStorage.setItem("yuzu-coach", JSON.stringify(next)); } catch { /* fine */ } };
-  const over = store.overfilled().filter((id) => !store.improveFor(id)).length;
+  // 2.16: no "N cards look overfilled" tip any more. It counted every imported deck's long answers (4,280 on a library of
+  // 190,000) and read as if something had been done to the cards. The Library's Overfilled filter still lists them.
   const marked = store.improveList().length;
   const lastMonth = new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1).getTime(), thisMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime();
   const recapReady = new Date().getDate() <= 7 && store.reviews.some((r) => r.ts >= lastMonth && r.ts < thisMonth);
@@ -341,7 +353,6 @@ function Coach({ missed, weakest, bossReady, overdue, newLeft, onStudy, onBoss, 
     if (sl.total >= 3 && drill.length >= 2) tips.push({ id: "endings-" + todayIso, spine: "var(--sky)", title: "Drill your article and ending slips", meta: sl.top.slice(0, 3).map((t) => `${t.label} ×${t.n}`).join(" · ") + ` · ${drill.length} cards`, act: () => onStudy("", "decks", { preset: drill, title: "Ending drill" }), why: "Ending tracker|The articles and endings you typed wrong in the last two weeks, from typed answers and dictation." }); }
   if (missed.length >= 3) tips.push({ id: "missed", spine: "var(--clay)", title: "Redo today's misses", meta: `${missed.length} cards you got wrong today, once more while they're fresh`, act: () => onStudy("", "decks", { preset: missed, title: "Missed today" }), why: "Same-day retry|A missed card retried before the day ends is recalled clearly better later (Quantum Country's retry experiment)." });
   if (weakest) tips.push({ id: "weak", spine: systemColor(weakest.name), title: `${weakest.name} is slipping`, meta: `${Math.round(weakest.retention * 100)}% recalled this week over ${weakest.n} reviews — a focused session helps`, act: () => onStudy(weakest.name, "systems"), why: "Slipping|This system's recall this week is clearly below your target." });
-  if (over >= 10 && onFilter) tips.push({ id: "over", spine: "var(--amber)", title: `${over.toLocaleString()} cards look overfilled`, meta: "Too much on one card: open them to split or shorten", act: () => onFilter("overfilled"), why: "Overfilled|An answer over 700 characters or with 8 or more list items, on your own fact cards (story pages, exercises and decks played in order are left out). One fact per card is recalled better (Wozniak's minimum-information rule)." });
   if (marked >= 5) tips.push({ id: "send", spine: "var(--sky)", title: `Send ${marked} cards to Claude`, meta: "Marked “needs improving” — get them back rewritten or split", act: async () => { const m = await sendImproveToClaude(); if (m) snackbar(m); }, why: "Improve|Claude rewrites them keeping your review history and pictures." });
   if (!store.syncConfigured() && Date.now() - lastBackup > (solo() ? 14 : 30) * DAY && (store.cards.size > 100 || (solo() && store.reviews.length >= 30))) tips.push({ id: "backup", spine: "var(--line)", title: lastBackup ? "No backup in 30 days" : "No backup yet", meta: "Save one file with your cards, progress and settings (not pictures, sounds or books)", act: async () => { snackbar("Preparing the backup file…"); await saveBackup(); }, why: "Backup|Without sync, this device holds your only copy." });
   const live = tips.filter((t) => !gone.includes(t.id));

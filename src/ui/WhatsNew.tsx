@@ -9,6 +9,10 @@ export function whatsNewDue(hasCards: boolean): boolean {
 export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, __VERSION__); } catch { /* fine */ } };
 
 const NOTES: Record<string, [string, string][]> = {
+  "2.16": [
+    ["Quicker with a large library", "A tab you have opened stays ready, so going back to it no longer builds the screen and counts every card again. Today shows the numbers it last had at once and counts again right after. A tab you press is marked straight away."],
+    ["A calmer Today", "The tip about overfilled cards is gone from Today: it counted the long answers of imported decks. The Library's Overfilled filter still lists them."],
+  ],
   "2.15": [
     ["Story on or off, per deck", "Once you have seen every card of a story deck, Today asks how to go on: Everything, or Learning only, which sets the story pages, decisions and plot questions aside and keeps every learning card. The same choice is in the deck's options at any time, and Everything brings the story back. Nothing is deleted and no card's date changes."],
     ["Read the story", "In a story deck's options, Read the story plays its pages and decisions in order, by themselves. It saves no answer, and it remembers on this device where you stopped."],
