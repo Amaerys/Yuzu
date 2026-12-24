@@ -45,7 +45,6 @@ import { readDraft, writeDraft, clearDraft } from "../lib/draft";
 import { useDraft } from "./useDraft";
 import { levelsOf, levelBarAt } from "../lib/levels";
 import { History, type Step } from "./History";
-import { aiCheckOn, askAi, aiLine, type AiResult } from "../lib/aicheck";
 // Playable cards (scenes, pictures, benches, sounds, strips): their part of the app is fetched the first time one is shown.
 const EnginePanel = lazy(() => import("./Engines"));
 const DrillPanel = lazy(() => import("./Drills"));
@@ -445,8 +444,6 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const [flying, setFlying] = useState<Rating | null>(null);
   const [swipes, setSwipes] = useState(() => { try { return Number(localStorage.getItem("yuzu-swipes") ?? 0); } catch { return 0; } });
   const [typed, setTyped] = useState("");
-  // 2.0.1: the optional "Check with AI" second opinion on a typed answer (only on a tap; never in the card's way)
-  const [ai, setAi] = useState<"idle" | "busy" | AiResult>("idle"); const aiAbort = useRef<AbortController | null>(null);
   const [hint, setHint] = useState(false);
   const [hookOpen, setHookOpen] = useState(false);
   const [improveOpen, setImproveOpen] = useState(false);
@@ -526,7 +523,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
 
   // 2.1: what belongs to one showing of a card is reset while rendering (see "keyShown" further down), before the next card is
   // painted: it used to be drawn once with the last card's answer side, pick and result. Only what isn't state is reset here.
-  useEffect(() => { shownAt.current = Date.now(); drillTyped.current = []; sayKey.b = null; setBubble(null); lastRead.current = 0; explainDraft.current = null; aiAbort.current?.abort(); aiAbort.current = null; reopen.current = null; delete document.documentElement.dataset.nav; }, [cardKey]);
+  useEffect(() => { shownAt.current = Date.now(); drillTyped.current = []; sayKey.b = null; setBubble(null); lastRead.current = 0; explainDraft.current = null; reopen.current = null; delete document.documentElement.dataset.nav; }, [cardKey]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -734,19 +731,10 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
   const expected = dictation ? { shown: lineToSay, accept: [lineToSay] } : expectedBase;
   const answerText = expected?.shown ?? "";
   const verdict = typed && expected ? checkTyped(typed, expected) : null; const typedOk = verdict?.ok ?? null;
-  const aiRight = typeof ai === "object" && ai.status === "ok" && ai.verdict === "right";
   /** 2.4: a typed answer the check marked wrong suggests Again (a near miss: Hard), and Space, Enter and the pad's A save that.
-   *  They used to save Good whatever the mark said. The four buttons stay open, and "Check with AI" saying it counts lifts it. */
-  const typedGrade: Rating | null = typing && showAnswer && !!typed && !!verdict && !verdict.ok && !aiRight ? (verdict.near ? 2 : 1) : null;
+   *  They used to save Good whatever the mark said. The four buttons stay open. */
+  const typedGrade: Rating | null = typing && showAnswer && !!typed && !!verdict && !verdict.ok ? (verdict.near ? 2 : 1) : null;
   const spaceGrade: Rating = typedGrade ?? playedGrade;
-  /** Ask Claude Haiku (through Yuzu's Worker) whether the typed answer counts. Only when the button is tapped. */
-  async function checkWithAi() {
-    if (!card || !expected || !typed || ai === "busy") return;
-    const ctl = new AbortController(); aiAbort.current?.abort(); aiAbort.current = ctl; setAi("busy");
-    const q = dictation ? "(dictation: type the sentence you hear)" : plainField((rendered?.front ?? "").replace(/<style[\s\S]*?<\/style>/gi, " ")).slice(0, 600);
-    const res = await askAi({ q, accept: [...new Set([expected.shown, ...expected.accept])].slice(0, 10), typed, lang: lang ?? "de" }, ctl.signal);
-    if (ctl.signal.aborted) return; aiAbort.current = null; setAi(res); // a new card aborts the old check (see the reset above)
-  }
   useEffect(() => {
     if (!dictation || showAnswer || hands || stopAsk) return; const t = setTimeout(() => { lastRead.current = Date.now(); stopSounds(); void speak(lineToSay, lang!, dOpts.readPace === "slow"); }, 300);
     return () => clearTimeout(t);
@@ -868,7 +856,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
       setIdx((i) => i + 1); buzz(g === 1 ? [30, 40, 30] : 12); return;
     }
     busy.current = true;
-    if (typing && typed && expected && verdict && !verdict.ok && !aiRight) recordSlips(findSlips(typed, expected.shown), card.id); // the ending tracker (1.16)
+    if (typing && typed && expected && verdict && !verdict.ok) recordSlips(findSlips(typed, expected.shown), card.id); // the ending tracker (1.16)
     // 2.4: and what was typed in a drill (dictation, rewrite, a table's boxes): the tracker never saw those, although drills are where endings are typed most
     for (const d of drillTyped.current) recordSlips(findSlips(d.typed, d.want), card.id); drillTyped.current = [];
     const ms = Date.now() - shownAt.current;
@@ -1068,7 +1056,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
       const ro = card && reopen.current?.id === card.id ? reopen.current : null; // undone a picked card: it opens as it was answered
       setKeyShown(cardKey); setShowAnswer(!!ro); setPicked(ro ? ro.picked : null); setGameRes(null); setEngRes(null); setEngOff(false); setOptsShown(false); setGradeOpen(false); setAutoHold(!!ro);
       if (typedFor.current && typedFor.current !== card?.id) clearDraft("typed:" + typedFor.current); typedFor.current = card?.id ?? null;
-      setInfo(false); setTyped(card && !ro ? typedDraft(card) : ""); setAi("idle"); setHint(false); setHookOpen(false); setHookText(card ? store.hookFor(card.nid) : ""); setTextShown(false); setTagOpen(false); setTagText("");
+      setInfo(false); setTyped(card && !ro ? typedDraft(card) : ""); setHint(false); setHookOpen(false); setHookText(card ? store.hookFor(card.nid) : ""); setTextShown(false); setTagOpen(false); setTagText("");
     }
   }
   const rewardEl = reward && (<div className="chapter-card reward-card" data-testid="reward-card" role="dialog" aria-label={reward.over} style={rewardTint ? { background: rewardTint.bg, color: rewardTint.fg, ["--ch-accent" as any]: rewardTint.accent } : undefined}>
@@ -1344,11 +1332,6 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
           {showAnswer && lang && lineToSay && dOpts.sayIt !== false && canRecord() && <SayIt key={card.id} model={async () => { const own = cardSounds(document.querySelector(".study .paper .card-host")?.shadowRoot); if (own.length) { playSounds(own); await new Promise((r) => setTimeout(r, 200)); await whenSoundsDone(15000); } else await speak(lineToSay, lang); }} />}
           {showAnswer && alsoRight.length > 0 && <p className="also-right small" data-testid="also-right" lang={lang ?? undefined}>Also right: {alsoRight.join(" · ")}</p>}
           {typing && showAnswer && typed && <div className="typed-res" style={{ marginTop: 10 }}><span className={"chip " + (typedOk ? "ok" : verdict && !verdict.ok && verdict.near ? "near" : "no")}>{typedOk ? "✓ " : verdict && !verdict.ok && verdict.near ? "≈ " : "✗ "}{typed}{!typedOk && answerText ? ` → ${answerText}` : ""}</span>{verdict && !verdict.ok && verdict.near && <span className="small muted typed-near">{verdict.near}</span>}</div>}
-          {typing && showAnswer && typed && !typedOk && expected && aiCheckOn() && <div className="ai-check" onClick={(e) => e.stopPropagation()}>
-            {ai === "idle" ? <button className="btn" data-testid="ai-check" onClick={() => void checkWithAi()} title="Ask Claude Haiku whether your answer counts. Yuzu's own check stays as it is.">Check with AI</button>
-              : ai === "busy" ? <span className="small muted" role="status" data-testid="ai-busy">Checking with AI…</span>
-              : (() => { const l = aiLine(ai); return <span className={"small ai-res " + l.mark} role="status" data-testid="ai-result">{l.text}</span>; })()}
-          </div>}
         </Paper>}
       </div>
       {/* 2.2.1: the tip names what the keys do on this card: Space on a read-once page goes on, on a played card it saves the grade shown (Again
@@ -1374,7 +1357,7 @@ export function Study({ path, view = "decks", only = "all", preset, title, resum
         <div className={"answer-bar" + barLook}>
           <button className={"again" + ((engRes ? earned === 1 : played === false || skipped || typedGrade === 1) ? " suggest" : "")} data-hint={`Again|Forgot it. Back in ${intervals?.[1] ?? "a minute"}. Swipe ←. Key 1.`} onClick={() => answer(1)}><KeyBadge k="1" pad="←" />Again<small>{intervals?.[1]}</small></button>
           <button className={"hard" + ((engRes ? earned === 2 : typedGrade === 2) ? " suggest" : "")} data-hint={`Hard|Recalled with real effort. Next in ${intervals?.[2] ?? "…"}. Swipe ↓. Key 2.`} onClick={() => answer(2)}><KeyBadge k="2" pad="↓" />Hard<small>{intervals?.[2]}</small></button>
-          <button className={"good" + ((engRes ? earned === 3 : played === true || aiRight || typedOk === true) ? " suggest" : "")} data-hint={`Good|Recalled. Next in ${intervals?.[3] ?? "…"}. Swipe →. Key 3${spaceGrade === 3 ? " or space" : ""}.`} onClick={() => answer(3)}><KeyBadge k="3" pad="→" />Good<small>{intervals?.[3]}</small></button>
+          <button className={"good" + ((engRes ? earned === 3 : played === true || typedOk === true) ? " suggest" : "")} data-hint={`Good|Recalled. Next in ${intervals?.[3] ?? "…"}. Swipe →. Key 3${spaceGrade === 3 ? " or space" : ""}.`} onClick={() => answer(3)}><KeyBadge k="3" pad="→" />Good<small>{intervals?.[3]}</small></button>
           <button className={"easy" + (engRes && earned === 4 ? " suggest" : "")} data-hint={`Easy|Instant and certain. Next in ${intervals?.[4] ?? "…"}. Swipe ↑. Key 4.`} onClick={() => answer(4)}><KeyBadge k="4" pad="↑" />Easy<small>{intervals?.[4]}</small></button>
         </div>
       )}

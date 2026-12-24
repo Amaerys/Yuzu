@@ -45,7 +45,6 @@ const WORDS: [RegExp, string][] = [
   [/\b(voice|speed)\b/, "voice speak speech read aloud tts pronunciation listen audio german"],
   [/\bspeaker\b/, "read aloud voice listen audio"],
   [/\b(type the answer|dictation)\b/, "typing keyboard write spelling typed answers"],
-  [/\bcheck with ai\b/, "ai claude haiku grading api key second opinion"],
   [/\bder die das\b/, "gender article articles colour colours color nouns"],
   [/\breverse cards\b/, "both directions english german reversed"],
   [/\b(exam|countdown)\b/, "test date deadline"],
@@ -72,7 +71,7 @@ const WORDS: [RegExp, string][] = [
 const SECTION_WORDS: Record<string, string> = {
   "s-look": "theme dark light colours text size font sound gestures swipe animations appearance",
   "s-study": "new cards limit limits cap goal recall retention scheduler fsrs order leech mastered streak session bury",
-  "s-lang": "voice read aloud speak dictation typing german der die das reverse ai check",
+  "s-lang": "voice read aloud speak dictation typing german der die das reverse",
   "s-exam": "exam date countdown",
   "s-remind": "reminder notification",
   "s-import": "import anki apkg colpkg pack curation deck file undo import",

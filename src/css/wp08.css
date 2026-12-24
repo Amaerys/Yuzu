@@ -49,7 +49,3 @@
 
 /* The session summary: what the toasts said (goal, matured, leeches) */
 .session-events { margin: 14px auto 0; max-width: 420px; text-align: left; padding: 8px 12px; border: 2px solid var(--line-soft); display: grid; gap: 4px; }
-/* 2.0.1: the optional "Check with AI" second opinion under a typed answer */
-.ai-check { margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.ai-check .ai-res.ok { color: #4e6e2a; } .ai-check .ai-res.near { color: #8a5a0c; } .ai-check .ai-res.no { color: #a33a22; } .ai-check .ai-res.muted { opacity: .75; }
-.slate .ai-check .ai-res.ok { color: #b6d68a; } .slate .ai-check .ai-res.near { color: #f2c46b; } .slate .ai-check .ai-res.no { color: #f29a82; }

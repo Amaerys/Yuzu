@@ -43,7 +43,6 @@ The app is the `docs/` folder and nothing else. Copy that folder to any web host
 
 Two things are answered by a small server (`worker/`, a Cloudflare Worker) and are optional. Without them the app still studies, imports, backs up and syncs:
 - `/api/google…` keeps a device signed in to Google. Without it, Google's sign-in lasts about an hour and Drive sync then asks for one tap. Details below.
-- `/api/grade` is the "Check with AI" button on typed answers. It is off until switched on in Settings › Language and voice. Without the endpoint or its key (`ANTHROPIC_API_KEY`) the button says the AI check isn't working; every card still grades as usual.
 
 One more thing depends on the address: Google only signs in on addresses listed in the Google client (see below). On your own address, make your own Google client and enter its id in Yuzu under Settings › Sync settings › Client ID (advanced), or sync through GitHub, which works from any address.
 
