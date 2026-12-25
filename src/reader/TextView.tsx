@@ -50,7 +50,7 @@ export default function TextView({ text, start, syncTick = 0, onClose, onStudy }
   const [marks, setMarks] = useState<Mark[]>(() => loadLocal().marks[text.id] ?? []); useEffect(() => { if (syncTick) setMarks(loadLocal().marks[text.id] ?? []); }, [syncTick]);
   const looked = useRef(new Map<string, { word: string; meaning: string; s: Sent }>()); const [lookedN, setLookedN] = useState(0);
   const root = useRef<HTMLDivElement>(null); const scroller = useRef<HTMLDivElement>(null); const alive = useRef(Date.now()); useReadingTime(root, alive);
-  const wide = useMedia("(min-width: 1100px)"); const line = prefs.view === "line";
+  const wide = useMedia("(min-width: 1100px)"); const coarse = useMedia("(pointer: coarse)"); const line = prefs.view === "line";
   const chapter = text.chapters[ch]; const list = useMemo(() => flat(chapter), [chapter]); const n = list.length;
   const here = useRef({ ch, at }); here.current = { ch, at };
 
@@ -229,7 +229,7 @@ export default function TextView({ text, start, syncTick = 0, onClose, onStudy }
           </article>
           {end}
         </div>}
-        {wide && !line && <aside className="rt-side">{wordBox ?? <p className="small muted">Click a word for its meaning, or press W and walk with the arrow keys.</p>}</aside>}
+        {wide && !line && <aside className="rt-side">{wordBox ?? <p className="small muted" data-testid="rt-side-hint">{coarse ? "Tap a word for its meaning." /* 2.20: no keys on glass */ : "Click a word for its meaning, or press W and walk with the arrow keys."}</p>}</aside>}
       </div>
       {(!wide || line) && wordBox && <div className="rt-sheet">{wordBox}</div>}
       {playing !== null ? <div className="rt-bar" role="toolbar" aria-label="Listening"><button onClick={() => skip(-1)} aria-label="Sentence before"><Art k="prev" size={20} /></button><button className="main" onClick={() => void listen()}>■ Stop</button><button onClick={() => skip(1)} aria-label="Next sentence"><Art k="next" size={20} /></button><button onClick={() => setPrefs({ rate: RATES[(RATES.findIndex((r) => r >= prefs.rate - 0.01) + 1) % RATES.length] })} aria-label={`Speed ${prefs.rate}`}>{prefs.rate}×</button><button className={prefs.pause ? "on" : ""} aria-pressed={prefs.pause} onClick={() => setPrefs({ pause: !prefs.pause })} data-hint="Say it after|Waits after each sentence so you can say it yourself">Say after</button></div>

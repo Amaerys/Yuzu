@@ -9,6 +9,10 @@ export function whatsNewDue(hasCards: boolean): boolean {
 export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, __VERSION__); } catch { /* fine */ } };
 
 const NOTES: Record<string, [string, string][]> = {
+  "2.20": [
+    ["Made for your tablet too", "On the Tab S8 Ultra, Today uses both halves of the screen: the next step, the tiles and the rings on the left, and search, the week ahead, more ways to study and the categories open on the right. While you study, the card is drawn larger, words and pictures alike. The star, the tag and the small loudspeakers after a sentence are easier to hit with a finger."],
+    ["Phone and monitor are unchanged", "The new layout holds only between a phone and the monitor. Nothing about your cards, their dates or how they are stored was touched."],
+  ],
   "2.19": [
     ["Needs a fix or an idea", "The last thing in Settings. Type a line about Yuzu itself, add a picture if it helps, and it goes to a folder on your own Drive with the page you were on and the version. Claude reads it there only when you ask, and marks what it read or did. Lines typed while signed out or offline wait on this device and go by themselves."],
     ["Practice with Claude is gone", "The prompt page under More for today is taken out. Nothing in Yuzu opens or calls Claude now. Marking a card as Needs improving and sending the marked cards to Drive work as before."],

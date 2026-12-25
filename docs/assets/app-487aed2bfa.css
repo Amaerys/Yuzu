@@ -1994,6 +1994,39 @@ summary.set-found { outline-offset: -3px; }
 @media (prefers-reduced-motion: reduce) { .wait, .wait-turn, .wait-fly, .wait-bob { animation: none; } .wait-ecg path { animation: none; stroke-dashoffset: 0; } .wait-sun, .wait-roll, .wait-roll > span, .wait-fly, .wait-trail { transition: none; } }
 :root[data-effects="off"] .wait, :root[data-effects="off"] .wait-turn, :root[data-effects="off"] .wait-fly, :root[data-effects="off"] .wait-bob { animation: none; } :root[data-effects="off"] .wait-ecg path { animation: none; stroke-dashoffset: 0; }
 
+/* ---- zz-v27d-tablet.css */
+/* 2.20: the tablet (Galaxy Tab S8 Ultra: 1480 x 924 sideways, 924 x 1480 upright, 735 or 985 in split screen).
+   Every rule here holds only between 900 and 1699 px wide, or for a finger from 700 px, so the phone and the 27 inch monitor
+   (1700 px and wider, with rules of their own) stay exactly as they are. Nothing here touches cards, dates or storage. */
+
+/* Today: the calm column was 640 px on both turns, with half the screen empty. The next step, the tiles and the rings stay on
+   the left; what was folded under More (search, the week ahead, more ways to study, categories) stands open on the right. */
+@media (min-width: 900px) and (max-width: 1699.98px) {
+  .screen:has(> .today-cols.calm.two) { max-width: 1180px; padding-left: 28px; padding-right: 28px; }
+  .today-cols.calm.two { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 28px; align-items: start; max-width: none; }
+  .today-cols.calm.two > .col-main { min-width: 0; }
+  .today-cols.calm.two > .col-side { position: static; min-width: 0; padding-top: 6px; }
+  .today-cols.calm.two > .col-side > :first-child, .today-cols.calm.two > .col-side > form:first-child { margin-top: 0 !important; }
+}
+
+/* The bottom bar between 900 and 1099 px stood as a 760 px box with empty corners: it runs the full width there.
+   (From 1100 px the menu is at the side, as before.) */
+@media (min-width: 900px) and (max-width: 1099.98px) {
+  .tabs { width: 100%; left: 0; right: 0; transform: none; border-left: 0; border-right: 0; }
+}
+
+/* Study: a card filled a third of the page at about 19 px. On a screen that is tall as well (the tablet on either turn; not the
+   Deck's own 1280 x 800), the card is drawn 1.3 times as large, words and pictures alike, as the monitor has it at 1.35. */
+@media (min-width: 900px) and (max-width: 1699.98px) and (min-height: 860px) {
+  .study .paper { min-height: 40vh; }
+  .study .study-body .card-host { zoom: 1.3; }
+}
+
+/* A finger on a large screen: the star and the tag above the card were 32 px high. */
+@media (pointer: coarse) and (min-width: 700px) {
+  .study-meta .meta-btn { min-height: 42px; min-width: 42px; }
+}
+
 /* ---- zz-v28-logo.css */
 /* The moving logo (src/lib/logoplay.js) and the way home: two buttons in the brand. Each is 44px high to press, and the bar stays as high as it was. */
 button[data-lp][data-lp][data-lp][data-lp] { all: unset; position: relative; display: inline-flex; align-items: center; flex: none; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }

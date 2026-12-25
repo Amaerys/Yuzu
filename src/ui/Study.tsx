@@ -59,6 +59,7 @@ const GRADE_CLASS: Record<number, string> = { 1: "again", 2: "hard", 3: "good", 
 export const stillCards = (): boolean => { try { return document.documentElement.dataset.effects === "off" || (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches); } catch { return false; } };
 export const BASE_CSS = `
 .yz-say{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin:-4px 0 -4px 2px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;opacity:.62;cursor:pointer;vertical-align:middle;font:inherit;-webkit-tap-highlight-color:transparent}.yz-say:hover,.yz-say:focus-visible{opacity:.9}.yz-say.on{opacity:1;color:#e8620c}.yz-line.yz-reading{background:rgba(232,98,12,.2);border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .15s}@media print{.yz-say{display:none}}.yz-g-m{color:#3d8be0}.yz-g-f{color:#e0484f}.yz-g-n{color:#2f9e62}.yz-g{font-weight:600}
+@media (pointer: coarse) and (min-width: 700px){.yz-say{position:relative}.yz-say::after{content:"";position:absolute;inset:-9px -7px;border-radius:50%}} /* 2.20: as small to see, larger to press */
 :host { display:block; contain: layout paint; }
 details.yz-hint { display:inline-block; vertical-align:top; margin:4px 6px 4px 0; }
 details.yz-hint[open] { display:block; }

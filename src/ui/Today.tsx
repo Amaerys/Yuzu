@@ -14,7 +14,7 @@ import { DAY } from "../scheduler/fsrs";
 import { systemColor } from "./theme";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { ArrangeToday, loadArr, type TodayArr, type TodayPart } from "./TodayArrange";
-import { ActionSheet, DragHandle, HoldRow, PullToSync, useDragReorder, snackbar, type SheetItem } from "./kit";
+import { ActionSheet, DragHandle, HoldRow, PullToSync, useDragReorder, useMedia, snackbar, type SheetItem } from "./kit";
 import { Recap } from "./Recap";
 import { CaptureSheet } from "./Capture";
 import { DiagnoseSheet } from "./Diagnose";
@@ -226,6 +226,8 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
   const newDone = store.reviewedToday(now).newCards; const noLimit = store.newUnlimited(now);
   const mins = queue.length ? store.minutesFor(queue.length) : 0;
   const [moreOpen, setMoreOpen] = useState(() => { try { return localStorage.getItem("yuzu-calm-more") === "open"; } catch { return false; } });
+  /* 2.20: on a tablet (and any window from 900 px up to the monitor's own layout at 1700) what is under More stands open in a second column */
+  const two = useMedia("(min-width: 900px) and (max-width: 1699.98px)");
   const [arr, setArr] = useState<TodayArr>(loadArr); const [arranging, setArranging] = useState(false);
   return (
     <div className="screen">
@@ -258,7 +260,7 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
             <button className="btn grow" onClick={() => setQuick(true)}>Write a card</button>
           </div></div>
       ) :         calm ? (
-        <div className="today-cols calm"><div className="col-main">
+        <div className={"today-cols calm" + (two ? " two" : "")} data-testid="today-calm"><div className="col-main">
           <div className={"hero calm-hero" + (goalDone ? " goal-done" : "")}>
             <span data-hint={`Goal yuzu|${stats.today} of today's ${stats.goal} reviews done; the segments fill toward the goal. The number in the middle: ${queue.length} cards ready now.`}><YuzuGoal value={stats.today} max={stats.goal} size={150} center={queue.length} sub="ready" /></span>
             <div>
@@ -281,14 +283,14 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
             tips: <Coach calm missed={missed} weakest={weakest} bossReady={bossReady} overdue={overdue} newLeft={newLeft} onStudy={onStudy} onBoss={onBoss} onFilter={onFilter} onRecap={() => setRecap(true)} onTab={onTab} onLoop={setLoop} />,
             pinned: pinned || null,
           }; return arr.order.filter((k) => !arr.hide.includes(k)).map((k) => <Fragment key={k}>{part[k]}</Fragment>); })()}
-          <details className="more-today calm-more" open={moreOpen} data-testid="calm-more" onToggle={(e) => { const o = (e.target as HTMLDetailsElement).open; setMoreOpen(o); try { localStorage.setItem("yuzu-calm-more", o ? "open" : "closed"); } catch { /* fine */ } }}>
+          {!two && <details className="more-today calm-more" open={moreOpen} data-testid="calm-more" onToggle={(e) => { const o = (e.target as HTMLDetailsElement).open; setMoreOpen(o); try { localStorage.setItem("yuzu-calm-more", o ? "open" : "closed"); } catch { /* fine */ } }}>
             <summary><span className="grow">More</span><span className="small muted">search · the week ahead · categories · more ways to study</span></summary>
             {moreOpen && <>{search}<div style={{ height: 6 }} />{week}<Coach rest missed={missed} weakest={weakest} bossReady={bossReady} overdue={overdue} newLeft={newLeft} onStudy={onStudy} onBoss={onBoss} onFilter={onFilter} onRecap={() => setRecap(true)} onTab={onTab} onLoop={setLoop} /><MoreForToday onStudy={onStudy} />{cats}</>}
-          </details>
-          {!moreOpen && <MoreForToday onStudy={onStudy} hidden />}
+          </details>}
+          {!two && !moreOpen && <MoreForToday onStudy={onStudy} hidden />}
           <p className="small" style={{ textAlign: "center", margin: "14px 0 0" }}><button className="link-btn" data-testid="today-arrange" onClick={() => setArranging(true)}>Arrange this page</button></p>
           {arranging && <ArrangeToday value={arr} onChange={setArr} onClose={() => setArranging(false)} />}
-        </div></div>
+        </div>{two && <div className="col-side" data-testid="today-side">{search}<div style={{ height: 6 }} />{week}<Coach rest missed={missed} weakest={weakest} bossReady={bossReady} overdue={overdue} newLeft={newLeft} onStudy={onStudy} onBoss={onBoss} onFilter={onFilter} onRecap={() => setRecap(true)} onTab={onTab} onLoop={setLoop} /><MoreForToday onStudy={onStudy} />{cats}</div>}</div>
         ) : (
         <div className="today-cols"><div className="col-main">
           <div className={"hero" + (goalDone ? " goal-done" : "")}>
