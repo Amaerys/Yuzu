@@ -2,7 +2,6 @@ import { keepsSignedIn, lastSignInEvent, setSignInMode, signInMode, type SignInM
 import { Waiting } from "./Waiting";
 import { fixRow } from "../lib/fix";
 import { htmlText } from "../lib/htmltext";
-import { LoopSettings } from "./LoopReview";
 import { readErrors, clearErrors } from "../lib/errlog";
 import { copyReport } from "../lib/report";
 import { LangSettings } from "./LangSettings";
@@ -447,7 +446,7 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
       </div>
 
       </details>
-      {(!solo() || store.improveList().length > 0) && <details className="section" id="s-claude"><summary>{solo() ? "Cards to improve" : "Claude"} <span className="small muted">{[store.inbox.length ? `${store.inbox.length} pack${store.inbox.length === 1 ? "" : "s"} waiting` : "inbox empty", (() => { const n = store.improveList().length; return n ? `${n.toLocaleString()} to improve` : ""; })(), s.claudeLoop ? "weekly review on" : ""].filter(Boolean).join(" · ")}</span><SyncTag title="Kept the same on all your devices" /></summary>
+      {(!solo() || store.improveList().length > 0) && <details className="section" id="s-claude"><summary>{solo() ? "Cards to improve" : "Claude"} <span className="small muted">{[store.inbox.length ? `${store.inbox.length} pack${store.inbox.length === 1 ? "" : "s"} waiting` : "inbox empty", (() => { const n = store.improveList().length; return n ? `${n.toLocaleString()} to improve` : ""; })()].filter(Boolean).join(" · ")}</span><SyncTag title="Kept the same on all your devices" /></summary>
       <div className="card-box">
         <fieldset className="set-group" id="s-inbox"><legend>Inbox</legend>
         <p className="small muted" style={{ marginTop: 0 }}>Packs placed in the <b>inbox</b> folder {store.syncBackend() === "drive" ? <>on Drive (My Apps › Yuzu › collection › inbox)</> : <>of your sync repository</>} arrive here on the next sync and wait for your review. {store.inbox.length ? `${store.inbox.length} waiting.` : "Nothing waiting."}{store.packLog.length ? ` ${store.packLog.length} packs added so far (removable).` : ""}</p>
@@ -455,9 +454,6 @@ export function Settings({ onInbox }: { onInbox?: () => void } = {}) {
         </fieldset>
         <fieldset className="set-group" id="s-improve"><legend>Cards to improve</legend>
         <ImproveSection />
-        </fieldset>
-        <fieldset className="set-group" id="s-loop"><legend>Weekly review</legend>
-        <LoopSettings />
         </fieldset>
       </div>
       </details>}

@@ -1039,15 +1039,6 @@ body:has(.sheet-backdrop) .kit-snack { bottom: auto; top: calc(12px + var(--safe
 @media (min-width: 900px) { .today-cols.calm .col-main { padding-top: 6px; } }
 @media (prefers-reduced-motion: reduce) { .mini-ring .arc { transition: none; } }
 
-/* Claude's weekly review (1.11.0) */
-.loop-review h3 { font-size: 14px; margin: 14px 0 4px; color: var(--yuzu); }
-.loop-review ul, .loop-review ol { margin: 0; padding-left: 20px; }
-.loop-review li { margin: 3px 0; line-height: 1.45; }
-.loop-score { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; border: 3px solid var(--sky, #6cb6e8); flex: none; }
-.loop-score b { font-size: 22px; line-height: 1; font-variant-numeric: tabular-nums; }
-.loop-score span { font-size: 11px; color: var(--muted); margin-top: -10px; }
-.loop-answer { margin-top: 8px; }
-.loop-answer.settled { opacity: .75; }
 
 /* ---- zz-drills.css */
 /* Drills (2.0): dictation, rewrite, find the mistake, tables, order, sound pairs, write it, say it. On the card's paper, in its colours. */

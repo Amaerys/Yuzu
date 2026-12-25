@@ -6,8 +6,6 @@ import { slipSummary } from "../lib/endings";
 import { LevelStrips } from "./Levels";
 import { StoryOffer } from "./StorySwitch";
 import { store, type View, type ExamStatus } from "../lib/store";
-import { LoopReviewSheet } from "./LoopReview";
-import type { LoopReview } from "../lib/claudeloop";
 import type { Card } from "../lib/model";
 import { YuzuMark, IconPlay } from "./icons";
 import { DAY } from "../scheduler/fsrs";
@@ -168,7 +166,7 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
   useEffect(() => { saveTodayLast({ at: Date.now(), ready: queue.length, review: parts.review, learning: parts.learning, fresh: parts.fresh, done: stats.today }); }, [queue.length, parts.review, parts.learning, parts.fresh, stats.today]);
   const [q, setQ] = useState("");
   const [sheet, setSheet] = useState<{ title: string; sub?: string; items: SheetItem[] } | null>(null);
-  const [loop, setLoop] = useState<LoopReview | null>(null); const [recap, setRecap] = useState(false); const [capture, setCapture] = useState(false); const [work, setWork] = useState(false); const [quick, setQuick] = useState(false);
+  const [recap, setRecap] = useState(false); const [capture, setCapture] = useState(false); const [work, setWork] = useState(false); const [quick, setQuick] = useState(false);
   useEffect(() => { if (store.takePendingOpen("capture")) setCapture(true); if (store.takePendingOpen("workload")) setWork(true); if (store.takePendingOpen("add")) setQuick(true); });
   const [, setWeb] = useState(0);
   const openGroup = (id: string) => { onTab?.("settings"); let n = 0; const go = () => { const el = document.getElementById(id) as HTMLDetailsElement | null; if (el) { el.open = true; el.scrollIntoView({ block: "start" }); } else if (n++ < 40) setTimeout(go, 80); }; setTimeout(go, 60); /* the first visit loads Settings itself, which can take longer than one look */ };
@@ -237,7 +235,6 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
       {capture && <CaptureSheet onClose={() => setCapture(false)} />}
       {work && <DiagnoseSheet onClose={() => setWork(false)} />}
       {quick && <CardEditor onClose={() => setQuick(false)} />}
-      {loop && <LoopReviewSheet review={loop} onClose={() => setLoop(null)} />}
       {recap && <Recap initial={new Date().getDate() <= 7 ? "last-month" : "month"} onClose={() => setRecap(false)} />}
       <div className="brand">{fromCitrus && <a className="chip back-citrus" href={citrusHref()} aria-label="Back to Citrus" onClick={() => { try { sessionStorage.removeItem("yuzu-from"); sessionStorage.removeItem("yuzu-from-url"); } catch { /* fine */ } }}>← Citrus</a>}<button type="button" data-lp="logo" aria-label="Play the Yuzu logo"><YuzuMark size={32} /></button><h1><button type="button" data-lp="name" aria-label="Yuzu, home"><span>Yuzu</span></button></h1><div className="grow" /><button className="chip" aria-label="Quick add a card" onClick={() => setQuick(true)}>＋ Card</button><button className="chip" aria-label="Capture" onClick={() => setCapture(true)}>＋ Capture</button>{!solo() && <SyncPill />}
         {store.syncConfigured() && <button type="button" className={"chip sync-chip" + (store.syncStatus.state === "error" || (store.syncStatus.state !== "syncing" && store.syncWaitsForTap()) ? " warn" : " yuzu")} aria-label={`Sync: ${store.syncStatus.message || "ready"}. Press to sync now.`} data-hint={`Sync|${store.syncStatus.message || "Ready"}. Tap to sync now, or pull the page down.`} onClick={() => store.sync()}>{store.syncStatus.state === "syncing" ? "syncing…" : store.syncStatus.state === "error" ? "sync failed" : store.syncWaitsForTap() ? "tap to sync" : store.hasUnsynced() ? "unsynced" : "synced"}</button>}
@@ -280,17 +277,17 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
             {store.settings.showStreak && <MiniRing value={stats.streak} max={7} label="streak" hint="Streak|Days in a row with at least one review." />}
           </div>,
             countdowns: <Countdowns onStudy={onStudy} />,
-            tips: <Coach calm missed={missed} weakest={weakest} bossReady={bossReady} overdue={overdue} newLeft={newLeft} onStudy={onStudy} onBoss={onBoss} onFilter={onFilter} onRecap={() => setRecap(true)} onTab={onTab} onLoop={setLoop} />,
+            tips: <Coach calm missed={missed} weakest={weakest} bossReady={bossReady} overdue={overdue} newLeft={newLeft} onStudy={onStudy} onBoss={onBoss} onFilter={onFilter} onRecap={() => setRecap(true)} onTab={onTab} />,
             pinned: pinned || null,
           }; return arr.order.filter((k) => !arr.hide.includes(k)).map((k) => <Fragment key={k}>{part[k]}</Fragment>); })()}
           {!two && <details className="more-today calm-more" open={moreOpen} data-testid="calm-more" onToggle={(e) => { const o = (e.target as HTMLDetailsElement).open; setMoreOpen(o); try { localStorage.setItem("yuzu-calm-more", o ? "open" : "closed"); } catch { /* fine */ } }}>
             <summary><span className="grow">More</span><span className="small muted">search · the week ahead · categories · more ways to study</span></summary>
-            {moreOpen && <>{search}<div style={{ height: 6 }} />{week}<Coach rest missed={missed} weakest={weakest} bossReady={bossReady} overdue={overdue} newLeft={newLeft} onStudy={onStudy} onBoss={onBoss} onFilter={onFilter} onRecap={() => setRecap(true)} onTab={onTab} onLoop={setLoop} /><MoreForToday onStudy={onStudy} />{cats}</>}
+            {moreOpen && <>{search}<div style={{ height: 6 }} />{week}<Coach rest missed={missed} weakest={weakest} bossReady={bossReady} overdue={overdue} newLeft={newLeft} onStudy={onStudy} onBoss={onBoss} onFilter={onFilter} onRecap={() => setRecap(true)} onTab={onTab} /><MoreForToday onStudy={onStudy} />{cats}</>}
           </details>}
           {!two && !moreOpen && <MoreForToday onStudy={onStudy} hidden />}
           <p className="small" style={{ textAlign: "center", margin: "14px 0 0" }}><button className="link-btn" data-testid="today-arrange" onClick={() => setArranging(true)}>Arrange this page</button></p>
           {arranging && <ArrangeToday value={arr} onChange={setArr} onClose={() => setArranging(false)} />}
-        </div>{two && <div className="col-side" data-testid="today-side">{search}<div style={{ height: 6 }} />{week}<Coach rest missed={missed} weakest={weakest} bossReady={bossReady} overdue={overdue} newLeft={newLeft} onStudy={onStudy} onBoss={onBoss} onFilter={onFilter} onRecap={() => setRecap(true)} onTab={onTab} onLoop={setLoop} /><MoreForToday onStudy={onStudy} />{cats}</div>}</div>
+        </div>{two && <div className="col-side" data-testid="today-side">{search}<div style={{ height: 6 }} />{week}<Coach rest missed={missed} weakest={weakest} bossReady={bossReady} overdue={overdue} newLeft={newLeft} onStudy={onStudy} onBoss={onBoss} onFilter={onFilter} onRecap={() => setRecap(true)} onTab={onTab} /><MoreForToday onStudy={onStudy} />{cats}</div>}</div>
         ) : (
         <div className="today-cols"><div className="col-main">
           <div className={"hero" + (goalDone ? " goal-done" : "")}>
@@ -310,7 +307,7 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
           </div>
           {search}
           <Countdowns onStudy={onStudy} />
-          <Coach missed={missed} weakest={weakest} bossReady={bossReady} overdue={overdue} newLeft={newLeft} onStudy={onStudy} onBoss={onBoss} onFilter={onFilter} onRecap={() => setRecap(true)} onTab={onTab} onLoop={setLoop} />
+          <Coach missed={missed} weakest={weakest} bossReady={bossReady} overdue={overdue} newLeft={newLeft} onStudy={onStudy} onBoss={onBoss} onFilter={onFilter} onRecap={() => setRecap(true)} onTab={onTab} />
           <MoreForToday onStudy={onStudy} />
           </div><div className="col-side">
           {week}
@@ -328,7 +325,7 @@ function TodayView({ pins, tree, stats, queue, counts, now, day0, forecast, maxF
  */
 /** The picture for a tip, by the first word of its id. A tip without one stays plain. */
 const TIP_ART: Record<string, string> = { postnight: "moon", night: "moon", tmrw: "moon", citrus: "lemon", loop: "chart", next: "graduate", recap: "star", postpone: "calendar", boss: "swords", endings: "letters", missed: "repeat", weak: "target" };
-function Coach({ missed, weakest, bossReady, overdue, newLeft, onStudy, onBoss, onFilter, onRecap, onTab, calm, rest, onLoop }: { onLoop: (r: LoopReview) => void; /** the calm Today: the first three, titled "Needs you" */ calm?: boolean; /** the calm Today's More: the ones after the first three */ rest?: boolean; onTab?: (t: any) => void; missed: Card[]; weakest: { name: string; retention: number; n: number } | null; bossReady: { name: string; ready: number } | null; overdue: number; newLeft: number; onStudy: OnStudy; onBoss?: (path: string, view: View, name: string) => void; onFilter?: (f: Filter) => void; onRecap: () => void }) {
+function Coach({ missed, weakest, bossReady, overdue, newLeft, onStudy, onBoss, onFilter, onRecap, onTab, calm, rest }: { /** the calm Today: the first three, titled "Needs you" */ calm?: boolean; /** the calm Today's More: the ones after the first three */ rest?: boolean; onTab?: (t: any) => void; missed: Card[]; weakest: { name: string; retention: number; n: number } | null; bossReady: { name: string; ready: number } | null; overdue: number; newLeft: number; onStudy: OnStudy; onBoss?: (path: string, view: View, name: string) => void; onFilter?: (f: Filter) => void; onRecap: () => void }) {
   const today = store.isoToday(new Date(store.dayStart())); // the study day (starts at the rollover hour, 04:00 by default), not the calendar day
   const [saved, setSaved] = useState<{ day: string; ids: string[] }>(() => { try { const x = JSON.parse(localStorage.getItem("yuzu-coach") ?? "{}"); return { day: String(x.day ?? ""), ids: Array.isArray(x.ids) ? x.ids : [] }; } catch { return { day: "", ids: [] }; } });
   const gone = saved.day === today ? saved.ids : []; // a new study day brings the tips back, even with Today left open
@@ -353,8 +350,6 @@ function Coach({ missed, weakest, bossReady, overdue, newLeft, onStudy, onBoss, 
   else if (tonight) tips.push({ id: "night", spine: "var(--night, #5b6cff)", title: "Night shift tonight — a short session now", meta: "Today and tomorrow are light days in the scheduler; 10 minutes keeps the streak", act: () => onStudy("", "decks", { title: "Before the shift", minutes: 10 }), why: "Rota|From Opus, else Citrus Maxima or the schedule file on Drive. Night shifts make the day and the morning after light, so fewer cards land there." });
   else if (tmrwNight) tips.push({ id: "tmrw", spine: "var(--night, #5b6cff)", title: "Night shift tomorrow — do the full session today", meta: `Tomorrow is a light day; ${overdue ? `clear the ${overdue.toLocaleString()} overdue ` : "get ahead "}now`, act: () => onStudy(""), why: "Rota|From Opus, else Citrus Maxima or the schedule file on Drive." });
   if (store.googleStatus.state === "error" && /tap/i.test(store.googleStatus.message)) tips.push({ id: "google", spine: "var(--amber)", title: "Sign in to Google", meta: "One tap, then Yuzu syncs by itself again", act: () => { store.googleConnect().catch(() => {}); }, why: "Google|One sign-in counts for all your Citrus apps on this device. Your cards are safe here meanwhile." });
-  const lr = store.settings.claudeLoop ? store.loopLatest() : null;
-  if (lr && Date.now() - new Date(lr.week.end + "T12:00:00").getTime() < 9 * DAY) { const n = store.loopOpen(lr); tips.push({ id: "loop-" + lr.week.start + "-" + n, spine: "var(--sky)", title: `Claude's week review${lr.score ? ` · ${lr.score.value}/100` : ""}`, meta: (lr.headline || "Your week, read by Claude") + (n ? ` · ${n} suggestion${n === 1 ? "" : "s"} to look at` : ""), act: () => onLoop(lr), why: "Weekly review|Claude reads the week's packet (numbers, hard cards, errors) every Friday and writes this back. Nothing changes until you tap a suggestion." }); }
   const next = store.settings.newPerDay > 0 ? store.learnNext() : null;
   // Today's new-card limit used up: the tip says it's for tomorrow, and a tap is an explicit "10 more today" past the limit.
   const extra = () => store.cardsIn(next!.name, "systems").filter((c) => !c.suspended && c.state === "new").sort((a, b) => a.due - b.due || a.created - b.created).slice(0, 10);

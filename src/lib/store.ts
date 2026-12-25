@@ -24,7 +24,7 @@ import { writeZip, streamZip, ZipParts } from "./zipwrite";
 import { ZipFile, type Inflate } from "./zipfile";
 import { EVERYTHING_MANIFEST, EVERYTHING_CONTRACT, readmeText, planParts, parseManifest, safeName, type EverythingManifest, type Entry as ZipPlanEntry } from "./everything";
 import { savedToken, tokenValid, signIn, signOut, inTap, prepareSignIn, onLateToken, signInMode, whoAmI, downloadBytes, changesSince, startToken, DEFAULT_CLIENT_ID, GoogleError, folderAppeared, renewSilently, onRenewed, keepsSignedIn, onSignInFailed, keepWanted, onKeepLooked, familySignIn } from "./google";
-import { DriveMedia, DriveSync, writePacket, readReviews, writeStatus, readStatus, statusFingerprint, readPlan, readOutbox, readShifts, newRotaFiles, trashStale, applyMediaChanges, type HubMetric, type HubProgress, type HubProposal, type HubAction, listBackups, pruneBackups, readBackup, todayName, type BackupInfo, PATHS, BUNDLE_BYTES, BUNDLE_FILES, LOOSE_ABOVE, type DriveIndex, type HubStatus, type CitrusPlan } from "./drive";
+import { DriveMedia, DriveSync, writePacket, writeStatus, readStatus, statusFingerprint, readPlan, readOutbox, readShifts, newRotaFiles, trashStale, applyMediaChanges, type HubMetric, type HubProgress, type HubProposal, type HubAction, listBackups, pruneBackups, readBackup, todayName, type BackupInfo, PATHS, BUNDLE_BYTES, BUNDLE_FILES, LOOSE_ABOVE, type DriveIndex, type HubStatus, type CitrusPlan } from "./drive";
 import { rotaFromXlsx, shiftInfo } from "./rota.js";
 import { opusDay, opusFacts, type OpusShifts, type ShiftFacts } from "./opusshifts";
 import { buildLexicon, addToLexicon, lookup, type Lexicon, type Entry } from "./lexicon";
@@ -39,7 +39,7 @@ import { cleanAccept } from "./accept";
 import { markTime } from "./perfmon";
 import { cleanCodex } from "./codex";
 import { splitParts, deckFileName } from "./deckexport";
-import { addError, buildPacket, loopWeek, packetFingerprint, parseReview, reviewRank, actionLabel, type LoopAction, type LoopError, type LoopReview } from "./claudeloop";
+import { addError, parseReview, type LoopError, type LoopReview } from "./claudeloop";
 import { htmlText } from "./htmltext";
 import { markedPart, guessedPart, secondLevel, type StoryPart } from "./storymode";
 import { GitHubSync, SyncError, COMPACT_EVERY, MEDIA_BATCH_BYTES, type MediaIndex, type MediaWant, type MasteredEntry, type ImproveMark, wantPath, mergeCards, mergeNotes, mergeReviews, mergeTombstones, stampCard, stampNote, type NoteConflict, type ShardCache, type SyncConfig, DATA_FORMAT, NEWER_YUZU, NEWER_BACKUP, formatOf, isNewerFormat, mergeStamped } from "./sync";
@@ -1124,7 +1124,6 @@ export class Store {
       if (tokenValid()) this.writeHubStatus(false).catch(() => {});
       if (this.reminders.on) this.updateNudge();
       if (drive && tokenValid()) { this.backupSoon(); this.flushOutbox().catch(() => {}); }
-      if (tokenValid()) this.loopTick(false).catch(() => {});
       // New notes arrived (a new device's first sync, cards added elsewhere): fetch the media they use now, not at the next check.
       if (pulledNotes && tokenValid() && this.settings.google?.driveMedia) this.scheduleDrive(1500);
       this.autoMaster().catch(() => {});
@@ -4357,90 +4356,16 @@ export class Store {
   }
   private pendingWrite: Promise<unknown> = Promise.resolve();
   /** Wait until the last answer is on disk (before a reload, an export, leaving the app). */
-  // ---------------------------------------------------------------------------------------------- the weekly Claude loop
+  // ---------------------------------------------------------------------------------------------- the error log (and what an earlier weekly review left stored)
   errors: LoopError[] = []; loopReviews: LoopReview[] = [];
   /** packet fingerprint and time, review check time, review files read (id → mark), the week whose final packet went out */
   loopMeta: { fp: string; at: number; readAt: number; seen: Record<string, string>; finalFor: string; bad: number } = { fp: "", at: 0, readAt: 0, seen: {}, finalFor: "", bad: 0 };
-  /** Remember an uncaught error for Settings → Diagnostics and the weekly packet (counted, the 20 newest). */
+  /** Remember an uncaught error for Settings → Diagnostics (counted, the 20 newest). */
   async noteError(where: string, e: unknown) {
     const msg = (e as any)?.message ?? String(e); const stack = (e as any)?.stack;
     this.errors = addError(this.errors, { where, msg, stack, v: typeof __VERSION__ !== "undefined" ? __VERSION__ : "dev" }); await db.setMeta("errors", this.errors).catch(() => {});
   }
-  /** The packet for the week holding `at` (this week by default). */
-  loopPacket(at = Date.now(), final = false) {
-    const week = loopWeek(this.dayStart(at)); const now = Date.now(); const s = this.settings;
-    const leeches = [...this.cards.values()].filter((c) => c.lapses >= s.leechThreshold).sort((a, b) => b.lapses - a.lapses).slice(0, 20).map((c) => { const n = this.notes.get(c.nid); return { cardId: c.id, noteId: c.nid, deck: c.source, text: n ? noteTitle(n).slice(0, 200) : "", lapses: c.lapses, suspended: c.suspended }; });
-    const byNote = this.improveList().length ? this.cardsByNote() : new Map<string, Card[]>();
-    const improve = this.improveList().slice(0, 20).map(({ note, mark }) => { const c = byNote.get(note.id)?.[0]; return { noteId: note.id, deck: c?.source ?? "", text: noteTitle(note).slice(0, 200), reasons: mark.r, note: mark.t.slice(0, 300) }; });
-    const firstSeen = new Map<string, number>(); for (const r of this.reviews) if (!firstSeen.has(r.cid)) firstSeen.set(r.cid, r.ts);
-    let newSeen = 0; for (const t of firstSeen.values()) if (t >= week.startMs && t < week.endMs) newSeen++;
-    const today = this.isoToday(); const hs = this.hubStatus(); const exams = ((hs.extra as any)?.exams ?? []).map((e: any) => ({ name: e.name, date: e.date, daysLeft: e.daysLeft, covered: e.covered, onTrack: e.onTrack, needNewPerDay: e.needNewPerDay }));
-    const deckNew: Record<string, number> = {}; for (const [k, v] of Object.entries(s.deckOpts ?? {})) if (typeof (v as any)?.newPerDay === "number") deckNew[k] = (v as any).newPerDay;
-    const prev = this.loopReviews.find((r) => r.week.start < week.start);
-    const lastReview = prev ? { week: prev.week.start, answers: prev.answers.map((a) => ({ q: a.q, action: a.action ? a.action.kind : "", status: s.loopDone?.[prev.week.start]?.[a.q] ?? "open" })) } : null;
-    return buildPacket({ version: typeof __VERSION__ !== "undefined" ? __VERSION__ : "dev", now, week, final, wants: new Date(week.endMs).getDate() <= 7 ? "month" : "week",
-      reviews: this.reviews, cardDeck: (cid) => this.cards.get(cid)?.source ?? "", settings: { newPerDay: s.newPerDay, dailyGoal: s.dailyGoal, desiredRetention: s.scheduler.desiredRetention, leechThreshold: s.leechThreshold },
-      due: this.tree().due, overdue: this.overdueCount(), totalCards: this.cards.size, newCardsSeenThisWeek: newSeen, leeches, improve, exams: today ? exams : [], deckNewPerDay: deckNew,
-      errors: this.errors, failedSyncs: this.syncLog.filter((l) => !l.ok && l.at >= week.startMs - 7 * DAY).map((l) => ({ at: l.at, msg: String(l.message).slice(0, 200) })), note: s.loopNote ?? "", lastReview });
-  }
-  /**
-   * After a good sync (or "Send now"): this week's packet out when it changed (at most every 10 minutes), last week's once more as
-   * final on the first sync of a new week, and Claude's reviews in (every 30 minutes). Returns what happened, in words.
-   */
-  async loopTick(force: boolean): Promise<string> {
-    if (!this.settings.claudeLoop || !tokenValid()) return this.settings.claudeLoop ? "Connect Google first (Settings → Google)" : "The weekly review is off";
-    if (this.loopBusy) return "Already sending"; this.loopBusy = true;
-    try {
-      if (!Object.keys(this.gcache).length) this.gcache = await db.getMeta<Record<string, string>>("gcache", {});
-      const now = Date.now(); const m = this.loopMeta; let said = "";
-      const lastWeek = loopWeek(this.dayStart(now) - 7 * DAY);
-      if (m.finalFor !== lastWeek.start && this.reviews.some((r) => r.ts >= lastWeek.startMs && r.ts < lastWeek.endMs)) {
-        const pk = this.loopPacket(lastWeek.startMs + DAY, true); await writePacket(`yuzu-packet-${pk.week.start}.json`, JSON.stringify(pk, null, 1), this.gcache); m.finalFor = lastWeek.start;
-      }
-      if (force || now - m.at >= 10 * 60000) {
-        const pk = this.loopPacket(now); const fp = packetFingerprint(pk);
-        if (force || fp !== m.fp) { await idle(); await writePacket(`yuzu-packet-${pk.week.start}.json`, JSON.stringify(pk, null, 1), this.gcache); m.fp = fp; m.at = now; said = "Sent this week's numbers"; }
-      }
-      if (force || now - m.readAt >= 30 * 60000) {
-        m.readAt = now; const got = await readReviews(this.gcache, m.seen); let added = 0;
-        for (const f of got) {
-          m.seen[f.id] = f.mark; const r = f.text ? parseReview(f.text) : null; if (!r) { m.bad++; continue; }
-          const rank = reviewRank(f.name); const cur = this.loopReviews.findIndex((x) => x.week.start === r.week.start);
-          const tagged = { ...r, rank } as LoopReview & { rank: number };
-          if (cur < 0) { this.loopReviews.push(tagged); added++; } else if (rank >= ((this.loopReviews[cur] as any).rank ?? 1)) { this.loopReviews[cur] = tagged; added++; }
-        }
-        this.loopReviews.sort((a, b) => (a.week.start < b.week.start ? 1 : -1)); this.loopReviews = this.loopReviews.slice(0, 26);
-        if (added) { await db.setMeta("loopReviews", this.loopReviews); said = (said ? said + "; " : "") + `${added} review${added === 1 ? "" : "s"} from Claude`; this.bump(); }
-      }
-      await db.setMeta("loopMeta", m); await db.setMeta("gcache", this.gcache);
-      return said || "Up to date";
-    } catch (e: any) { this.log(false, `weekly review: ${e?.message ?? e}`, 0); return `Couldn't reach Drive: ${e?.message ?? e}`; }
-    finally { this.loopBusy = false; }
-  }
-  private loopBusy = false;
-  /** The newest review not fully dealt with: answers with an action still open, or written in the last 7 days. */
-  loopLatest(): LoopReview | null { return this.loopReviews[0] ?? null; }
-  loopOpen(r: LoopReview): number { const d = this.settings.loopDone?.[r.week.start] ?? {}; return r.answers.filter((a) => a.action && !d[a.q]).length; }
-  async loopMark(week: string, q: string, how: "done" | "dismissed") { const all = { ...(this.settings.loopDone ?? {}) }; all[week] = { ...(all[week] ?? {}), [q]: how }; const keep = Object.keys(all).sort().slice(-12); await this.saveSettings({ loopDone: Object.fromEntries(keep.map((k) => [k, all[k]])) }); }
-  /** Do what an answer's action says, after checking it still fits; returns the message and an undo when there is one. */
-  async loopAct(week: string, q: string, a: LoopAction): Promise<{ message: string; undo?: () => Promise<void> }> {
-    const fits = (): string | null => {
-      if (a.kind === "suspend") { const c = this.cards.get(a.cardId); return !c ? "That card is gone" : c.suspended ? "Already paused" : null; }
-      if (a.kind === "improve") return this.notes.has(a.noteId) ? null : "That card is gone";
-      if (a.kind === "deckNew") return [...this.cards.values()].some((c) => c.source === a.path || c.source.startsWith(a.path + "::")) ? null : "That deck is gone";
-      return null;
-    };
-    const why = fits(); if (why) { await this.loopMark(week, q, "dismissed"); return { message: `No longer fits: ${why.toLowerCase()}` }; }
-    let undo: (() => Promise<void>) | undefined;
-    if (a.kind === "suspend") { await this.setSuspended(a.cardId, true); undo = async () => { await this.setSuspended(a.cardId, false); }; }
-    else if (a.kind === "improve") { const before = this.improve[a.noteId]; await this.markImprove([a.noteId], ["claude"], a.note); undo = async () => { await this.markImprove([a.noteId], before?.r ?? [], before?.t ?? ""); }; }
-    else if (a.kind === "newPerDay") { const prev = this.settings.newPerDay; await this.saveSettings({ newPerDay: a.value }); undo = async () => { await this.saveSettings({ newPerDay: prev }); }; }
-    else if (a.kind === "deckNew") { const prev = (this.settings.deckOpts?.[a.path] as any)?.newPerDay ?? null; await this.setDeckOpts(a.path, { newPerDay: a.value }); undo = async () => { await this.setDeckOpts(a.path, { newPerDay: prev }); }; }
-    else if (a.kind === "retention") { const prev = this.settings.scheduler.desiredRetention; await this.saveSettings({ scheduler: { ...this.settings.scheduler, desiredRetention: a.value } }); undo = async () => { await this.saveSettings({ scheduler: { ...this.settings.scheduler, desiredRetention: prev } }); }; }
-    else if (a.kind === "postpone") { const r = await this.postponeOverdue(a.days); if (r) undo = async () => { await r.undo(); }; }
-    await this.loopMark(week, q, "done");
-    return { message: actionLabel(a) + " — done", undo };
-  }
+  /* 2.20.1: the weekly review is gone (no packet is written, no review is read). Reviews read before stay stored, untouched. */
 
   /** About how long n cards take, in minutes, from the median of your last 200 answers (9 s a card before there are 10). */
   minutesFor(n: number): number { const rs = this.reviews.slice(-200).map((r) => r.durationMs).filter((d) => d > 500 && d < 120000).sort((a, b) => a - b); const secs = rs.length >= 10 ? rs[Math.floor(rs.length / 2)] / 1000 : 9; return Math.max(1, Math.round((n * secs) / 60)); }

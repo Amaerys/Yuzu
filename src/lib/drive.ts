@@ -341,14 +341,6 @@ export async function writePacket(name: string, json: string, cache: Record<stri
   if (cache[key]) { const m = await fileMeta(cache[key], "id,trashed").catch(() => null); if (!m || m.trashed) delete cache[key]; }
   const id = await putFile({ parent, name, body: json, id: cache[key] || null }); cache[key] = id; return id;
 }
-/** Review files Claude wrote that this device hasn't read (by file id and modified time), as text. */
-export async function readReviews(cache: Record<string, string>, seen: Record<string, string>): Promise<{ id: string; name: string; mark: string; text: string | null }[]> {
-  const parent = await findFolders(PATHS.claude, cache, false); if (!parent) return [];
-  const files = (await listFiles({ parent })).filter((f) => /^yuzu-review-\d{4}-\d{2}-\d{2}(-\d+)?\.json$/i.test(f.name) && (f.size ?? 0) <= 200 * 1024);
-  const out: { id: string; name: string; mark: string; text: string | null }[] = [];
-  for (const f of files) { const mark = f.md5 || f.modifiedTime || "1"; if (seen[f.id] === mark) continue; const b = await downloadBytes(f).catch(() => null); out.push({ id: f.id, name: f.name, mark, text: b ? new TextDecoder().decode(b) : null }); }
-  return out;
-}
 
 // ---------------------------------------------------------------- the hub: status.json, plan.json, Rotas/
 export interface HubMetric { key: string; label: string; value: number; goal?: number; unit?: string; date: string }

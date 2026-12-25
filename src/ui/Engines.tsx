@@ -237,11 +237,11 @@ export function ListenBar({ payload }: { payload: Payload }) {
 }
 
 // ---------------------------------------------------------------- explain it
-/** "Explain it in your own words": what is typed is kept for the weekly review with Claude (Settings → outbox). */
+/** "Explain it in your own words": what is typed is kept with the card's note (2.20.1: no weekly review reads it any more). */
 export function ExplainBox({ value, back, onChange }: { value: string; back: boolean; onChange: (text: string) => void }) {
   const [text, setText] = useState(value); useEffect(() => { setText(value); }, [value]);
   return <div className="game explain" data-testid="explain" {...keepInside}>
-    {back ? (text.trim() ? <div className="ex-mine"><span className="small muted">what you wrote (kept for Claude's review)</span><p>{text}</p></div> : <p className="small muted">You flipped the card without writing.</p>)
+    {back ? (text.trim() ? <div className="ex-mine"><span className="small muted">what you wrote</span><p>{text}</p></div> : <p className="small muted">You flipped the card without writing.</p>)
       : <textarea className="typeans" rows={4} data-testid="explain-input" aria-label="Your explanation" placeholder="Explain it in your own words, then flip the card" value={text} onChange={(e) => { setText(e.target.value); onChange(e.target.value); }} />}
   </div>;
 }
